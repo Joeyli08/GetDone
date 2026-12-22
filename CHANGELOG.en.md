@@ -2,6 +2,14 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 1.1.0 · 2026-12-22
+
+### Improvements
+
+#### Apps
+
+- Added automated builds and publishing for Android APK and iOS IPA, with installers distributed from GitHub Releases.
+
 ## 1.0.1 · 2026-12-22
 
 ### New features

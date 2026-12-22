@@ -1,0 +1,154 @@
+name: Mobile release
+
+on:
+  workflow_dispatch:
+    inputs:
+      keystore_base64:
+        description: Base64-encoded Android signing keystore
+        required: true
+        type: string
+      keystore_password:
+        description: Android signing keystore password
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/android -> target
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Android dependencies
+        run: |
+          cargo install cargo-ndk --locked
+          rustup target add aarch64-linux-android
+          sdkmanager "ndk;27.2.12479018" "platforms;android-36" "build-tools;36.0.0"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
+          KEYSTORE_PASSWORD: ${{ inputs.keystore_password }}
+        run: |
+          echo "::add-mask::$KEYSTORE_BASE64"
+          echo "::add-mask::$KEYSTORE_PASSWORD"
+          install -d "$RUNNER_TEMP/keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/keystore/getdone.jks"
+          echo "GETDONE_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "GETDONE_KEYSTORE=$RUNNER_TEMP/keystore/getdone.jks" >> "$GITHUB_ENV"
+      - name: Build APK
+        run: pnpm --dir apps/web android:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GetDone-android
+          path: apps/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+  ios:
+    runs-on: macos-15-arm64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/ios -> target
+      - name: Build unsigned IPA
+        run: pnpm --dir apps/web ios:build
+      - name: Create SideStore source
+        run: |
+          python3 - "$GITHUB_WORKSPACE" "$(git rev-list --count HEAD)" <<'PY'
+          import datetime, json, pathlib, plistlib, sys, zipfile
+          root = pathlib.Path(sys.argv[1])
+          version = (root / 'deploy/version').read_text().strip()
+          with zipfile.ZipFile(root / 'apps/ios/build/GetDone.ipa') as archive:
+              name = next(n for n in archive.namelist() if n.endswith('.app/Info.plist'))
+              info = plistlib.loads(archive.read(name))
+          privacy = {k: v for k, v in info.items() if k.endswith('UsageDescription')}
+          data = {
+              'name': 'GetDone', 'identifier': 'com.getdone.app.source',
+              'sourceURL': 'https://github.com/Joeyli08/GetDone/releases/latest/download/sidestore.json',
+              'website': 'https://joeyli08.github.io/GetDone/', 'tintColor': '#2E8E6C',
+              'apps': [{
+                  'name': 'GetDone', 'bundleIdentifier': 'com.getdone.app', 'developerName': 'Joeyli08',
+                  'subtitle': '记下来，做完它',
+                  'localizedDescription': '以完成为目标的待办事项记录应用：记下要做的事，一项项完成。',
+                  'iconURL': 'https://raw.githubusercontent.com/Joeyli08/GetDone/main/apps/web/public/icon-maskable-512.png',
+                  'tintColor': '#2E8E6C', 'category': 'utilities',
+                  'versions': [{
+                      'version': version, 'buildVersion': sys.argv[2],
+                      'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                      'downloadURL': f'https://github.com/Joeyli08/GetDone/releases/download/v{version}/GetDone-ios.ipa',
+                      'size': (root / 'apps/ios/build/GetDone.ipa').stat().st_size, 'minOSVersion': '16.4'
+                  }],
+                  'appPermissions': {'entitlements': [], 'privacy': privacy}
+              }],
+              'news': []
+          }
+          (root / 'apps/ios/build/sidestore.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GetDone-ios
+          path: |
+            apps/ios/build/GetDone.ipa
+            apps/ios/build/sidestore.json
+          if-no-files-found: error
+
+  release:
+    needs: [android, ios]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+      - name: Prepare release files
+        run: |
+          mkdir release
+          cp assets/GetDone-android/app-release.apk release/GetDone-android.apk
+          cp assets/GetDone-ios/GetDone.ipa release/GetDone-ios.ipa
+          cp assets/GetDone-ios/sidestore.json release/sidestore.json
+          (cd release && sha256sum GetDone* > SHA256SUMS)
+          python3 - <<'PY'
+          import pathlib
+          notes = pathlib.Path('CHANGELOG.md').read_text().split('\n## ', 1)[0]
+          pathlib.Path('release-notes.md').write_text(notes)
+          PY
+      - name: Publish draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat deploy/version)
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v$version already exists" >&2
+            exit 1
+          fi
+          gh release create "v$version" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "GetDone $version" --notes-file release-notes.md
