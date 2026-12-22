@@ -133,7 +133,7 @@ jobs:
           pnpm --dir apps/web ios:build 2>&1 | tee "$RUNNER_TEMP/ios.log"
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
-            tail -60 "$RUNNER_TEMP/ios.log" | sed 's/^/::error::/'
+            tail -8 "$RUNNER_TEMP/ios.log" | sed 's/^/::error::/'
           fi
           exit "$status"
       - name: Create SideStore source
