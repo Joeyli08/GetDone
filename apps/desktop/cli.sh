@@ -6,7 +6,7 @@ set -euo pipefail
 
 triple=${TAURI_ENV_TARGET_TRIPLE:-$(rustc --print host-tuple)}
 cd "$(dirname "$0")/../.."
-if [[ $triple == *-windows-* ]]; then
+if [[ $triple == *-windows-* && $(rustc --print host-tuple) != *-windows-* ]]; then
   cargo xwin build --release --locked -p getdone-cli --target "$triple"
   ext=.exe
 else

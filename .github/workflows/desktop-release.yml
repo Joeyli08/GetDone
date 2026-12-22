@@ -11,6 +11,12 @@ on:
         description: Tauri updater private key password
         required: true
         type: string
+      platform:
+        description: Platform to build
+        required: true
+        type: choice
+        default: both
+        options: [both, macos, windows]
 
 permissions:
   contents: write
@@ -57,6 +63,7 @@ jobs:
           if-no-files-found: error
 
   macos-arm64:
+    if: inputs.platform != 'windows'
     needs: web
     runs-on: macos-15-intel
     steps:
@@ -114,6 +121,7 @@ jobs:
           if-no-files-found: error
 
   macos-x64:
+    if: inputs.platform != 'windows'
     needs: web
     runs-on: macos-15-intel
     steps:
@@ -169,8 +177,12 @@ jobs:
           if-no-files-found: error
 
   windows:
+    if: inputs.platform != 'macos'
     needs: web
-    runs-on: macos-15-intel
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -182,13 +194,6 @@ jobs:
         with:
           version: 10
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
-      - name: Install NSIS, LLVM and cargo-xwin
-        run: |
-          brew install llvm nsis
-          cargo install cargo-xwin --locked
-          echo "LLVM=$(brew --prefix llvm)" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/desktop/src-tauri -> target
@@ -205,18 +210,20 @@ jobs:
         run: |
           echo "::add-mask::$UPDATER_KEY_BASE64"
           echo "::add-mask::$UPDATER_KEY_PASSWORD"
-          install -d "$RUNNER_TEMP/signing"
-          printf '%s' "$UPDATER_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/updater.key"
-          chmod 600 "$RUNNER_TEMP/signing/updater.key"
-          echo "TAURI_SIGNING_PRIVATE_KEY=$RUNNER_TEMP/signing/updater.key" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/signing"
+          key="$RUNNER_TEMP/signing/updater.key"
+          printf '%s' "$UPDATER_KEY_BASE64" | base64 --decode > "$key"
+          wp=$(cygpath -w "$key" 2>/dev/null || echo "$key")
+          echo "TAURI_SIGNING_PRIVATE_KEY=$wp" >> "$GITHUB_ENV"
           echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$UPDATER_KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Build command line
+        run: bash apps/desktop/cli.sh
       - name: Build Windows installer
         run: |
           set +e
-          export PATH="$LLVM/bin:$PATH"
           cd apps/desktop
-          pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis \
-            --config '{"build":{"beforeBuildCommand":"./cli.sh"}}' 2>&1 | tee "$RUNNER_TEMP/windows.log"
+          pnpm tauri build --bundles nsis \
+            --config '{"build":{"beforeBuildCommand":""}}' 2>&1 | tee "$RUNNER_TEMP/windows.log"
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             tail -40 "$RUNNER_TEMP/windows.log" | sed 's/^/::error::/'
@@ -226,14 +233,14 @@ jobs:
         with:
           name: desktop-windows
           path: |
-            apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
-            apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe.sig
+            apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+            apps/desktop/src-tauri/target/release/bundle/nsis/*.exe.sig
           if-no-files-found: error
 
   release:
     needs: [web, macos-arm64, macos-x64, windows]
     if: >-
-      always() && needs.web.result == 'success' && needs.macos-arm64.result == 'success'
+      always() && inputs.platform == 'both' && needs.web.result == 'success' && needs.macos-arm64.result == 'success'
       && needs.macos-x64.result == 'success' && needs.windows.result == 'success'
     runs-on: ubuntu-24.04
     steps:
