@@ -36,7 +36,7 @@
     },
     "updater": {
       "dangerousInsecureTransportProtocol": true,
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRDNjdBQTQxNDMxRDA3NkEKUldScUJ4MURRYXBuVEwvMUg2bHpTUlRrNDJTTFhUVE95Z3pIUG0yb0lhbERmMjhMMDJwd2Q1Q2MK"
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE3NEQ3RDA0RDI3MTZEQkYKUldTL2JYSFNCSDFOcDFpdktUTXJWaURDY1FoVVZQY3FYdGZ4WitMSTNLSW5EcC84QTJCUWZETHYK"
     }
   },
   "bundle": {

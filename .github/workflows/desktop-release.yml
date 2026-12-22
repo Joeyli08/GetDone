@@ -1,0 +1,305 @@
+name: Desktop release
+
+on:
+  workflow_dispatch:
+    inputs:
+      updater_key_base64:
+        description: Base64-encoded Tauri updater private key
+        required: true
+        type: string
+      updater_key_password:
+        description: Tauri updater private key password
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install LLVM and wasm-bindgen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y llvm clang
+          cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/web -> target
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build browser WebAssembly
+        run: |
+          set +e
+          LLVM=/usr/lib/llvm-18 apps/web/scripts/wasm.sh 2>&1 | tee "$RUNNER_TEMP/wasm.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            tail -40 "$RUNNER_TEMP/wasm.log" | sed 's/^/::error::/'
+          fi
+          exit "$status"
+      - name: Build web app
+        run: pnpm --dir apps/web exec tsc && pnpm --dir apps/web exec vite build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-web
+          path: apps/web/dist
+          if-no-files-found: error
+
+  macos-arm64:
+    needs: web
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-web
+          path: apps/web/dist
+      - name: Restore updater signing key
+        env:
+          UPDATER_KEY_BASE64: ${{ inputs.updater_key_base64 }}
+          UPDATER_KEY_PASSWORD: ${{ inputs.updater_key_password }}
+        run: |
+          echo "::add-mask::$UPDATER_KEY_BASE64"
+          echo "::add-mask::$UPDATER_KEY_PASSWORD"
+          install -d "$RUNNER_TEMP/signing"
+          printf '%s' "$UPDATER_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/updater.key"
+          chmod 600 "$RUNNER_TEMP/signing/updater.key"
+          echo "TAURI_SIGNING_PRIVATE_KEY=$RUNNER_TEMP/signing/updater.key" >> "$GITHUB_ENV"
+          echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$UPDATER_KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Build macOS arm64 app and dmg
+        run: |
+          set +e
+          cd apps/desktop
+          CI=true pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg \
+            --config '{"build":{"beforeBuildCommand":"./cli.sh"}}' 2>&1 | tee "$RUNNER_TEMP/macos-arm64.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            tail -40 "$RUNNER_TEMP/macos-arm64.log" | sed 's/^/::error::/'
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-macos-arm64
+          path: |
+            apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+            apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/macos/GetDone.app.tar.gz
+            apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/macos/GetDone.app.tar.gz.sig
+          if-no-files-found: error
+
+  macos-x64:
+    needs: web
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-web
+          path: apps/web/dist
+      - name: Restore updater signing key
+        env:
+          UPDATER_KEY_BASE64: ${{ inputs.updater_key_base64 }}
+          UPDATER_KEY_PASSWORD: ${{ inputs.updater_key_password }}
+        run: |
+          echo "::add-mask::$UPDATER_KEY_BASE64"
+          echo "::add-mask::$UPDATER_KEY_PASSWORD"
+          install -d "$RUNNER_TEMP/signing"
+          printf '%s' "$UPDATER_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/updater.key"
+          chmod 600 "$RUNNER_TEMP/signing/updater.key"
+          echo "TAURI_SIGNING_PRIVATE_KEY=$RUNNER_TEMP/signing/updater.key" >> "$GITHUB_ENV"
+          echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$UPDATER_KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Build macOS x64 app and dmg
+        run: |
+          set +e
+          cd apps/desktop
+          CI=true pnpm tauri build --bundles app,dmg \
+            --config '{"build":{"beforeBuildCommand":"./cli.sh"}}' 2>&1 | tee "$RUNNER_TEMP/macos-x64.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            tail -40 "$RUNNER_TEMP/macos-x64.log" | sed 's/^/::error::/'
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-macos-x64
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg
+            apps/desktop/src-tauri/target/release/bundle/macos/GetDone.app.tar.gz
+            apps/desktop/src-tauri/target/release/bundle/macos/GetDone.app.tar.gz.sig
+          if-no-files-found: error
+
+  windows:
+    needs: web
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Install NSIS, LLVM and cargo-xwin
+        run: |
+          brew install llvm nsis
+          cargo install cargo-xwin --locked
+          echo "LLVM=$(brew --prefix llvm)" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-web
+          path: apps/web/dist
+      - name: Restore updater signing key
+        env:
+          UPDATER_KEY_BASE64: ${{ inputs.updater_key_base64 }}
+          UPDATER_KEY_PASSWORD: ${{ inputs.updater_key_password }}
+        run: |
+          echo "::add-mask::$UPDATER_KEY_BASE64"
+          echo "::add-mask::$UPDATER_KEY_PASSWORD"
+          install -d "$RUNNER_TEMP/signing"
+          printf '%s' "$UPDATER_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/updater.key"
+          chmod 600 "$RUNNER_TEMP/signing/updater.key"
+          echo "TAURI_SIGNING_PRIVATE_KEY=$RUNNER_TEMP/signing/updater.key" >> "$GITHUB_ENV"
+          echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$UPDATER_KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Build Windows installer
+        run: |
+          set +e
+          export PATH="$LLVM/bin:$PATH"
+          cd apps/desktop
+          pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis \
+            --config '{"build":{"beforeBuildCommand":"./cli.sh"}}' 2>&1 | tee "$RUNNER_TEMP/windows.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            tail -40 "$RUNNER_TEMP/windows.log" | sed 's/^/::error::/'
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-windows
+          path: |
+            apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+            apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe.sig
+          if-no-files-found: error
+
+  release:
+    needs: [web, macos-arm64, macos-x64, windows]
+    if: >-
+      always() && needs.web.result == 'success' && needs.macos-arm64.result == 'success'
+      && needs.macos-x64.result == 'success' && needs.windows.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-macos-arm64
+          path: artifacts/macos-arm64
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-macos-x64
+          path: artifacts/macos-x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-windows
+          path: artifacts/windows
+      - name: Prepare desktop assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat deploy/version)
+          rm -rf release
+          mkdir release
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "v$version" --repo "$GITHUB_REPOSITORY" --pattern 'GetDone-*' --dir release
+          fi
+          
+          cp "$(find artifacts/macos-arm64 -name '*.dmg' -type f | head -n 1)" "release/GetDone-macos-arm64.dmg"
+          cp "$(find artifacts/macos-x64 -name '*.dmg' -type f | head -n 1)" "release/GetDone-macos-x64.dmg"
+          cp "$(find artifacts/windows -name '*.exe' -type f | head -n 1)" "release/GetDone-windows-x64-setup.exe"
+          arm_dir=$(dirname "$(find artifacts/macos-arm64 -name 'GetDone.app.tar.gz' -type f | head -n 1)")
+          x64_dir=$(dirname "$(find artifacts/macos-x64 -name 'GetDone.app.tar.gz' -type f | head -n 1)")
+          win_dir=$(dirname "$(find artifacts/windows -name '*.exe' -type f | head -n 1)")
+          cp "$arm_dir/GetDone.app.tar.gz" "release/GetDone.app.tar.gz"
+          cp "$x64_dir/GetDone.app.tar.gz" "release/GetDone-x64.app.tar.gz"
+          arm_sig=$(cat "$arm_dir/GetDone.app.tar.gz.sig")
+          x64_sig=$(cat "$x64_dir/GetDone.app.tar.gz.sig")
+          win_sig=$(cat "$win_dir"/*.exe.sig)
+          python3 - "$version" "$arm_sig" "$x64_sig" "$win_sig" <<'PY'
+          import datetime, json, os, pathlib, sys
+          version, arm_sig, x64_sig, win_sig = sys.argv[1:5]
+          base = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{version}"
+          data = {
+              "version": version,
+              "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "platforms": {
+                  "darwin-aarch64": {"signature": arm_sig.strip(), "url": f"{base}/GetDone.app.tar.gz"},
+                  "darwin-x86_64": {"signature": x64_sig.strip(), "url": f"{base}/GetDone-x64.app.tar.gz"},
+                  "windows-x86_64": {"signature": win_sig.strip(), "url": f"{base}/GetDone-windows-x64-setup.exe"},
+              },
+          }
+          pathlib.Path("release/desktop.json").write_text(json.dumps(data, indent=2) + "\n")
+          PY
+          (cd release && sha256sum GetDone* > SHA256SUMS)
+          ls -lh release
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat deploy/version)
+          gh release upload "v$version" \
+            release/GetDone-macos-arm64.dmg \
+            release/GetDone-macos-x64.dmg \
+            release/GetDone-windows-x64-setup.exe \
+            release/GetDone.app.tar.gz \
+            release/GetDone-x64.app.tar.gz \
+            release/desktop.json \
+            release/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --clobber
