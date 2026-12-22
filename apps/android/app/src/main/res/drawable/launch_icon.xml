@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launch screen's icon: the app icon before its check is drawn (docs/ui.md#启动画面). Written by apps/web/scripts/icons.js; change the drawing there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group android:translateX="57.14" android:translateY="57.14" android:scaleX="0.16964" android:scaleY="0.16964">
+        <path android:pathData="M280,64H744A216,216 0 0 1 960,280V744A216,216 0 0 1 744,960H280A216,216 0 0 1 64,744V280A216,216 0 0 1 280,64Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="64"
+                    android:startY="64"
+                    android:endX="960"
+                    android:endY="960">
+                    <item android:offset="0" android:color="#FFFFFF" />
+                    <item android:offset="1" android:color="#FFFFFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M 631.00 305.89 A 238 238 0 1 0 746.38 553.33"
+            android:strokeColor="#0E86FE"
+            android:strokeWidth="104"
+            android:strokeLineCap="butt"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 631.00 305.89 A 238 238 0 0 1 688.87 352.75"
+            android:strokeColor="#0E86FE"
+            android:strokeWidth="104"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 640 558 L 752.64 558"
+            android:strokeColor="#0E86FE"
+            android:strokeWidth="90"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

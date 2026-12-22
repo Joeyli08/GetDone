@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain HTTP anywhere: to local mode's server in the app's own process (docs/local.md#android), and
+     to a server used without HTTPS (docs/design.md#直接用-http), on the local network or not. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

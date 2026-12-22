@@ -1,0 +1,147 @@
+// The website at joeyli08.github.io/GetDone (docs/deploy.md#官网): Chinese, and English under /en/ with the
+// same pages and anchors (docs/design/languages.md#官网readme-和更新日志).
+
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitepress";
+
+const releases = "https://github.com/Joeyli08/GetDone/releases/latest";
+
+export default defineConfig({
+  base: "/GetDone/",
+  cleanUrls: true,
+  head: [["link", { rel: "icon", type: "image/svg+xml", href: "/GetDone/icon.svg" }]],
+  vite: {
+    // "本页内容" folds under each second-level heading (theme/OutlineItem.vue), the way VitePress's docs
+    // say to override a component of the default theme.
+    resolve: {
+      alias: [{ find: /^.*\/VPDocOutlineItem\.vue$/, replacement: fileURLToPath(new URL("./theme/OutlineItem.vue", import.meta.url)) }],
+    },
+  },
+  locales: {
+    root: {
+      label: "简体中文",
+      lang: "zh-CN",
+      title: "GetDone",
+      description: "以完成为目标的待办事项记录应用，可在本机使用，也可自行部署、多端同步",
+      themeConfig: {
+        nav: [
+          { text: "快速上手", link: "/guide/" },
+          { text: "常见问题", link: "/guide/faq" },
+          { text: "下载", link: releases },
+        ],
+        sidebar: [
+          {
+            text: "开始",
+            items: [
+              { text: "快速上手", link: "/guide/" },
+              { text: "下载和安装", link: "/guide/install" },
+              { text: "基本用法", link: "/guide/basics" },
+              { text: "常见问题", link: "/guide/faq" },
+            ],
+          },
+          {
+            text: "进阶",
+            items: [
+              { text: "共享文件夹", link: "/guide/share" },
+              { text: "AI 整理", link: "/guide/ai" },
+              { text: "接入 agent", link: "/guide/agent" },
+              { text: "使用插件", link: "/guide/using-plugins" },
+              { text: "开发插件", link: "/guide/plugins" },
+            ],
+          },
+          {
+            text: "数据",
+            items: [
+              { text: "在本机使用", link: "/guide/local" },
+              { text: "部署服务器", link: "/guide/server" },
+            ],
+          },
+        ],
+        outline: { level: [2, 3], label: "本页内容" },
+        docFooter: { prev: "上一篇", next: "下一篇" },
+        langMenuLabel: "语言",
+        darkModeSwitchLabel: "外观",
+        lightModeSwitchTitle: "切换到浅色",
+        darkModeSwitchTitle: "切换到深色",
+        sidebarMenuLabel: "目录",
+        returnToTopLabel: "回到顶部",
+        notFound: { title: "页面不存在", quote: "这个地址没有内容，可能已经移走了。", linkText: "回到首页" },
+        footer: { message: "以 MIT 许可证开源" },
+      },
+    },
+    en: {
+      label: "English",
+      lang: "en-US",
+      link: "/en/",
+      title: "GetDone",
+      description: "A task app built for finishing what you write down. Use it on one device, or run your own server and sync everywhere",
+      themeConfig: {
+        nav: [
+          { text: "Get started", link: "/en/guide/" },
+          { text: "FAQ", link: "/en/guide/faq" },
+          { text: "Download", link: releases },
+        ],
+        sidebar: [
+          {
+            text: "Start",
+            items: [
+              { text: "Get started", link: "/en/guide/" },
+              { text: "Download and install", link: "/en/guide/install" },
+              { text: "The basics", link: "/en/guide/basics" },
+              { text: "FAQ", link: "/en/guide/faq" },
+            ],
+          },
+          {
+            text: "More",
+            items: [
+              { text: "Shared folders", link: "/en/guide/share" },
+              { text: "AI", link: "/en/guide/ai" },
+              { text: "Connect agents", link: "/en/guide/agent" },
+              { text: "Use plugins", link: "/en/guide/using-plugins" },
+              { text: "Write a plugin", link: "/en/guide/plugins" },
+            ],
+          },
+          {
+            text: "Data",
+            items: [
+              { text: "Use on this device", link: "/en/guide/local" },
+              { text: "Deploy a server", link: "/en/guide/server" },
+            ],
+          },
+        ],
+        outline: { level: [2, 3], label: "On this page" },
+        footer: { message: "Open source under the MIT license" },
+      },
+    },
+  },
+  themeConfig: {
+    logo: "/icon.svg",
+    socialLinks: [{ icon: "github", link: "https://github.com/Joeyli08/GetDone" }],
+    search: {
+      provider: "local",
+      options: {
+        // Chinese has no spaces between words: split it into words as the browser does, English too.
+        miniSearch: {
+          options: {
+            tokenize: (text: string) =>
+              [...new Intl.Segmenter("zh", { granularity: "word" }).segment(text)].filter((s) => s.isWordLike).map((s) => s.segment),
+          },
+        },
+        locales: {
+          root: {
+            translations: {
+              button: { buttonText: "搜索", buttonAriaLabel: "搜索" },
+              modal: {
+                displayDetails: "显示详细列表",
+                resetButtonTitle: "清除",
+                backButtonTitle: "关闭",
+                noResultsText: "没有找到",
+                footer: { selectText: "选择", navigateText: "切换", closeText: "关闭" },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+});

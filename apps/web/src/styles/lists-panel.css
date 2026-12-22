@@ -1,0 +1,421 @@
+/* The list-first shell: the lists drawer on a phone, the profile and data mode at the top of the
+   settings, and the quick add bar across the bottom. Loaded after the themes so that it wins over
+   their quick add rules. */
+
+:root {
+  --gd-blue: #2563eb;
+  --gd-teal: #0f9d7a;
+  --gd-red: #e5484d;
+}
+
+.avatar-img {
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  background: var(--surface-container);
+}
+
+/* ---------- lists drawer ---------- */
+.lists-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 56;
+  background: rgba(0, 0, 0, 0.34);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s;
+}
+.lists-scrim.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.lists-drawer {
+  position: absolute;
+  z-index: 57;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(86vw, 344px);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  background: var(--surface);
+  border-radius: 0 22px 22px 0;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.22);
+  transform: translateX(-104%);
+  visibility: hidden;
+  transition:
+    transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s 0.26s;
+}
+.lists-drawer.on {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s;
+}
+.ld-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 10px 8px 14px;
+}
+.ld-me {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 28px;
+  text-align: left;
+}
+.ld-me:active {
+  background: var(--press);
+}
+.ld-name {
+  font-size: 20px;
+  font-weight: 650;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ld-search {
+  color: var(--gd-blue);
+  flex: none;
+}
+.ld-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px 16px;
+}
+.ld-nav {
+  display: flex;
+  flex-direction: column;
+}
+.ld-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 12px 0 8px;
+  border-radius: 12px;
+  color: var(--on-surface);
+  font-size: 17px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+.ld-item:active,
+.ld-item:hover {
+  background: var(--press);
+}
+.ld-item.on {
+  background: var(--press);
+  font-weight: 650;
+}
+.ld-ic {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--on-surface-variant);
+}
+.ld-lists .ld-list { padding-left: 16px; gap: 8px; }
+.ld-today,
+.ld-tasks {
+  color: var(--gd-blue);
+}
+.ld-cal {
+  color: var(--gd-blue);
+}
+.ld-done {
+  color: var(--gd-teal);
+}
+.ld-star {
+  color: var(--gd-red);
+}
+.ld-plan {
+  color: var(--gd-teal);
+}
+.ld-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ld-count {
+  flex: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+.ld-chev {
+  flex: none;
+  color: var(--outline);
+}
+.ld-sep {
+  height: 1px;
+  margin: 8px 12px;
+  background: var(--outline-variant);
+  opacity: 0.65;
+}
+.ld-title {
+  margin: 8px 20px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+}
+.ld-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px 10px 12px;
+  box-shadow: 0 -1px 0 var(--outline-variant);
+}
+.ld-new {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 8px;
+  border-radius: 12px;
+  color: var(--gd-blue);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+.ld-new:active {
+  background: var(--press);
+}
+.lists-btn {
+  color: var(--gd-blue);
+  gap: 4px;
+}
+
+/* The quick add across the bottom on a phone, as To Do has it: a wide bar with + and 添加任务. */
+.app.phone .quick-add {
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--tabbar-h) + 4px);
+}
+.app.phone .quick-add .qa-plus {
+  display: none;
+}
+.app.phone .quick-add.shut {
+  flex-direction: row;
+  align-items: center;
+  padding: 0 6px 0 0;
+  border-radius: 16px;
+  border: 2px solid rgba(31, 41, 51, 0.34);
+  background: rgba(44, 50, 46, 0.74);
+  background: color-mix(in srgb, var(--inverse-surface) 76%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-3);
+}
+@supports (color: color-mix(in srgb, red, red)) {
+  .app.phone .quick-add.shut {
+    border-color: color-mix(in srgb, #1f2933 34%, transparent);
+  }
+}
+.app.phone .quick-add.shut .qa-row {
+  display: none;
+}
+.app.phone .quick-add.shut .qa-plus {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  align-self: stretch;
+  color: var(--inverse-on-surface);
+}
+.app.phone .quick-add.shut .qa-field {
+  background: transparent;
+}
+.app.phone .quick-add.shut textarea {
+  color: var(--inverse-on-surface);
+  padding-left: 0;
+}
+.app.phone .quick-add.shut textarea::placeholder {
+  color: var(--inverse-on-surface);
+  opacity: 0.92;
+}
+
+/* ---------- settings: profile and data mode ---------- */
+.profile-card {
+  margin: 0 16px;
+}
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 0 12px;
+}
+.profile-avatar {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+.profile-avatar-edit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gd-blue);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.profile-name {
+  max-width: 100%;
+  font-size: 22px;
+  font-weight: 650;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.profile-rename {
+  padding-left: 0;
+  color: var(--gd-blue);
+  font-weight: 500;
+}
+.profile-card > .group {
+  margin: 0;
+}
+.data-mode {
+  margin: 18px 16px 0;
+}
+.data-mode-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 8px;
+}
+.data-mode-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.row.danger-row .row-inner,
+.row.danger-row .token-ic,
+.row.danger-row .chev { color: var(--error); }
+.data-now {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gd-blue);
+}
+.data-row .folder-sub {
+  white-space: normal;
+  line-height: 1.35;
+}
+.data-row.on {
+  background: var(--primary-container);
+}
+@supports (color: color-mix(in srgb, red, red)) {
+  .data-row.on {
+    background: color-mix(in srgb, var(--primary-container) 42%, transparent);
+  }
+}
+.data-on {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 12px;
+  font-weight: 600;
+}
+.data-server-form {
+  margin-top: 2px;
+}
+
+/* ---------- smart lists ---------- */
+.smart-page .today-row + .today-row {
+  border-top: 0;
+}
+.smart-planned > section + section {
+  margin-top: 14px;
+}
+.search-page-row {
+  margin-top: 4px;
+}
+
+/* Dragging the drawer's rows into another order, above and below the line (docs/ui/drag.md). */
+.ld-nav.reorderable > .ld-item {
+  -webkit-touch-callout: none;
+}
+.ld-nav.reorderable.reordering > .ld-item {
+  transition: transform 0.2s var(--ease);
+}
+.ld-nav.reorderable > .ld-item[data-lifted] {
+  visibility: hidden;
+}
+.drag-ghost .ld-item {
+  border-radius: 12px;
+  background: transparent;
+}
+.ld-item[data-drop] {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+/* The phone's quick add bar closed: light frosted glass, 1.5 times as tall as before (60px). */
+.app.phone .quick-add.shut {
+  height: 60px;
+  padding: 0 6px 0 0;
+  border-radius: 24px;
+  border: 2px solid rgba(31, 41, 51, 0.34);
+  background: rgba(255, 255, 255, 0.72);
+  background: color-mix(in srgb, #fff 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 8px 24px -10px rgba(15, 23, 42, 0.28);
+  color: #1f2933;
+}
+@supports (color: color-mix(in srgb, red, red)) {
+  .app.phone .quick-add.shut {
+    border-color: color-mix(in srgb, #1f2933 34%, transparent);
+  }
+}
+.app.phone .quick-add.shut .qa-plus {
+  color: #3b4652;
+}
+.app.phone .quick-add.shut .qa-field {
+  height: 60px;
+  justify-content: center;
+  background: transparent;
+}
+.app.phone .quick-add.shut textarea {
+  color: #1f2933;
+  padding: 19px 14px 19px 0;
+}
+.app.phone .quick-add.shut textarea::placeholder {
+  color: #46525f;
+  opacity: 0.95;
+}

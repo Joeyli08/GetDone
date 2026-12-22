@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar" />
+
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <!-- While starting: the app icon before its first task is done, on the default theme's surface, light or dark
+         as the system is (docs/ui.md#启动画面). -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/launch_default</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/launch_icon</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+    <!-- From Android 13, the next start's in the app's theme, light or dark as set there (GetDonePlugin). -->
+    <style name="Launch.Default.Light" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/launch_default_light</item>
+    </style>
+    <style name="Launch.Default.Dark" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/launch_default_dark</item>
+    </style>
+    <style name="Launch.Plain" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/launch_plain</item>
+    </style>
+    <style name="Launch.Plain.Light" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/launch_plain_light</item>
+    </style>
+    <style name="Launch.Plain.Dark" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/launch_plain_dark</item>
+    </style>
+    <style name="Launch.Paper" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/launch_paper</item>
+    </style>
+    <style name="Launch.Paper.Light" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/launch_paper_light</item>
+    </style>
+    <style name="Launch.Paper.Dark" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/launch_paper_dark</item>
+    </style>
+
+    <!-- The reminder card opened from a notification, and the card widget's picker: a card at the
+         bottom, over what is on screen, dimmed; a tap outside closes it. -->
+    <style name="Popup" parent="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+    </style>
+    <!-- The quick add card: over the app it is opened on, dimmed behind. No starting window: Android
+         shows none for a translucent one; on ColorOS the card came up over black. -->
+    <style name="QuickAdd" parent="@style/AppTheme.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+    </style>
+</resources>

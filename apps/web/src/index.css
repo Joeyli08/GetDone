@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* The look of the prototype docs/ui.md was settled with (removed since, see commit 57a07ad), carried over as it was. */
+@import "./styles/base.css" layer(components);
+@import "./styles/shell.css" layer(components);
+@import "./styles/lists.css" layer(components);
+@import "./styles/sheets.css" layer(components);
+@import "./styles/desktop.css" layer(components);
+@import "./styles/controls.css" layer(components);
+@import "./styles/dates.css" layer(components);
+@import "./styles/drag.css" layer(components);
+@import "./styles/sharing.css" layer(components);
+@import "./styles/themes.css" layer(components);
+@import "./styles/lists-panel.css" layer(components);
+
+/* Colors as Tailwind utilities (`text-primary`, `bg-surface-container` …); the values follow the theme. */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-surface: var(--surface);
+  --color-surface-container: var(--surface-container);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-error: var(--error);
+}

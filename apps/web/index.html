@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Plugins' frames are written into the page and can't be sent anywhere else (docs/design/plugins/runtime.md). -->
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#F5FBF6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>GetDone</title>
+    <style>
+      /* The phone apps' launch screen, going on from the system's (docs/ui.md#启动画面): its parts move into the
+         logo once the system's has faded, 0.2 s in; once the first page is drawn, it goes (launch.ts). */
+      #launch { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; background: var(--surface, #F5FBF6); }
+      :root[data-scheme="dark"] #launch { background: var(--surface, #0F1512); }
+      #launch svg { width: var(--launch-size, 152px); height: var(--launch-size, 152px); }
+      #launch [class^="l-"] { transform-box: view-box; }
+      #launch .l-g { transform-origin: 512px 512px; animation: launch-g .3s .03s cubic-bezier(.34, 1.4, .64, 1) both; }
+      #launch .l-check { stroke-dasharray: 320; animation: launch-check .3s .25s cubic-bezier(.2, .8, .2, 1) both; }
+      #launch.out { pointer-events: none; animation: launch-out .2s .02s ease-out both; }
+      #launch.out svg { animation: launch-leave .18s ease-in both; }
+      @keyframes launch-g { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+      @keyframes launch-check { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+      @keyframes launch-out { to { opacity: 0; } }
+      @keyframes launch-leave { to { opacity: 0; transform: scale(1.12); } }
+      @media (prefers-reduced-motion: reduce) {
+        #launch [class^="l-"], #launch.out svg { animation: none; }
+      }
+    </style>
+    <script>
+      // Before the first paint, which comes before the app's modules run: light or dark, the theme, and
+      // the surface and the glass's backdrop the page last had (theme.ts), for it not to show another look
+      // for a moment as it loads.
+      (() => {
+        // Light or dark was kept as the theme until there were themes (docs/ui/themes.md).
+        const was = localStorage.getItem("getdone.theme");
+        if (["system", "light", "dark"].includes(was)) {
+          localStorage.setItem("getdone.scheme", was);
+          localStorage.removeItem("getdone.theme");
+        }
+        const scheme = localStorage.getItem("getdone.scheme");
+        const dark = scheme === "dark" || (scheme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        const root = document.documentElement;
+        // Android's quick add card shows the app it is over around its sheet (api/http.ts `inCard`).
+        if (location.pathname === "/quick-add" && "androidBridge" in globalThis) root.classList.add("in-card");
+        root.dataset.scheme = dark ? "dark" : "light";
+        const theme = localStorage.getItem("getdone.lookTheme");
+        if (["plain", "paper", "glass"].includes(theme)) root.dataset.theme = root.dataset.controls = theme;
+        const backdrop = localStorage.getItem(`getdone.backdrop.${root.dataset.scheme}`);
+        if (backdrop) {
+          root.style.setProperty("--backdrop", backdrop);
+          root.toggleAttribute("data-backdrop", true);
+        }
+        const surface = localStorage.getItem(`getdone.surface.${root.dataset.scheme}`);
+        if (!surface) return;
+        root.style.setProperty("--surface", surface);
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", surface);
+      })();
+    </script>
+    <script>
+      // The app's own scripts not loaded, as when the network drops halfway: what the start failure page
+      // says (views/Login.tsx), rather than a blank page (docs/web.md#出错). Its text is written here: the
+      // translations come with those scripts.
+      const unloaded = () => {
+        const kept = localStorage.getItem("getdone.language");
+        const zh = (kept ?? new Intl.Locale(navigator.languages[0] ?? navigator.language).language) === "zh";
+        const [motto, text, again] = zh
+          ? ["记下来，做完它", "无法加载 GetDone，请检查网络后重试", "重试"]
+          : ["Write it down, get it done", "Couldn't load GetDone. Check your network and try again.", "Retry"];
+        document.documentElement.lang = zh ? "zh-CN" : "en";
+        const icon = document.querySelector('link[rel="icon"]').href;
+        document.getElementById("launch")?.remove();
+        const app = document.getElementById("app");
+        app.innerHTML = `<div class="login"><div class="login-card"><div class="login-brand"><img class="brand-mark" src="${icon}" alt="" /><h1>GetDone</h1><p>${motto}</p></div><p class="form-error">${text}</p><button class="filled-btn">${again}</button></div></div>`;
+        app.querySelector("button").onclick = () => location.reload();
+      };
+      addEventListener("error", (e) => e.target instanceof HTMLScriptElement && e.target.type === "module" && unloaded(), true);
+      // What the scripts load as they run, before the app's entry does (main.tsx), as a translation: from
+      // then on, the app shows what fails to load.
+      addEventListener("vite:preloadError", () => "running" in document.documentElement.dataset || unloaded());
+    </script>
+  </head>
+  <body>
+    <div id="launch"><!-- launch.svg --></div>
+    <div id="app"></div>
+    <script>
+      // Only where the app waits for it to be up, to let its own go: the phone apps' page, not the quick add
+      // card's. Android and iOS hear it from here, HarmonyOS sees it drawn.
+      (() => {
+        const launch = document.getElementById("launch");
+        const tell = globalThis.getdoneLaunch ?? globalThis.webkit?.messageHandlers?.getdoneLaunch;
+        if (tell) return tell.postMessage("");
+        if (!("GetDoneHarmony" in globalThis)) return launch.remove();
+        // HarmonyOS draws its launch window's icon at its pixels, 532 (scripts/icons.js), whatever the screen.
+        launch.style.setProperty("--launch-size", `${532 / devicePixelRatio}px`);
+      })();
+      // The quick add card's sheet at once, as tall as its bar last was, until the app has its own drawn
+      // (views/Card.tsx `CardWaiting`).
+      if (document.documentElement.classList.contains("in-card")) {
+        const bar = Number(localStorage.getItem("getdone.cardBar")) || 91;
+        document.getElementById("app").innerHTML = `<div class="app phone card"><div class="card-page"><div class="card-sheet"><div style="height: ${bar}px"></div></div></div></div>`;
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

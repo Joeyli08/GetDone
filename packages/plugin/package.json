@@ -1,0 +1,47 @@
+{
+  "name": "@getdone/plugin",
+  "version": "1.3.0",
+  "description": "The types, build and check tool of GetDone plugins",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Joeyli08/GetDone.git",
+    "directory": "packages/plugin"
+  },
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts"
+    },
+    "./plugin.schema.json": "./plugin.schema.json"
+  },
+  "bin": {
+    "getdone-plugin": "bin/getdone-plugin.js"
+  },
+  "files": [
+    "bin",
+    "index.d.ts",
+    "types",
+    "wasm",
+    "plugin.schema.json"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "bash scripts/wasm.sh && pnpm types",
+    "prepack": "pnpm build",
+    "types": "tsc -p tsconfig.types.json && cp ../../apps/web/src/api/types/Manifest.schema.json plugin.schema.json",
+    "check": "pnpm build && tsc && tsc -p test && (cd test && node ../bin/getdone-plugin.js build && node ../bin/getdone-plugin.js check --strict) && (cd theme-only && node ../bin/getdone-plugin.js build && node ../bin/getdone-plugin.js check --strict) && pnpm compat",
+    "compat": "for d in compat/*/; do tsc -p $d && (cd $d && node ../../bin/getdone-plugin.js build && node ../../bin/getdone-plugin.js check) || exit 1; done"
+  },
+  "peerDependencies": {
+    "vite": ">=8"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "6.0.3",
+    "vite": "8.3.5"
+  }
+}

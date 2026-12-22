@@ -1,0 +1,68 @@
+/* The app's colors and fonts (docs/ui.md#颜色). */
+
+:root {
+  --vp-font-family-base: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "MiSans", "HarmonyOS Sans SC", "Noto Sans SC", Roboto, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --vp-c-brand-1: #1b6b51;
+  --vp-c-brand-2: #14563f;
+  --vp-c-brand-3: #1b6b51;
+  --vp-c-brand-soft: rgba(27, 107, 81, 0.14);
+  --vp-c-bg-alt: #f5fbf6;
+  --vp-c-bg-soft: #eff5f0;
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+}
+
+.dark {
+  --vp-c-brand-1: #8bd6b6;
+  --vp-c-brand-2: #a6f2d1;
+  --vp-c-brand-3: #1b6b51;
+  --vp-c-brand-soft: rgba(139, 214, 182, 0.16);
+  /* Brand 2 lights links up here: a button darkens instead, its white text kept readable. */
+  --vp-button-brand-hover-bg: #14563f;
+  --vp-c-bg: #0f1512;
+  --vp-c-bg-alt: #171d1a;
+  --vp-c-bg-soft: #1b211e;
+  --vp-c-bg-elv: #222825;
+}
+
+/* Screenshots come in light and dark. */
+html:not(.dark) .dark-only,
+html.dark .light-only {
+  display: none;
+}
+
+/* The ways to use it (guide/index.md), a picture each: two by two, one under another on a phone. */
+.modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.modes img {
+  width: 100%;
+}
+
+/* The video on the home page, as wide as the screenshots. */
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+}
+
+/* A table's first column labels its rows: on a phone it would wrap a character a line. */
+.vp-doc td:first-child {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  /* Four buttons in a row don't fit a phone: two by two, rather than one left alone below. */
+  .VPHero .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .VPHero .action .VPButton {
+    display: block;
+    text-align: center;
+  }
+}

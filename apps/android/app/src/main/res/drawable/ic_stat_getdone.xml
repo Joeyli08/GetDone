@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification icon: the glyph, white on transparent as Android wants. Written by apps/web/scripts/icons.js; change the drawing there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-5.66" android:translateY="-5.66" android:scaleX="0.034483" android:scaleY="0.034483">
+        <path
+            android:pathData="M 631.00 305.89 A 238 238 0 1 0 746.38 553.33"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="104"
+            android:strokeLineCap="butt"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 631.00 305.89 A 238 238 0 0 1 688.87 352.75"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="104"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 640 558 L 752.64 558"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="90"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 421 511 L 498 570 L 631 452"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="86"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeAlpha="0.85" />
+    </group>
+</vector>

@@ -1,0 +1,44 @@
+# Changelog
+
+A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
+
+## 1.0.0 · 2026-12-22
+
+### New features
+
+#### Tasks
+
+- Added the task index: open it from a task's details to see when it was created, modified and completed, and search or filter by keyword and custom date range.
+- Planned now folds by overdue, today, next 7 days and later; daily repeating tasks appear under each completion date in Done.
+- Added "Create default lists" in settings to create the common lists with their icons in a fixed order after confirmation.
+
+#### Folders and tags
+
+- All lists, task rows, list pickers, the drawer and detail paths now show only list names without extra icons; the default "Tasks" list uses a house-with-check icon.
+- Import and export keep list order, and the settings entry order is now "Import data → Export data → Delete all data".
+- "Export data" now lets you choose the destination folder; each app uses the system folder or save-location picker, falling back to a download where the browser has no folder picker.
+- Added "Delete all data" in settings to clear created lists, tasks, tags and completion records after confirmation.
+
+### Improvements
+
+#### Tasks
+
+- The quick add bar provides description, date, list, attachment and more settings in the same order everywhere.
+- Faster launch and splash animations, which now finish before the home screen appears.
+- Refined completion animations, long-press multi-select and list page button layouts.
+
+#### Folders and tags
+
+- Restored the original spacing for custom lists, showing only their names.
+- Completed the GetDone branding and "To-do" terminology, removing the original project names, legacy import compatibility and internal identifiers while keeping only the README and LICENSE acknowledgements; all platforms now share one version source.
+
+### Fixes
+
+#### Tasks
+
+- Fixed duplicate list icons in detail paths and the list picker.
+- Fixed task numbers and time information showing on the task details page; numbers appear only in task index results, and completed tasks keep their completion time entry.
+
+#### Apps
+
+- Fixed the launch screen occasionally closing before its animation finished.

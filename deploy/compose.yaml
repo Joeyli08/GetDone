@@ -1,0 +1,23 @@
+# Runs GetDone with its database in ./data, which must belong to user 65534, the one the server
+# runs as. It listens on 127.0.0.1 only, for a reverse proxy on the same machine that serves HTTPS.
+# See docs/deploy.md.
+services:
+  getdone:
+    image: ${GETDONE_IMAGE:-ghcr.io/joeyli08/getdone:latest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GETDONE_PORT:-8080}:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      RUST_LOG: info
+      # Where upgrading from the settings downloads from: the registry and repository of this image.
+      GETDONE_IMAGE: ${GETDONE_IMAGE:-ghcr.io/joeyli08/getdone:latest}
+      # Encrypts the API keys of AI organizing kept on the server; without it they stay on devices.
+      GETDONE_SECRET_KEY: ${GETDONE_SECRET_KEY:-}
+    stop_grace_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
