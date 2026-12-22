@@ -65,7 +65,13 @@ pub async fn put_note(State(st): State<AppState>, auth: Auth, Json(note): Json<N
     let now = st.clock.now();
     st.db
         .call(move |c| {
-            set_note(c, &auth.user_id, note.folder_id, &note.text, now)?;
+            let tx = c.transaction()?;
+            set_note(&tx, &auth.user_id, note.folder_id, &note.text, now)?;
+            crate::drive::outbox::put(
+                &tx,
+                crate::drive::commit::Item::Note(crate::drive::commit::Note { folder_id: note.folder_id, text: note.text, at: now }),
+            )?;
+            tx.commit()?;
             Ok(StatusCode::NO_CONTENT)
         })
         .await
@@ -76,7 +82,7 @@ pub(crate) fn set_note(c: &Connection, user: &str, folder: Option<FolderId>, tex
     if let Some(f) = folder
         && !store::shown(c, user)?.folders.iter().any(|seen| seen.id == f)
     {
-        return Err(ApiError::not_found(tr!("文件夹不存在")));
+        return Err(ApiError::not_found(tr!("列表不存在")));
     }
     Ok(store::set_ai_note(c, user, folder, text, now)?)
 }

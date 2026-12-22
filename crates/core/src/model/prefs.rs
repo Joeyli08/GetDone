@@ -621,7 +621,7 @@ impl TryFrom<Vec<Filter>> for Filters {
         } else if v.iter().enumerate().any(|(i, f)| v[..i].iter().any(|g| g.name == f.name)) {
             Err(tr!("已有同名的筛选"))
         } else if v.iter().any(|f| !f.narrows()) {
-            Err(tr!("筛选须选择文件夹、标签或小标签"))
+            Err(tr!("筛选须选择列表、标签或小标签"))
         } else {
             Ok(Self(v))
         }

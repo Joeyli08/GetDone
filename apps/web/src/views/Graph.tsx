@@ -27,13 +27,13 @@ import { useSearchParams } from "wouter";
 import type { FolderId } from "../api/types/FolderId";
 import type { Task } from "../api/types/Task";
 import type { TaskId } from "../api/types/TaskId";
-import { dueAfterLabel, dueLabel, startLabel, upperFirst } from "../domain/dates";
+import { dueAfterLabel, dueLabel, upperFirst } from "../domain/dates";
 import { type Edge, lineage, scene } from "../domain/graph";
-import { useCountdown, useView } from "../session";
+import { useView } from "../session";
 import { useBack } from "../ui/back";
 import { useFeedback, useFloor } from "../ui/feedback";
 import { ringed } from "../ui/focus";
-import { Hourglass, Clock, Icon, Inbound } from "../ui/icons";
+import { Clock, Icon, Inbound } from "../ui/icons";
 import { blockTint } from "../ui/tint";
 import { useTaskActions } from "./actions";
 import { useTaskColor } from "./folder-look";
@@ -79,7 +79,6 @@ function Canvas({ folder, across, now }: { folder: FolderId | null; across: bool
   const batch = useBatch();
   const actions = useTaskActions();
   const color = useTaskColor();
-  const countdown = useCountdown();
   const { selected } = useSelection();
   const { confirm } = useFeedback();
   const flow = useReactFlow();
@@ -196,24 +195,16 @@ function Canvas({ folder, across, now }: { folder: FolderId | null; across: bool
     if (!at) continue;
     const outside = s.outside.has(t.id);
     const status = board.status(t);
-    // One line fits: first the start date waited for, which no edge shows (and the due date after it
-    // can't be overdue yet), then the due date, then the prerequisites waited on. Tasks from elsewhere
-    // show their folder instead.
+    // One line fits: the planned due date first, then what it waits for. Tasks from elsewhere show their
+    // folder instead.
     let meta: ReactNode;
-    if (!outside && status === "waiting" && board.notStarted(t)) {
-      meta = (
-        <span className="n-meta">
-          <Icon of={Hourglass} size={12} />
-          {upperFirst(startLabel(t.start!, t.start_time, now))}
-        </span>
-      );
-    } else if (!outside && status === "paused") {
+    if (!outside && status === "paused") {
       meta = <span className="n-meta">{tr("已暂停")}</span>;
     } else if (!outside && t.due) {
       meta = (
         <span className={`n-meta ${dueClass(t, now)}`}>
           <Icon of={Clock} size={12} />
-          {upperFirst(dueLabel(t.due, now, countdown(t) && status !== "done" && status !== "dropped"))}
+          {upperFirst(dueLabel(t.due, now))}
         </span>
       );
     } else if (!outside && t.due_after) {

@@ -28,7 +28,11 @@ async fn a_repeating_task_counts_its_completions_and_can_end_done() {
     let second = again;
     let shown = t.ok(&s, "show", json!({ "task": 1 })).await;
     assert_eq!(shown["data"]["completions"], json!({ "count": 2, "last": "2026-11-11" }));
-    assert!(text(&shown).contains("完成次数：2，最近 2026-11-11"), "{}", text(&shown));
+    assert!(
+        text(&shown).contains("最近的完成记录：\n  截止 2026-11-11\n  截止 2026-11-10") && !text(&shown).contains("完成次数"),
+        "{}",
+        text(&shown)
+    );
     // Undone, the count goes back with the due date; and the time before, one after another.
     t.ok(&s, "undo", json!({ "batch": second["data"]["batch"] })).await;
     let shown = t.ok(&s, "show", json!({ "task": 1 })).await;
@@ -73,9 +77,8 @@ async fn each_time_a_repeating_task_is_done_is_recorded_until_undone_or_deleted(
     t.ok(&s, "done", json!({ "tasks": [1], "today": "2026-11-12" })).await;
     let shown = t.ok(&s, "show", json!({ "task": 1 })).await;
     assert!(
-        text(&shown).contains(
-            "最近的完成记录：\n  2026-11-12 完成，截止 2026-11-13，提前 1 天\n  2026-11-12 完成，截止 2026-11-12，按时\n  2026-11-12 完成，截止 2026-11-10，晚 2 天"
-        ),
+        text(&shown).contains("最近的完成记录：\n  截止 2026-11-13\n  截止 2026-11-12\n  截止 2026-11-10")
+            && !text(&shown).contains("完成次数"),
         "{}",
         text(&shown)
     );
@@ -774,7 +777,7 @@ async fn reopening_a_task_still_repeating_takes_back_the_last_time_its_record_ke
     let r = t.mutate(&s, record("completion.delete")).await;
     assert_eq!(r.status, StatusCode::OK, "{}", r.body);
     let shown = t.ok(&s, "show", json!({ "task": 1 })).await;
-    assert!(text(&shown).contains("完成次数：1，最近 2026-11-10"), "{}", text(&shown));
+    assert!(text(&shown).contains("最近的完成记录：\n  截止 2026-11-10") && !text(&shown).contains("完成次数"), "{}", text(&shown));
     assert_eq!(shown["data"]["completions"], json!({ "count": 2, "last": "2026-11-11" }));
     assert_eq!(shown["data"]["completion_records"], json!([{ "due": "2026-11-10", "done": "2026-11-10" }]));
     assert_eq!(shown["data"]["due"]["date"], "2026-11-12");

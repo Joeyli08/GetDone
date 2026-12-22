@@ -14,7 +14,7 @@ import { STAR } from "../domain/tags";
 import { readdOps, readdText, readdable } from "../domain/jobs";
 import { MAX_SUBTASKS, checkJobText, checkTitle } from "../domain/text";
 import { aiReady } from "../ai";
-import { follow, formatSpan, inOrder, isoDate, startLabel, took, upperFirst } from "../domain/dates";
+import { follow, formatDueDate, inOrder, isoDate, upperFirst } from "../domain/dates";
 import { dueDefaults, fromDefaults } from "../remind-settings";
 import { rekey } from "../domain/reorder";
 import { occurrence, resumeOp, skipOp } from "../domain/repeat";
@@ -69,7 +69,7 @@ export function useTaskActions(): RowActions & {
     if (!endRepeat && task.done_at !== null && completing && t.due?.repeat) return undoLastDone(t);
     if (completing && board().status(t) === "waiting") {
       const on = board().waitingOn(t);
-      const waits = [on > 0 && tr("尚有 {{count}} 项前置未完成", { count: on }), board().notStarted(t) && startLabel(t.start!, t.start_time, new Date()),
+      const waits = [on > 0 && tr("尚有 {{count}} 项前置未完成", { count: on }), board().notStarted(t) && tr("尚未到可做时间"),
       ];
       const ok = await confirm({
         title: on > 0 ? tr("前置尚未完成") : tr("未到可做时间"),
@@ -126,7 +126,7 @@ export function useTaskActions(): RowActions & {
         by,
         { ...t, done_at: Date.now() },
       );
-      const text = [tr("下一次：{{v1}}", { v1: formatSpan(board().task(t.id)!.due!, new Date()) }), unlocking(unlocked)].filter(Boolean).join(tr("，"));
+      const text = [tr("下一次：{{v1}}", { v1: formatDueDate(board().task(t.id)!.due!, new Date()) }), unlocking(unlocked)].filter(Boolean).join(tr("，"));
       snack({ text, action: tr("撤销"), onAction: () => undo(r.id) });
       return;
     }
@@ -136,15 +136,13 @@ export function useTaskActions(): RowActions & {
       by,
     );
     const unlocks = unlocking(unlocked);
-    const duration = took(board().task(t.id)!);
-    const spent = duration && tr("用时 {{duration}}", { duration });
     // On 今日待办, completing a task that had no deadline asks whether to set its date to today;
     // that prompt takes the place of the plain done snackbar. The user decides — a dismissal
     // changes nothing (docs/design/today-date-prompt.md).
     if (todayPrompt.onToday && todayPrompt.askOne(t)) return;
     const text = last
       ? (unlocks ? tr("已完成最后一次，{{unlocks}}", { unlocks }) : tr("“{{title}}”已完成最后一次", { title: t.title }))
-      : (unlocks ? [spent, upperFirst(unlocks)] : [tr("已完成“{{title}}”", { title: t.title }), spent]).filter(Boolean).join("\n");
+      : (unlocks ? upperFirst(unlocks) : tr("已完成“{{title}}”", { title: t.title }));
     snack({ text, action: tr("撤销"), onAction: () => undo(r.id) });
   };
 
@@ -155,7 +153,7 @@ export function useTaskActions(): RowActions & {
     const op = resumeOp(t, isoDate(new Date()));
     const r = commit([op]);
     if (!r) return;
-    const text = op.due ? tr("已恢复，下一次：{{v1}}", { v1: formatSpan(op.due, new Date()) }) : tr("已恢复");
+    const text = op.due ? tr("已恢复，下一次：{{v1}}", { v1: formatDueDate(op.due, new Date()) }) : tr("已恢复");
     snack({ text, action: tr("撤销"), onAction: () => undo(r.id) });
   };
 
@@ -290,7 +288,7 @@ export function useTaskActions(): RowActions & {
         .next()
         .filter((x) => !readyBefore.has(x.id));
       marking.flash(unlocked.map((x) => x.id));
-      const text = [tr("已跳过，下一次：{{v1}}", { v1: formatSpan(moved, new Date()) }), unlocking(unlocked)].filter(Boolean).join(tr("，"));
+      const text = [tr("已跳过，下一次：{{v1}}", { v1: formatDueDate(moved, new Date()) }), unlocking(unlocked)].filter(Boolean).join(tr("，"));
       snack({ text, action: tr("撤销"), onAction: () => undo(r.id) });
     },
 

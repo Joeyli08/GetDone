@@ -14,7 +14,7 @@ export type Folder = { id: FolderId, parent_id: FolderId | null, name: Name, sor
  */
 color: FolderColor | null, icon: FolderIcon | null, 
 /**
- * What it holds, in Markdown (docs/design.md#列表); empty for none, and in what was written before
+ * What it holds, in Markdown (docs/design.md#文件夹); empty for none, and in what was written before
  * folders had one.
  */
 description: Description, created_at: number, updated_at: number, 

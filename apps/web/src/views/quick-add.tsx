@@ -17,7 +17,7 @@ import type { Op } from "../api/types/Op";
 import type { TaskId } from "../api/types/TaskId";
 import { type TaskFields, newTaskKeys } from "../domain/apply";
 import { aiReady, aiSetUp, setAiMode, useAiMode, useAiVision } from "../ai";
-import { day, daysAway, formatDay, localTime } from "../domain/dates";
+import { day, daysAway, formatDay, isoDate, localTime } from "../domain/dates";
 import { folderIn, takeFolder } from "../domain/at-folder";
 import { PIN, tagsIn } from "../domain/tags";
 import { type Span, appended, blank, checkDescription, checkJobText, checkTitle, cutTitle, oneLine, tooLongTitle, without } from "../domain/text";
@@ -681,6 +681,21 @@ export function QuickAdd({
       </button>
     </Tip>
   );
+  const today = isoDate(now);
+  const tomorrowDate = day(today);
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+  const tomorrow = isoDate(tomorrowDate);
+  const quickDay = (date: string) => fixDates({ due: dueWithDefaults(board, date) });
+  const quickDays = !ai && (
+    <>
+      <Tip label={tr("截止今天")}>
+        <button type="button" className={`qa-btn day${due?.date === today ? " set" : ""}`} onClick={() => quickDay(today)}>今</button>
+      </Tip>
+      <Tip label={tr("截止明天")}>
+        <button type="button" className={`qa-btn day${due?.date === tomorrow ? " set" : ""}`} onClick={() => quickDay(tomorrow)}>明</button>
+      </Tip>
+    </>
+  );
   // Set, it has the fill of a chip.
   const dated = !ai && (
     <Tip label={tr("设置日期")}>
@@ -761,6 +776,7 @@ export function QuickAdd({
             <div className="qa-row-in">
               <div className="qa-btns">
                 {describe}
+                {quickDays}
                 {dated}
                 {pick}
                 {clip}
@@ -776,6 +792,7 @@ export function QuickAdd({
             {expand}
             <div className="qa-btns">
               {describe}
+              {quickDays}
               {dated}
               {pick}
               {clip}

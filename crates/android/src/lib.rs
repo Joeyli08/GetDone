@@ -7,14 +7,14 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 
 use android_logger::Config;
-use jni::objects::{JClass, JString};
-use jni::strings::JNIString;
-use jni::{Env, EnvUnowned, jni_str};
 use getdone_core::model::FileName;
 use getdone_core::{i18n, tr};
 use getdone_server::backup;
 use getdone_server::error::{Said, Say, for_user};
 use getdone_server::local::{Local, StartError};
+use jni::objects::{JClass, JString};
+use jni::strings::JNIString;
+use jni::{Env, EnvUnowned, jni_str};
 use serde_json::json;
 
 /// Runs the server's tasks for as long as the process does.
@@ -139,11 +139,7 @@ pub extern "system" fn Java_com_getdone_app_LocalServer_prepare<'a>(
 /// What an attachment called `name` is called as a file (docs/desktop.md#附件), to open or save.
 #[allow(unsafe_code, reason = "JNI finds a native method by its unmangled name")]
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_getdone_app_LocalServer_fileName<'a>(
-    env: EnvUnowned<'a>,
-    _: JClass<'a>,
-    name: JString<'a>,
-) -> JString<'a> {
+pub extern "system" fn Java_com_getdone_app_LocalServer_fileName<'a>(env: EnvUnowned<'a>, _: JClass<'a>, name: JString<'a>) -> JString<'a> {
     run(env, &tr!("读取附件名称"), |env| {
         let name = FileName::try_from(name.try_to_string(env)?).map_err(Said::new)?;
         Ok(JString::from_str(env, name.on_disk())?)

@@ -426,6 +426,7 @@ label.row { cursor: pointer; }
 .qa-btn { min-height: 36px; border-radius: 18px; padding: 0 12px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: var(--on-surface-variant); background: var(--surface-container); white-space: nowrap; transition: background-color .2s, color .2s, box-shadow .15s; }
 .qa-btn.on { background: var(--primary); color: var(--on-primary); }
 .qa-btn.icon { width: 36px; padding: 0; justify-content: center; flex: none; }
+.qa-btn.day { min-width: 36px; padding: 0 8px; justify-content: center; }
 .qa-btn.folder { max-width: 118px; }
 .qa-btn.folder span { overflow: hidden; text-overflow: ellipsis; }
 .qa-btn.send { background: var(--primary); color: var(--on-primary); }

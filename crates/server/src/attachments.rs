@@ -121,7 +121,8 @@ pub async fn put_file(
     };
     let size = FileSize::try_from(part.size).map_err(|m| ApiError::invalid(m, None))?;
     let route = st.drive.route().await;
-    let (files, now, staged, user) = (st.files.clone(), st.clock.now(), matches!(route, Route::Drive(_)), auth.user_id);
+    let (files, now, staged, user) =
+        (st.files.clone(), st.clock.now(), matches!(route, Route::Drive(_)) || st.drive.manual(), auth.user_id);
     let uploaded = st
         .db
         .call(move |c| {

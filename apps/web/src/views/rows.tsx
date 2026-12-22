@@ -13,8 +13,7 @@ import type { Task } from "../api/types/Task";
 import type { TaskId } from "../api/types/TaskId";
 import { type Board, type Dated, makes } from "../domain/board";
 import { completionKey } from "../domain/apply";
-import { lateness } from "../domain/calendar";
-import { dueAfterLabel, dueKind, dueLabel, isoDate, startLabel, upperFirst } from "../domain/dates";
+import { dueAfterLabel, dueKind, dueLabel, formatDueDate, isoDate, upperFirst } from "../domain/dates";
 import { readdable } from "../domain/jobs";
 import { folderRows, plainRail, railLayout } from "../domain/rail";
 import { firstWords } from "../domain/reminders";
@@ -22,11 +21,11 @@ import { skippable } from "../domain/repeat";
 import { STAR } from "../domain/tags";
 import { asShown, moves, sortOp } from "../domain/reorder";
 import { inPanel, inWidget } from "../desktop";
-import { useAiOn, useCommit, useCountdown, useSession, useUndo, useView } from "../session";
+import { useAiOn, useCommit, useSession, useUndo, useView } from "../session";
 import { Tip, useFeedback } from "../ui/feedback";
-import { useWideWindow } from "../ui/hooks";
+import { useNow, useWideWindow } from "../ui/hooks";
 import { Box, Check } from "../ui/controls";
-import { Hourglass, Clock, Ellipsis, Icon, Inbound, Outbound, Paperclip, Repeat, Trash2 } from "../ui/icons";
+import { Clock, Ellipsis, Icon, Inbound, Outbound, Paperclip, Repeat, Trash2 } from "../ui/icons";
 import { AttachmentChip } from "../ui/attachment-chip";
 import { type MenuItem, OpenMenu, type Rect, useRightClick } from "../ui/menu";
 import type { SwipeAction } from "../plugins/api";
@@ -49,7 +48,7 @@ import { useFolderPaths } from "../widget";
 import { tr } from "../i18n";
 import { textScale } from "../text-scale";
 import { useDensity } from "../theme";
-import { useRowNotes } from "../prefs";
+import { useChainOn, useRowNotes } from "../prefs";
 
 export interface RowActions {
   open(t: Task): void;
@@ -143,8 +142,6 @@ export function TaskRow({
 }) {
   const marks = useMarks();
   const status = board.status(t);
-  const counts = useCountdown();
-  const countdown = counts(t) && status !== "done" && status !== "dropped";
   const [notes] = useRowNotes();
   const note = notes ? rowNote(t) : undefined;
   const paths = useFolderPaths();
@@ -169,7 +166,7 @@ export function TaskRow({
     meta.push(
       <span key="due" className={dueClass(t, now)}>
         <Icon of={t.due.repeat ? Repeat : Clock} size={14} />
-        {upperFirst(dueLabel(t.due, now, countdown))}
+        {upperFirst(dueLabel(t.due, now))}
       </span>,
     );
     if (dueBy)
@@ -182,7 +179,7 @@ export function TaskRow({
     meta.push(
       <span key="due" className={dueClass({ ...dueBy, due: makes(dueBy) }, now)}>
         <Icon of={Clock} size={14} />
-        {tr("后续 {{v1}}", { v1: dueLabel(makes(dueBy), now, counts(dueBy)) })}
+        {tr("后续 {{v1}}", { v1: dueLabel(makes(dueBy), now) })}
       </span>,
     );
   } else if (dated && t.due_after) {
@@ -197,14 +194,6 @@ export function TaskRow({
     meta.push(
       <span key="wait">
         <Icon of={Inbound} size={14} />{tr("等 {{count}} 项", { count: board.waitingOn(t) })}
-      </span>,
-    );
-  }
-  if (status === "waiting" && board.notStarted(t)) {
-    meta.push(
-      <span key="start">
-        <Icon of={Hourglass} size={14} />
-        {upperFirst(startLabel(t.start!, t.start_time, now))}
       </span>,
     );
   }
@@ -447,13 +436,12 @@ export function Occurrence({
   );
 }
 
-/** A time repeating task `task` was done, its `record`, in lists of what was done (docs/design.md#已完成): the
- * nth time and how late, after the `time` of it where there is one. The latest is taken back by its circle,
- * where that can be done. */
-export function TimeDoneRow({ task, record, time, actions }: { task: Task; record: Completion; time?: string; actions: RowActions }) {
+/** A time repeating task `task` was done, its `record`, in lists of what was done (docs/design.md#已完成):
+ * only the deadline planned for that time. The latest is taken back by its circle, where that can be done. */
+export function TimeDoneRow({ task, record, actions }: { task: Task; record: Completion; actions: RowActions }) {
   const { board } = useView();
   const { store } = useSession();
-  const values = { n: board.nth(record), v1: lateness(record) };
+  const now = useNow();
   const made = board.editable(task.folder_id) ? store.lastDoneRecord(task) : undefined;
   const latest = made !== undefined && completionKey(made) === completionKey(record);
   return (
@@ -461,7 +449,7 @@ export function TimeDoneRow({ task, record, time, actions }: { task: Task; recor
       path
       done
       task={task}
-      meta={time ? tr("{{time}} · 第 {{n}} 次 · {{v1}}", { time, ...values }) : tr("第 {{n}} 次 · {{v1}}", values)}
+      meta={formatDueDate({ date: record.due }, now)}
       onOpen={() => actions.open(task)}
       onUndo={latest ? () => actions.undoLastDone(task) : undefined}
     />
@@ -819,6 +807,7 @@ export function RailList({
 }) {
   // With more lanes the titles get squeezed: the graph view shows them better.
   const [notes] = useRowNotes();
+  const [chainOn] = useChainOn();
   const noted = notes ? tasks.map((t) => rowNote(t) !== undefined) : [];
   const layout = railLayout(tasks, board, MAX_LANES[useWideWindow() ? "wide" : "narrow"], folderRows(textScale(), noted, useDensity()));
   const rail = layout ?? { ...plainRail, x: () => plainRail.x };
@@ -868,7 +857,7 @@ export function RailList({
       {/* The panel and the widgets have no graph (docs/desktop.md#菜单栏小窗): the main window, a button
           away, has. */}
       {!layout &&
-        (inPanel ? (
+        (inPanel || !chainOn ? (
           <div className="row rail-note">
             <div className="row-inner">{tr("依赖较多，列表中不显示连线")}</div>
           </div>

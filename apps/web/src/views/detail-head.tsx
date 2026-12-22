@@ -1,7 +1,7 @@
 // The top of a task's details and of the new task page (docs/ui.md#详情): the folder it is in, and what is
 // set for it as chips, each opening where it is set, a last one adding what is not.
 
-import { ArrowUpRight, CalendarCheck, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import type { Due } from "../api/types/Due";
 import type { DueAfter } from "../api/types/DueAfter";
@@ -9,9 +9,9 @@ import type { FolderId } from "../api/types/FolderId";
 import type { Task } from "../api/types/Task";
 import type { TaskFields } from "../domain/apply";
 import type { Board } from "../domain/board";
-import { dueAfterLabel, formatSpan, remindersLabel, startAsFrom, startBeforeLabel, startLabel, upperFirst } from "../domain/dates";
+import { dueAfterLabel, formatDueDate, remindersLabel, upperFirst } from "../domain/dates";
 import { reminderLabels, snoozed } from "../domain/reminders";
-import { daysBefore, repeatText, usual } from "../domain/repeat";
+import { repeatLabel, usual } from "../domain/repeat";
 import { Tip } from "../ui/feedback";
 import { Bell, CirclePlay, Clock, Hourglass, Icon, Plus, Repeat, Tag as TagIcon, Users } from "../ui/icons";
 import { MenuButton, type MenuItem } from "../ui/menu";
@@ -48,19 +48,11 @@ export function FolderPath({ board, folder, onClick, onReveal }: { board: Board;
   );
 }
 
-/** `明天 15:00 · 每周一`, `周一 14:00–15:00`: the due date, from the start of its span, and its repeat; one some
- * days after the prerequisites says so, after the date once it is fixed. */
+/** The planned due date and its weekday, with the repeat rule when there is one. */
 export function dueText(due: Due | null, after: DueAfter | null | undefined, now: Date): string {
   if (!due) return after ? dueAfterLabel(after) : "";
-  const repeat = due.repeat ? ` · ${repeatText(due.repeat, usual(due), now)}` : "";
-  return upperFirst(formatSpan(due, now)) + (after ? tr("（{{v1}}）", { v1: dueAfterLabel(after) }) : "") + repeat;
-}
-
-/** `周五起可做`: `t` available from `start`, and a repeating task each time before its due date, `截止前 2 天 09:00 起可做`. */
-function startText(t: Task, start: string, now: Date): string {
-  if (!t.due?.repeat) return upperFirst(startLabel(start, t.start_time, now));
-  const when = startBeforeLabel(daysBefore(start, t.due.date), t.start_time);
-  return upperFirst(t.start_time ? tr("{{when}} 起可做", { when }) : tr("{{when}}起可做", { when }));
+  const repeat = due.repeat ? ` · ${repeatLabel(due.repeat, usual(due))}` : "";
+  return upperFirst(formatDueDate(due, now)) + repeat;
 }
 
 /** Where a chip's tap goes: what sets that, `from` the start of a span. The repeat is set with the due date. */
@@ -122,32 +114,12 @@ export function PropChips({
       ]
     : [];
   const add = unset.filter(([on]) => on).map(([, item]) => item);
-  // Set when it may have been meant as the start of a span, from before there were spans: it can become that.
-  const asFrom = onOpen && startAsFrom(t);
-  const startChip = (start: string) =>
-    asFrom ? (
-      <MenuButton
-        className="set-chip"
-        align="start"
-        items={[
-          { icon: Hourglass, label: tr("修改可做时间"), onSelect: () => onOpen("start") },
-          { icon: CirclePlay, label: tr("改为时段的开始"), onSelect: () => update({ start: null, due: asFrom }) },
-        ]}
-      >
-        <Icon of={Hourglass} size={16} />
-        <span>{startText(t, start, now)}</span>
-      </MenuButton>
-    ) : (
-      chip(Hourglass, startText(t, start, now), "start")
-    );
   return (
     <div className="d-chips">
       {(t.due || t.due_after) && chip(Clock, dueText(t.due, t.due_after, now), "due", dueClass(t, now))}
-      {t.done_at !== null && chip(CalendarCheck, t.dropped ? tr("放弃时间") : tr("完成时间"), "doneAt")}
       {onOpen
         ? !ended && <Reminders task={t} now={now} update={update} text={remindText} chip={{ open: reminding, onOpenChange: setReminding }} />
         : reminders.length > 0 && chip(Bell, remindText)}
-      {t.start && startChip(t.start)}
       {t.tags?.length ? <TagChips tags={t.tags} onClick={onOpen && (() => onOpen("tags"))} /> : null}
       <BadgeChips task={t.id} />
       {shared && t.assignees.length > 0 && chip(Users, namesOf(board, t.assignees), "assignees")}

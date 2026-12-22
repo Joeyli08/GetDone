@@ -9,9 +9,9 @@ import type { Completion } from "../api/types/Completion";
 import type { Task } from "../api/types/Task";
 import type { TaskId } from "../api/types/TaskId";
 import type { TaskFields } from "../domain/apply";
-import type { Board, Dated } from "../domain/board";
-import { completionDateOps, completionTimeOps, lateness } from "../domain/calendar";
-import { day, dueIn, formatDay, formatDue, isoDate, isoTime, spanIn, startLabel, took, upperFirst } from "../domain/dates";
+import type { Board } from "../domain/board";
+import { completionDateOps, completionTimeOps } from "../domain/calendar";
+import { formatDueDate, isoDate, isoTime } from "../domain/dates";
 import { readdable } from "../domain/jobs";
 import { skippable } from "../domain/repeat";
 import { PIN, STAR } from "../domain/tags";
@@ -25,8 +25,6 @@ import { useWide } from "../ui/hooks";
 import { Icon, Plus, X } from "../ui/icons";
 import { tint } from "../ui/tint";
 import { useTaskActions } from "./actions";
-import { useDays } from "./reschedule";
-import { MenuButton } from "../ui/menu";
 import { useAddFiles, useAttachments, useLinkDropped } from "./attachments";
 import { Calendar as DatePicker, TimeRow } from "./day-time";
 import { DatesEditor } from "./due";
@@ -35,7 +33,6 @@ import { useMarks } from "./marks";
 import { useChainOn } from "../prefs";
 import { folderUrl, inMainWindow, taskIndexUrl, useSelection } from "./nav";
 import { FolderPicker, TaskPicker } from "./pickers";
-import { dueClass } from "./rows";
 import { AssigneePicker } from "./share";
 import { TagPicker } from "./tags";
 import { startTipSeen } from "./start-tip";
@@ -49,14 +46,6 @@ const STATUS = { ready: tr("可做"), waiting: tr("等待中"), paused: tr("已�
 
 type Panel = "folder" | "tags" | "assignees" | "start" | "from" | "due" | "pred" | "succ" | "completions" | "doneAt" | null;
 
-/** `后续“开会”11月30日 14:00 开始`: the task after one that it is to make, by the start of its span or its due date. */
-function byLabel(by: Dated, now: Date): string {
-  const f = by.due.from;
-  const v = { title: by.title, when: formatDue(f ?? by.due, now) };
-  if (f) return f.time ? tr("后续“{{title}}”{{when}} 开始", v) : tr("后续“{{title}}”{{when}}开始", v);
-  return by.due.time ? tr("后续“{{title}}”{{when}} 截止", v) : tr("后续“{{title}}”{{when}}截止", v);
-}
-
 /** `closing`: the desktop pane is sliding away with this task still in it. Its panels close at once,
  * so their focus trap does not hold on to focus that has moved on, such as to a quick add. `page`: shown as
  * a page of its own on a phone, with the list's back button in the top bar rather than a close button. */
@@ -65,8 +54,6 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
   const t = board.task(id);
   const { pop, was, leaving } = useMarks();
   const actions = useTaskActions();
-  // Overdue, its days are a tap away (docs/ui.md#详情), as in its menu.
-  const dates = useDays(isoDate(now), (date) => t && actions.reschedule(t, date), t?.due?.date);
   const ai = useAiOn();
   const [chain] = useChainOn();
   const color = useTaskColor();
@@ -118,11 +105,8 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
   const ghost = !leaving.has(id) && was.get(id);
   const shown = ghost ? "done" : status;
   const shared = board.sharedRoot(t.folder_id);
-  // None while paused, nor overdue (docs/design/repeat.md#暂停); till the start of a span, till then.
-  const countdown = t.due && status !== "paused" && t.done_at === null ? (spanIn(t.due, now, status === "ready") ?? dueIn(t.due, now)) : null;
   // The deadline of a task after it that it is to make (docs/design/dates.md#后续的截止).
   const by = board.dueBy().get(t.id);
-  const spent = took(t);
   const lastDone = store.lastDone(t);
   // The times a repeating task was done, also once it no longer repeats.
   const done = board.completionsOf(t);
@@ -132,7 +116,7 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
     <Prop
       icon={CalendarCheck}
       label={tr("完成记录")}
-      value={completionsLabel(done, today, now)}
+      value={done ? tr("有完成记录") : tr("暂无完成记录")}
       cls={done ? "" : "muted"}
       onClick={done && !viewing ? () => setPanel("completions") : undefined}
     />
@@ -185,26 +169,8 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
             <span className={`pill ${shown}`}>{STATUS[shown]}</span>
             {/* What it waits for. */}
             {status === "waiting" && board.waitingOn(t) > 0 && <span>{tr("尚有 {{count}} 项前置未完成", { count: board.waitingOn(t) })}</span>}
-            {status === "waiting" && board.notStarted(t) && <span>{upperFirst(startLabel(t.start!, t.start_time, now))}</span>}
-            {countdown && <span className={dueClass(t, now) === "overdue" ? "overdue" : undefined}>{countdown}</span>}
-            {countdown && !viewing && dueClass(t, now) === "overdue" && (
-              <MenuButton className="text-btn d-reschedule" items={dates.items} align="start">
-                {tr("改期")}
-              </MenuButton>
-            )}
             {t.due?.repeat && today && <span>{tr("今天已完成")}</span>}
-            {spent && <span>{tr("用时 {{v1}}", { v1: spent })}</span>}
-            {by &&
-              (t.due ? (
-                <span className="m-warn">
-                  {by.due.from
-                    ? tr("晚于后续“{{title}}”的开始（{{v1}}）", { title: by.title, v1: formatDue(by.due.from, now) })
-                    : tr("晚于后续“{{title}}”的截止（{{v1}}）", { title: by.title, v1: formatDue(by.due, now) })}
-                </span>
-              ) : (
-                <span>{byLabel(by, now)}</span>
-              ))}
-            {t.due?.repeat?.moved_from && <span>{tr("仅修改本次，原为{{v1}}", { v1: formatDue({ date: t.due.repeat.moved_from }, now) })}</span>}
+            {by && <span className="m-warn">{t.due ? tr("晚于后续“{{title}}”", { title: by.title }) : tr("后续“{{title}}”已设任务时间", { title: by.title })}</span>}
           </div>
           {/* Anew for another task, as on a phone: its reminders' menu and dialog are this one's. */}
           <PropChips key={`${t.id} chips`} board={board} task={t} now={now} shared={!!shared} onOpen={viewing ? undefined : setPanel} update={update} />
@@ -339,7 +305,6 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
           onClose={() => setPanel(null)}
         />
       )}
-      {dates.dialog}
       {panel === "tags" && <TagPicker tasks={[t]} onTag={(name, on) => !!update(on ? { tag: [name] } : { untag: [name] })} onClose={() => setPanel(null)} />}
       {panel === "assignees" && shared && (
         <AssigneePicker
@@ -440,10 +405,8 @@ function Completions({ records, count, now, onClose, onSave }: { records: Comple
         {records.map((c) => (
           <button key={`${c.due} ${c.again}`} className="row prop" onClick={() => { setEditing(c); setDate(c.done); }}>
             <div className="row-inner controls">
-              <span className="row-name">{upperFirst(formatDay(day(c.done).getTime(), now))}</span>
-              <span className="row-value">
-                {tr("截止{{v1}} · {{v2}}", { v1: formatDue({ date: c.due }, now), v2: lateness(c) })}
-              </span>
+              <span className="row-name">{tr("计划截止")}</span>
+              <span className="row-value">{formatDueDate({ date: c.due }, now)}</span>
             </div>
           </button>
         ))}
@@ -469,13 +432,6 @@ function Prop({ icon, label, value, cls = "", onClick }: { icon: LucideIcon; lab
   ) : (
     <div className="row prop">{inner}</div>
   );
-}
-
-/** `共 12 次，上次是昨天`, `共 12 次，今天已完成`. */
-function completionsLabel(done: Task["completions"], today: boolean, now: Date): string {
-  if (!done) return tr("暂无完成记录");
-  const { count, last } = done;
-  return tr("共 {{count}} 次，{{v1}}", { count, v1: today ? tr("今天已完成") : tr("上次是{{v1}}", { v1: formatDay(day(last).getTime(), now) }) });
 }
 
 /** What is dropped on the details is for `take`, and files pasted while nothing that takes text has the

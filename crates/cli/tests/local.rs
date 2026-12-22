@@ -21,21 +21,19 @@ impl Home {
 
     /// Local mode's directory in the desktop app's data.
     fn local(&self) -> PathBuf {
-        if cfg!(windows) {
+        if cfg!(target_os = "macos") {
+            self.0.join("Library/Application Support/com.getdone.app/local")
+        } else if cfg!(windows) {
             self.0.join("com.getdone.app/local")
         } else {
-            self.0.join("Library/Application Support/com.getdone.app/local")
+            self.0.join(".local/share/com.getdone.app/local")
         }
     }
 
     /// The command line in local mode, started from a Chinese terminal that sets `proxy` for everything.
     fn getdone(&self, token: &str, proxy: &str) -> Command {
         let mut c = Command::new(env!("CARGO_BIN_EXE_getdone"));
-        c.env("LC_ALL", "zh_CN.UTF-8")
-            .env("HOME", &self.0)
-            .env("APPDATA", &self.0)
-            .env("GETDONE_URL", "local")
-            .env("GETDONE_TOKEN", token);
+        c.env("LC_ALL", "zh_CN.UTF-8").env("HOME", &self.0).env("APPDATA", &self.0).env("GETDONE_URL", "local").env("GETDONE_TOKEN", token);
         for var in ["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"] {
             c.env(var, proxy);
         }

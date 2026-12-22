@@ -11,10 +11,10 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
-use image::codecs::jpeg::JpegEncoder;
-use image::{ImageReader, Limits};
 use getdone_core::model::PluginId;
 use getdone_plugin_check::Refused;
+use image::codecs::jpeg::JpegEncoder;
+use image::{ImageReader, Limits};
 use serde::{Deserialize, Serialize};
 
 use super::Counted;

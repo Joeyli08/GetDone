@@ -131,7 +131,7 @@ const COMMON = `:host([hidden]:not([hidden="until-found" i])) { display: none; }
   * { box-sizing: border-box; }
   svg[stroke-width="1.8"] { stroke-width: var(--nt-icon-stroke); }`;
 
-/** The icons folders can have (docs/ui.md#列表的颜色和图标), by their code, as `nt-glyph` draws them: of
+/** The icons folders can have (docs/ui.md#文件夹的颜色和图标), by their code, as `nt-glyph` draws them: of
  * `ICONS`, as GetDone draws them for folders. */
 const GLYPHS: Record<string, string> = {
   briefcase: "briefcase",

@@ -1,5 +1,5 @@
 // Copying a task, to do much the same again (docs/design.md#事项), and a folder with all in it, to use
-// a flow again (docs/design.md#列表).
+// a flow again (docs/design.md#文件夹).
 
 import { v7 as uuidv7 } from "uuid";
 import type { Attachment } from "../api/types/Attachment";

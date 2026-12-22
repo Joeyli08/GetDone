@@ -1,6 +1,6 @@
 // The bodies of the main pages: what is next, what is done, a folder (the root too), search results.
 
-import { ChevronRight, ChevronsDownUp, Folders } from "lucide-react";
+import { ChevronRight, ChevronsDownUp, Folders, type LucideIcon } from "lucide-react";
 import { Fragment, type ReactNode, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useLocation } from "wouter";
@@ -15,8 +15,9 @@ import { finds, names, searching } from "../domain/tags";
 import { completionKey } from "../domain/apply";
 import { nextMoves } from "../domain/reorder";
 import { type DoneOn, doneByDay, doneInOrder, endedByDay } from "../domain/calendar";
-import { day, dueKind, formatDay, isoDate, upperFirst } from "../domain/dates";
+import { day, dueKind, formatDay, isoDate, monthTitle, upperFirst, yearTitle } from "../domain/dates";
 import { useAiOn, useCommit, usePrefs, useView } from "../session";
+import { useChainOn } from "../prefs";
 import { widgetLabel } from "../desktop";
 import { useKeptOn } from "../kept";
 import { ALL, type NextFilter, endedIn, listedIn, madeWithin, narrows, readyIn, setFilter, useFilter, useWithin } from "../next-filter";
@@ -174,7 +175,7 @@ export function NextBody({ now }: { now: Date }) {
       {empty && !jobs.length && !narrows(filter) && (
         <p className="empty">
           <EmptyArt />
-          {none ?? tr("暂无可做的事项。可在列表中添加，或让 agent 拆分计划。")}
+          {none ?? tr("暂无可做的事项。可在列表中添加。")}
         </p>
       )}
       {empty && narrows(filter) && (
@@ -247,7 +248,7 @@ export function NextBody({ now }: { now: Date }) {
 /** What was done `now`'s day that “待办” lists below “今天”, of what `filter` lets through, folded away unless
  * opened on this device (docs/design.md#待办): as the calendar has it, but for what still lingers where it
  * was, and those ended `staying` there, the earlier times of one repeating aside; none when `off`. */
-function useDoneToday(now: Date, filter: NextFilter, off: boolean, staying: ReadonlySet<TaskId>) {
+export function useDoneToday(now: Date, filter: NextFilter, off: boolean, staying: ReadonlySet<TaskId>) {
   const { board } = useView();
   const { linger } = useMarks();
   const [open, setOpen] = useKeptOn("getdone.todayDoneOpen");
@@ -260,7 +261,7 @@ function useDoneToday(now: Date, filter: NextFilter, off: boolean, staying: Read
 }
 
 /** The row folding away the tasks done, `label` saying how many, and them under it while it is `open`. */
-function DoneFold({ label, open, instant, onToggle, children }: { label: string; open: boolean; instant?: boolean; onToggle(): void; children: ReactNode }) {
+export function DoneFold({ label, open, instant, onToggle, children }: { label: string; open: boolean; instant?: boolean; onToggle(): void; children: ReactNode }) {
   return (
     <>
       <button className={`row done-toggle${open ? " open" : ""}`} onClick={onToggle}>
@@ -443,7 +444,7 @@ export function FolderBody({ folder, now }: { folder: FolderId | null; now: Date
         subs.length === 0 && (
           <p className="empty">
             <EmptyArt />
-            {board.editable(folder) ? tr("暂无事项。可在下方输入，或让 agent 拆分计划。") : tr("暂无事项")}
+            {board.editable(folder) ? tr("暂无事项。可在下方输入。") : tr("暂无事项")}
           </p>
         )
       )}
@@ -516,21 +517,25 @@ function Unfolded({ folder, holding, depth, now, unfolding }: { folder: FolderId
 /** How folder `folder` shows here: as chosen, but as a list for a plugin's view not here now or not for it. */
 export function useShownView(folder: FolderId | null): "list" | "graph" | PluginPageOf {
   const [view] = useFolderView();
+  const [chainOn] = useChainOn();
   const views = usePluginViews(folder);
-  if (view === "list" || view === "graph") return view;
+  if (view === "list" || (view === "graph" && chainOn)) return view;
   return views.find((v) => pluginViewKey(v.plugin.id, v.page.id) === view) ?? "list";
 }
 
 /** The switch between the views of `folder`: on a phone a select, once plugins add views to the two. */
 export function FolderViewSeg({ folder }: { folder: FolderId | null }) {
   const [, setView] = useFolderView();
+  const [chainOn] = useChainOn();
   const shown = useShownView(folder);
   const views = usePluginViews(folder);
   const wide = useWide();
   const value = typeof shown === "string" ? shown : pluginViewKey(shown.plugin.id, shown.page.id);
   const plugins = views.map((v): [FolderView, string] => [pluginViewKey(v.plugin.id, v.page.id), said(v.page.title)]);
-  if (!wide && plugins.length) return <Select label={tr("视图")} items={[["list", tr("列表")], ["graph", tr("关系图")], ...plugins]} value={value} onChange={setView} />;
-  return <Seg label={tr("视图")} items={[["list", tr("列表"), List], ["graph", tr("关系图"), Workflow], ...plugins]} value={value} onChange={setView} />;
+  if (!chainOn && !plugins.length) return null;
+  const items: [FolderView, string][] = [["list", tr("列表")], ...(chainOn ? [["graph", tr("关系图")] as [FolderView, string]] : []), ...plugins];
+  if (!wide && plugins.length) return <Select label={tr("视图")} items={items} value={value} onChange={setView} />;
+  return <Seg label={tr("视图")} items={items.map(([key, label]) => [key, label, key === "list" ? List : key === "graph" ? Workflow : undefined]) as [FolderView, string, LucideIcon][]} value={value} onChange={setView} />;
 }
 
 // The graph pulls in React Flow and ELK, so it loads when first shown.
@@ -612,12 +617,32 @@ export function DoneBody({ now }: { now: Date }) {
   const { board } = useView();
   const { selected } = useSelection();
   const actions = useTaskActions();
+  const closed = useClosedGroups(board.me);
   const [shown, setShown] = useState(DAYS_AT_ONCE);
   // Just reopened, still on the day it was done a moment, folding away.
   const back = useReturning((t) => board.mine(t) && board.shows(t.folder_id, "tree"));
   const days = withReturned(board, endedByDay(board, (t) => board.mine(t) && board.shows(t.folder_id, "tree")), back);
+  const drawn = days.slice(0, shown);
+  const years = new Map<string, Map<string, [string, DoneOn[]][]>>();
+  for (const [date, items] of drawn) {
+    const [year, month] = date.split("-");
+    const months = years.get(year) ?? new Map<string, [string, DoneOn[]][]>();
+    months.set(month, [...(months.get(month) ?? []), [date, items]]);
+    years.set(year, months);
+  }
   // Chosen all, those shown, not the times done (docs/ui/batch.md).
-  useListed(days.slice(0, shown).flatMap(([, items]) => items.flatMap((d) => (d.record ? [] : [d.task]))));
+  useListed(drawn.flatMap(([, items]) => items.flatMap((d) => (d.record ? [] : [d.task]))));
+  const rows = (items: DoneOn[]) => (
+    <IntoGroup tasks={items.map((d) => d.task)}>
+      {items.map((d) =>
+        d.record ? (
+          <TimeDoneRow key={`record ${completionKey(d.record)}`} task={d.task} record={d.record} actions={actions} />
+        ) : (
+          <TaskRow key={d.task.id} task={d.task} board={board} now={now} path batchable selected={selected === d.task.id} actions={actions} />
+        ),
+      )}
+    </IntoGroup>
+  );
   return (
     <>
       <PluginPanels at="done" />
@@ -627,20 +652,40 @@ export function DoneBody({ now }: { now: Date }) {
           {tr("暂无已完成的事项。")}
         </p>
       )}
-      {days.slice(0, shown).map(([date, items]) => (
-        <section key={date}>
-          <h2 className="group-title">{upperFirst(formatDay(day(date).getTime(), now))}</h2>
-          <IntoGroup tasks={items.map((d) => d.task)}>
-            {items.map((d) =>
-              d.record ? (
-                <TimeDoneRow key={`record ${completionKey(d.record)}`} task={d.task} record={d.record} actions={actions} />
-              ) : (
-                <TaskRow key={d.task.id} task={d.task} board={board} now={now} path batchable selected={selected === d.task.id} actions={actions} />
-              ),
-            )}
-          </IntoGroup>
-        </section>
-      ))}
+      {[...years].map(([year, months]) => {
+        const yearKey = `done-year:${year}` as const;
+        const yearOpen = !closed.has(yearKey);
+        const count = [...months.values()].flat().reduce((n, [, items]) => n + items.length, 0);
+        return (
+          <section key={year}>
+            <FoldTitle label={yearTitle(Number(year))} open={yearOpen} count={tr("{{count}} 项", { count })} onToggle={() => setGroupClosed(board.me, yearKey, yearOpen)} />
+            <Fold open={yearOpen}>
+              {[...months].map(([month, dates]) => {
+                const monthKey = `done-month:${year}-${month}` as const;
+                const monthOpen = !closed.has(monthKey);
+                const monthCount = dates.reduce((n, [, items]) => n + items.length, 0);
+                return (
+                  <section key={month}>
+                    <FoldTitle as="h3" label={monthTitle(Number(year), Number(month) - 1)} open={monthOpen} count={tr("{{count}} 项", { count: monthCount })} onToggle={() => setGroupClosed(board.me, monthKey, monthOpen)} />
+                    <Fold open={monthOpen}>
+                      {dates.map(([date, items]) => {
+                        const dayKey = `done-day:${date}` as const;
+                        const dayOpen = !closed.has(dayKey);
+                        return (
+                          <section key={date}>
+                            <FoldTitle as="h4" label={upperFirst(formatDay(day(date).getTime(), now))} open={dayOpen} count={tr("{{count}} 项", { count: items.length })} onToggle={() => setGroupClosed(board.me, dayKey, dayOpen)} />
+                            <Fold open={dayOpen}>{rows(items)}</Fold>
+                          </section>
+                        );
+                      })}
+                    </Fold>
+                  </section>
+                );
+              })}
+            </Fold>
+          </section>
+        );
+      })}
       {days.length > shown && <More key={shown} onNear={() => setShown(shown + DAYS_AT_ONCE)} />}
     </>
   );

@@ -1,5 +1,5 @@
 // A tidying's suggestions, each change to be taken or left, and those taken applied as one change
-// that can be undone. See docs/ai.md#整理列表.
+// that can be undone. See docs/ai.md#整理文件夹.
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AiJob } from "../api/types/AiJob";
@@ -12,7 +12,7 @@ import { Modal, useFeedback } from "../ui/feedback";
 import { LookValue } from "./folder-look";
 import { tr } from "../i18n";
 
-/** Takes the suggestions of tidyings asked to be applied as they come (docs/ai.md#整理列表), as
+/** Takes the suggestions of tidyings asked to be applied as they come (docs/ai.md#整理文件夹), as
  * "应用" would with what it ticks: online and in front, so that the user sees it and another device
  * of theirs seldom takes them too, and each result once here. Any changed since are left to be looked
  * at; so is a result undone or tidied again by the time the change gets to the server. */

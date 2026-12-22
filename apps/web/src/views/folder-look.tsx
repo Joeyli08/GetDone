@@ -1,5 +1,5 @@
 // A list's colour (主题色), a preset or one of the user's own, shown on its tasks' marks as the settings
-// have it (docs/ui.md#列表的颜色和图标); and the dialog that chooses it. Folder icons are deprecated:
+// have it (docs/ui.md#文件夹的颜色和图标); and the dialog that chooses it. Folder icons are deprecated:
 // lists show only their names.
 
 import {

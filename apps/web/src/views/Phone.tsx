@@ -30,7 +30,6 @@ import { addedAt, attachmentsAt, folderUrl, settingsUrl, useRevealRequest, useSe
 import { type SettingsAt, SettingsPage, settingsHead, useSettingsAt } from "./Settings";
 import { ConnectionNote } from "./status";
 import { SyncLine } from "./DriveSync";
-import * as local from "../local";
 import { tr } from "../i18n";
 import { PluginPageBody, PluginSettingsButton, PluginViewBody, usePluginPageAt } from "./PluginPages";
 import { keyAt } from "./page-order";
@@ -109,6 +108,7 @@ export function Phone({ onSignOut }: { onSignOut(): void }) {
         <div className="hero">
           <h1 className="large-title">{tr("新添加的事项")}</h1>
         </div>
+        <SyncLine />
         <AddedBody change={added} now={now} />
       </Screen>
     );
@@ -127,6 +127,7 @@ export function Phone({ onSignOut }: { onSignOut(): void }) {
             <PluginSettingsButton of={pluginPage} />
           </span>
         </div>
+        <SyncLine />
         <PluginPageBody of={pluginPage} onLevels={setLevels} />
       </Screen>
     ) : (
@@ -290,6 +291,7 @@ function TodayScreen({ anim, now }: { anim: string; now: Date }) {
           </span>
         )}
       </div>
+      <SyncLine />
       <p className="subtitle">{tr("{{v1}}，专注今天要做的事", { v1: formatToday(now) })}</p>
       <TodayBody now={now} />
     </Screen>
@@ -304,6 +306,7 @@ function SmartScreen({ title, anim, now, body }: { title: string; anim: string; 
       <div className="hero">
         <h1 className="large-title">{title}</h1>
       </div>
+      <SyncLine />
       <p className="subtitle">{formatToday(now)}</p>
       {body(now)}
     </Screen>
@@ -323,6 +326,7 @@ function SearchScreen({ anim, now, backTo }: { anim: string; now: Date; backTo: 
       <div className="hero">
         <h1 className="large-title">{tr("搜索")}</h1>
       </div>
+      <SyncLine />
       {!batch.on && (
         <div className="search-row search-page-row">
           <label className="search">
@@ -353,6 +357,7 @@ function CalendarScreen({ anim, now }: { anim: string; now: Date }) {
   const pick = useCalendarPick(now, view);
   return (
     <Screen title={tr("日历视图")} anim={anim} lists pinned={view === "time" || (view === "month" && titled)} after={<QuickAdd key="calendar" on={pick.picked} at={pick.at} writing={pick.writing} hide={view === "year"} floats onDay={pick.pick} />}>
+      <SyncLine />
       <CalendarBody now={now} view={view} onView={setView} pick={pick} hero />
     </Screen>
   );
@@ -384,6 +389,7 @@ function DoneScreen({ anim, now }: { anim: string; now: Date }) {
         <h1 className="large-title">{tr("已完成")}</h1>
         {any && !batch.on && view === "list" && <BatchButton />}
       </div>
+      <SyncLine />
       {!batch.on && recapping && (
         <div className="view-seg">
           <DoneViewSeg />
@@ -403,6 +409,7 @@ function AttachmentsScreen({ folder, anim }: { folder: FolderId | null; anim: st
       <div className="hero">
         <h1 className="large-title">{title}</h1>
       </div>
+      <SyncLine />
       <div className="view-seg">
         <KindSeg kind={kind} onChange={setKind} />
       </div>
@@ -491,9 +498,9 @@ function FolderScreen({ folder, anim, now, onSearching }: { folder: FolderId | n
           </span>
         )}
       </div>
+      <SyncLine />
       {stands && (
         <>
-          {local.inLocalMode() && <SyncLine />}
           <ConnectionNote connection={connection} />
           {app === "android" && <BackgroundTip />}
         </>

@@ -1,9 +1,8 @@
 import { expect, onTestFinished, test, vi } from "vitest";
 import type { Remind } from "../api/types/Remind";
 import type { Task } from "../api/types/Task";
-import durations from "../../../../fixtures/duration.json";
 import following from "../../../../fixtures/follow-reminders.json";
-import { deadline, dueIn, duration, follow, dueKind, dueLabel, formatDue, formatSpan, inOrder, nextFive, parseTime, remindAt, remindAtLabel, remindLabel, remindersLabel, spanIn, startAsFrom, timesInOrder, took, weeksOf, monthGrid, weekdays, monthDay, monthTitle, localTime } from "./dates";
+import { deadline, dueIn, follow, dueKind, dueLabel, formatDue, formatSpan, inOrder, nextFive, parseTime, remindAt, remindAtLabel, remindLabel, remindersLabel, spanIn, startAsFrom, timesInOrder, weeksOf, monthGrid, weekdays, monthDay, monthTitle, localTime } from "./dates";
 
 // Monday 2 November 2026, 10:30
 const now = new Date(2026, 10, 2, 10, 30);
@@ -30,12 +29,12 @@ test("dates are the day it is here, also after the time zone has changed", () =>
   expect(localTime(d)).toBe("2027-01-01 01:30 星期五");
 });
 
-test("with 倒数日 on, due dates past tomorrow or before yesterday read as the days left", () => {
-  expect(dueLabel({ date: "2026-11-02", time: "18:00" }, now, true)).toBe("今天 18:00");
-  expect(dueLabel({ date: "2026-11-01" }, now, true)).toBe("昨天");
-  expect(dueLabel({ date: "2026-11-22", time: "09:00" }, now, true)).toBe("剩余 20 天");
-  expect(dueLabel({ date: "2026-10-30" }, now, true)).toBe("逾期 3 天");
-  expect(dueLabel({ date: "2026-11-22" }, now, false)).toBe("11月22日");
+test("task lists show the planned due date and weekday, not a countdown or time", () => {
+  expect(dueLabel({ date: "2026-11-02", time: "18:00" }, now, true)).toBe("今天 周一");
+  expect(dueLabel({ date: "2026-11-01" }, now, true)).toBe("昨天 周日");
+  expect(dueLabel({ date: "2026-11-22", time: "09:00" }, now, true)).toBe("11月22日 周日");
+  expect(dueLabel({ date: "2026-10-30" }, now, true)).toBe("10月30日 周五");
+  expect(dueLabel({ date: "2026-11-03" }, now, false)).toBe("明天 周二");
 });
 
 test("a date alone is due at the end of that day", () => {
@@ -117,25 +116,6 @@ test("a month's calendar has as many weeks as its days reach into", () => {
   // August 2027 start on are their weeks' first days.
   expect([weeksOf(2027, 1, "sunday"), weeksOf(2026, 10, "sunday"), weeksOf(2027, 7, "sunday")]).toEqual([5, 5, 5]);
   expect(monthGrid(2026, 11, "sunday")[0].getDate()).toBe(29);
-});
-
-test("durations read in their two largest units, none under a minute, as fixtures/duration.json has them", () => {
-  for (const { ms, text } of durations) expect(duration(ms), String(ms)).toBe(text);
-});
-
-test("a task done says how long it took from being created, unless given up or repeated", () => {
-  const me = "019a4b2c-0000-7000-8000-0000000000ee";
-  const done = (ms: number, extra: Partial<Task> = {}): Task => ({
-    id: "019a4b2c-0000-7000-8000-000000000001", number: 1, folder_id: null, title: "写周报", description: "", start: null, due: null, sort_key: "a",
-    created_at: now.getTime(), done_at: now.getTime() + ms, dropped: false, updated_at: 0, assignees: [],
-    created_by: me, updated_by: me, created_via: null, updated_via: null,
-    ...extra,
-  });
-  const hour = 3_600_000;
-  expect(took(done(2 * 24 * hour + 4 * hour))).toBe("2 天 4 小时");
-  expect(took(done(hour, { dropped: true }))).toBeNull();
-  expect(took(done(hour, { completions: { count: 3, last: "2026-11-02" } }))).toBeNull();
-  expect(took(done(hour, { done_at: null }))).toBeNull();
 });
 
 test("reminders follow their due date or start as it is given, timed, untimed or removed, as fixtures/follow-reminders.json has it", () => {

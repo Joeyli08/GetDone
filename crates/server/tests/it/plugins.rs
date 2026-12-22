@@ -674,7 +674,7 @@ async fn a_plugin_opens_its_hidden_folder_to_other_plugins_alone() {
     ]))
     .await;
     assert_eq!(r.status, StatusCode::OK, "{}", r.body);
-    let mine = "只有建这个文件夹的插件能修改或删除它".to_owned();
+    let mine = "只有建这个列表的插件能修改或删除它".to_owned();
     assert_eq!(
         said(&by_forest(json!([{ "op": "folder.update", "id": habits, "name": "打卡" }])).await),
         (StatusCode::FORBIDDEN, mine.clone())
@@ -690,17 +690,17 @@ async fn a_plugin_opens_its_hidden_folder_to_other_plugins_alone() {
     assert_eq!(by_plugin(&t, &s, json!([{ "op": "folder.update", "id": habits, "plugins": "read" }])).await.status, StatusCode::OK);
     assert_eq!(
         said(&by_forest(json!([{ "op": "task.update", "id": run, "title": "慢跑" }])).await),
-        (StatusCode::FORBIDDEN, "只能查看插件的文件夹，不能修改".to_owned())
+        (StatusCode::FORBIDDEN, "只能查看插件的列表，不能修改".to_owned())
     );
     assert_eq!(by_plugin(&t, &s, json!([{ "op": "folder.update", "id": habits, "plugins": null }])).await.status, StatusCode::OK);
     assert_eq!(by_forest(json!([{ "op": "task.update", "id": run, "title": "慢跑" }])).await.status, StatusCode::NOT_FOUND);
 
     // Only the plugin opens its own hidden folder.
-    let unowned = (StatusCode::BAD_REQUEST, "只有插件自己的文件夹能设置 plugins，且只有这个插件能改".to_owned());
+    let unowned = (StatusCode::BAD_REQUEST, "只有插件自己的列表能设置 plugins，且只有这个插件能改".to_owned());
     assert_eq!(said(&t.mutate(&s, json!([{ "op": "folder.create", "id": id(), "name": "书", "plugins": "read" }])).await), unowned);
     let shown = id();
     let r = by_plugin(&t, &s, json!([{ "op": "folder.create", "id": shown, "name": "课程", "access": "view", "plugins": "read" }])).await;
-    assert_eq!(said(&r), (StatusCode::BAD_REQUEST, "只有 hidden 的文件夹能开放给别的插件，别的照 access".to_owned()));
+    assert_eq!(said(&r), (StatusCode::BAD_REQUEST, "只有 hidden 的列表能开放给别的插件，别的照 access".to_owned()));
 }
 
 #[tokio::test]
@@ -1008,7 +1008,10 @@ async fn while_the_api_turns_the_server_away_plugins_still_install_from_the_webs
         .route("/Joeyli08/getdone-plugins/HEAD/plugins.json", get(move || std::future::ready(list.to_string())))
         .route("/Joeyli08/getdone-plugins/HEAD/blocked.json", get(|| async { r#"{"blocked":[]}"# }))
         // Renamed: its old name goes to its new one first.
-        .route("/joeyli08/pomodoro/releases/latest", get(to(StatusCode::MOVED_PERMANENTLY, format!("{base}/joeyli08/timer/releases/latest"))))
+        .route(
+            "/joeyli08/pomodoro/releases/latest",
+            get(to(StatusCode::MOVED_PERMANENTLY, format!("{base}/joeyli08/timer/releases/latest"))),
+        )
         .route("/joeyli08/timer/releases/latest", get(to(StatusCode::FOUND, format!("{base}/joeyli08/timer/releases/tag/v1.0.0"))))
         .route("/joeyli08/timer/releases/download/v1.0.0/plugin.zip", get(|| async { package("1.0.0") }))
         .fallback(limited);
@@ -1487,7 +1490,7 @@ async fn a_folder_shared_from_within_a_view_only_one_is_view_only_to_its_members
     assert_eq!(changes["changes"][0]["effects"][0]["after"]["plugin"], view);
     // Saw all of it, he is told what his device tells him too.
     let r = t.mutate(&bob, json!([{ "op": "undo", "mutation": renamed }])).await;
-    assert_eq!((r.status, r.body["message"].as_str()), (StatusCode::FORBIDDEN, Some("只能查看插件的文件夹，不能修改")));
+    assert_eq!((r.status, r.body["message"].as_str()), (StatusCode::FORBIDDEN, Some("只能查看插件的列表，不能修改")));
     // Removed, the plugin leaves an ordinary folder, which Bob is told of anew, at once.
     let since = t.snapshot(&bob).await["seq"].as_i64().unwrap();
     let mut online = Client::connect(serve(&t).await, Some(&bob)).await;

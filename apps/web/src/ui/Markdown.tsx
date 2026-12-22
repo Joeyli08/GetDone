@@ -145,7 +145,7 @@ export function Description({
   base,
 }: {
   source: string;
-  /** The task's; none for a folder's, which refers to none (docs/ui.md#列表的描述). */
+  /** The task's; none for a folder's, which refers to none (docs/ui.md#文件夹的描述). */
   attachments?: Attachment[];
   /** None where the task can't be changed: its checklist doesn't tick. */
   onChange?: (source: string) => void;

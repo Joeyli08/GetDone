@@ -1,4 +1,4 @@
-// The colours folders can have (docs/ui.md#列表的颜色和图标), and the one tasks in a folder take
+// The colours folders can have (docs/ui.md#文件夹的颜色和图标), and the one tasks in a folder take
 // (docs/ui.md#事项的颜色).
 
 import { Hct, TonalPalette, argbFromHex } from "@material/material-color-utilities";

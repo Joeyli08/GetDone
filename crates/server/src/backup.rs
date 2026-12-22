@@ -247,7 +247,7 @@ pub(crate) fn converted(c: &mut Connection, files: Option<HashMap<FileId, u64>>)
     // Even a backup of this very device's: it is not the history the data has gone on with since.
     c.execute("UPDATE epoch SET value = lower(hex(randomblob(16)))", [])?;
     // Of a backup taken as the device synced through a drive: it is in no drive's history now.
-    c.execute_batch("DELETE FROM sync_state; DELETE FROM sync_runs;")?;
+    c.execute_batch("DELETE FROM sync_state; DELETE FROM sync_runs; DELETE FROM sync_outbox;")?;
     // Every device signs in again, those that connect to it pairing again: the backup's sessions
     // include some signed out since (docs/local/lan.md#已连接的设备).
     c.execute("DELETE FROM tokens WHERE kind = ?1", [TokenKind::Session])?;

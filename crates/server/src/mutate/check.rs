@@ -143,10 +143,10 @@ pub(super) fn check_assignees(space: &Space, users: &[String]) -> Result<(), Api
         return Ok(());
     }
     if !space.shared() {
-        return Err(ApiError::invalid(tr!("仅共享文件夹中的事项可设负责人"), Some("assignees".into())));
+        return Err(ApiError::invalid(tr!("仅共享列表中的事项可设负责人"), Some("assignees".into())));
     }
     if !users.iter().all(|u| space.edits(u)) {
-        return Err(ApiError::invalid(tr!("负责人须是该文件夹的共享人或可编辑的成员"), Some("assignees".into())));
+        return Err(ApiError::invalid(tr!("负责人须是该列表的共享人或可编辑的成员"), Some("assignees".into())));
     }
     Ok(())
 }

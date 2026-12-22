@@ -182,12 +182,22 @@ export function formatSpan(due: Due, now: Date): string {
   return `${start}–${short ? dayOfMonth(to) + (due.time ? ` ${due.time}` : "") : formatDue(due, now)}`;
 }
 
-/** `还有 20 天`, `逾期 3 天`: a due date as lists write it with “倒数日” on (docs/ui.md#事项行), for a task
- * not ended; as `formatSpan` writes it otherwise, and for yesterday, today and tomorrow. */
-export function dueLabel(due: Due, now: Date, countdown: boolean): string {
+/** `今天 周三`, `昨天 周二`, `11月22日 周日`: the planned due date and its weekday, without a time or a
+ * countdown. Task lists and details use this so an item has one date to read. */
+export function formatDueDate(due: Due, now: Date): string {
+  const d = day(due.date);
   const days = daysFrom(now, due.date);
-  if (!countdown || Math.abs(days) <= 1) return formatSpan(due, now);
-  return days > 0 ? tr("剩余 {{amount}}", { amount: daysText(days) }) : tr("逾期 {{amount}}", { amount: daysText(-days) });
+  if (days === 0) return tr("今天 {{weekday}}", { weekday: weekdayName(d) });
+  if (days === -1) return tr("昨天 {{weekday}}", { weekday: weekdayName(d) });
+  if (days === 1) return tr("明天 {{weekday}}", { weekday: weekdayName(d) });
+  return tr("{{date}} {{weekday}}", { date: dateOf(d, now), weekday: weekdayName(d) });
+}
+
+/** The planned due date and its weekday. The optional countdown argument is kept for plugin callers; the
+ * countdown setting no longer changes the date shown in task lists. */
+export function dueLabel(due: Due, now: Date, ...legacy: [countdown?: boolean]): string {
+  void legacy;
+  return formatDueDate(due, now);
 }
 
 /** `20:00 起可做`, `明天起可做`, `周五 09:30 起可做`, `11月14日起可做`: when a task can be done from, written as
@@ -263,12 +273,9 @@ export const weeksOf = (year: number, month: number, start: WeekStart) =>
 /** `11月2日 星期一`, `Monday, Nov 2`. */
 export const formatToday = (now: Date) => tr("{{date}} {{weekday}}", { date: monthDay(now), weekday: weekdayLong(now) });
 
-/** `今天`, `昨天`, `11月1日 周六`, `Sat, Nov 1`, with the year when it is not this year. */
+/** `今天 周一`, `昨天 周日`, `11月1日 周六`, `Sat, Nov 1`, with the year when it is not this year. */
 export function formatDay(ms: number, now: Date): string {
-  const d = new Date(ms);
-  const days = daysFrom(now, isoDate(d));
-  if (days === 0 || days === -1) return formatDue({ date: isoDate(d) }, now);
-  return tr("{{date}} {{weekday}}", { date: dateOf(d, now), weekday: weekdayName(d) });
+  return formatDueDate({ date: isoDate(new Date(ms)) }, now);
 }
 
 /** `明天`, `4 天后`, `3 天前`: how far a day is from today, written after its date (docs/ui/calendar.md);
@@ -299,21 +306,6 @@ export function ago(ms: number, now: Date): string {
   if (s < 3600) return tr("{{count}} 分钟前", { count: Math.floor(s / 60) });
   if (s < 86_400) return tr("{{count}} 小时前", { count: Math.floor(s / 3600) });
   return tr("{{count}} 天前", { count: Math.floor(s / 86_400) });
-}
-
-/** How long `t` took from being created to being done (docs/design.md#完成时间); none for one given up
- * or repeated. */
-export function took(t: Task): string | null {
-  return t.done_at === null || t.dropped || t.completions ? null : duration(t.done_at - t.created_at);
-}
-
-/** `45 分钟`, `3 小时 20 分钟`, `2 天 4 小时`, as `fixtures/duration.json` has them; none under a minute. */
-export function duration(ms: number): string | null {
-  const m = Math.floor(ms / 60_000);
-  if (m < 1) return null;
-  if (m < 60) return minutesText(m);
-  if (m < 1440) return [hoursText(Math.floor(m / 60)), m % 60 ? minutesText(m % 60) : ""].filter(Boolean).join(" ");
-  return [daysText(Math.floor(m / 1440)), Math.floor(m / 60) % 24 ? hoursText(Math.floor(m / 60) % 24) : ""].filter(Boolean).join(" ");
 }
 
 /** The reminders offered for a task due at a time, in minutes before it. */

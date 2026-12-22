@@ -386,14 +386,14 @@ impl Cx<'_> {
                     // Its ID taken again by one it made, which still holds what was put in it since.
                     if made.contains(&f.id) {
                         return Err(ApiError::conflict(tr!(
-                            "文件夹“{{name}}”无法恢复：取代它的文件夹中已加入内容，请先移出",
+                            "列表“{{name}}”无法恢复：取代它的列表中已加入内容，请先移出",
                             name = f.name.as_str()
                         )));
                     }
                     if store::load_folder(self.c, f.id)?.is_none() {
                         let owner = self
                             .owner_in(f.parent_id)
-                            .map_err(|_| ApiError::not_found(tr!("文件夹“{{name}}”原所在的文件夹已删除", name = f.name.as_str())))?;
+                            .map_err(|_| ApiError::not_found(tr!("列表“{{name}}”原所在的列表已删除", name = f.name.as_str())))?;
                         let f = self.unclaimed(f, &owner)?;
                         self.create_folder(Folder { updated_at: self.now, ..f }, &owner)?;
                     }
@@ -418,7 +418,7 @@ impl Cx<'_> {
                     if store::load_task(self.c, t.id)?.is_none() {
                         let owner = self
                             .owner_in(t.folder_id)
-                            .map_err(|_| ApiError::not_found(tr!("“{{title}}”原所在的文件夹已删除", title = t.title.as_str())))?;
+                            .map_err(|_| ApiError::not_found(tr!("“{{title}}”原所在的列表已删除", title = t.title.as_str())))?;
                         let number = self.number(&owner, t.id, Some(t.number))?;
                         let restored =
                             Task { number, updated_at: self.now, updated_by: self.user.to_owned(), updated_via: self.via.clone(), ..*t };
@@ -651,7 +651,7 @@ impl Cx<'_> {
         if let Some(f) = j.folder_id
             && self.visible_folder(f)?.is_none()
         {
-            return Err(ApiError::not_found(tr!("AI 整理请求原所在的文件夹已删除")));
+            return Err(ApiError::not_found(tr!("AI 整理请求原所在的列表已删除")));
         }
         self.create_job(was(j, self.now))
     }

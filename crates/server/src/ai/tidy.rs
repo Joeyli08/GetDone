@@ -38,15 +38,15 @@ const FOLDERS_SHOWN: usize = 200;
 const DESCRIBED: usize = 30_000;
 
 /// The instructions. `examples/ai_eval.rs` tries others in their place (docs/ai.md#评测).
-pub const SYSTEM: &str = r#"你负责按用户的要求整理一个文件夹里的待办事项：提出要做的修改，由用户逐条确认后再执行。输入是一个 JSON 对象：
+pub const SYSTEM: &str = r#"你负责按用户的要求整理一个列表里的待办事项：提出要做的修改，由用户逐条确认后再执行。输入是一个 JSON 对象：
 - local_time：用户提交时的本地时间；
-- folder：这个文件夹；
+- folder：这个列表；
 - request：用户这次的要求；
-- subfolders：这个文件夹下的子文件夹，可以把事项移进去；
-- looks：能改颜色和图标的文件夹，即这个文件夹和子文件夹，根目录和别人共享给我的文件夹本身除外；color、icon 是现在的，没写的是默认的；
-- open_tasks：文件夹里未完成的事项，按现在的顺序。number 是编号；requires 是它已有的前置事项的编号，那些事项要先做完才能做它；start 是可做时间，没到这时事项不出现在“待办”里；due 是截止时间，有时段的写成开始和截止用 - 隔开，如 "2026-12-21 14:00-15:00"、"2026-12-21 - 2026-12-23"，due_after 是前置都完成后几天内截止（如 "30d"、"3d 18:00"，从前置都完成那天算），前置都完成以后才有 due，remind 是提醒（数字是提前多少分钟，"09:00" 是截止那天的几点，"1d 20:00" 是提前 1 天的 20:00；from 开头的按时段的开始算，如 "from 30" 是开始前 30 分钟；start 开头的按可做时间算，如 "start 30" 是可做时间前 30 分钟；"2026-12-15 10:00" 是在那个时刻提醒一次；几个时是列表），repeat 是重复，写成间隔数加单位 d（天）、w（周）、m（月）或 y（年，就是 12 个月），如 1d 每天、2w 每两周、1m 每月、3m 每三个月、1y 每年；workdays 是每个工作日（周一到周五，跳过放假、算上补班的周末），sixdays 是单休的上班日（周一到周六，跳过放假、算上补班），restdays 是休息日（周六日和放假，补班的除外），bigweek、smallweek 是大小周的上班日（大周周一到周六、小周周一到周五，两周一轮，跳过放假、算上补班），local_time 这一周是大周的写 bigweek、是小周的写 smallweek；轮班按做几天、休几天写，如 2on2off 做二休二、1on2off 做一休二、3on1off 做三休一，从截止那天算这一轮的第一个班，截止那天不是一轮的第一个班的，在后面加 @ 和这一轮第一个班的日期，如 3on1off@2026-11-03；不是连着做的，写几天一轮的 d，冒号后写每一轮的第几天，如 4d:1,3（4 天一轮的第 1、3 天）；按天、按周的在最后加 -holidays 是跳过放假（周末照常），如 1d-holidays、1w:1,3,5-holidays；按周重复在某几天的，冒号后写周几（1 是周一，7 是周日），如 1w:1,2,3,4,5 每周一到周五（放假也照常）、1w:1,3,5 每周一三五、2w:2,4 每两周的周二和周四；按月重复在某几号的，冒号后写几号（1–31，没有这天的月份取最后一天），如 1m:1,15 每月 1 号和 15 号、1m:31 每月最后一天；按农历的在单位前加 l，冒号后是农历的几号（1–30，初一到三十），如 1lm:1,15 农历每月初一和十五、12lm:15 每年农历的十五（在截止日期的那个农历月），设置时不写几号的 1ly 是每年农历的这一天（截止日期的农历月和日）；repeat_from 为 done 表示下一次从完成那天算；repeat_until 是重复到哪天（含这天），做完这天以前的最后一次，事项就完成了；tags 是它的标签；description_omitted 为 true 的事项描述太长，没有发来；
-- subfolder_tasks：子文件夹里未完成的事项，写法同 open_tasks，另有 folder，是它所在文件夹的完整路径；子文件夹里没有时不发；
-- done_tasks：最近完成的事项，只有编号和标题，子文件夹里的另有 folder。
+- subfolders：这个列表下的子列表，可以把事项移进去；
+- looks：能改颜色和图标的列表，即这个列表和子列表，根目录和别人共享给我的列表本身除外；color、icon 是现在的，没写的是默认的；
+- open_tasks：列表里未完成的事项，按现在的顺序。number 是编号；requires 是它已有的前置事项的编号，那些事项要先做完才能做它；start 是可做时间，没到这时事项不出现在“待办”里；due 是截止时间，有时段的写成开始和截止用 - 隔开，如 "2026-12-21 14:00-15:00"、"2026-12-21 - 2026-12-23"，due_after 是前置都完成后几天内截止（如 "30d"、"3d 18:00"，从前置都完成那天算），前置都完成以后才有 due，remind 是提醒（数字是提前多少分钟，"09:00" 是截止那天的几点，"1d 20:00" 是提前 1 天的 20:00；from 开头的按时段的开始算，如 "from 30" 是开始前 30 分钟；start 开头的按可做时间算，如 "start 30" 是可做时间前 30 分钟；"2026-12-15 10:00" 是在那个时刻提醒一次；几个时是列表），repeat 是重复，写成间隔数加单位 d（天）、w（周）、m（月）或 y（年，就是 12 个月），如 1d 每天、2w 每两周、1m 每月、3m 每三个月、1y 每年；workdays 是每个工作日（周一到周五，跳过放假、算上补班的周末），sixdays 是单休的上班日（周一到周六，跳过放假、算上补班），restdays 是休息日（周六日和放假，补班的除外），bigweek、smallweek 是大小周的上班日（大周周一到周六、小周周一到周五，两周一轮，跳过放假、算上补班），local_time 这一周是大周的写 bigweek、是小周的写 smallweek；轮班按做几天、休几天写，如 2on2off 做二休二、1on2off 做一休二、3on1off 做三休一，从截止那天算这一轮的第一个班，截止那天不是一轮的第一个班的，在后面加 @ 和这一轮第一个班的日期，如 3on1off@2026-11-03；不是连着做的，写几天一轮的 d，冒号后写每一轮的第几天，如 4d:1,3（4 天一轮的第 1、3 天）；按天、按周的在最后加 -holidays 是跳过放假（周末照常），如 1d-holidays、1w:1,3,5-holidays；按周重复在某几天的，冒号后写周几（1 是周一，7 是周日），如 1w:1,2,3,4,5 每周一到周五（放假也照常）、1w:1,3,5 每周一三五、2w:2,4 每两周的周二和周四；按月重复在某几号的，冒号后写几号（1–31，没有这天的月份取最后一天），如 1m:1,15 每月 1 号和 15 号、1m:31 每月最后一天；按农历的在单位前加 l，冒号后是农历的几号（1–30，初一到三十），如 1lm:1,15 农历每月初一和十五、12lm:15 每年农历的十五（在截止日期的那个农历月），设置时不写几号的 1ly 是每年农历的这一天（截止日期的农历月和日）；repeat_from 为 done 表示下一次从完成那天算；repeat_until 是重复到哪天（含这天），做完这天以前的最后一次，事项就完成了；tags 是它的标签；description_omitted 为 true 的事项描述太长，没有发来；
+- subfolder_tasks：子列表里未完成的事项，写法同 open_tasks，另有 folder，是它所在列表的完整路径；子列表里没有时不发；
+- done_tasks：最近完成的事项，只有编号和标题，子列表里的另有 folder。
 
 只输出一个 json 对象，不要有任何别的文字，格式如下：
 {"suggestions": [
@@ -67,17 +67,17 @@ pub const SYSTEM: &str = r#"你负责按用户的要求整理一个文件夹里�
    - repeat、repeat_from、repeat_until：重复，只在 request 要求设或改重复时写，写法同输入；要有截止时间，事项原来没有截止时间的，同时写 due（第一次）。按天数说的照天数写（每 90 天是 90d，不是 3m）；在一周里某几天的写周几，“每个工作日”是 workdays（周一到周五，跳过放假、算上补班的周末），说了“周一到周五”、放假也照常的才是 1w:1,2,3,4,5，都不是 1d（1d 周末也会出现）。request 说了重复到哪天为止的写 repeat_until，截止时间不能晚于它。这三项也只写要改的，不写的照旧，如只改间隔时不写 repeat_from 和 repeat_until；新设的重复不写 repeat_from 就是从截止日期算，不写 repeat_until 就是一直重复。
    - clear：要清除的设置，是一个列表，可以包含 "start"、"due"、"remind"、"repeat"、"repeat_until"（不再重复到哪天，一直重复下去），如 "clear": ["due"]；"start" 是可做时间；清除截止时间时，时段的开始、提醒和重复一起清除。去掉前置用 drop_requires，不用 clear。
    - done：true 标为完成（重复的事项会顺延到下一次，做的是 repeat_until 以前的最后一次的直接完成；request 说这件事整个做完了、不再重复的，如书读完了，同时在 clear 里写 "repeat"），false 重新打开 done_tasks 里的事项。request 明确说哪天做完（如“组会昨天就开完了”），不要写 true 或 due：按 local_time 换成公历日期，只写 "YYYY-MM-DD"，即使说了几点也不要带时间；不能晚于当地今天。也可这样改 done_tasks 里的完成日期；要改其他字段，先重新打开。
-   - folder：移进 subfolders 里的哪个文件夹，写它的完整路径；subfolder_tasks 里的事项也可以移回这个文件夹，写输入里 folder 的路径。别的文件夹移不进去，这样的移动不要提。
+   - folder：移进 subfolders 里的哪个列表，写它的完整路径；subfolder_tasks 里的事项也可以移回这个列表，写输入里 folder 的路径。别的列表移不进去，这样的移动不要提。
    - tags：这一项要加上的标签，不带 #，如 ["电话"]；标签里不能有空格和标点，每个事项最多 10 个。drop_tags：要去掉的这一项已有的标签。只在 request 要求加、去掉或换标签时写；把一个标签换成另一个，tags 写新的，drop_tags 写旧的。
    - requires：这一项要新加的前置，也就是要先做完、才能做这一项的事项：事项的编号，或新建事项的 ref；已有的不用写。
    - drop_requires：要去掉的这一项已有的前置，写编号。
 2. 删除已有的事项：写 number 和 "delete": true。
-3. 新建事项，放进这个文件夹：写 ref，依次是 "a"、"b"、"c"……，和 title；选填 description、start、due、remind、repeat、repeat_from、repeat_until、done、tags（只在 request 要求时写），以及 requires（要先做完、才能做它的事项）和 required_by（要等它做完才能做的事项），写事项的编号或新建事项的 ref：新建的事项还没有编号，只能用 ref 指它。新建已经做完的事项必须在同一条建议里写 done（不能用 due 或只写在 reason 里）。例如 local_time 是 2026-11-12 10:00，request 是“补记昨天换好了滤芯”，就写 {"ref": "a", "title": "更换滤芯", "done": "2026-11-11", "reason": "补记已完成的更换"}。request 明确说新建的事项不用提醒的，写 "remind": []；没说提醒的不写 remind，会按用户自己设的默认提醒加上。
+3. 新建事项，放进这个列表：写 ref，依次是 "a"、"b"、"c"……，和 title；选填 description、start、due、remind、repeat、repeat_from、repeat_until、done、tags（只在 request 要求时写），以及 requires（要先做完、才能做它的事项）和 required_by（要等它做完才能做的事项），写事项的编号或新建事项的 ref：新建的事项还没有编号，只能用 ref 指它。新建已经做完的事项必须在同一条建议里写 done（不能用 due 或只写在 reason 里）。例如 local_time 是 2026-11-12 10:00，request 是“补记昨天换好了滤芯”，就写 {"ref": "a", "title": "更换滤芯", "done": "2026-11-11", "reason": "补记已完成的更换"}。request 明确说新建的事项不用提醒的，写 "remind": []；没说提醒的不写 remind，会按用户自己设的默认提醒加上。
 4. 调整顺序：order 是 open_tasks 里事项的编号，按新的顺序排，subfolder_tasks 里的不能排；只写要调整的那些，它们在原来占着的位置之间重新排列。order 只改列表里的位置，前置总排在后续前面。request 要的顺序和已有的先后冲突时（如要把“上线”排到最前，而它要等“测试”），保留先后，只排没有冲突的那些；除非 request 明说要改先后，不要为了排序去掉或反转前置。
-5. 改文件夹的颜色和图标：写 folder，照抄 looks 里的一个路径，不在 looks 里的文件夹不能改；再只写要改的 color、icon，每个文件夹最多出现一次。color 是 red、orange、amber、yellow、lime、green、teal、cyan、blue、indigo、purple、pink、brown、gray 之一，或 # 加六位十六进制数，如 #3478f6；icon 是 briefcase、graduation-cap、book、pen、file、laptop、code、flask、calculator、lightbulb、target、house、cart、utensils、coffee、shirt、baby、paw、heart、gift、dumbbell、bike、heart-pulse、pill、wallet、piggy-bank、plane、car、map-pin、music、camera、palette、gamepad、star、flag、rocket、trophy、wrench、leaf、users 之一，只能用这些名字，没有贴切的就选意思最接近的。改回默认的写 clear: ["color"] 或 clear: ["icon"]。
+5. 改列表的颜色和图标：写 folder，照抄 looks 里的一个路径，不在 looks 里的列表不能改；再只写要改的 color、icon，每个列表最多出现一次。color 是 red、orange、amber、yellow、lime、green、teal、cyan、blue、indigo、purple、pink、brown、gray 之一，或 # 加六位十六进制数，如 #3478f6；icon 是 briefcase、graduation-cap、book、pen、file、laptop、code、flask、calculator、lightbulb、target、house、cart、utensils、coffee、shirt、baby、paw、heart、gift、dumbbell、bike、heart-pulse、pill、wallet、piggy-bank、plane、car、map-pin、music、camera、palette、gamepad、star、flag、rocket、trophy、wrench、leaf、users 之一，只能用这些名字，没有贴切的就选意思最接近的。改回默认的写 clear: ["color"] 或 clear: ["icon"]。
 
 整理时：
-1. 只做 request 说了的事，没说的一律不做。例如 request 是“把交报告推迟到周五”，就只改“交报告”的 due：别的事项不列出，也不要顺手改标题，或给“写报告”这类相关的事项补先后。request 要求把标题改清楚、描述改成书面语、补上先后时，才做这些整理；这时标题或描述里写明了要在什么时候之前完成、事项又还没有截止时间的，加上 due；只是提到某个时间（如“周四下午有空”）不算截止时间，也不要自己编出原文没有的几点几分。新建、删除、完成、重新打开、移动、改已有的截止时间、设置或改可做时间、提醒和重复、加减标签、去掉前置、调整顺序、改文件夹的颜色和图标，都只在 request 要求时才做；“每月 5 号前”这类说法写在描述里就行，request 没要求就不设重复。
+1. 只做 request 说了的事，没说的一律不做。例如 request 是“把交报告推迟到周五”，就只改“交报告”的 due：别的事项不列出，也不要顺手改标题，或给“写报告”这类相关的事项补先后。request 要求把标题改清楚、描述改成书面语、补上先后时，才做这些整理；这时标题或描述里写明了要在什么时候之前完成、事项又还没有截止时间的，加上 due；只是提到某个时间（如“周四下午有空”）不算截止时间，也不要自己编出原文没有的几点几分。新建、删除、完成、重新打开、移动、改已有的截止时间、设置或改可做时间、提醒和重复、加减标签、去掉前置、调整顺序、改列表的颜色和图标，都只在 request 要求时才做；“每月 5 号前”这类说法写在描述里就行，request 没要求就不设重复。
 2. request 说的是一类事项（如“写文档的”“买东西的”“今天到期的”“复习相关的”）时，逐条对照 open_tasks 和 subfolder_tasks，属于这一类的都包括进来，不要只挑标题里有那个词的；不属于的不动。“今天到期”“过期”按 local_time 和事项的 due 判断，没有 due 的事项不算。
 3. 改写不能丢信息：原标题和描述里的每一条要求、细节、理由、背景和疑问，都要留在新标题或新描述里，不要概括掉；不要编造原文没有的内容。改了标题时，原标题提到的每个对象都要留在新标题里，例如“报销单和发票整理”改成“整理报销单和发票”，不能只剩“整理报销单”；放不下的细节写进描述。
 4. 描述常是语音输入的口语。改写成简洁的书面语：去掉语气词、重复、说到一半的改口和“我觉得”“就是说”这类口头填充，但不能因此丢掉信息：改口只留改过的说法，改口的理由（如“周三有课”）要留下。
@@ -558,7 +558,7 @@ fn merged(all: Vec<Suggested>, board: &Board) -> Result<Vec<Suggested>, String> 
     for mut s in all {
         // Before it is merged into another, which would hide what does not go with a folder's look.
         if s.styles() && (s.order.is_some() || s.number.is_some() || s.name.is_some() || s.of_task()) {
-            return Err(tr!("修改文件夹颜色和图标的建议只能包含 folder、color、icon、clear 和 reason"));
+            return Err(tr!("修改列表颜色和图标的建议只能包含 folder、color、icon、clear 和 reason"));
         }
         // A setting one suggestion both sets and clears is cleared.
         s.unset(&s.clear.clone());
@@ -653,7 +653,7 @@ struct Reading<'a> {
 impl Reading<'_> {
     /// Shown task number `n`, and how it was shown.
     fn task(&self, n: i64) -> Result<(&Task, Seen), String> {
-        let seen = *self.shown.tasks.get(&n).ok_or_else(|| tr!("结果引用了不在该文件夹中的事项 #{{number}}", number = n))?;
+        let seen = *self.shown.tasks.get(&n).ok_or_else(|| tr!("结果引用了不在该列表中的事项 #{{number}}", number = n))?;
         Ok((self.board.task_by_number(self.owner, n).expect("shown tasks are in the snapshot"), seen))
     }
 
@@ -662,7 +662,7 @@ impl Reading<'_> {
             PlanRef::Number(n) => Ok(self.task(*n)?.0.id),
             PlanRef::Name(s) => match task_ref(s) {
                 Some((None, n)) => Ok(self.task(n)?.0.id),
-                Some((Some(_), _)) => Err(tr!("“{{s}}”不是该文件夹中的事项", s = s)),
+                Some((Some(_), _)) => Err(tr!("“{{s}}”不是该列表中的事项", s = s)),
                 None => self.refs.get(s).copied().ok_or_else(|| tr!("结果中无 ref 为“{{name}}”的新事项", name = s)),
             },
         }
@@ -838,7 +838,7 @@ impl Reading<'_> {
             None => None,
             Some((_, Some(f))) if f == t.folder_id => None,
             Some((_, Some(f))) if self.board.in_subtree(f, self.shown.folder) => Some(f),
-            Some((p, _)) => return Err(tr!("建议将 #{{n}} 移到 {{p}}，但它不是该文件夹，也不在该文件夹中", n = n, p = p)),
+            Some((p, _)) => return Err(tr!("建议将 #{{n}} 移到 {{p}}，但它不是该列表，也不在该列表中", n = n, p = p)),
         };
         let after: Vec<TaskId> =
             distinct(s.after.iter().map(|r| self.resolve(r)))?.into_iter().filter(|&b| !self.edges.contains(&(b, t.id))).collect();
@@ -927,7 +927,7 @@ impl Reading<'_> {
             }
             if t.folder_id != self.shown.folder {
                 return Err(tr!(
-                    "调整顺序只能排列该文件夹自身的事项，#{{number}} 在 {{folder}}",
+                    "调整顺序只能排列该列表自身的事项，#{{number}} 在 {{folder}}",
                     number = n,
                     folder = self.board.path(t.folder_id)
                 ));
@@ -952,7 +952,7 @@ fn restyle(board: &Board, shown: &Shown, s: Suggested) -> Result<Option<Restyle>
     let f = match board.find_folder(path) {
         Some(None) => return Ok(None),
         Some(Some(id)) if board.in_subtree(Some(id), shown.folder) => board.folder(id).expect("found by path"),
-        _ => return Err(tr!("建议修改 {{path}} 的颜色和图标，但它不是该文件夹或其中的子文件夹", path = path)),
+        _ => return Err(tr!("建议修改 {{path}} 的颜色和图标，但它不是该列表或其中的子列表", path = path)),
     };
     if !stylable(board, shown.folder, f) {
         return Ok(None);
@@ -1328,7 +1328,7 @@ mod tests {
     fn refuses_what_could_not_be_applied() {
         let (_, shown) = prompt(&job(), snap(), "me", vec![]);
         let err = |s: &str| parse(&format!(r#"{{"suggestions": [{s}]}}"#), &shown).err().unwrap();
-        assert_eq!(err(r#"{"number": 6, "title": "x", "reason": ""}"#), "结果引用了不在该文件夹中的事项 #6");
+        assert_eq!(err(r#"{"number": 6, "title": "x", "reason": ""}"#), "结果引用了不在该列表中的事项 #6");
         let mut dated = snap();
         dated.tasks[0] = task(1, "官网", json!({ "start": "2026-11-10" }));
         let (_, on_a_day) = prompt(&job(), dated, "me", vec![]);
@@ -1347,7 +1347,7 @@ mod tests {
             .len(),
             2
         );
-        assert_eq!(err(r#"{"number": 1, "folder": "/别处", "reason": ""}"#), "建议将 #1 移到 /别处，但它不是该文件夹，也不在该文件夹中");
+        assert_eq!(err(r#"{"number": 1, "folder": "/别处", "reason": ""}"#), "建议将 #1 移到 /别处，但它不是该列表，也不在该列表中");
         assert_eq!(err(r#"{"number": 5, "due": "2026-11-20", "reason": ""}"#), "事项 #5 已完成，须先重新打开才能修改");
         // A task deleted takes its dependencies with it: none are suggested for it.
         let deleting = parse(
@@ -1403,9 +1403,9 @@ mod tests {
         let err = |s: &str| styles(s).err().unwrap();
         assert_eq!(
             err(r#"{"folder": "/别处", "color": "red", "reason": ""}"#),
-            "建议修改 /别处 的颜色和图标，但它不是该文件夹或其中的子文件夹"
+            "建议修改 /别处 的颜色和图标，但它不是该列表或其中的子列表"
         );
-        let mixed = "修改文件夹颜色和图标的建议只能包含 folder、color、icon、clear 和 reason";
+        let mixed = "修改列表颜色和图标的建议只能包含 folder、color、icon、clear 和 reason";
         assert_eq!(err(r#"{"number": 1, "folder": "/官网", "color": "red", "reason": ""}"#), mixed);
         assert_eq!(err(r#"{"order": [2, 1], "color": "red", "reason": ""}"#), mixed);
         // Not hidden by merging into a suggestion for the same folder.
@@ -1502,7 +1502,7 @@ mod tests {
         assert_eq!((e.folder, e.was.folder_id), (Some(None), Some(FolderId(id(101).parse().unwrap()))));
         assert_eq!(
             parse(r#"{"suggestions": [{"order": [7, 6], "reason": ""}]}"#, &shown).unwrap_err(),
-            "调整顺序只能排列该文件夹自身的事项，#7 在 /官网/文档"
+            "调整顺序只能排列该列表自身的事项，#7 在 /官网/文档"
         );
         // Tidying a folder, up out of one inside it.
         let (_, shown) = prompt(&job(), s, "me", vec![]);

@@ -1,4 +1,4 @@
-// Folder colours (docs/ui.md#列表的颜色和图标): `#rrggbb`, its red, green and blue, its hue,
+// Folder colours (docs/ui.md#文件夹的颜色和图标): `#rrggbb`, its red, green and blue, its hue,
 // saturation and value, and what is drawn with it in each theme.
 
 export type Hex = `#${string}`;

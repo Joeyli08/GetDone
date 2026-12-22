@@ -235,7 +235,7 @@ export function TimeGrid({
               b.later ? (
                 <Occurrence path key={keyOf(b)} task={b.task} meta={tr("{{time}} · 之后的一次", { time: b.time })} onOpen={() => fromPanel.open(b.task)} />
               ) : b.record ? (
-                <TimeDoneRow key={keyOf(b)} task={b.task} record={b.record} time={b.time} actions={fromPanel} />
+                <TimeDoneRow key={keyOf(b)} task={b.task} record={b.record} actions={fromPanel} />
               ) : (
                 <TaskRow key={keyOf(b)} task={b.task} board={board} now={now} path theirs={b.theirs} dueTimeOnly selected={selected === b.task.id} actions={fromPanel} />
               ),

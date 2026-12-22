@@ -12,7 +12,7 @@
   {"name": "标题里的控制字符和制表符一起整理", "kind": "title", "input": "\u0014交表\t周五\u001b", "value": "交表 周五", "server_error": "标题不能包含控制字符"},
   {"name": "只有控制字符的标题是空的", "kind": "title", "input": "\u0014", "error": "标题不能为空", "server_error": "标题不能包含控制字符"},
   {"name": "文件夹名称", "kind": "folder_name", "input": " 装修 ", "value": "装修"},
-  {"name": "文件夹名称不能包含 /", "kind": "folder_name", "input": "装修/水电", "error": "文件夹名称不能包含 /"},
+  {"name": "列表名称不能包含 /", "kind": "folder_name", "input": "装修/水电", "error": "列表名称不能包含 /"},
   {"name": "文件夹名称不能为空", "kind": "folder_name", "input": "  ", "error": "名称不能为空"},
   {"name": "文件夹名称最多 100 个字", "kind": "folder_name", "input": "名", "times": 100},
   {"name": "文件夹名称超过 100 个字", "kind": "folder_name", "input": "名", "times": 101, "error": "名称不能超过 100 个字"},

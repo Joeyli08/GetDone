@@ -657,31 +657,6 @@ pub fn ago(now: i64, then: i64) -> String {
     }
 }
 
-/// How long `t` took from being created to being done (docs/design.md#完成时间); none for one given up
-/// or repeated.
-pub fn took(t: &Task) -> Option<String> {
-    if t.dropped || t.completions.is_some() {
-        return None;
-    }
-    duration(t.done_at? - t.created_at)
-}
-
-/// `45 分钟`, `3 小时 20 分钟`, `2 天 4 小时`, as `fixtures/duration.json` has them; none under a minute.
-fn duration(ms: i64) -> Option<String> {
-    let m = ms.div_euclid(60_000);
-    if m < 1 {
-        return None;
-    }
-    let and = |first: String, then: Option<String>| then.map_or(first.clone(), |then| format!("{first} {then}"));
-    let minutes = |n: i64| tr!("{{count}} 分钟", count = n);
-    let hours = |n: i64| tr!("{{count}} 小时", count = n);
-    Some(match m {
-        ..60 => minutes(m),
-        60..1440 => and(hours(m / 60), (m % 60 > 0).then(|| minutes(m % 60))),
-        _ => and(tr!("{{count}} 天", count = m / 1440), (m / 60 % 24 > 0).then(|| hours(m / 60 % 24))),
-    })
-}
-
 /// A file's size as people read it: `820 B`, `320 KB`, `1.2 MB`.
 pub fn size(bytes: u32) -> String {
     const KB: u32 = 1024;
@@ -701,21 +676,4 @@ pub fn item(b: &Board, t: &Task) -> String {
 /// An AI job by the start of its text.
 pub fn job_item(j: &AiJob) -> String {
     format!("“{}”", excerpt(j.text.as_str(), 20))
-}
-
-#[cfg(test)]
-mod tests {
-    #[derive(serde::Deserialize)]
-    struct Case {
-        ms: i64,
-        text: Option<String>,
-    }
-
-    #[test]
-    fn durations_read_as_the_fixture_has_them() {
-        let cases: Vec<Case> = serde_json::from_str(include_str!("../../../../fixtures/duration.json")).unwrap();
-        for c in cases {
-            assert_eq!(super::duration(c.ms), c.text, "{}", c.ms);
-        }
-    }
 }

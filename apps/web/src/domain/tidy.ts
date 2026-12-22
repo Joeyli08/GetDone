@@ -1,5 +1,5 @@
 // What a tidying's suggestions would still do, part by part, and the change taking some of them makes.
-// See docs/ai.md#整理列表.
+// See docs/ai.md#整理文件夹.
 
 import type { AiJob } from "../api/types/AiJob";
 import type { Due } from "../api/types/Due";
@@ -26,7 +26,7 @@ import { tr } from "../i18n";
 /** The most unfinished tasks a tidying shows the model, as `SHOWN` in crates/server/src/ai/tidy.rs. */
 export const TIDY_SHOWN = 200;
 
-/** How many unfinished tasks there are for tidying `folder` (docs/ai.md#整理列表): its own, and those
+/** How many unfinished tasks there are for tidying `folder` (docs/ai.md#整理文件夹): its own, and those
  * in the folders inside it in the same place, as the server takes them. */
 export function tidyOpen(board: Board, folder: FolderId | null): number {
   const place = board.sharedRoot(folder);
@@ -201,7 +201,7 @@ function group(s: Suggestion, j: AiJob, board: Board, created: Map<TaskId, strin
     parts.push({ key: "text", label, text: show(text.title ?? "", text.description ?? ""), act: { update: id, fields: text }, ...was });
   }
   // The due date, the reminders and the repeat are one part, as the reminders given take the place of
-  // all three kinds (docs/ai.md#整理列表); of those by the start, those its start still has what they go by for.
+  // all three kinds (docs/ai.md#整理文件夹); of those by the start, those its start still has what they go by for.
   // A date the prerequisites gave, set as a date of its own, is a change too.
   // A start date is with them too: the reminders by it go by the one it is to have.
   const starts = s.start !== undefined;
@@ -325,7 +325,7 @@ export function ops(parts: Part[], j: AiJob, board: Board): Op[] {
   const there = (id: TaskId) => made.has(id) || (board.task(id) !== undefined && !removed.has(id));
   const today = isoDate(new Date());
   let arranged: { id: TaskId; sort_key: string }[] = [];
-  // Sorted otherwise, the folder then goes by the order (docs/ai.md#整理列表), which its keys may give
+  // Sorted otherwise, the folder then goes by the order (docs/ai.md#整理文件夹), which its keys may give
   // already.
   let unsorted = false;
   if (order.length) {

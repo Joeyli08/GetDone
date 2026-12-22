@@ -3,6 +3,6 @@ import type { ColorPreset } from "./ColorPreset.js";
 
 /**
  * A folder's colour: a preset by its name, or one of the user's own, `#rrggbb`
- * (docs/ui.md#列表的颜色和图标).
+ * (docs/ui.md#文件夹的颜色和图标).
  */
 export type FolderColor = ColorPreset | `#${string}`;

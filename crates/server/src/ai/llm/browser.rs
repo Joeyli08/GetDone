@@ -4,8 +4,8 @@
 
 use std::time::Duration;
 
-use js_sys::Uint8Array;
 use getdone_core::tr;
+use js_sys::Uint8Array;
 use serde_json::Value;
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::JsFuture;

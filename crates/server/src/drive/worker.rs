@@ -18,8 +18,8 @@ use uuid::Uuid;
 use super::commit::{self, Cleared, Commit, Head, Item, Made, Note};
 use super::remote::{Created, Failed, Remote, remove};
 use super::{
-    AHEAD, AWAY_MS, BACKOFF, BACKOFF_MAX, BATCH, DAY_MS, Looked, POLL, Request, SNAPSHOT_EVERY, SOON, Status, Syncing, Trouble, Work,
-    replay, send, setup, snapshot,
+    AHEAD, AWAY_MS, BACKOFF_MAX, BATCH, DAY_MS, Looked, Request, SNAPSHOT_EVERY, Status, Syncing, Trouble, Work, replay, send, setup,
+    snapshot,
 };
 use crate::error::ApiError;
 use crate::files::Files;
@@ -54,6 +54,8 @@ pub(super) struct Worker {
     pub(super) asked: Arc<AtomicU64>,
     /// Told the last time it was asked to sync before it last read in all there was, or was held up.
     pub(super) looked: watch::Sender<Looked>,
+    /// Local apps never queue writes here; server mode keeps its existing request-driven retries.
+    pub(super) manual: bool,
     /// Set to stop: the task stops at the next request to the drive, or before the next thing it
     /// does, never as it writes here.
     pub(super) stop: watch::Receiver<bool>,
@@ -67,6 +69,8 @@ pub(super) struct Sent {
     id: Uuid,
     body: Vec<u8>,
     requests: Vec<Request>,
+    /// Locally applied outbox rows, removed only after this commit is confirmed in the drive.
+    positions: Vec<i64>,
 }
 
 /// A commit read in: its id, and the files it cleared.
@@ -87,14 +91,23 @@ impl Worker {
                 }
             }
         }
-        let mut backoff = BACKOFF;
-        // The next wait's place in `SOON`; past it, `POLL`.
-        let mut soon = SOON.len();
-        // Something was read in or written since it last waited.
-        let mut busy = false;
+        // Enabling makes the first generation. After that the drive is touched only when a local change
+        // arrives or the user asks to sync, never on a timer or merely by opening the app.
+        let mut started = enabling || !self.manual;
         loop {
             if *self.stop.borrow() {
                 return self.end(requests);
+            }
+            if !started {
+                tokio::select! {
+                    r = requests.recv() => match r {
+                        Some(r) => self.queue.push_back(r),
+                        None => return self.end(requests),
+                    },
+                    () = wake.notified() => {}
+                    () = self.stopping() => return self.end(requests),
+                }
+                started = true;
             }
             // Those asked by now are answered by what follows, which has the changes they wait for.
             let asked = self.asked.load(Ordering::SeqCst);
@@ -105,18 +118,16 @@ impl Worker {
             self.queue.retain(|r| !r.progress.given_up());
             let stepped = self.step().await;
             let now = self.clock.now();
-            let (wait, problem) = match stepped {
+            let problem = match stepped {
                 Ok(more) => {
                     self.answered = Some(now);
                     self.report(|s| s.problem = None);
-                    backoff = BACKOFF;
                     if more {
-                        busy = true;
                         continue;
                     }
                     self.report(|s| s.synced_at = Some(now));
-                    soon = if std::mem::take(&mut busy) { 0 } else { (soon + 1).min(SOON.len()) };
-                    (SOON.get(soon).copied().unwrap_or(POLL), None)
+                    started = !self.manual && (self.sent.is_some() || !self.queue.is_empty());
+                    None
                 }
                 Err(Trouble::Stopped) => return self.end(requests),
                 Err(trouble @ (Trouble::Replaced | Trouble::Taken)) => return self.give_up(trouble, requests).await,
@@ -124,21 +135,17 @@ impl Worker {
                     tracing::warn!(?trouble, "sync with the drive held up");
                     let problem = trouble.message();
                     self.report(|s| s.problem = Some(problem.clone()));
-                    let wait = if matches!(trouble, Trouble::NewerVersion | Trouble::Unreadable(_)) { POLL } else { backoff };
-                    backoff = (backoff * 2).min(BACKOFF_MAX);
-                    (wait, Some(problem))
+                    started = !self.manual;
+                    if started {
+                        // Server mode keeps its short retry; local apps wait for the sync button.
+                        if let Err(Trouble::Stopped) = self.pause(Duration::from_millis(20)).await {
+                            return self.end(requests);
+                        }
+                    }
+                    Some(problem)
                 }
             };
             self.looked.send_replace((asked, problem));
-            tokio::select! {
-                r = requests.recv() => match r {
-                    Some(r) => self.queue.push_back(r),
-                    None => return self.end(requests),
-                },
-                () = wake.notified() => {}
-                () = self.stopping() => return self.end(requests),
-                () = crate::rt::sleep(wait) => {}
-            }
         }
     }
 
@@ -252,10 +259,46 @@ impl Worker {
             if !self.checked {
                 self.check().await?;
             }
+            if self.has_outbox().await? {
+                return self.write_outbox().await;
+            }
             return Ok(false);
         }
         self.check().await?;
         self.write().await
+    }
+
+    async fn has_outbox(&self) -> Result<bool, Trouble> {
+        self.db.call(|c| Ok(super::outbox::count(c)? > 0)).await.map_err(Trouble::from)
+    }
+
+    /// Uploads changes already saved locally. They are not applied here a second time.
+    async fn write_outbox(&mut self) -> Result<bool, Trouble> {
+        let rows = self.db.call(|c| super::outbox::take(c, BATCH)).await?;
+        if rows.is_empty() {
+            return Ok(false);
+        }
+        let positions: Vec<i64> = rows.iter().map(|(position, _)| *position).collect();
+        let items: Vec<Item> = rows.into_iter().map(|(_, item)| item).collect();
+        let commit = Commit { id: Uuid::now_v7(), format: commit::FORMAT, items };
+        let body = serde_json::to_vec(&commit).expect("commits serialize");
+        self.create(Sent { id: commit.id, body, requests: Vec::new(), positions }, false).await
+    }
+
+    /// Confirms locally applied items and advances this device's place in the drive's history.
+    async fn applied_outbox(&mut self, sent: &Sent) -> Result<(), Trouble> {
+        let positions = sent.positions.clone();
+        self.db
+            .call(move |c| {
+                let tx = c.transaction()?;
+                super::outbox::done(&tx, &positions)?;
+                tx.execute("UPDATE sync_state SET applied = applied + 1", [])?;
+                tx.commit()?;
+                Ok(())
+            })
+            .await?;
+        self.applied += 1;
+        Ok(())
     }
 
     /// Makes the first changes waiting on the latest data, and writes what they did as the next
@@ -318,7 +361,7 @@ impl Worker {
         }
         let commit = Commit { id: Uuid::now_v7(), format: commit::FORMAT, items };
         let body = serde_json::to_vec(&commit).expect("commits serialize");
-        let sent = Sent { id: commit.id, body, requests: kept };
+        let sent = Sent { id: commit.id, body, requests: kept, positions: Vec::new() };
         self.create(sent, false).await
     }
 
@@ -330,6 +373,14 @@ impl Worker {
         let body = sent.body.clone();
         match self.call(move |r| r.create(&path, &body)).await {
             Ok(Created::Written) => {
+                if !sent.positions.is_empty() {
+                    if let Err(trouble) = self.applied_outbox(&sent).await {
+                        // It is in the drive: settle it from there on the next attempt.
+                        self.sent = Some(sent);
+                        return Err(trouble);
+                    }
+                    return Ok(true);
+                }
                 let read = match self.apply(&sent.body, &sent.requests).await {
                     Ok(read) => read,
                     // It is in the drive: read from there again.
@@ -348,12 +399,20 @@ impl Worker {
             }
             // Another device was first: read its commit, then try again on what it did.
             Ok(Created::Exists) => {
-                self.contested = true;
-                self.requeue(sent.requests);
+                if !sent.positions.is_empty() {
+                    self.sent = Some(sent);
+                } else {
+                    self.contested = true;
+                    self.requeue(sent.requests);
+                }
                 Ok(true)
             }
             Err(unsent @ Trouble::Drive(Failed::Unsent(_))) if !again => {
-                self.requeue(sent.requests);
+                if sent.positions.is_empty() {
+                    self.requeue(sent.requests);
+                } else {
+                    self.sent = Some(sent);
+                }
                 Err(unsent)
             }
             Err(trouble) => {
@@ -380,6 +439,18 @@ impl Worker {
             }
         };
         let Some(body) = found else { return self.create(sent, true).await };
+        if !sent.positions.is_empty() {
+            let remote: Commit = parse(&body)?;
+            if remote.id == sent.id {
+                self.applied_outbox(&sent).await?;
+            } else {
+                // Another device was first: read its change, then upload our still-pending items.
+                self.write_in(&body, &[]).await?;
+                self.hub.changed(&self.user);
+                self.sent = None;
+            }
+            return Ok(true);
+        }
         match self.apply(&body, &sent.requests).await {
             Ok(read) if read.id == sent.id => self.wrote(sent.requests, read.cleared).await?,
             Ok(_) => self.requeue(sent.requests),

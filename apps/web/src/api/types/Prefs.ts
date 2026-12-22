@@ -79,7 +79,7 @@ new_tasks?: NewTasks,
 root_sort_by?: SortBy, 
 /**
  * The root's name as the interface shows it, `根目录` unless set: not a path, nor what AI or agents are told
- * (docs/ui.md#列表的颜色和图标).
+ * (docs/ui.md#文件夹的颜色和图标).
  */
 root_name?: Name, 
 /**
@@ -102,7 +102,7 @@ hidden_from_next?: Array<FolderId>,
  */
 calendar_only_mine?: Array<FolderId>, 
 /**
- * The requests a tidying can be started with, picked by name (docs/ai.md#整理列表).
+ * The requests a tidying can be started with, picked by name (docs/ai.md#整理文件夹).
  */
 tidy_prompts?: TidyPrompts, 
 /**

@@ -522,16 +522,14 @@ async function signInLocal(u: User) {
   return handing;
 }
 
-test("the desktop app in local mode hands its reminders over once its server has read the drive in, and the page has what it read", async () => {
+test("the desktop app in local mode hands its reminders over without syncing the drive", async () => {
   const handing = await signInLocal(user(41));
-  server.drive = 7;
+  server.drive = 3;
   const socket = sockets.at(-1)!;
-  // Caught up with the app's server, which has not read the drive in yet.
+  // The page catches up with data already on this device; opening the app never syncs the drive.
   socket.onmessage!({ data: JSON.stringify({ type: "changes", seq: 3, changes: [] }) });
   await vi.waitFor(() => expect(server.asked).toContain("/changes?since=3"));
-  expect(server.asked).toContain("/local/sync/now");
-  expect(handing.now).toBe(false);
-  socket.onmessage!({ data: JSON.stringify({ type: "changes", seq: 7, changes: [] }) });
+  expect(server.asked).not.toContain("/local/sync/now");
   await vi.waitFor(() => expect(handing.now).toBe(true));
 });
 

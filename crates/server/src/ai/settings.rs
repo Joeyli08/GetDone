@@ -425,7 +425,28 @@ pub async fn put_settings(
     input.check()?;
     let now = st.clock.now();
     let SettingsInput { configs, active } = input;
-    if st.ai.secret.is_none() {
+    if st.ai.secret.is_none() && st.drive.manual() {
+        return {
+            let configs = configs
+                .into_iter()
+                .map(|mut i| {
+                    let key = i.api_key.take().unwrap_or_default();
+                    i.named(key)
+                })
+                .collect();
+            let synced = Synced::All { configs, active, at: now };
+            let owner = auth.user_id.clone();
+            st.db
+                .call(move |c| {
+                    let tx = c.transaction()?;
+                    let kept = put_synced(&tx, &owner, Some(&synced))?;
+                    crate::drive::outbox::put(&tx, crate::drive::commit::Item::AiSettings(kept))?;
+                    tx.commit()?;
+                    Ok(Json(listed(kept_all(c, &owner)?, None, &owner).expect("one is in use")))
+                })
+                .await
+        };
+    } else if st.ai.secret.is_none() {
         let (Some(_), Route::Drive(drive)) = (&st.local, st.drive.route().await) else {
             return Err(ApiError::conflict(if st.local.is_some() {
                 tr!("未开启借网盘同步，AI 整理的配置只能保存在本机")
@@ -488,19 +509,31 @@ pub async fn put_settings(
 
 pub async fn delete_settings(State(st): State<AppState>, auth: Auth) -> Result<StatusCode, ApiError> {
     auth.require_device()?;
-    let _direct = match st.drive.route().await {
-        Route::Drive(d) => {
-            d.ai_settings(auth.into(), None, Some(crate::rt::Instant::now() + drive::WAIT)).await?;
-            return Ok(StatusCode::NO_CONTENT);
-        }
-        Route::Direct(held) => held,
-    };
-    st.db
-        .call(move |c| {
-            c.execute("DELETE FROM ai_configs WHERE user_id = ?1", [auth.user_id])?;
-            Ok(StatusCode::NO_CONTENT)
-        })
-        .await
+    if st.ai.secret.is_none() && st.drive.manual() {
+        st.db
+            .call(move |c| {
+                let tx = c.transaction()?;
+                tx.execute("DELETE FROM ai_configs WHERE user_id = ?1", [auth.user_id])?;
+                crate::drive::outbox::put(&tx, crate::drive::commit::Item::AiSettings(None))?;
+                tx.commit()?;
+                Ok(StatusCode::NO_CONTENT)
+            })
+            .await
+    } else {
+        let _direct = match st.drive.route().await {
+            Route::Drive(d) => {
+                d.ai_settings(auth.into(), None, Some(crate::rt::Instant::now() + drive::WAIT)).await?;
+                return Ok(StatusCode::NO_CONTENT);
+            }
+            Route::Direct(held) => held,
+        };
+        st.db
+            .call(move |c| {
+                c.execute("DELETE FROM ai_configs WHERE user_id = ?1", [auth.user_id])?;
+                Ok(StatusCode::NO_CONTENT)
+            })
+            .await
+    }
 }
 
 #[derive(Serialize, TS)]

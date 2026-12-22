@@ -36,7 +36,7 @@ export type SettingsSection =
 
 export const settingsUrl = (section?: SettingsSection) => (section ? `/settings/${section}` : "/settings");
 
-/** The task index (docs/ui/settings.md#任务索引), its search filled with `#number` when the task has one. */
+/** The task index (docs/ui/settings.md), its search filled with `#number` when the task has one. */
 export const taskIndexUrl = (number: number) => `${settingsUrl("index")}${number > 0 ? `?q=${encodeURIComponent(`#${number}`)}` : ""}`;
 
 /** The page of a way reminders also go out by, under “提醒” (views/Channels.tsx). */
@@ -151,7 +151,7 @@ export function useShowing(board: Board, folder: FolderId | null): [Task | null,
 }
 
 /** The history entry's state while it asks folder `folder`'s page to edit its description, “添加描述”
- * (docs/ui.md#列表的描述): as `useRevealRequest`. */
+ * (docs/ui.md#文件夹的描述): as `useRevealRequest`. */
 export function useDescribeRequest(folder: FolderId) {
   const state = useHistoryState<{ describe?: FolderId } | null>();
   return state?.describe === folder ? state : null;

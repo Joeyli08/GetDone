@@ -1,5 +1,5 @@
 // Quick instructions for tidying: requests kept in the account, put in by their names, and the pages
-// that change them (docs/ai.md#整理列表).
+// that change them (docs/ai.md#整理文件夹).
 
 import { ChevronRight, Pencil } from "lucide-react";
 import { useId, useState } from "react";

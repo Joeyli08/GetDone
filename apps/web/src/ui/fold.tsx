@@ -34,7 +34,7 @@ export function FoldTitle({
   menu,
   onToggle,
   ...rest
-}: { as?: "h2" | "h3"; label: string; open: boolean; count?: string; folded?: string; className?: string; menu?: ReactNode; onToggle(): void } & HTMLAttributes<HTMLHeadingElement>) {
+}: { as?: "h2" | "h3" | "h4"; label: string; open: boolean; count?: string; folded?: string; className?: string; menu?: ReactNode; onToggle(): void } & HTMLAttributes<HTMLHeadingElement>) {
   const after = count ?? (open ? undefined : folded);
   return (
     <Heading className={`group-title ${className}`} {...rest}>

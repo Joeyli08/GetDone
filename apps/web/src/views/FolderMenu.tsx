@@ -53,7 +53,7 @@ export function useNewFolder() {
   };
 }
 
-/** Asks for a name and copies `f` with all in it, beside it (docs/design.md#列表). */
+/** Asks for a name and copies `f` with all in it, beside it (docs/design.md#文件夹). */
 function useCopyFolder() {
   const { prompt, snack } = useFeedback();
   const commitCopy = useCommitCopy();
@@ -117,7 +117,7 @@ export function usePlaceFolder() {
 }
 
 /** Asks what to do with the tasks directly in a folder, or the looks of it and the folders in it, and
- * hands that to AI, which suggests it (docs/ai.md#整理列表); `panel` is where it asks. Started `from`
+ * hands that to AI, which suggests it (docs/ai.md#整理文件夹); `panel` is where it asks. Started `from`
  * what an organizing job left of its text, changing tasks there are (docs/ai.md#添加), it asks that,
  * and the job goes as the tidying is asked for. */
 export function useTidy(): { start(folder: FolderId | null, from?: Pick<AiJob, "id" | "text" | "updated_at">): void; panel: ReactNode } {
@@ -300,7 +300,7 @@ function useFolderActions(folder: FolderId | null): FolderActions | null {
         {note.panel}
       </>
     );
-    // Only the name and look the interface shows (docs/ui.md#列表的颜色和图标): none is its own again.
+    // Only the name and look the interface shows (docs/ui.md#文件夹的颜色和图标): none is its own again.
     const renameRoot = async () => {
       const was = board.folderName(null);
       const check = (s: string): Checked => (s.trim() ? checkFolderName(s) : { ok: true, value: "" });

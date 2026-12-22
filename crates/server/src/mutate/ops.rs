@@ -34,13 +34,13 @@ impl Cx<'_> {
         match op {
             Op::FolderCreate { id, name, parent_id, sort_key, sort_by, color, icon, description, access, show, plugins } => {
                 if store::folder_id_taken(self.c, *id)? {
-                    return Err(ApiError::conflict(tr!("文件夹 ID 已存在")));
+                    return Err(ApiError::conflict(tr!("列表 ID 已存在")));
                 }
                 let plugin = match (access, &self.plugin) {
                     (Some(access), Some(id)) => {
                         Some(PluginFolder { id: id.clone(), access: *access, show: show.clone(), plugins: *plugins })
                     }
-                    (Some(_), None) => return Err(ApiError::forbidden(tr!("只有插件能有自己的文件夹"))),
+                    (Some(_), None) => return Err(ApiError::forbidden(tr!("只有插件能有自己的列表"))),
                     (None, _) if show.is_some() => return Err(unowned_show()),
                     (None, _) if plugins.is_some() => return Err(unowned_plugins()),
                     (None, _) => None,
@@ -83,7 +83,7 @@ impl Cx<'_> {
                     // the user could pick it somewhere (docs/design/plugins/folders.md).
                     let listed = |f: &Folder| f.plugin.as_ref().is_some_and(|p| p.shows(Show::Tree));
                     if listed(&f) != listed(&before) {
-                        return Err(ApiError::invalid(tr!("插件的文件夹在不在文件夹树里显示，建好就不能改"), Some("show".into())));
+                        return Err(ApiError::invalid(tr!("插件的列表在不在列表树里显示，建好就不能改"), Some("show".into())));
                     }
                 }
                 if let Some(plugins) = plugins {
@@ -436,10 +436,10 @@ impl Cx<'_> {
                 let space = self.space(&b_owner, b.folder_id)?;
                 let there = self.space(&a_owner, a.folder_id)?;
                 if space.hidden != there.hidden {
-                    return Err(ApiError::invalid(tr!("插件 hidden 的文件夹里的事项只能和这个插件 hidden 的文件夹里的事项相连"), None));
+                    return Err(ApiError::invalid(tr!("插件 hidden 的列表里的事项只能和这个插件 hidden 的列表里的事项相连"), None));
                 }
                 if space != there {
-                    return Err(ApiError::invalid(tr!("只能连接同一处的事项：私人事项之间，或同一个共享文件夹中的事项之间"), None));
+                    return Err(ApiError::invalid(tr!("只能连接同一处的事项：私人事项之间，或同一个共享列表中的事项之间"), None));
                 }
                 if store::load_dependency(self.c, *before, *after)?.is_some() {
                     return Err(ApiError::conflict(tr!("该依赖已存在")));
@@ -541,7 +541,7 @@ impl Cx<'_> {
                     return Err(ApiError::invalid(tr!("指定日历钟点时也须指定日期"), Some("time".into())));
                 }
                 if *apply && kind != JobKind::Tidy {
-                    return Err(ApiError::invalid(tr!("仅整理文件夹的请求可直接应用"), Some("apply".into())));
+                    return Err(ApiError::invalid(tr!("仅整理列表的请求可直接应用"), Some("apply".into())));
                 }
                 asks(kind, text)?;
                 if let Some(f) = folder_id {
@@ -1192,19 +1192,19 @@ fn done_at_error(message: String) -> ApiError {
 
 /// Why `show` is turned down on a folder other than the plugin's own.
 fn unowned_show() -> ApiError {
-    ApiError::invalid(tr!("只有插件自己的文件夹能设置 show，且只有这个插件能改"), Some("show".into()))
+    ApiError::invalid(tr!("只有插件自己的列表能设置 show，且只有这个插件能改"), Some("show".into()))
 }
 
 /// Why `plugins` is turned down on a folder other than the plugin's own.
 fn unowned_plugins() -> ApiError {
-    ApiError::invalid(tr!("只有插件自己的文件夹能设置 plugins，且只有这个插件能改"), Some("plugins".into()))
+    ApiError::invalid(tr!("只有插件自己的列表能设置 plugins，且只有这个插件能改"), Some("plugins".into()))
 }
 
 /// Turns down `plugins` on a folder but a hidden one: other plugins do as `access` says in the others.
 fn check_plugins(p: Option<&PluginFolder>) -> Result<(), ApiError> {
     match p {
         Some(p) if p.access != Access::Hidden && p.plugins.is_some() => {
-            Err(ApiError::invalid(tr!("只有 hidden 的文件夹能开放给别的插件，别的照 access"), Some("plugins".into())))
+            Err(ApiError::invalid(tr!("只有 hidden 的列表能开放给别的插件，别的照 access"), Some("plugins".into())))
         }
         _ => Ok(()),
     }
@@ -1214,7 +1214,7 @@ fn check_plugins(p: Option<&PluginFolder>) -> Result<(), ApiError> {
 fn check_show(p: Option<&PluginFolder>) -> Result<(), ApiError> {
     match p {
         Some(p) if p.access == Access::Hidden && p.show.is_some() => {
-            Err(ApiError::invalid(tr!("hidden 的文件夹不显示在任何地方，不能设置 show"), Some("show".into())))
+            Err(ApiError::invalid(tr!("hidden 的列表不显示在任何地方，不能设置 show"), Some("show".into())))
         }
         _ => Ok(()),
     }

@@ -175,7 +175,7 @@ pub(crate) async fn keep(st: &AppState, user: &str, package: &Repacked) -> Resul
     let plugin = fetched.as_ref().map_or_else(|| package.manifest.file_plugin(), |f| f.plugin.clone());
     let release = fetched.as_ref().map(|f| f.release.clone());
     let (file, size) = (FileId(Uuid::now_v7()), package.size);
-    let staged = matches!(st.drive.route().await, Route::Drive(_));
+    let staged = matches!(st.drive.route().await, Route::Drive(_)) || st.drive.manual();
     let (files, now, user, zip) = (st.files.clone(), st.clock.now(), user.to_owned(), package.zip.clone());
     st.db
         .call(move |c| {

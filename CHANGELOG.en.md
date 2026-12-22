@@ -2,6 +2,36 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 1.0.1 · 2026-12-22
+
+### New features
+
+#### Tasks
+
+- Added a collapsible completed section to Today.
+- Done now folds by year, month and day.
+- Added Today and Tomorrow quick due-date buttons between Description and Time in the quick add bar.
+
+#### Accounts and sync
+
+- All main views and lists show sync status and the last sync time below their names.
+- Local mode now uses fully manual sync: changes are saved on the device and remain editable offline, and only the sync button reads or uploads drive changes. Launching, resuming, widget refreshes and timers no longer sync automatically.
+
+### Improvements
+
+#### Tasks
+
+- Except in the task index, items show only their planned due date and weekday, without repeat counts, early or late days, completion duration or clock time.
+- Removed the "Let agent split the plan" action from task pages.
+- The graph switch appears only when "Chain tasks" is enabled in settings.
+
+### Fixes
+
+#### Apps
+
+- Fixed list titles overlapping the back button while scrolling on phones.
+- Removed all completion-duration recording, calculation and display code.
+
 ## 1.0.0 · 2026-12-22
 
 ### New features

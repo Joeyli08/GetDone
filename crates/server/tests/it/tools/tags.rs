@@ -107,7 +107,7 @@ async fn renaming_or_deleting_a_tag_changes_what_the_user_may_and_their_settings
     t.ok(&bob, "set_prefs", json!({ "filters": [{ "name": "要紧", "badges": badges }] })).await;
     assert_eq!(settings().await.0, json!([{ "name": "要紧", "folders": [], "tags": [], "badges": badges }]));
     let none = t.tool(&bob, "set_prefs", json!({ "filters": [{ "name": "空", "badges": { "file/quadrants": [] } }] })).await;
-    assert_eq!((none.status, none.body["message"].as_str()), (StatusCode::BAD_REQUEST, Some("筛选须选择文件夹、标签或小标签")));
+    assert_eq!((none.status, none.body["message"].as_str()), (StatusCode::BAD_REQUEST, Some("筛选须选择列表、标签或小标签")));
 
     // Taken out too, the root then kept with them; a tag taken out follows it renamed.
     t.ok(&bob, "add", json!({ "title": "看天", "folder": "/天气" })).await;

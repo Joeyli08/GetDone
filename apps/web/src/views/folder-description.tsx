@@ -1,4 +1,4 @@
-// A folder's description under its title on its page (docs/ui.md#列表的描述): its first line, unfolded
+// A folder's description under its title on its page (docs/ui.md#文件夹的描述): its first line, unfolded
 // to the whole of it, and edited in place as a task's.
 
 import { ChevronDown, ChevronUp } from "lucide-react";

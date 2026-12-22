@@ -1493,3 +1493,9 @@ table tasks:
         ), subtasks TEXT CHECK (subtasks IS NULL OR json_valid(subtasks)),
         UNIQUE (owner_id, number)
     ) STRICT
+-- migration 91
+table sync_outbox:
+    CREATE TABLE sync_outbox (
+        position INTEGER PRIMARY KEY AUTOINCREMENT,
+        item TEXT NOT NULL
+    ) STRICT

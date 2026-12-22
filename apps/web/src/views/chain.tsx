@@ -5,10 +5,9 @@ import { flushSync } from "react-dom";
 import type { Task } from "../api/types/Task";
 import type { TaskId } from "../api/types/TaskId";
 import type { Board } from "../domain/board";
-import { dueAfterLabel, dueLabel, startLabel, upperFirst } from "../domain/dates";
+import { dueAfterLabel, dueLabel, upperFirst } from "../domain/dates";
 import { plainRail, type RailRow, railLayout } from "../domain/rail";
 import { useKept } from "../kept";
-import { useCountdown } from "../session";
 import { useWideWindow } from "../ui/hooks";
 import { tint } from "../ui/tint";
 import { useTaskColor } from "./folder-look";
@@ -49,7 +48,6 @@ export function Chain({ task: t, board, now, selected, actions, off }: { task: T
   const [all, setAll] = useState(false);
   const wide = useWideWindow();
   const color = useTaskColor();
-  const countdown = useCountdown();
   const after = board.order([t, ...board.openAfter(t, goesOn(board))], () => false).slice(1);
   const shown = all ? after : after.slice(0, MOST);
   // The task's own row is above; its lines leave from the top, bending within the first item's height.
@@ -64,8 +62,7 @@ export function Chain({ task: t, board, now, selected, actions, off }: { task: T
     if (unlocks.has(a.id)) return <span className="chain-note m-unlock">{tr("完成后可做")}</span>;
     const others = board.before(a).filter((p) => p.id !== t.id && !chained.has(p.id) && board.holdsUp(p));
     if (others.length) return <span className="chain-note">{tr("另需{{tasks}}", { tasks: others.length === 1 ? tr("“{{title}}”", { title: others[0].title }) : tr(" {{count}} 项", { count: others.length }) })}</span>;
-    if (board.notStarted(a)) return <span className="chain-note">{upperFirst(startLabel(a.start!, a.start_time, now))}</span>;
-    if (a.due) return <span className={`chain-note ${dueClass(a, now)}`}>{upperFirst(dueLabel(a.due, now, countdown(a)))}</span>;
+    if (a.due) return <span className={`chain-note ${dueClass(a, now)}`}>{upperFirst(dueLabel(a.due, now))}</span>;
     if (a.due_after) return <span className="chain-note">{dueAfterLabel(a.due_after)}</span>;
     return null;
   };

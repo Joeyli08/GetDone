@@ -149,7 +149,7 @@ text_type!(
     Name,
     |s| {
         let s = line(s, || tr!("名称"), MAX_NAME)?;
-        if s.contains('/') { Err(tr!("文件夹名称不能包含 /")) } else { Ok(s) }
+        if s.contains('/') { Err(tr!("列表名称不能包含 /")) } else { Ok(s) }
     }
 );
 text_type!(

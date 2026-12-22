@@ -366,6 +366,59 @@ fn assert_same(devices: &[Device]) {
     }
 }
 
+/// A local app: edits are saved here immediately, and only the sync button touches the drive.
+async fn manual_device(store: &Arc<Store>, db: Db) -> Device {
+    db.hold(|c| c.execute("INSERT INTO sync_state (id, generation, applied) VALUES (1, 'g', 0)", []).unwrap());
+    let mut d = device(db, store, model(1), data_dir());
+    d.st.local = Some(d.dir.clone());
+    Drive::start_manual(&d.st, d.dir.clone(), d.view.clone()).await.unwrap();
+    d
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn local_changes_wait_for_the_user_and_survive_being_offline() {
+    let store = Arc::new(Store::default());
+    View::new(store.clone()).create(setup::POINTER, &setup::pointer("g")).unwrap();
+    let d = manual_device(&store, own()).await;
+    d.view.set_offline(true);
+    d.made(json!([{ "op": "task.create", "id": id(), "title": "离线保存" }])).await.unwrap();
+    assert_eq!(d.count("SELECT count(*) FROM tasks"), 1);
+    assert_eq!(d.count("SELECT count(*) FROM sync_outbox"), 1);
+    assert!(log(&store).is_empty());
+    d.view.set_offline(false);
+    assert!(matches!(d.drive().sync(Duration::from_secs(5)).await, Synced::Done));
+    assert_eq!(log(&store), ["g/log/1.json"]);
+    assert_eq!(d.count("SELECT count(*) FROM sync_outbox"), 0);
+    assert_eq!(d.count("SELECT count(*) FROM tasks"), 1);
+    // Syncing again is a no-op, not a duplicate commit.
+    assert!(matches!(d.drive().sync(Duration::from_secs(5)).await, Synced::Done));
+    assert_eq!(log(&store).len(), 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn two_manual_devices_exchange_changes_only_when_each_asks() {
+    let store = Arc::new(Store::default());
+    View::new(store.clone()).create(setup::POINTER, &setup::pointer("g")).unwrap();
+    let mut dbs = same_user(2).0.into_iter();
+    let (a, b) = (dbs.next().unwrap(), dbs.next().unwrap());
+    let a = manual_device(&store, a).await;
+    let b = manual_device(&store, b).await;
+    a.made(json!([{ "op": "task.create", "id": id(), "title": "来自 A" }])).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(30)).await;
+    assert_eq!(b.count("SELECT count(*) FROM tasks"), 0);
+    assert!(log(&store).is_empty(), "editing must not upload");
+    assert!(matches!(a.drive().sync(Duration::from_secs(5)).await, Synced::Done));
+    assert_eq!(b.count("SELECT count(*) FROM tasks"), 0, "the other device does not poll");
+    assert!(matches!(b.drive().sync(Duration::from_secs(5)).await, Synced::Done));
+    assert_eq!(b.titles(), [[Value::Text("来自 A".into())]]);
+    b.made(json!([{ "op": "task.create", "id": id(), "title": "来自 B" }])).await.unwrap();
+    assert_eq!(a.count("SELECT count(*) FROM tasks"), 1);
+    assert!(matches!(b.drive().sync(Duration::from_secs(5)).await, Synced::Done));
+    assert!(matches!(a.drive().sync(Duration::from_secs(5)).await, Synced::Done));
+    assert_same(&[a, b]);
+    assert_eq!(log(&store).len(), 2);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_device_named_among_those_signed_in_on_one_computer_goes_by_it_on_every_one() {
     let (store, devices) = devices(2).await;
@@ -518,8 +571,8 @@ async fn a_device_far_behind_reads_several_commits_at_once_and_one_not_read_or_n
 async fn syncing_now_reads_in_what_another_device_just_wrote_and_says_at_once_when_held_up() {
     let (_, devices) = devices(2).await;
     let (a, b) = (&devices[0], &devices[1]);
-    // Looked at the drive as it started: it would look again in half a minute.
-    until(|| b.drive().status().synced_at.is_some()).await;
+    // Starting the app does not look at the drive: an explicit sync does.
+    assert!(matches!(b.drive().sync(Duration::from_secs(5)).await, Synced::Done));
     a.made(json!([{ "op": "task.create", "id": id(), "title": "一" }])).await.unwrap();
     let synced = b.tool("sync", json!({}), MutationId(Uuid::now_v7())).await.unwrap();
     assert_eq!((synced.output.text.as_str(), &synced.output.data["done"]), ("已同步。", &json!(true)));
@@ -1287,6 +1340,7 @@ async fn a_device_turning_syncing_on_puts_its_data_in_the_drive_and_one_joining_
     setup::turn_on(&a.st, &a.dir, config(), a.view.clone(), false).await.unwrap();
     // Made as the first generation is made: it waits for it, and goes in after.
     a.made(task("开启时改的")).await.unwrap();
+    assert!(matches!(a.drive().sync(Duration::from_secs(5)).await, Synced::Done));
     let g = a.generation();
     assert_eq!(
         store.paths(),
@@ -1474,6 +1528,7 @@ async fn a_backup_taken_while_syncing_restores_to_data_that_can_be_synced_anew()
     let d = d.reopened(&store);
     setup::turn_on(&d.st, &d.dir, config(), d.view.clone(), false).await.unwrap();
     d.made(task("恢复后改的")).await.unwrap();
+    assert!(matches!(d.drive().sync(Duration::from_secs(5)).await, Synced::Done));
     assert_eq!(log(&store), [format!("{}/log/1.json", d.generation())]);
     assert_eq!(d.titles(), [[Value::Text("备份前改的".into())], [Value::Text("恢复后改的".into())]]);
 }

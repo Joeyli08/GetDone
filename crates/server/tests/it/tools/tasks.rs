@@ -409,7 +409,7 @@ async fn a_task_done_says_how_long_it_took_from_being_added_unless_given_up_repe
     for n in 1..=4 {
         shown.push(text(&t.ok(&s, "show", json!({ "task": n })).await).to_owned());
     }
-    assert!(shown[0].contains("完成：刚刚，用时 2 天 4 小时"), "{}", shown[0]);
+    assert!(shown[0].contains("完成：刚刚") && !shown[0].contains("用时"), "{}", shown[0]);
     assert!(shown[1].contains("完成：2 天前") && !shown[1].contains("用时"), "{}", shown[1]);
     assert!(shown[2].contains("放弃：刚刚") && !shown[2].contains("用时"), "{}", shown[2]);
     assert!(shown[3].contains("完成：刚刚") && !shown[3].contains("用时"), "{}", shown[3]);

@@ -571,25 +571,14 @@ pub fn show(c: &Connection, cx: &Cx, a: ShowArgs) -> Result<Output, ApiError> {
     }
     if let Some(done_at) = t.done_at {
         let when = ago(cx.now, done_at);
-        lines.push(match (t.dropped, text::took(t)) {
-            (true, _) => tr!("放弃：{{when}}", when = when),
-            (false, None) => tr!("完成：{{when}}", when = when),
-            (false, Some(took)) => tr!("完成：{{when}}，用时 {{took}}", when = when, took = took),
-        });
-    }
-    if let Some(c) = b.completions_of(t) {
-        lines.push(tr!("完成次数：{{count}}，最近 {{last}}", count = c.count.get(), last = c.last.as_str()));
+        lines.push(if t.dropped { tr!("放弃：{{when}}", when = when) } else { tr!("完成：{{when}}", when = when) });
     }
     let mut records: Vec<&Completion> = snap.completions.iter().filter(|r| r.task_id == t.id && !r.deleted).collect();
     records.sort_by(|a, b| (&b.done, &b.due).cmp(&(&a.done, &a.due)));
     records.truncate(SHOWN_RECORDS);
     if !records.is_empty() {
         lines.push(tr!("最近的完成记录："));
-        lines.extend(records.iter().map(|r| {
-            let record =
-                tr!("{{done}} 完成，截止 {{due}}，{{lateness}}", done = r.done.as_str(), due = r.due.as_str(), lateness = lateness(r));
-            format!("  {record}")
-        }));
+        lines.extend(records.iter().map(|r| format!("  {}", tr!("截止 {{due}}", due = r.due.as_str()))));
     }
     let (before, after) = (b.before(t), b.after(t));
     for (label, list) in [(tr!("前置："), &before), (tr!("后续："), &after)] {
@@ -644,15 +633,6 @@ pub fn show(c: &Connection, cx: &Cx, a: ShowArgs) -> Result<Output, ApiError> {
 
 /// How many completion records `show` lists.
 const SHOWN_RECORDS: usize = 5;
-
-/// `按时`, `晚 3 天`, `提前 2 天`: when a repeating task was done, against when it was due.
-fn lateness(r: &Completion) -> String {
-    match r.done.days_after(&r.due) {
-        0 => tr!("按时"),
-        late if late > 0 => tr!("晚 {{count}} 天", count = late),
-        early => tr!("提前 {{count}} 天", count = -early),
-    }
-}
 
 /// `图片 1.png（image/png，182 KB）`
 fn attachment_line(a: &Attachment) -> String {

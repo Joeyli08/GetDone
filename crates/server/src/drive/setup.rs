@@ -241,7 +241,13 @@ pub(super) async fn turn_on(st: &AppState, dir: &Path, config: Config, remote: A
     match pointer {
         None => {
             config.save(dir)?;
-            Drive::enable(st, dir.to_owned(), remote).await.map_err(internal)
+            Drive::enable_manual(st, dir.to_owned(), remote).await.map_err(internal)?;
+            let drive = st.drive.current().await.expect("enabling has a drive");
+            match drive.sync(WAIT).await {
+                crate::drive::Synced::Done => Ok(()),
+                crate::drive::Synced::HeldUp(problem) => Err(ApiError::unavailable(problem)),
+                _ => Err(ApiError::internal()),
+            }
         }
         Some(_) if !replace => Err(ApiError::drive_has_data()),
         Some(pointer) => join(dir, remote, pointer, config).await,
@@ -328,7 +334,7 @@ pub async fn delete(State(st): State<AppState>, auth: Auth, query: Result<Query<
             // rounds begun once it syncs again.
             let ended = crate::ai::own_rounds(&st).await?;
             // Syncs on as before, through the same drive.
-            Drive::start(&st, dir.clone(), drive.remote()).await.map_err(internal)?;
+            Drive::start_manual(&st, dir.clone(), drive.remote()).await.map_err(internal)?;
             if let Some(drive) = st.drive.current().await {
                 crate::ai::cut_rounds(&st, &drive, ended, &crate::ai::stopped());
             }
@@ -365,14 +371,15 @@ pub(crate) async fn resume(st: &AppState, dir: &Path) -> anyhow::Result<()> {
         // before the settings went.
         return Ok(forget(&st.db, dir).await?);
     }
-    Drive::start(st, dir.to_owned(), config.remote()?).await
+    Drive::start_manual(st, dir.to_owned(), config.remote()?).await
 }
 
 /// Forgets the drive: this device's place in its history, then its settings, which `resume` goes on
 /// with should it stop in between.
 pub(crate) async fn forget(db: &Db, dir: &Path) -> Result<(), ApiError> {
     // The AI settings synced through it with them (docs/ai.md#保存位置和安全): the drive keeps them.
-    db.call(|c| Ok(c.execute_batch("DELETE FROM sync_state; DELETE FROM sync_runs; DELETE FROM ai_configs;")?)).await?;
+    db.call(|c| Ok(c.execute_batch("DELETE FROM sync_state; DELETE FROM sync_runs; DELETE FROM sync_outbox; DELETE FROM ai_configs;")?))
+        .await?;
     match std::fs::remove_file(dir.join(CONFIG)) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.into()),
         _ => Ok(()),

@@ -33,7 +33,10 @@ export type PluginsGroup = "plugins-built-in" | "plugins-installed" | "plugins-p
 /** The plugins' pages in the sidebar (docs/ui/plugins.md#页面). */
 export type SidebarGroup = "sidebar-more";
 
-type Group = DueGroup | FolderGroup | FilterGroup | CalendarGroup | PlannedGroup | LogGroup | TagsGroup | PluginsGroup | SidebarGroup;
+/** The completed list's years, months and days. */
+export type DoneGroup = `done-${"year" | "month" | "day"}:${string}`;
+
+type Group = DueGroup | FolderGroup | FilterGroup | CalendarGroup | PlannedGroup | LogGroup | TagsGroup | PluginsGroup | SidebarGroup | DoneGroup;
 
 const PREFIX = "getdone.closedGroups:";
 

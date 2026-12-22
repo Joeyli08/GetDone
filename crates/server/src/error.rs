@@ -98,7 +98,7 @@ impl ApiError {
     }
 
     pub fn folder_cycle() -> Self {
-        Self::new(StatusCode::CONFLICT, "folder_cycle", tr!("文件夹不能移入自身或其子文件夹"))
+        Self::new(StatusCode::CONFLICT, "folder_cycle", tr!("列表不能移入自身或其子列表"))
     }
 
     /// A model's API failed to answer as asked.

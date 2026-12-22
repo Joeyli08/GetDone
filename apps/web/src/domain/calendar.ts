@@ -12,7 +12,6 @@ import type { Task } from "../api/types/Task";
 import { type Board, cmp, compareCompletion } from "./board";
 import { day, isoDate } from "./dates";
 import { daysBefore, movedOn, nextDue, plus, shifted } from "./repeat";
-import { tr } from "../i18n";
 
 /** A task due on a day, or with its span over the day (docs/design/dates.md#时段): when it is due now, or,
  * `later`, a time a repeating one will be due after that; that time due on `due`. */
@@ -252,10 +251,3 @@ export function doneInOrder(board: Board, list: DoneOn[]): DoneOn[] {
 
 /** How deep a day is tinted for `n` things done: 0 for none, then 1, 2–3, 4–6, 7 and more. */
 export const heat = (n: number) => (n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4);
-
-/** `按时`, `晚 3 天`, `提前 2 天`: when a repeating task was done, against when it was due. */
-export function lateness(c: Completion): string {
-  const day = (s: string) => Date.parse(`${s}T00:00:00Z`) / 86_400_000;
-  const late = day(c.done) - day(c.due);
-  return late === 0 ? tr("按时") : late > 0 ? tr("晚 {{count}} 天", { count: late }) : tr("提前 {{count}} 天", { count: -late });
-}

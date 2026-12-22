@@ -163,9 +163,9 @@ async fn links_and_assignees_stay_inside_the_folder() {
             json!([{ "op": "task.update", "id": task(&t.snapshot(&s.alice).await, "量尺寸")["id"], "assign": [s.ids.carol] }]),
         )
         .await;
-    assert_eq!(r.body["message"], "负责人须是该文件夹的共享人或可编辑的成员");
+    assert_eq!(r.body["message"], "负责人须是该列表的共享人或可编辑的成员");
     let r = t.tool(&s.bob, "edit", json!({ "task": 1, "assign": ["alice"] })).await;
-    assert_eq!(r.body["message"], "仅共享文件夹中的事项可设负责人");
+    assert_eq!(r.body["message"], "仅共享列表中的事项可设负责人");
 }
 
 #[tokio::test]
@@ -235,7 +235,7 @@ async fn a_shared_folder_moves_and_is_renamed_only_by_its_owner() {
     let s = shared().await;
     let t = &s.t;
     let r = t.tool(&s.bob, "rename", json!({ "folder": "@alice/装修", "name": "新家" })).await;
-    assert_eq!(r.body["message"], "仅共享人可改名、移动或删除共享的文件夹");
+    assert_eq!(r.body["message"], "仅共享人可改名、移动或删除共享的列表");
     // Its subfolders are everyone's to change.
     t.ok(&s.bob, "rename", json!({ "folder": "@alice/装修/水电", "name": "水电改造" })).await;
     // Bob sees it at the top of his tree, wherever Alice keeps it.
@@ -321,7 +321,7 @@ async fn members_who_can_only_view_change_nothing_till_they_can_edit_again() {
     // Off what he was to do, which is no longer his to do.
     let bobs = t.snapshot(&s.bob).await;
     assert_eq!((bobs["shares"][0]["viewers"].clone(), task(&bobs, "量尺寸")["assignees"].clone()), (json!([s.ids.bob]), json!([])));
-    let refused = Some("只能查看该共享文件夹，不能修改");
+    let refused = Some("只能查看该共享列表，不能修改");
     let r = t.mutate(&s.bob, json!([{ "op": "task.update", "id": task(&bobs, "量尺寸")["id"], "title": "量门窗" }])).await;
     assert_eq!((r.status, r.body["message"].as_str()), (StatusCode::FORBIDDEN, refused));
     let r = t.tool(&s.bob, "add", json!({ "title": "买灯", "folder": "@alice/装修" })).await;
@@ -458,7 +458,7 @@ async fn sharing_checks_who_and_what() {
         (&s.bob, json!({ "folder": "@alice/装修", "users": ["carol"] }), "仅共享人可添加成员"),
         (&s.alice, json!({ "folder": "/装修", "users": ["dave"] }), "用户“dave”不存在"),
         (&s.alice, json!({ "folder": "/装修", "users": ["alice"] }), "不能共享给自己"),
-        (&s.alice, json!({ "folder": "/装修/水电", "users": ["carol"] }), "共享的文件夹中的文件夹不能再共享"),
+        (&s.alice, json!({ "folder": "/装修/水电", "users": ["carol"] }), "共享的列表中的列表不能再共享"),
     ] {
         let r = t.tool(who, "share", args).await;
         assert_eq!(r.body["message"], message);

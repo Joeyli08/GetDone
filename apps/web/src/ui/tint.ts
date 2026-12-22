@@ -1,4 +1,4 @@
-// What gives an element a folder's colour (docs/ui.md#列表的颜色和图标) as CSS variables, `.fc` in
+// What gives an element a folder's colour (docs/ui.md#文件夹的颜色和图标) as CSS variables, `.fc` in
 // lists.css choosing those of the theme.
 
 import type { CSSProperties } from "react";

@@ -26,7 +26,7 @@ import { SWIPE_ACTIONS, useSwipeAction } from "../ui/swipe";
 import { SWIPES } from "./rows";
 import { tr } from "../i18n";
 
-/** The lists “创建默认列表” makes, in their order (docs/ui/settings.md#列表和添加). */
+/** The lists “创建默认列表” makes, in their order (docs/ui/settings.md). */
 const DEFAULT_LISTS: [icon: string, name: string][] = [
   ["🕹️", "节点提醒"],
   ["💻", "工作安排"],

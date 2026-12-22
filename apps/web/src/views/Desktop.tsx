@@ -41,7 +41,7 @@ import { type SettingsAt, SettingsPage, settingsHead, useSettingsAt } from "./Se
 import { Avatar } from "../ui/Avatar";
 import { shownName } from "../profile";
 import { FolderName, SharedWith, sharer } from "./share";
-import { useSyncNow } from "./DriveSync";
+import { SyncLine, useSyncNow } from "./DriveSync";
 import { FolderDescription } from "./folder-description";
 import { type AttachmentKind, AttachmentsBody, KindSeg } from "./folder-attachments";
 import * as local from "../local";
@@ -434,6 +434,7 @@ function Page(p: {
         )}
         {actions}
       </header>
+      <div className={`page-sync${p.narrow ? " narrow" : ""}`}><SyncLine /></div>
       {description}
       {add}
       {scroll ? <div className="main-scroll">{children}</div> : children}

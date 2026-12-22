@@ -7,9 +7,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE;
-use hmac::{Hmac, KeyInit, Mac};
 use getdone_core::model::Date;
 use getdone_core::tr;
+use hmac::{Hmac, KeyInit, Mac};
 use quick_xml::Reader;
 use quick_xml::events::Event;
 use sha1::Sha1;

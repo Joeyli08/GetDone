@@ -662,7 +662,7 @@ async fn a_failed_job_says_why_and_can_be_retried() {
 
     fake.answer(Ok(r#"{"tasks": [{"title": "接着做", "after": [99]}]}"#));
     t.mutate(&s, json!([{ "op": "ai_job.retry", "id": job }])).await;
-    until(&t, &s, failed("结果引用了不在该文件夹中的事项 #99")).await;
+    until(&t, &s, failed("结果引用了不在该列表中的事项 #99")).await;
 
     // A plan the rules turn down fails whole.
     fake.answer(Ok(r#"{"tasks": [{"ref": "a", "title": "甲", "after": ["b"]}, {"ref": "b", "title": "乙", "after": ["a"]}]}"#));

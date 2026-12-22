@@ -21,7 +21,7 @@ test("the agenda widget lists what is due and what has ended in the folders pick
       task(2, "交报告", { folder_id: id(10), due: { date: "2026-11-19" } }),
       task(3, "买菜", { folder_id: id(11), due: { date: "2026-11-21" } }),
       task(4, "写周报", { folder_id: id(10), due: { date: "2026-11-13" }, done_at: 1 }),
-      task(5, "旧报告", { folder_id: id(10), due: { date: "2026-09-27" } }),
+      task(5, "旧报告", { folder_id: id(10), due: { date: "2026-09-26" } }),
     ],
     dependencies: [], completions: [], attachments: [], ai_jobs: [], shares: [], people: [], prefs: {}, devices: [], plugins: [], plugin_data: [], plugin_badges: [], plugin_marks: [], plugin_cards: [], reminder_handles: [], next_order: [],
   };

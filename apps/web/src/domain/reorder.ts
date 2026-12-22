@@ -99,7 +99,7 @@ export function moves(board: Board, list: Task[], from: number): Moves {
 
 /** New sort keys for `list`, a folder's unfinished tasks as it lists them, that put the tasks of
  * `order` in that order as far as the dependencies let them, and the list then: they take the places
- * they held, and each task goes by the first of them it is or leads to (docs/ai.md#整理列表). None
+ * they held, and each task goes by the first of them it is or leads to (docs/ai.md#整理文件夹). None
  * when that brings them no closer to the order. */
 export function arrange(board: Board, list: Task[], order: TaskId[]): { keys: Keyed[]; list: Task[] } {
   const queue = order.flatMap((id) => list.filter((t) => t.id === id));

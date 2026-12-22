@@ -7,12 +7,12 @@ use std::time::Duration;
 
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use lettre::Address;
 use getdone_core::board::{Board, Now};
 use getdone_core::i18n;
 use getdone_core::model::{Date, TaskId, Time};
 use getdone_core::reminders::{self, Reminder, Zone};
 use getdone_core::tr;
+use lettre::Address;
 use rusqlite::{Connection, params};
 
 use crate::ai::llm::Http;

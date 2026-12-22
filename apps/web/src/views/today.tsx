@@ -6,13 +6,15 @@ import { Check as CheckIcon, Lightbulb } from "lucide-react";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Task } from "../api/types/Task";
+import { completionKey } from "../domain/apply";
 import { dueKind, isoDate } from "../domain/dates";
 import { PIN } from "../domain/tags";
 import { useCommit, useView } from "../session";
 import { useTaskActions } from "./actions";
 import { useBatch, useListed } from "./batch";
 import { useSelection } from "./nav";
-import { TaskRow } from "./rows";
+import { TaskRow, TimeDoneRow } from "./rows";
+import { DoneFold, useDoneToday } from "./lists";
 import { useLingering } from "./marks";
 import { useFilter, listedIn, readyIn } from "../next-filter";
 import { tr } from "../i18n";
@@ -140,6 +142,7 @@ export function TodayBody({ now }: { now: Date }) {
   );
   const { tasks: done, leaving } = useLingering(belongs);
   const tasks = useMemo(() => board.byDue([...open, ...done], (t) => t), [board, open, done]);
+  const completed = useDoneToday(now, filter, false, new Set());
   useListed(open);
   const batch = useBatch();
   const commit = useCommit();
@@ -157,8 +160,19 @@ export function TodayBody({ now }: { now: Date }) {
             )}
           </div>
         ))
-      ) : (
+      ) : !completed.done.length ? (
         <p className="empty">{tr("今天没有待办事项")}</p>
+      ) : null}
+      {completed.done.length > 0 && (
+        <DoneFold label={tr("今天已完成 {{count}} 项", { count: completed.done.length })} open={completed.open} onToggle={() => completed.setOpen(!completed.open)}>
+          {completed.done.map((d) =>
+            d.record ? (
+              <TimeDoneRow key={`record ${completionKey(d.record)}`} task={d.task} record={d.record} actions={actions} />
+            ) : (
+              <TaskRow key={d.task.id} task={d.task} board={board} now={now} path selected={selected === d.task.id} actions={actions} />
+            ),
+          )}
+        </DoneFold>
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-// A colour of one's own (docs/ui.md#列表的颜色和图标): saturation and value on the square, the hue on
+// A colour of one's own (docs/ui.md#文件夹的颜色和图标): saturation and value on the square, the hue on
 // the bar, or typed as `#rrggbb` or as its red, green and blue.
 
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useState } from "react";

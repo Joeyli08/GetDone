@@ -71,7 +71,7 @@ export function noteOf(description: string): string | undefined {
 
 /** The first line of `description` with words on it, without the Markdown marks of the line, links and
  * emphasis, code as it is written: what a reminder shows of it, and a folder's folded
- * (docs/ui.md#列表的描述). None when there is none. */
+ * (docs/ui.md#文件夹的描述). None when there is none. */
 export function firstWords(description: string): string | undefined {
   let fenced = false;
   for (const raw of description.split("\n")) {

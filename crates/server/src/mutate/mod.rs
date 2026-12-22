@@ -254,6 +254,33 @@ pub(crate) fn hidden(c: &Connection, user: &str, effects: &[Effect]) -> Result<V
 /// it, and returns its sequence number. Those who joined or left a shared folder download everything again
 /// from it on. Its ops go in as they went (`Done::ops`).
 pub fn record(c: &Connection, actor: &Actor, id: MutationId, ops: &[Op], done: &Done, now: i64) -> Result<Recorded, ApiError> {
+    record_inner(c, actor, id, ops, done, now, true)
+}
+
+/// Records an inbound drive mutation without queueing it for upload again.
+pub(crate) fn record_replayed(
+    c: &Connection,
+    actor: &Actor,
+    id: MutationId,
+    ops: &[Op],
+    done: &Done,
+    now: i64,
+) -> Result<Recorded, ApiError> {
+    record_inner(c, actor, id, ops, done, now, false)
+}
+
+fn record_inner(
+    c: &Connection,
+    actor: &Actor,
+    id: MutationId,
+    ops: &[Op],
+    done: &Done,
+    now: i64,
+    local: bool,
+) -> Result<Recorded, ApiError> {
+    if local {
+        crate::drive::outbox::record(c, actor, id, ops, done, now)?;
+    }
     let ops = done.ops(ops);
     let effects = done.effects();
     let plugin = actor.plugin;

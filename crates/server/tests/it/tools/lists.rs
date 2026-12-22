@@ -232,6 +232,7 @@ async fn recap_lists_what_was_done_from_the_first_day_of_the_week_on_the_users_d
     for today in ["2026-11-16", "2026-11-18"] {
         t.ok(&s, "done", json!({ "tasks": [2], "today": today })).await;
     }
+    t.ok(&s, "set_prefs", json!({ "week_start": "monday" })).await;
     let recap = t.ok(&s, "recap", local("2026-11-19")).await;
     assert_eq!(
         text(&recap),

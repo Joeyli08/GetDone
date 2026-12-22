@@ -4,9 +4,10 @@
 //! writes what it did as the next commit unless another device wrote that number first, and only then
 //! writes it here, the same way as the commits of other devices.
 
-mod commit;
+pub(crate) mod commit;
 #[cfg(not(target_family = "wasm"))]
 mod http;
+pub(crate) mod outbox;
 pub(crate) mod remote;
 mod replay;
 #[cfg(not(target_family = "wasm"))]
@@ -22,7 +23,7 @@ mod worker;
 use std::collections::VecDeque;
 use std::io;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
@@ -47,19 +48,14 @@ use worker::Worker;
 
 /// How long HTTP and tool requests wait for their change to go in (docs/local/drive.md#排定先后).
 pub(crate) const WAIT: Duration = Duration::from_secs(15);
-/// How often the drive is looked at for other devices' commits; sooner for a while after some were read
-/// in or this device's written (docs/local/drive.md#运行).
-const POLL: Duration = Duration::from_secs(30);
-const SOON: [Duration; 2] = [Duration::from_secs(10), Duration::from_secs(20)];
 /// At most this many commits are read at once, as when far behind.
 const AHEAD: usize = 8;
-/// Longer than this without the drive answering, as with the app in the background, other devices'
-/// commits have likely piled up: once one is there, as many are read at once as can be.
-const AWAY_MS: i64 = 2 * POLL.as_millis() as i64;
+/// Longer than this without the drive answering, other devices' commits have likely piled up: once one
+/// is there, as many are read at once as can be.
+const AWAY_MS: i64 = 60_000;
 /// At most this many items go in one commit.
 const BATCH: usize = 50;
-/// The wait after a request to the drive failed, doubling up to the longest.
-const BACKOFF: Duration = Duration::from_secs(1);
+/// The longest wait between attempts to make the first generation.
 const BACKOFF_MAX: Duration = Duration::from_secs(60);
 /// A snapshot is kept at every commit numbered a multiple of this; a device this many commits behind
 /// reads the latest instead of them (docs/local/drive.md#网盘里的文件).
@@ -83,6 +79,8 @@ pub struct Syncing {
     /// How many times it was turned on since the server started: a round of AI organizing begun
     /// without a drive is over once it is (docs/local/drive.md#开启).
     turned_on: AtomicU64,
+    /// Local mode saves changes here and uploads them only when the user asks to sync.
+    manual: AtomicBool,
 }
 
 /// How a change to the shared data is made now.
@@ -95,11 +93,17 @@ pub enum Route<'a> {
 
 impl Syncing {
     /// Syncs through `drive` from now on, once the changes being made directly are in.
-    async fn turn_on(&self, drive: Arc<Drive>) {
+    async fn turn_on(&self, drive: Arc<Drive>, manual: bool) {
         let mut on = self.drive.write().await;
         *self.stopped.lock().unwrap_or_else(PoisonError::into_inner) = None;
         self.turned_on.fetch_add(1, Ordering::SeqCst);
+        self.manual.store(manual, Ordering::SeqCst);
         *on = Some(drive);
+    }
+
+    /// Whether changes are saved locally and uploaded only by an explicit sync.
+    pub(crate) fn manual(&self) -> bool {
+        self.manual.load(Ordering::SeqCst)
     }
 
     /// How many times it was turned on: the same as long as a `Route::Direct` is held.
@@ -111,6 +115,7 @@ impl Syncing {
     pub(crate) async fn turn_off(&self, because: Option<String>) {
         let mut on = self.drive.write().await;
         *self.stopped.lock().unwrap_or_else(PoisonError::into_inner) = because;
+        self.manual.store(false, Ordering::SeqCst);
         *on = None;
     }
 
@@ -127,8 +132,8 @@ impl Syncing {
     pub async fn route(&self) -> Route<'_> {
         let held = self.drive.read().await;
         match (*held).clone() {
-            Some(drive) => Route::Drive(drive),
-            None => Route::Direct(held),
+            Some(drive) if !self.manual() => Route::Drive(drive),
+            _ => Route::Direct(held),
         }
     }
 }
@@ -352,16 +357,30 @@ fn send<T>(answer: &mut Answer<T>, result: Result<T, ApiError>) {
 impl Drive {
     /// Syncs `st`'s data, whose place in the drive's history is in `sync_state`, through `remote` from
     /// now on. `dir` is the data directory.
+    #[cfg(test)]
     pub(crate) async fn start(st: &AppState, dir: PathBuf, remote: Arc<dyn Remote>) -> anyhow::Result<()> {
         let (generation, applied): (String, i64) =
             st.db.hold(|c| c.query_row("SELECT generation, applied FROM sync_state", [], |r| Ok((r.get(0)?, r.get(1)?))))?;
-        Self::spawn(st, dir, remote, generation, applied, false).await
+        Self::spawn(st, dir, remote, generation, applied, false, false).await
+    }
+
+    /// Local apps start without touching the drive until the user asks.
+    pub(crate) async fn start_manual(st: &AppState, dir: PathBuf, remote: Arc<dyn Remote>) -> anyhow::Result<()> {
+        let (generation, applied): (String, i64) =
+            st.db.hold(|c| c.query_row("SELECT generation, applied FROM sync_state", [], |r| Ok((r.get(0)?, r.get(1)?))))?;
+        Self::spawn(st, dir, remote, generation, applied, false, true).await
     }
 
     /// Makes `st`'s data the first generation in `remote`'s folder, and syncs through it then
     /// (docs/local/drive.md#开启). Meanwhile changes wait; should it fail, syncing stops.
+    #[cfg(test)]
     pub(crate) async fn enable(st: &AppState, dir: PathBuf, remote: Arc<dyn Remote>) -> anyhow::Result<()> {
-        Self::spawn(st, dir, remote, Uuid::now_v7().to_string(), 0, true).await
+        Self::spawn(st, dir, remote, Uuid::now_v7().to_string(), 0, true, false).await
+    }
+
+    /// Enables syncing for a local app, then waits for explicit sync requests.
+    pub(crate) async fn enable_manual(st: &AppState, dir: PathBuf, remote: Arc<dyn Remote>) -> anyhow::Result<()> {
+        Self::spawn(st, dir, remote, Uuid::now_v7().to_string(), 0, true, true).await
     }
 
     /// Turns syncing on before the task runs: the changes being made directly are in when it takes
@@ -373,6 +392,7 @@ impl Drive {
         generation: String,
         applied: i64,
         enabling: bool,
+        manual: bool,
     ) -> anyhow::Result<()> {
         let user: String = st.db.hold(|c| c.query_row("SELECT id FROM users", [], |r| r.get(0)))?;
         let (requests, receiver) = mpsc::unbounded_channel();
@@ -399,12 +419,13 @@ impl Drive {
             status: status.clone(),
             asked: asked.clone(),
             looked: told,
+            manual,
             stop: stopping,
             queue: VecDeque::new(),
             sent: None,
         };
         let woken = wake.clone();
-        st.drive.turn_on(Arc::new(Drive { requests, wake, asked, looked, stop, status, user, remote })).await;
+        st.drive.turn_on(Arc::new(Drive { requests, wake, asked, looked, stop, status, user, remote }), manual).await;
         // In the process's language, as it changes, not that of the request turning it on.
         #[expect(clippy::disallowed_methods, reason = "the worker outlives the request turning it on")]
         tokio::spawn(worker.run(receiver, woken, enabling));

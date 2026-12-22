@@ -50,10 +50,10 @@ impl Cx<'_> {
     pub(super) fn space(&self, owner: &str, folder: Option<FolderId>) -> Result<Space, ApiError> {
         let space = self.place(owner, folder)?;
         if space.viewers.iter().any(|v| v == self.user) {
-            return Err(ApiError::forbidden(tr!("只能查看该共享文件夹，不能修改")));
+            return Err(ApiError::forbidden(tr!("只能查看该共享列表，不能修改")));
         }
         if space.barred == Some(Access::View) {
-            return Err(ApiError::forbidden(tr!("只能查看插件的文件夹，不能修改")));
+            return Err(ApiError::forbidden(tr!("只能查看插件的列表，不能修改")));
         }
         Ok(space)
     }
@@ -78,7 +78,7 @@ impl Cx<'_> {
     pub(super) fn its_plugins(&self, f: &Folder) -> Result<(), ApiError> {
         match &f.plugin {
             Some(p) if p.access == Access::Hidden && !self.unbarred && self.plugin.as_ref() != Some(&p.id) => {
-                Err(ApiError::forbidden(tr!("只有建这个文件夹的插件能修改或删除它")))
+                Err(ApiError::forbidden(tr!("只有建这个列表的插件能修改或删除它")))
             }
             _ => Ok(()),
         }
@@ -89,7 +89,7 @@ impl Cx<'_> {
         let found = store::load_folder(self.c, id)?;
         match found {
             Some((f, owner)) if self.space(&owner, Some(id))?.sees(self.user) => Ok((f, owner)),
-            _ => Err(ApiError::not_found(tr!("文件夹不存在"))),
+            _ => Err(ApiError::not_found(tr!("列表不存在"))),
         }
     }
 
@@ -97,7 +97,7 @@ impl Cx<'_> {
     pub(super) fn seen_folder(&self, id: FolderId) -> Result<(Folder, String), ApiError> {
         match store::load_folder(self.c, id)? {
             Some((f, owner)) if self.place(&owner, Some(id))?.sees(self.user) => Ok((f, owner)),
-            _ => Err(ApiError::not_found(tr!("文件夹不存在"))),
+            _ => Err(ApiError::not_found(tr!("列表不存在"))),
         }
     }
 
@@ -201,7 +201,7 @@ impl Cx<'_> {
 
     fn check_name(&self, owner: &str, f: &Folder) -> Result<(), ApiError> {
         if store::folder_name_taken(self.c, owner, f)? {
-            return Err(ApiError::conflict(tr!("同一层级已有名为“{{name}}”的文件夹", name = f.name.as_str())));
+            return Err(ApiError::conflict(tr!("同一层级已有名为“{{name}}”的列表", name = f.name.as_str())));
         }
         Ok(())
     }
@@ -220,7 +220,7 @@ impl Cx<'_> {
         // Not by `plugins`: the plugin opens and closes its folders to other plugins as it likes.
         let fence = |p: Option<PluginFolder>| p.map(|p| (p.id, p.access, p.show));
         if fence(was) != fence(is) {
-            return Err(ApiError::invalid(tr!("不能移进或移出插件 view、hidden 或不在文件夹树里显示的文件夹"), Some(field.into())));
+            return Err(ApiError::invalid(tr!("不能移进或移出插件 view、hidden 或不在列表树里显示的列表"), Some(field.into())));
         }
         Ok(())
     }
@@ -275,7 +275,7 @@ impl Cx<'_> {
             && owner != self.user
             && (Folder { description: before.description.clone(), sort_by: before.sort_by, ..after.clone() }) != before
         {
-            return Err(ApiError::forbidden(tr!("仅共享人可改名、移动或删除共享的文件夹")));
+            return Err(ApiError::forbidden(tr!("仅共享人可改名、移动或删除共享的列表")));
         }
         let (new_owner, to) = if after.parent_id == before.parent_id {
             (owner.to_owned(), from.clone())
@@ -288,7 +288,7 @@ impl Cx<'_> {
             }
             let there = self.space(&new_owner, after.parent_id)?;
             if there.shared() && !store::shared_within(self.c, before.id)?.is_empty() {
-                return Err(ApiError::invalid(tr!("共享的文件夹不能移入另一个共享的文件夹"), None));
+                return Err(ApiError::invalid(tr!("共享的列表不能移入另一个共享的列表"), None));
             }
             self.placed(&after)?;
             Self::stays(self.area_of(&before)?, self.area_of(&after)?, "parent_id")?;
@@ -298,7 +298,7 @@ impl Cx<'_> {
             self.check_name(&new_owner, &after)?;
         }
         if shared && after.name != before.name && store::shared_name_taken(self.c, owner, after.name.as_str(), after.id)? {
-            return Err(ApiError::conflict(tr!("已共享过名为“{{name}}”的文件夹", name = after.name.as_str())));
+            return Err(ApiError::conflict(tr!("已共享过名为“{{name}}”的列表", name = after.name.as_str())));
         }
         let before_side = self.folder_side(&before, &from)?;
         // A folder shared from within this one is, to its members, as the plugin's folder it is in
@@ -426,7 +426,7 @@ impl Cx<'_> {
         let space = self.space(owner, Some(id))?;
         if space.root == Some(id) {
             if owner != self.user {
-                return Err(ApiError::forbidden(tr!("仅共享人可改名、移动或删除共享的文件夹")));
+                return Err(ApiError::forbidden(tr!("仅共享人可改名、移动或删除共享的列表")));
             }
             for t in store::subtree_tasks(self.c, id)?.into_iter().filter(|t| !t.assignees.is_empty()) {
                 let after = Task { assignees: Vec::new(), ..t.clone() };
@@ -615,7 +615,7 @@ impl Cx<'_> {
         if let Some(f) = folder
             && self.area(f)?.is_some_and(|a| a.access == Access::Hidden)
         {
-            return Err(ApiError::invalid(tr!("AI 整理不能用在插件隐藏的文件夹里"), Some("folder_id".into())));
+            return Err(ApiError::invalid(tr!("AI 整理不能用在插件隐藏的列表里"), Some("folder_id".into())));
         }
         Ok(())
     }
@@ -841,20 +841,20 @@ impl Cx<'_> {
         let space = self.space(owner, Some(f.id))?;
         // Members would find it nowhere either (docs/design/plugins/folders.md).
         if self.area(f.id)?.is_some_and(|a| !a.shows(Show::Tree)) {
-            return Err(ApiError::invalid(tr!("插件隐藏或不在文件夹树里显示的文件夹不能共享"), None));
+            return Err(ApiError::invalid(tr!("插件隐藏或不在列表树里显示的列表不能共享"), None));
         }
         if space.root.is_some_and(|r| r != f.id) {
-            return Err(ApiError::invalid(tr!("共享的文件夹中的文件夹不能再共享"), None));
+            return Err(ApiError::invalid(tr!("共享的列表中的列表不能再共享"), None));
         }
         if !space.shared() && !store::shared_within(self.c, f.id)?.is_empty() {
-            return Err(ApiError::invalid(tr!("“{{name}}”中已有共享的文件夹，不能再共享", name = f.name.as_str()), None));
+            return Err(ApiError::invalid(tr!("“{{name}}”中已有共享的列表，不能再共享", name = f.name.as_str()), None));
         }
         if space.members.contains(&person.id) {
             return Err(ApiError::conflict(tr!("{{name}} 已是成员", name = person.display_name)));
         }
         if !space.shared() {
             if store::shared_name_taken(self.c, owner, f.name.as_str(), f.id)? {
-                return Err(ApiError::conflict(tr!("已共享过名为“{{name}}”的文件夹，请先改名", name = f.name.as_str())));
+                return Err(ApiError::conflict(tr!("已共享过名为“{{name}}”的列表，请先改名", name = f.name.as_str())));
             }
             self.cut_off(f.id, &space)?;
         }
@@ -878,7 +878,7 @@ impl Cx<'_> {
         // Not `space`: one who can only view it can leave it.
         let space = self.place(owner, Some(f.id))?;
         if space.root != Some(f.id) || !space.members.iter().any(|m| m == user) {
-            return Err(ApiError::not_found(tr!("不是该文件夹的成员")));
+            return Err(ApiError::not_found(tr!("不是该列表的成员")));
         }
         Ok(space)
     }
@@ -943,9 +943,9 @@ impl Cx<'_> {
 }
 
 fn at_root() -> ApiError {
-    ApiError::invalid(tr!("插件 view、hidden 或不在文件夹树里显示的文件夹只能在根目录"), Some("parent_id".into()))
+    ApiError::invalid(tr!("插件 view、hidden 或不在列表树里显示的列表只能在根目录"), Some("parent_id".into()))
 }
 
 fn nested() -> ApiError {
-    ApiError::invalid(tr!("插件 view、hidden 或不在文件夹树里显示的文件夹里不能再有插件的文件夹"), Some("parent_id".into()))
+    ApiError::invalid(tr!("插件 view、hidden 或不在列表树里显示的列表里不能再有插件的列表"), Some("parent_id".into()))
 }
