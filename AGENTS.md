@@ -92,7 +92,7 @@ GetDone 是以完成为目标的待办事项记录应用：记下要做的事，
 
 ## 提交
 
-- 远端是 GitHub 公开仓库 `Joeyli08/GetDone`（`origin`），没有 CI；以 MIT 许可证开源。`origin` 同时推到 AtomGit 上的镜像，见[部署](docs/deploy.md#构建发布)。
+- 远端是 GitHub 公开仓库 `Joeyli08/GetDone`（`origin`），以 MIT 许可证开源；移动端安装包由手动触发的 GitHub Actions 构建发布。`origin` 同时推到 AtomGit 上的镜像，见[部署](docs/deploy.md#构建发布)。
 - 在 `main` 上直接提交。每个提交是一件完整的事，能构建、通过检查。
 - 攒着推送：一件事做完、本地检查都通过再推送一次，不为存档或每个提交推送。
 - 提交标题是一句动词开头的话，不超过 50 个字，不加 `feat:` 这类前缀，结尾不加句号；需要时空一行写正文，说明为什么改。

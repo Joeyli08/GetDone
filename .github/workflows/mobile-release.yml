@@ -36,6 +36,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - uses: android-actions/setup-android@v3
       - name: Install Android dependencies
         run: |
           cargo install cargo-ndk --locked
@@ -62,7 +63,7 @@ jobs:
           if-no-files-found: error
 
   ios:
-    runs-on: macos-15-arm64
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
