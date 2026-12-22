@@ -11,12 +11,23 @@ on:
         description: Android signing keystore password
         required: true
         type: string
+      platform:
+        description: Platform to build
+        required: true
+        type: choice
+        default: both
+        options: [both, android, ios]
+      android_run_id:
+        description: Previous successful Android run ID when building iOS only
+        required: false
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   android:
+    if: inputs.platform != 'ios'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -82,6 +93,7 @@ jobs:
           if-no-files-found: error
 
   ios:
+    if: inputs.platform != 'android'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -166,11 +178,21 @@ jobs:
 
   release:
     needs: [android, ios]
+    if: >-
+      always() && needs.android.result != 'failure' && needs.android.result != 'cancelled'
+      && needs.ios.result == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: inputs.platform != 'ios'
         with:
+          path: assets
+      - uses: dawidd6/action-download-artifact@v11
+        if: inputs.platform == 'ios'
+        with:
+          workflow: ${{ inputs.android_run_id }}
+          name: GetDone-android
           path: assets
       - name: Prepare release files
         run: |
