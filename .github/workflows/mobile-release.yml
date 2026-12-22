@@ -116,7 +116,14 @@ jobs:
           fi
           exit "$status"
       - name: Build unsigned IPA
-        run: pnpm --dir apps/web ios:build
+        run: |
+          set +e
+          pnpm --dir apps/web ios:build 2>&1 | tee "$RUNNER_TEMP/ios.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            tail -60 "$RUNNER_TEMP/ios.log" | sed 's/^/::error::/'
+          fi
+          exit "$status"
       - name: Create SideStore source
         run: |
           python3 - "$GITHUB_WORKSPACE" "$(git rev-list --count HEAD)" <<'PY'
