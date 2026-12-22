@@ -188,7 +188,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dawidd6/action-download-artifact@v11
         with:
-          workflow: ${{ inputs.android_run_id }}
+          workflow: mobile-release.yml
+          run_id: ${{ inputs.android_run_id }}
           name: GetDone-android
           path: apk
       - name: Publish APK release
@@ -222,7 +223,8 @@ jobs:
       - uses: dawidd6/action-download-artifact@v11
         if: inputs.platform == 'ios'
         with:
-          workflow: ${{ inputs.android_run_id }}
+          workflow: mobile-release.yml
+          run_id: ${{ inputs.android_run_id }}
           name: GetDone-android
           path: assets
       - name: Prepare release files
