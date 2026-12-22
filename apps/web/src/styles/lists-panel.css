@@ -287,6 +287,13 @@
   gap: 2px;
   min-width: 0;
 }
+.profile-top .sync-line {
+  margin: 0 0 0 auto;
+  padding: 0;
+  max-width: 45%;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
 .profile-name {
   max-width: 100%;
   font-size: 22px;

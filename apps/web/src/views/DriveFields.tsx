@@ -12,7 +12,7 @@ type Kind = DriveConfig["kind"];
 /** What the server said was wrong, and in which field. */
 export type FieldError = { message: string; field?: string };
 
-const JIANGUOYUN = "https://dav.jianguoyun.com/dav/";
+const KOOFR = "https://app.koofr.net/dav/Koofr";
 
 /** The drive's host, or its bucket. */
 export const driveHost = (d: DriveConfigView) => (d.kind === "webdav" ? new URL(d.url).host : d.bucket);
@@ -27,7 +27,7 @@ export function useDriveFields(
   clear: () => void,
 ): { config: DriveConfig; kinds: ReactNode; fields: ReactNode } {
   const [kind, setKind] = useState<Kind>(shown?.kind ?? "webdav");
-  const [dav, setDav] = useState(shown?.kind === "webdav" ? { url: shown.url, user: shown.user, password: "" } : { url: JIANGUOYUN, user: "", password: "" });
+  const [dav, setDav] = useState(shown?.kind === "webdav" ? { url: shown.url, user: shown.user, password: "" } : { url: KOOFR, user: "", password: "" });
   const [s3, setS3] = useState(
     shown?.kind === "s3"
       ? { endpoint: shown.endpoint, region: shown.region, bucket: shown.bucket, access_key: shown.access_key, secret_key: "", path_style: shown.path_style }
@@ -70,9 +70,9 @@ export function useDriveFields(
     <>
       {kind === "webdav" ? (
         <>
-          {field("url", tr("地址"), dav.url, (url) => setDav({ ...dav, url }), tr("坚果云无需修改"))}
+          {field("url", tr("地址"), dav.url, (url) => setDav({ ...dav, url }))}
           {field("user", tr("用户名"), dav.user, (user) => setDav({ ...dav, user }))}
-          {field("password", tr("密码"), dav.password, (password) => setDav({ ...dav, password }), tr("坚果云须使用应用密码"), true)}
+          {field("password", tr("密码"), dav.password, (password) => setDav({ ...dav, password }), tr("应用密码"), true)}
         </>
       ) : (
         <>

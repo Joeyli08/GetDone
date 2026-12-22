@@ -11,6 +11,7 @@ import { useSession } from "../session";
 import { Action } from "../ui/controls";
 import { Avatar } from "../ui/Avatar";
 import { forUser, useFeedback } from "../ui/feedback";
+import { SyncLine } from "./DriveSync";
 import { tr } from "../i18n";
 
 export function ProfileCard() {
@@ -62,6 +63,7 @@ export function ProfileCard() {
             {tr("修改昵称")}
           </button>
         </div>
+        <SyncLine />
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => void pick(e)} />
       </div>
       <div className="group">

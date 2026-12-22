@@ -14,7 +14,7 @@
 |---|---|---|
 | 数据在 | 自己部署的服务器，各设备有副本 | 这台设备；借网盘同步时网盘里也有一份 |
 | 账号 | 用户名和密码，邀请码注册 | 没有，自动建一个本机用户 |
-| 多端同步 | 实时 | 可以借网盘手动同步，每台设备点击同步后才读取和上传；桌面 App 可以[让其他设备连接](local/lan.md)，实时 |
+| 多端同步 | 实时 | 可以借网盘同步，几十秒内到；桌面 App 可以[让其他设备连接](local/lan.md)，实时 |
 | agent 接入 | 命令行、MCP、HTTP | 桌面上用命令行和 MCP（经命令行转接），App 运行时可用；手机上没有 |
 | AI 整理 | 配置可以仅本机或同步到服务器 | 仅本机；借网盘同步时也可以同步到网盘 |
 | 更新来源 | 登录的服务器 | GitHub Releases |
@@ -232,10 +232,10 @@ local/
 
 ## 更新
 
-- 本机模式没有服务器可以取更新，改从 GitHub Releases 取：用固定地址 `https://github.com/Joeyli08/GetDone/releases/latest/download/<清单>` 取 `android.json`、`desktop.json`。GitHub 会转到最新 Release 里的同名文件，不调 GitHub API。GitHub 慢或连不上时，清单和安装包都改从 AtomGit 的镜像取，见[下载源](design/updates.md#下载源)。[连到电脑上的本机模式](local/lan.md)的 App 也这样取，规则同本机模式：电脑不提供安装包。
+- 本机模式和连服务器时一样，App 安装包都从 GitHub Releases 取：用固定地址 `https://github.com/Joeyli08/GetDone/releases/latest/download/<清单>` 取 `android.json`、`desktop.json`、`sidestore.json`、`harmony.json`。GitHub 会转到最新 Release 里的同名文件，不调 GitHub API。GitHub 慢或连不上时，清单和安装包都改从 AtomGit 的镜像取，见[下载源](design/updates.md#下载源)。[连到电脑上的本机模式](local/lan.md)的 App 也这样取，规则相同：电脑不提供安装包。
 - `deploy/build.sh` 构建时，Release 的文件里加上更新要用的全部文件：两份清单，以及 macOS 的更新包 `GetDone.app.tar.gz` 和 `GetDone-x64.app.tar.gz`（APK 和 Windows 安装程序本来就在）。清单里的下载地址写成这个 Release 的完整地址（`…/releases/download/v<版本>/<文件>`），不依赖跳转后的相对路径，所以清单和安装包不会对错版本。
 - 只有发布 Release 才有新版本，平时部署到自己服务器的不算。
-- 比较版本号，Release 的比已装的新就提示。Android 也是，不像连服务器时只看原生版本：本机模式的网页部分不热更新，服务端也在安装包里，只改了它们的版本同样要装新 APK。连服务器时 iOS、鸿蒙和 Linux 的 App 取服务器转来的 Release 文件，见[经服务器取 Release 的文件](design/updates.md#经服务器取-release-的文件)。
+- 比较版本号，Release 的比已装的新就提示。Android 按版本号比，不只比原生版本：网页部分和服务端都在安装包里，只改了它们的版本同样要装新 APK。连服务器时同样按 Release 比，见[总体设计](design/updates.md)。
 - 校验照旧：APK 由系统校验签名，桌面更新包用更新密钥校验。信任的只是这两种签名，从 GitHub 还是 AtomGit 下载都一样。
 - 检查失败（比如连不上 GitHub）时不打扰，下次照常再查；设置页“关于”里显示上次检查的时间和结果，连不上时写“无法连接 GitHub”，点按“App 版本”可以立即再查，见[总体设计](design/updates.md)。
 - Android 的网页部分不热更新，随 APK 更新（见[网页版本](#android)）。
@@ -252,7 +252,7 @@ local/
 | 备份文件 | 第一项 `backup.json` 的 `format` | tar 里放什么、怎么放变了 |
 | 网盘的配置 | `local/sync.json` 的 `format` | 配置的结构变了 |
 
-- 新版本读得了所有旧格式；读到比自己新的不读也不改，提示“请先更新 App”。网盘的配置比 App 新时本机服务端不启动，和数据库比 App 新时一样。
+- 新版本读得了所有旧格式；网盘同步读到比自己新的格式也照样读：只取认得的字段，跳过不认识的操作或项，遇到更新版本写的快照就跳过它改读提交日志，所以不同版本、不同平台的 App 之间同步不受版本影响。备份恢复和本机数据库遇到比自己新的版本时仍提示更新（见[备份和恢复](backup.md#恢复)）。
 - 数据库的迁移版本只管数据库：只改本机的表也要加迁移，提交的格式不受影响；只改提交里的结构不用加迁移，但要加提交的格式。
 - 提交格式 1 留了一份样例（`fixtures/drive-commits-1.json`，各种项和大多数操作都有），测试用当前的代码读入它。改了操作或变化的结构就该加一版格式，加字段也算（旧版本不认多出来的字段），并且旧的样例照样读得进；读不进旧样例时这个测试失败。
 - 格式 2：[重复](design/repeat.md#重复)多了 `until` 和按农历的 `lunar`，文件夹多了[颜色和图标](ui.md#文件夹的颜色和图标)，改动多了重复事项的完成记录（`completion`）。

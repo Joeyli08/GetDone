@@ -28,13 +28,12 @@ use getdone_core::tr;
 
 /// Which generation of the drive's folder is the one, written last when it is made.
 pub(crate) const POINTER: &str = "getdone.json";
-/// The layout of the folder this version of the app writes, and the newest it reads
-/// (docs/local.md#格式版本).
+/// The layout of the folder this version of the app writes (docs/local.md#格式版本).
 const FORMAT: i64 = 1;
 /// Where the drive's settings are kept, in the data directory: not in the database, so that
 /// backups, snapshots and the drive never have them.
 const CONFIG: &str = "sync.json";
-/// How this version of the app keeps them, and the newest it reads (docs/local.md#格式版本).
+/// How this version of the app keeps them (docs/local.md#格式版本).
 const CONFIG_FORMAT: i64 = 1;
 
 /// What `CONFIG` holds.
@@ -42,12 +41,6 @@ const CONFIG_FORMAT: i64 = 1;
 struct Kept {
     format: i64,
     drive: Config,
-}
-
-/// Just the format of a file, read first: in a newer one, the rest may be anything.
-#[derive(Deserialize)]
-struct Format {
-    format: i64,
 }
 
 #[derive(Deserialize)]
@@ -58,9 +51,8 @@ pub(crate) struct Pointer {
 impl Pointer {
     pub(super) fn read(bytes: &[u8]) -> Result<Pointer, Trouble> {
         let not_ours = |_| Trouble::Unreadable(tr!("网盘的文件夹中有非 GetDone 写入的 getdone.json"));
-        if serde_json::from_slice::<Format>(bytes).map_err(not_ours)?.format > FORMAT {
-            return Err(Trouble::NewerVersion);
-        }
+        // A pointer written by a newer version is still read: the generation id is all sync needs,
+        // and unknown fields are ignored.
         serde_json::from_slice(bytes).map_err(not_ours)
     }
 }
@@ -148,16 +140,13 @@ impl Config {
         }
     }
 
-    /// As kept; one a newer version of the app kept is not read, and stays as it is.
+    /// As kept; a newer version's config is read as far as the fields this version knows go.
     fn load(dir: &Path) -> anyhow::Result<Option<Config>> {
         let bytes = match std::fs::read(dir.join(CONFIG)) {
             Ok(bytes) => bytes,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
             Err(e) => return Err(e.into()),
         };
-        if serde_json::from_slice::<Format>(&bytes)?.format > CONFIG_FORMAT {
-            return Err(crate::db::Newer.into());
-        }
         Ok(Some(serde_json::from_slice::<Kept>(&bytes)?.drive))
     }
 
@@ -241,13 +230,7 @@ pub(super) async fn turn_on(st: &AppState, dir: &Path, config: Config, remote: A
     match pointer {
         None => {
             config.save(dir)?;
-            Drive::enable_manual(st, dir.to_owned(), remote).await.map_err(internal)?;
-            let drive = st.drive.current().await.expect("enabling has a drive");
-            match drive.sync(WAIT).await {
-                crate::drive::Synced::Done => Ok(()),
-                crate::drive::Synced::HeldUp(problem) => Err(ApiError::unavailable(problem)),
-                _ => Err(ApiError::internal()),
-            }
+            Drive::enable(st, dir.to_owned(), remote).await.map_err(internal)
         }
         Some(_) if !replace => Err(ApiError::drive_has_data()),
         Some(pointer) => join(dir, remote, pointer, config).await,
@@ -334,7 +317,7 @@ pub async fn delete(State(st): State<AppState>, auth: Auth, query: Result<Query<
             // rounds begun once it syncs again.
             let ended = crate::ai::own_rounds(&st).await?;
             // Syncs on as before, through the same drive.
-            Drive::start_manual(&st, dir.clone(), drive.remote()).await.map_err(internal)?;
+            Drive::start(&st, dir.clone(), drive.remote()).await.map_err(internal)?;
             if let Some(drive) = st.drive.current().await {
                 crate::ai::cut_rounds(&st, &drive, ended, &crate::ai::stopped());
             }
@@ -371,15 +354,14 @@ pub(crate) async fn resume(st: &AppState, dir: &Path) -> anyhow::Result<()> {
         // before the settings went.
         return Ok(forget(&st.db, dir).await?);
     }
-    Drive::start_manual(st, dir.to_owned(), config.remote()?).await
+    Drive::start(st, dir.to_owned(), config.remote()?).await
 }
 
 /// Forgets the drive: this device's place in its history, then its settings, which `resume` goes on
 /// with should it stop in between.
 pub(crate) async fn forget(db: &Db, dir: &Path) -> Result<(), ApiError> {
     // The AI settings synced through it with them (docs/ai.md#保存位置和安全): the drive keeps them.
-    db.call(|c| Ok(c.execute_batch("DELETE FROM sync_state; DELETE FROM sync_runs; DELETE FROM sync_outbox; DELETE FROM ai_configs;")?))
-        .await?;
+    db.call(|c| Ok(c.execute_batch("DELETE FROM sync_state; DELETE FROM sync_runs; DELETE FROM ai_configs;")?)).await?;
     match std::fs::remove_file(dir.join(CONFIG)) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.into()),
         _ => Ok(()),

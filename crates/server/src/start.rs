@@ -118,21 +118,17 @@ async fn daily(state: AppState) {
             tracing::info!(users = users.len(), "expired unused sessions");
         }
         let (files, now) = (state.files.clone(), state.clock.now());
-        if state.drive.manual() {
-            // Pending local changes may still need their attachments; the next manual sync uploads them.
-        } else {
-            match state.drive.route().await {
-                Route::Drive(drive) => {
-                    // Cleared on every device at once, through the drive (docs/local/drive.md#附件).
-                    crate::spawn(drive.purge(attachments::unused_before(now)));
-                    if let Ok(swept) = state.db.call(move |c| attachments::sweep(c, &files)).await {
-                        tracing::info!(swept, "swept files");
-                    }
+        match state.drive.route().await {
+            Route::Drive(drive) => {
+                // Cleared on every device at once, through the drive (docs/local/drive.md#附件).
+                crate::spawn(drive.purge(attachments::unused_before(now)));
+                if let Ok(swept) = state.db.call(move |c| attachments::sweep(c, &files)).await {
+                    tracing::info!(swept, "swept files");
                 }
-                Route::Direct(_held) => {
-                    if let Ok((expired, swept)) = state.db.call(move |c| attachments::clear(c, &files, now)).await {
-                        tracing::info!(expired, swept, "cleared files");
-                    }
+            }
+            Route::Direct(_held) => {
+                if let Ok((expired, swept)) = state.db.call(move |c| attachments::clear(c, &files, now)).await {
+                    tracing::info!(expired, swept, "cleared files");
                 }
             }
         }

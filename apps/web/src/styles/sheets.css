@@ -26,7 +26,7 @@
 .detail.page .d-crumb.page { min-height: 36px; margin-bottom: 4px; }
 .detail.page .d-head .d-star { margin: 0 -8px 0 0; opacity: .75; }
 .detail.page .d-head .d-star.on { opacity: 1; }
-.detail.page .subtask-group { margin: 4px 0 12px; }
+.detail.page .subtask-group { margin: 4px 16px 12px; }
 /* Where the task is, above its title (docs/ui.md#详情): the path, which moves it, and the button showing it
    there; closing at the other end. */
 .d-crumb { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px 0 16px; font-size: 13px; color: var(--on-surface-variant); }

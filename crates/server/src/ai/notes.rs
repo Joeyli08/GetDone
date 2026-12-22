@@ -65,13 +65,7 @@ pub async fn put_note(State(st): State<AppState>, auth: Auth, Json(note): Json<N
     let now = st.clock.now();
     st.db
         .call(move |c| {
-            let tx = c.transaction()?;
-            set_note(&tx, &auth.user_id, note.folder_id, &note.text, now)?;
-            crate::drive::outbox::put(
-                &tx,
-                crate::drive::commit::Item::Note(crate::drive::commit::Note { folder_id: note.folder_id, text: note.text, at: now }),
-            )?;
-            tx.commit()?;
+            set_note(c, &auth.user_id, note.folder_id, &note.text, now)?;
             Ok(StatusCode::NO_CONTENT)
         })
         .await

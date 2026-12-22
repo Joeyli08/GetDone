@@ -28,8 +28,7 @@ const TIME_FIELDS: [TimeField, string][] = [
   ["done", tr("完成时间")],
 ];
 
-const STATUS: Record<Status, string> = {
-  ready: tr("可做"),
+const STATUS: Record<Exclude<Status, "ready">, string> = {
   waiting: tr("等待中"),
   paused: tr("已暂停"),
   done: tr("已完成"),
@@ -207,7 +206,7 @@ function TaskIndexItem({ board, task: t, now }: { board: Board; task: Task; now:
       <div className="task-index-head">
         <span className="task-index-num">{label}</span>
         <span className="task-index-title">{t.title}</span>
-        <span className={`pill ${status}`}>{STATUS[status]}</span>
+        {status !== "ready" && <span className={`pill ${status}`}>{STATUS[status]}</span>}
       </div>
       <dl className="task-index-fields">
         <div>

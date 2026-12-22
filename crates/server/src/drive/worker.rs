@@ -18,8 +18,8 @@ use uuid::Uuid;
 use super::commit::{self, Cleared, Commit, Head, Item, Made, Note};
 use super::remote::{Created, Failed, Remote, remove};
 use super::{
-    AHEAD, AWAY_MS, BACKOFF_MAX, BATCH, DAY_MS, Looked, Request, SNAPSHOT_EVERY, Status, Syncing, Trouble, Work, replay, send, setup,
-    snapshot,
+    AHEAD, AWAY_MS, BACKOFF, BACKOFF_MAX, BATCH, DAY_MS, Looked, POLL, Request, SNAPSHOT_EVERY, SOON, Status, Syncing, Trouble, Work,
+    replay, send, setup, snapshot,
 };
 use crate::error::ApiError;
 use crate::files::Files;
@@ -54,8 +54,6 @@ pub(super) struct Worker {
     pub(super) asked: Arc<AtomicU64>,
     /// Told the last time it was asked to sync before it last read in all there was, or was held up.
     pub(super) looked: watch::Sender<Looked>,
-    /// Local apps never queue writes here; server mode keeps its existing request-driven retries.
-    pub(super) manual: bool,
     /// Set to stop: the task stops at the next request to the drive, or before the next thing it
     /// does, never as it writes here.
     pub(super) stop: watch::Receiver<bool>,
@@ -69,8 +67,6 @@ pub(super) struct Sent {
     id: Uuid,
     body: Vec<u8>,
     requests: Vec<Request>,
-    /// Locally applied outbox rows, removed only after this commit is confirmed in the drive.
-    positions: Vec<i64>,
 }
 
 /// A commit read in: its id, and the files it cleared.
@@ -91,23 +87,14 @@ impl Worker {
                 }
             }
         }
-        // Enabling makes the first generation. After that the drive is touched only when a local change
-        // arrives or the user asks to sync, never on a timer or merely by opening the app.
-        let mut started = enabling || !self.manual;
+        let mut backoff = BACKOFF;
+        // The next wait's place in `SOON`; past it, `POLL`.
+        let mut soon = SOON.len();
+        // Something was read in or written since it last waited.
+        let mut busy = false;
         loop {
             if *self.stop.borrow() {
                 return self.end(requests);
-            }
-            if !started {
-                tokio::select! {
-                    r = requests.recv() => match r {
-                        Some(r) => self.queue.push_back(r),
-                        None => return self.end(requests),
-                    },
-                    () = wake.notified() => {}
-                    () = self.stopping() => return self.end(requests),
-                }
-                started = true;
             }
             // Those asked by now are answered by what follows, which has the changes they wait for.
             let asked = self.asked.load(Ordering::SeqCst);
@@ -118,16 +105,18 @@ impl Worker {
             self.queue.retain(|r| !r.progress.given_up());
             let stepped = self.step().await;
             let now = self.clock.now();
-            let problem = match stepped {
+            let (wait, problem) = match stepped {
                 Ok(more) => {
                     self.answered = Some(now);
                     self.report(|s| s.problem = None);
+                    backoff = BACKOFF;
                     if more {
+                        busy = true;
                         continue;
                     }
                     self.report(|s| s.synced_at = Some(now));
-                    started = !self.manual && (self.sent.is_some() || !self.queue.is_empty());
-                    None
+                    soon = if std::mem::take(&mut busy) { 0 } else { (soon + 1).min(SOON.len()) };
+                    (SOON.get(soon).copied().unwrap_or(POLL), None)
                 }
                 Err(Trouble::Stopped) => return self.end(requests),
                 Err(trouble @ (Trouble::Replaced | Trouble::Taken)) => return self.give_up(trouble, requests).await,
@@ -135,17 +124,21 @@ impl Worker {
                     tracing::warn!(?trouble, "sync with the drive held up");
                     let problem = trouble.message();
                     self.report(|s| s.problem = Some(problem.clone()));
-                    started = !self.manual;
-                    if started {
-                        // Server mode keeps its short retry; local apps wait for the sync button.
-                        if let Err(Trouble::Stopped) = self.pause(Duration::from_millis(20)).await {
-                            return self.end(requests);
-                        }
-                    }
-                    Some(problem)
+                    let wait = if matches!(trouble, Trouble::Unreadable(_)) { POLL } else { backoff };
+                    backoff = (backoff * 2).min(BACKOFF_MAX);
+                    (wait, Some(problem))
                 }
             };
             self.looked.send_replace((asked, problem));
+            tokio::select! {
+                r = requests.recv() => match r {
+                    Some(r) => self.queue.push_back(r),
+                    None => return self.end(requests),
+                },
+                () = wake.notified() => {}
+                () = self.stopping() => return self.end(requests),
+                () = crate::rt::sleep(wait) => {}
+            }
         }
     }
 
@@ -215,8 +208,9 @@ impl Worker {
             let dir = format!("{}/snapshots", self.generation);
             let newest = self.call(move |r| Ok(snapshots(&r.list(&dir)?).last().copied())).await?;
             if let Some(number) = newest.filter(|n| *n >= self.applied + SNAPSHOT_EVERY) {
-                self.swap(number).await?;
-                return Ok(true);
+                if self.swap(number).await? {
+                    return Ok(true);
+                }
             }
         }
         let (generation, from, n) = (self.generation.clone(), self.applied + 1, self.ahead);
@@ -259,46 +253,10 @@ impl Worker {
             if !self.checked {
                 self.check().await?;
             }
-            if self.has_outbox().await? {
-                return self.write_outbox().await;
-            }
             return Ok(false);
         }
         self.check().await?;
         self.write().await
-    }
-
-    async fn has_outbox(&self) -> Result<bool, Trouble> {
-        self.db.call(|c| Ok(super::outbox::count(c)? > 0)).await.map_err(Trouble::from)
-    }
-
-    /// Uploads changes already saved locally. They are not applied here a second time.
-    async fn write_outbox(&mut self) -> Result<bool, Trouble> {
-        let rows = self.db.call(|c| super::outbox::take(c, BATCH)).await?;
-        if rows.is_empty() {
-            return Ok(false);
-        }
-        let positions: Vec<i64> = rows.iter().map(|(position, _)| *position).collect();
-        let items: Vec<Item> = rows.into_iter().map(|(_, item)| item).collect();
-        let commit = Commit { id: Uuid::now_v7(), format: commit::FORMAT, items };
-        let body = serde_json::to_vec(&commit).expect("commits serialize");
-        self.create(Sent { id: commit.id, body, requests: Vec::new(), positions }, false).await
-    }
-
-    /// Confirms locally applied items and advances this device's place in the drive's history.
-    async fn applied_outbox(&mut self, sent: &Sent) -> Result<(), Trouble> {
-        let positions = sent.positions.clone();
-        self.db
-            .call(move |c| {
-                let tx = c.transaction()?;
-                super::outbox::done(&tx, &positions)?;
-                tx.execute("UPDATE sync_state SET applied = applied + 1", [])?;
-                tx.commit()?;
-                Ok(())
-            })
-            .await?;
-        self.applied += 1;
-        Ok(())
     }
 
     /// Makes the first changes waiting on the latest data, and writes what they did as the next
@@ -361,7 +319,7 @@ impl Worker {
         }
         let commit = Commit { id: Uuid::now_v7(), format: commit::FORMAT, items };
         let body = serde_json::to_vec(&commit).expect("commits serialize");
-        let sent = Sent { id: commit.id, body, requests: kept, positions: Vec::new() };
+        let sent = Sent { id: commit.id, body, requests: kept };
         self.create(sent, false).await
     }
 
@@ -373,14 +331,6 @@ impl Worker {
         let body = sent.body.clone();
         match self.call(move |r| r.create(&path, &body)).await {
             Ok(Created::Written) => {
-                if !sent.positions.is_empty() {
-                    if let Err(trouble) = self.applied_outbox(&sent).await {
-                        // It is in the drive: settle it from there on the next attempt.
-                        self.sent = Some(sent);
-                        return Err(trouble);
-                    }
-                    return Ok(true);
-                }
                 let read = match self.apply(&sent.body, &sent.requests).await {
                     Ok(read) => read,
                     // It is in the drive: read from there again.
@@ -399,20 +349,12 @@ impl Worker {
             }
             // Another device was first: read its commit, then try again on what it did.
             Ok(Created::Exists) => {
-                if !sent.positions.is_empty() {
-                    self.sent = Some(sent);
-                } else {
-                    self.contested = true;
-                    self.requeue(sent.requests);
-                }
+                self.contested = true;
+                self.requeue(sent.requests);
                 Ok(true)
             }
             Err(unsent @ Trouble::Drive(Failed::Unsent(_))) if !again => {
-                if sent.positions.is_empty() {
-                    self.requeue(sent.requests);
-                } else {
-                    self.sent = Some(sent);
-                }
+                self.requeue(sent.requests);
                 Err(unsent)
             }
             Err(trouble) => {
@@ -439,18 +381,6 @@ impl Worker {
             }
         };
         let Some(body) = found else { return self.create(sent, true).await };
-        if !sent.positions.is_empty() {
-            let remote: Commit = parse(&body)?;
-            if remote.id == sent.id {
-                self.applied_outbox(&sent).await?;
-            } else {
-                // Another device was first: read its change, then upload our still-pending items.
-                self.write_in(&body, &[]).await?;
-                self.hub.changed(&self.user);
-                self.sent = None;
-            }
-            return Ok(true);
-        }
         match self.apply(&body, &sent.requests).await {
             Ok(read) if read.id == sent.id => self.wrote(sent.requests, read.cleared).await?,
             Ok(_) => self.requeue(sent.requests),
@@ -533,8 +463,9 @@ impl Worker {
         .await
     }
 
-    /// Reads snapshot `number` in place of the commits up to it (docs/local/drive.md#运行).
-    async fn swap(&mut self, number: i64) -> Result<(), Trouble> {
+    /// Reads snapshot `number` in place of the commits up to it (docs/local/drive.md#运行). Returns
+    /// whether it was swapped in; a snapshot from a newer version is left for the commits instead.
+    async fn swap(&mut self, number: i64) -> Result<bool, Trouble> {
         let path = format!("{}/snapshots/{number}.db.gz", self.generation);
         // Deleted since it was listed: two newer ones were kept meanwhile.
         let bytes = self.get(path).await?.ok_or_else(|| Trouble::Drive(Failed::Unknown(tr!("网盘中的快照刚刚被清理"))))?;
@@ -558,16 +489,22 @@ impl Worker {
                     Ok(())
                 })
                 .await
-                .map_err(Trouble::from),
-            Err(e) if e.is::<db::Newer>() => Err(Trouble::NewerVersion),
+                .map_err(Trouble::from)
+                .map(|()| true),
+            Err(e) if e.is::<db::Newer>() => {
+                tracing::warn!(from = self.applied, to = number, "snapshot from a newer version, reading commits instead");
+                Ok(false)
+            }
             Err(e) => Err(Trouble::Unreadable(format!("{e:#}"))),
         };
         // What failed is what to tell.
         let _ = std::fs::remove_file(&copy);
-        swapped?;
+        if !swapped? {
+            return Ok(false);
+        }
         tracing::info!(from = self.applied, to = number, "read the latest snapshot in place of the commits");
         self.applied = number;
-        Ok(())
+        Ok(true)
     }
 
     /// Whether `getdone.json` points to this generation.
@@ -822,24 +759,28 @@ pub(super) fn clear(r: &dyn Remote, generation: &str, now: i64) -> Result<(), Fa
     Ok(())
 }
 
-/// A commit as read from the drive: one of a newer format, or one that does not parse, is not read.
+/// A commit as read from the drive: one of a newer format is read as far as this version knows it,
+/// skipping items whose operations or effects it cannot parse (docs/local.md#格式版本).
 pub(super) fn parse(body: &[u8]) -> Result<Commit, Trouble> {
     let head: Head = serde_json::from_slice(body).map_err(|e| Trouble::Unreadable(e.to_string()))?;
-    if head.format > commit::FORMAT {
-        return Err(Trouble::NewerVersion);
-    }
     let unreadable = |e: serde_json::Error| Trouble::Unreadable(e.to_string());
-    if head.format >= commit::PLUGINS {
-        return serde_json::from_slice(body).map_err(unreadable);
-    }
     let written: serde_json::Value = serde_json::from_slice(body).map_err(unreadable)?;
-    let older: Vec<_> = written["items"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .map(|item| item["mutation"]["effects"].as_array().map_or_else(Vec::new, |e| commit::older_switches(e)))
-        .collect();
-    let mut read: Commit = serde_json::from_value(written).map_err(unreadable)?;
+    let mut items: Vec<Item> = Vec::new();
+    let mut older: Vec<_> = Vec::new();
+    for value in written["items"].as_array().into_iter().flatten() {
+        let switches = (head.format < commit::PLUGINS)
+            .then(|| value["mutation"]["effects"].as_array().map_or_else(Vec::new, |e| commit::older_switches(e)));
+        match serde_json::from_value::<Item>(value.clone()) {
+            Ok(item) => {
+                items.push(item);
+                if let Some(switches) = switches {
+                    older.push(switches);
+                }
+            }
+            Err(e) => tracing::warn!(error = %e, "skipping a commit item this version cannot read"),
+        }
+    }
+    let mut read: Commit = Commit { id: head.id, format: head.format, items };
     for (item, older) in read.items.iter_mut().zip(older) {
         if let Item::Mutation(m) = item {
             m.older = older;

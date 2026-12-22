@@ -68,8 +68,8 @@ export type Look = Pick<Extract<Op, { op: "prefs.set" }>, "accent" | "theme" | "
  * account's not to take its place (`followPrefs`). */
 export function keepLook(look: Look) {
   const flag = (on: boolean | null) => (on === false ? "off" : "on");
-  if (look.accent !== undefined) keep(ACCENT, look.accent ?? "emerald");
-  if (look.theme !== undefined) keep(THEME, look.theme ?? "default");
+  if (look.accent !== undefined) keep(ACCENT, look.accent ?? "blue");
+  if (look.theme !== undefined) keep(THEME, look.theme ?? "glass");
   if (look.plugin_theme !== undefined) keep(PLUGIN_THEME_PICKED, JSON.stringify(look.plugin_theme));
   if (look.time_grid !== undefined) keep(TIME_GRID, flag(look.time_grid));
   if (look.task_colors !== undefined) keep(TASK_COLORS, flag(look.task_colors));
@@ -188,7 +188,7 @@ export function followPrefs({ store, user }: Following): () => void {
     // picked, too, which could not be used here then, if on the theme it kept (the account's `theme` is its
     // base). Picked here, the theme and a plugin's are set together.
     const from = <T>(key: string, account: T | undefined) => (localStorage.getItem(key) === null ? (account ?? null) : undefined);
-    const base = prefs.theme ?? "default";
+    const base = prefs.theme ?? "glass";
     keepLook({
       accent: from(ACCENT, prefs.accent),
       theme: from(THEME, prefs.theme),

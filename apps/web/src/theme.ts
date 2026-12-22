@@ -62,10 +62,10 @@ const keptLook = (): PluginLook | null => {
  * developer mode, before the one kept. */
 export const pluginLook = (): PluginLook | null => (pausedHere() ? null : (devLook[1] ?? keptLook()));
 
-const scheme = (): Scheme => (localStorage.getItem(SCHEME) as Scheme | null) ?? "system";
+const scheme = (): Scheme => (localStorage.getItem(SCHEME) as Scheme | null) ?? "light";
 const keptTheme = (): Theme => {
   const kept = localStorage.getItem(THEME);
-  return THEMES.find((t) => t === kept) ?? "default";
+  return THEMES.find((t) => t === kept) ?? "glass";
 };
 export const theme = (): Theme => pluginLook()?.base ?? keptTheme();
 

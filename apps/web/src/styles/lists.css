@@ -318,9 +318,6 @@
 .look-value { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
 .look-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--fc-accent); }
 .chev { color: var(--outline); }
-.done-toggle .row-inner { color: var(--on-surface-variant); font-size: 15px; min-height: 48px; }
-.done-toggle .chev { transition: transform .2s; margin-left: auto; }
-.done-toggle.open .chev { transform: rotate(90deg); }
 /* Unfolding into place and folding away (ui/fold.tsx); clipped only meanwhile, so that a folder
    dragged out of its place in the tree still shows. */
 .fold { display: grid; grid-template-rows: 1fr; }
@@ -590,13 +587,10 @@ label.row { cursor: pointer; }
 /* A count by its icon in a line of small print (plugins' downloads and stars), not broken across lines. */
 .count { display: inline-flex; align-items: center; gap: 2px; vertical-align: bottom; white-space: nowrap; }
 
-/* Subtasks nested one level under a task in its row: steps of the task, not rows of their own. */
-.subtasks { padding: 0 16px 8px 52px; background: var(--group-bg); }
-.subtask { display: flex; align-items: center; gap: 8px; min-height: 30px; font-size: 14px; color: var(--on-surface-variant); }
-.subtask + .subtask { margin-top: 2px; }
+/* A task's steps in its details: one level, ticked, renamed and added there (views/Detail.tsx). */
 .subtask-check { flex: none; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1.5px solid var(--outline); background: none; color: transparent; display: grid; place-items: center; }
 .subtask-check.done { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .subtask-check:disabled { cursor: default; }
 .subtask-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.subtask.done .subtask-title, .subtask-row.done .subtask-title { color: var(--outline); text-decoration: line-through; }
+.subtask-row.done .subtask-title { color: var(--outline); text-decoration: line-through; }
 

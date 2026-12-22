@@ -118,11 +118,14 @@ impl Local {
         .await?
     }
 
-    /// Kept for the native lifecycle bridges. Drive syncing is deliberately manual: opening the app,
-    /// resuming it, and refreshing a widget never touch the network. The page's sync button calls
-    /// `/local/sync/now` instead.
-    pub async fn pull(&self, _wait: Duration) -> bool {
-        true
+    /// Syncs now, when syncing through a drive, waiting up to `wait` for it (docs/local/drive.md#立即同步):
+    /// as the app comes to the front, before the widget lists the tasks, and as the app goes to the
+    /// background. Whether this device has what is in the drive by then, as it has when not syncing.
+    pub async fn pull(&self, wait: Duration) -> bool {
+        match self.state.drive.current().await {
+            Some(drive) => matches!(drive.sync(wait).await, crate::drive::Synced::Done),
+            None => true,
+        }
     }
 
     /// Whether it syncs through a drive: what the app's own part sends then needs the network.

@@ -9,7 +9,7 @@ import type { Completion } from "../api/types/Completion";
 import type { Task } from "../api/types/Task";
 import type { TaskId } from "../api/types/TaskId";
 import type { TaskFields } from "../domain/apply";
-import type { Board } from "../domain/board";
+import type { Board, Status } from "../domain/board";
 import { completionDateOps, completionTimeOps } from "../domain/calendar";
 import { formatDueDate, isoDate, isoTime } from "../domain/dates";
 import { readdable } from "../domain/jobs";
@@ -42,7 +42,7 @@ import { tr } from "../i18n";
 import { PluginPanels } from "./PluginPanels";
 import { PluginTaskMenu } from "./plugin-menus";
 
-const STATUS = { ready: tr("可做"), waiting: tr("等待中"), paused: tr("已暂停"), done: tr("已完成"), dropped: tr("已放弃") };
+const STATUS: Record<Exclude<Status, "ready">, string> = { waiting: tr("等待中"), paused: tr("已暂停"), done: tr("已完成"), dropped: tr("已放弃") };
 
 type Panel = "folder" | "tags" | "assignees" | "start" | "from" | "due" | "pred" | "succ" | "completions" | "doneAt" | null;
 
@@ -166,7 +166,7 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
         <div className="d-title-wrap">
           {viewing ? <h2 className="d-title">{t.title}</h2> : <Title key={t.id} task={t} onSave={(title) => update({ title })} />}
           <div className="d-status">
-            <span className={`pill ${shown}`}>{STATUS[shown]}</span>
+            {shown !== "ready" && <span className={`pill ${shown}`}>{STATUS[shown]}</span>}
             {/* What it waits for. */}
             {status === "waiting" && board.waitingOn(t) > 0 && <span>{tr("尚有 {{count}} 项前置未完成", { count: board.waitingOn(t) })}</span>}
             {t.due?.repeat && today && <span>{tr("今天已完成")}</span>}

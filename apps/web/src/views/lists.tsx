@@ -1,6 +1,6 @@
 // The bodies of the main pages: what is next, what is done, a folder (the root too), search results.
 
-import { ChevronRight, ChevronsDownUp, Folders, type LucideIcon } from "lucide-react";
+import { ChevronsDownUp, Folders, type LucideIcon } from "lucide-react";
 import { Fragment, type ReactNode, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useLocation } from "wouter";
@@ -224,18 +224,18 @@ export function NextBody({ now }: { now: Date }) {
                     </Fragment>
                   );
                 })}
-                {g === "today" && rows.length === tasks.length && doneToday.done.length > 0 && (
-                  <DoneFold label={tr("今天已完成 {{count}} 项", { count: doneToday.done.length })} open={doneToday.open} onToggle={() => doneToday.setOpen(!doneToday.open)}>
-                    {doneToday.done.map((d) =>
-                      d.record ? (
-                        <TimeDoneRow key={`record ${completionKey(d.record)}`} task={d.task} record={d.record} actions={actions} />
-                      ) : (
-                        <TaskRow key={d.task.id} task={d.task} board={board} now={now} path selected={selected === d.task.id} actions={actions} />
-                      ),
-                    )}
-                  </DoneFold>
-                )}
               </NextGroup>
+              {g === "today" && rows.length === tasks.length && doneToday.done.length > 0 && (
+                <DoneFold label={tr("今天已完成 {{count}} 项", { count: doneToday.done.length })} open={doneToday.open} onToggle={() => doneToday.setOpen(!doneToday.open)}>
+                  {doneToday.done.map((d) =>
+                    d.record ? (
+                      <TimeDoneRow key={`record ${completionKey(d.record)}`} task={d.task} record={d.record} actions={actions} />
+                    ) : (
+                      <TaskRow key={d.task.id} task={d.task} board={board} now={now} path selected={selected === d.task.id} actions={actions} />
+                    ),
+                  )}
+                </DoneFold>
+              )}
             </Fold>
           </section>
         );
@@ -260,22 +260,15 @@ export function useDoneToday(now: Date, filter: NextFilter, off: boolean, stayin
   return { done: doneInOrder(board, [...today.filter((d) => !linger.has(d.task.id) && !(staying.has(d.task.id) && !d.record)), ...back.map((task) => ({ task }))]), open, setOpen };
 }
 
-/** The row folding away the tasks done, `label` saying how many, and them under it while it is `open`. */
+/** Completed tasks in a box of their own, under a foldable title like the date groups in “已完成”. */
 export function DoneFold({ label, open, instant, onToggle, children }: { label: string; open: boolean; instant?: boolean; onToggle(): void; children: ReactNode }) {
   return (
-    <>
-      <button className={`row done-toggle${open ? " open" : ""}`} onClick={onToggle}>
-        <div className="row-inner">
-          {label}
-          <span className="chev">
-            <Icon of={ChevronRight} size={18} />
-          </span>
-        </div>
-      </button>
+    <section className="done-fold">
+      <FoldTitle label={label} open={open} onToggle={onToggle} />
       <Fold open={open} instant={instant}>
-        {children}
+        <div className="group tasks">{children}</div>
       </Fold>
-    </>
+    </section>
   );
 }
 
@@ -426,19 +419,20 @@ export function FolderBody({ folder, now }: { folder: FolderId | null; now: Date
         <>
           <h2 className="group-title">
             <span>{tr("事项")}</span>
-            <span>{tr("{{count}} 项可做", { count: open.filter((t) => board.status(t) === "ready").length })}</span>
           </h2>
-          <div className="group tasks">
-            {jobs.length > 0 && <JobRows jobs={jobs} board={board} />}
-            {open.length > 0 && <RailList tasks={open} folding={folding} board={board} now={now} selected={selected} actions={actions} />}
-            {ended.length > 0 && (
-              <DoneFold label={tr("已完成 {{count}} 项", { count: done.length })} open={doneOpen} instant={showing !== null} onToggle={() => setDoneOpen(!doneOpen)}>
-                {ended.map((t) => (
-                  <TaskRow key={t.id} task={t} board={board} now={now} batchable selected={selected === t.id} actions={actions} />
-                ))}
-              </DoneFold>
-            )}
-          </div>
+          {(jobs.length > 0 || open.length > 0) && (
+            <div className="group tasks">
+              {jobs.length > 0 && <JobRows jobs={jobs} board={board} />}
+              {open.length > 0 && <RailList tasks={open} folding={folding} board={board} now={now} selected={selected} actions={actions} />}
+            </div>
+          )}
+          {ended.length > 0 && (
+            <DoneFold label={tr("已完成 {{count}} 项", { count: done.length })} open={doneOpen} instant={showing !== null} onToggle={() => setDoneOpen(!doneOpen)}>
+              {ended.map((t) => (
+                <TaskRow key={t.id} task={t} board={board} now={now} batchable selected={selected === t.id} actions={actions} />
+              ))}
+            </DoneFold>
+          )}
         </>
       ) : (
         subs.length === 0 && (

@@ -54,7 +54,7 @@ pub(crate) fn mutation(c: &Connection, user: &str, token_id: &str, m: Made) -> R
             _ => {}
         }
     }
-    mutate::record_replayed(c, actor, id, &ops, &Done::replayed(effects, actor.user), at)
+    mutate::record(c, actor, id, &ops, &Done::replayed(effects, actor.user), at)
 }
 
 fn write(c: &Connection, user: &str, id: MutationId, at: i64, effect: &Effect) -> Result<(), ApiError> {

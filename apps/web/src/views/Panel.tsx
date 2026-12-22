@@ -1,13 +1,12 @@
 // The menu bar panel and the desktop widgets share their contents (docs/desktop.md).
 
-import { AppWindow, CalendarCheck, CalendarClock, CalendarRange, Check, ChevronDown, Pin, RefreshCw } from "lucide-react";
+import { AppWindow, CalendarCheck, CalendarClock, CalendarRange, Check, ChevronDown, Pin } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { type ReactNode, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Redirect, useLocation } from "wouter";
 import type { FolderId } from "../api/types/FolderId";
 import { desktopWidget, hidePanel, inWidget, openMain, panelPin, whenRemoved, widgetLabel, widgetPageKey } from "../desktop";
-import { inLocalMode } from "../local";
 import type { PrivacyLock } from "../lock";
 import { useBuiltIn, useConnection, useSession, useView } from "../session";
 import { forUser, RootContext, SafeAreaContext, Tip, useFeedback } from "../ui/feedback";
@@ -22,7 +21,6 @@ import { BatchBar, BatchHead, useBatch } from "./batch";
 import { Detail } from "./Detail";
 import { AgendaBody, CalendarBody, type CalendarView, useCalendarPick } from "./calendar";
 import { useTimeGridOn } from "../prefs";
-import { useSyncNow } from "./DriveSync";
 import { FolderBody, NextBody } from "./lists";
 import { TodayBody } from "./today";
 import { FilterButton } from "./filter";
@@ -198,7 +196,6 @@ export function Panel() {
                   </Tip>
                 )}
                 {(next || agenda || view) && <FilterButton page={next ? "next" : "calendar"} />}
-                {inLocalMode() && <SyncNow />}
                 {!inWidget && <PinButton />}
                 <Tip label={tr("在主窗口打开")}>
                   <button className="icon-btn" onClick={() => void openMain(mainPath)}>
@@ -301,23 +298,6 @@ function useEscape(f: (e: KeyboardEvent) => void) {
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
   });
-}
-
-/** Syncing through a drive at once, as under the name in the main window (docs/ui.md#同步状态); held up,
- * why, with no room to write it. Stopped by itself, it opens the settings, which say why. */
-function SyncNow() {
-  const shown = useSyncNow();
-  if (!shown) return null;
-  return (
-    <Tip label={shown.warn ? shown.text : tr("立即同步")}>
-      <button
-        className={`icon-btn${shown.busy ? " spin" : ""}${shown.warn ? " warn" : ""}`}
-        onClick={() => void (shown.stopped ? openMain(settingsUrl()) : shown.sync())}
-      >
-        <Icon of={RefreshCw} />
-      </button>
-    </Tip>
-  );
 }
 
 function Pages({ path }: { path: string }) {

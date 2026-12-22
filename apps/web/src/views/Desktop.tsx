@@ -1,7 +1,7 @@
 // The desktop layout: folders on the left, which can be folded away, the list in the middle, and the
 // open task's details on the right.
 
-import { CalendarClock, ChevronRight, ChevronsDownUp, ChevronsUpDown, Lock, PanelLeft, RefreshCw, Star, Sun } from "lucide-react";
+import { CalendarClock, ChevronRight, ChevronsDownUp, ChevronsUpDown, Lock, PanelLeft, Star, Sun } from "lucide-react";
 import { Fragment, type MouseEvent, type ReactNode, type RefObject, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { Link, Redirect, useLocation, useSearchParams } from "wouter";
 import { useHistoryState } from "wouter/use-browser-location";
@@ -41,7 +41,7 @@ import { type SettingsAt, SettingsPage, settingsHead, useSettingsAt } from "./Se
 import { Avatar } from "../ui/Avatar";
 import { shownName } from "../profile";
 import { FolderName, SharedWith, sharer } from "./share";
-import { SyncLine, useSyncNow } from "./DriveSync";
+import { useSyncNow } from "./DriveSync";
 import { FolderDescription } from "./folder-description";
 import { type AttachmentKind, AttachmentsBody, KindSeg } from "./folder-attachments";
 import * as local from "../local";
@@ -434,7 +434,6 @@ function Page(p: {
         )}
         {actions}
       </header>
-      <div className={`page-sync${p.narrow ? " narrow" : ""}`}><SyncLine /></div>
       {description}
       {add}
       {scroll ? <div className="main-scroll">{children}</div> : children}
@@ -665,19 +664,8 @@ function Foot({ on, go, sub, children }: { on: boolean; go(to: string): void; su
     </>
   );
 }
-/** In local mode, how syncing through a drive goes, under the name, and syncing now (docs/ui.md#同步状态);
- * apart, as it is looked at every few seconds. */
+/** In local mode, how syncing through a drive goes in the sidebar's bottom rows (docs/ui.md#同步状态). */
 function LocalFoot({ on, go }: { on: boolean; go(to: string): void }) {
   const shown = useSyncNow();
-  return (
-    <Foot on={on} go={go} sub={shown}>
-      {shown && !shown.stopped && (
-        <Tip label={tr("立即同步")}>
-          <button className={`icon-btn${shown.busy ? " spin" : ""}`} onClick={() => void shown.sync()}>
-            <Icon of={RefreshCw} size={18} />
-          </button>
-        </Tip>
-      )}
-    </Foot>
-  );
+  return <Foot on={on} go={go} sub={shown} />;
 }

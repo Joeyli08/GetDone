@@ -8,6 +8,7 @@ import { aiNotices, onAiNotices } from "./ai-notices";
 import { ApiError, api, app, connectedLocally, dropSession, inCard, native, phoneApp, syncToken, syncUrl } from "./api/http";
 import type { DeviceId } from "./api/types/DeviceId";
 import type { Changes } from "./api/types/Changes";
+import type { DriveSync } from "./api/types/DriveSync";
 import type { LogEntry } from "./api/types/LogEntry";
 import type { Mutation } from "./api/types/Mutation";
 import type { MutationId } from "./api/types/MutationId";
@@ -341,13 +342,16 @@ export class Session {
     return () => this.watchers.delete(w);
   };
 
-  /** Once caught up with the server, or found it can't be for now. Drive syncing is started only by the
-   * user's sync button; reconnecting the page reads only what the local server already has. */
+  /** Once caught up with the server, or found it can't be for now. The app's own server syncing through a
+   * drive catches up with the other devices after the page does with it: then once it has read in what
+   * the drive has (docs/local/drive.md#立即同步), and the page has what it read. */
   private settled = async () => {
     await this.until(() => this.connection !== "connecting");
     if (!connectedLocally() || this.connection !== "online") return;
-    // Where the server is now. What it reads from the drive after a manual sync reaches the page as it
-    // reconnects. Offline, the copy here does.
+    const { drive } = await api<DriveSync>("POST", "/local/sync/now");
+    if (!drive) return;
+    // Where the server is now. Read in as a snapshot, the copy here is downloaded again first; what the
+    // server read in after it, the page gets as it reconnects. Offline, the copy here does.
     const offline = () => this.connection === "offline";
     for (;;) {
       const since = this.store.since;

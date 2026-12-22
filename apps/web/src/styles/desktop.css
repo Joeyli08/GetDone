@@ -52,9 +52,6 @@
 .crumbs .crumb-back { display: inline-flex; align-items: center; gap: 2px; margin-left: -4px; color: var(--primary); font-weight: 500; }
 .crumbs .crumb-back:hover { opacity: .8; }
 .main-title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; }
-.page-sync { flex: none; padding: 0 28px; margin-top: -8px; }
-.page-sync.narrow { width: 100%; max-width: 624px; margin-inline: auto; }
-.page-sync .sync-line { margin: 0; max-width: 100%; padding: 4px 0; }
 .main-head .seg { min-width: 200px; }
 /* The calendar's views, four with the time grid, each in a line. */
 :is(.main-head, .hero-actions) .seg button { white-space: nowrap; }

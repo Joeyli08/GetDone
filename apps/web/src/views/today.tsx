@@ -150,16 +150,18 @@ export function TodayBody({ now }: { now: Date }) {
   const remove = (t: Task) => commit([{ op: "task.update", id: t.id, untag: [PIN] }]);
 
   return (
-    <div className="group tasks today-page">
+    <>
       {tasks.length ? (
-        tasks.map((t) => (
-          <div className="today-row" key={t.id}>
-            <TaskRow task={t} board={board} now={now} path batchable={t.done_at === null} leaving={t.done_at !== null && leaving(t)} selected={selected === t.id} actions={actions} />
-            {!batch.on && t.done_at === null && t.tags?.includes(PIN) && t.due === null && (
-              <button type="button" className="text-btn today-remove" onClick={() => remove(t)}>{tr("移出今日待办")}</button>
-            )}
-          </div>
-        ))
+        <div className="group tasks today-page">
+          {tasks.map((t) => (
+            <div className="today-row" key={t.id}>
+              <TaskRow task={t} board={board} now={now} path batchable={t.done_at === null} leaving={t.done_at !== null && leaving(t)} selected={selected === t.id} actions={actions} />
+              {!batch.on && t.done_at === null && t.tags?.includes(PIN) && t.due === null && (
+                <button type="button" className="text-btn today-remove" onClick={() => remove(t)}>{tr("移出今日待办")}</button>
+              )}
+            </div>
+          ))}
+        </div>
       ) : !completed.done.length ? (
         <p className="empty">{tr("今天没有待办事项")}</p>
       ) : null}
@@ -174,7 +176,7 @@ export function TodayBody({ now }: { now: Date }) {
           )}
         </DoneFold>
       )}
-    </div>
+    </>
   );
 }
 

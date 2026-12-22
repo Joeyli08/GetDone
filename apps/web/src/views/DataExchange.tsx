@@ -111,8 +111,8 @@ export function DataExchangeSection() {
           <h2>{tr("导入与导出")}</h2>
         </div>
         <div className="group">
-          <Action label={tr("导入数据")} sub={tr("从文件导入，可选择替换或合并。")} icon={<Upload size={20} />} onClick={() => void doPick()} />
-          <Action label={tr("导出数据")} sub={tr("把全部任务和列表层级保存为文件，由你选择存放文件夹。")} icon={<Download size={20} />} onClick={() => void doExport()} />
+          <Action label={tr("导入数据")} sub={tr("从文件导入，可选择替换或合并。")} icon={<Download size={20} />} onClick={() => void doPick()} />
+          <Action label={tr("导出数据")} sub={tr("把全部任务和列表层级保存为文件，由你选择存放文件夹。")} icon={<Upload size={20} />} onClick={() => void doExport()} />
           <Action danger label={tr("删除所有数据")} sub={tr("清空创建的全部事项、列表、标签和记录，无法撤销。")} icon={<Icon of={Trash2} size={20} />} onClick={() => void clearAll()} />
         </div>
       </section>

@@ -81,14 +81,14 @@ test("a plugin's theme it could not use as it updated is picked still, and one l
   localStorage.setItem("getdone.theme", "paper");
   keepShown();
   following({ theme: "paper", plugin_theme: { plugin: "ink", theme: "night" } });
-  expect(look()).toEqual(["emerald", "paper", JSON.stringify({ plugin: "ink", theme: "night" }), "on", "on"]);
+  expect(look()).toEqual(["blue", "paper", JSON.stringify({ plugin: "ink", theme: "night" }), "on", "on"]);
 
   // One of GetDone's own picked since; a window opening later keeps nothing again, even what an old one
   // keeps as the account's changes.
   keepLook({ theme: "glass", plugin_theme: null });
   localStorage.setItem("getdone.pluginTheme", JSON.stringify({ plugin: "ink", theme: "night", base: "paper", light: {}, dark: {} }));
   keepShown();
-  expect(look()).toEqual(["emerald", "glass", "null", "on", "on"]);
+  expect(look()).toEqual(["blue", "glass", "null", "on", "on"]);
   expect(localStorage.getItem("getdone.lookPluginColors")).toBeNull();
 
   // On another theme then: not a plugin's on the account's.
@@ -97,7 +97,7 @@ test("a plugin's theme it could not use as it updated is picked still, and one l
   localStorage.setItem("getdone.theme", "glass");
   keepShown();
   following({ theme: "paper", plugin_theme: { plugin: "ink", theme: "night" } });
-  expect(look()).toEqual(["emerald", "glass", "null", "on", "on"]);
+  expect(look()).toEqual(["blue", "glass", "null", "on", "on"]);
 });
 
 test("what this device set before the account's settings were known stays as it set it", () => {

@@ -173,14 +173,12 @@ function LastCheck() {
     : !checked
       ? null
       : checked.failure
-        ? failureText(tr("检查更新"), checked.failure)
+        ? failureText(tr("检查更新"), checked.failure, checked.from)
         : pending
           ? null
           : checked.staged
             ? tr("新版本已下载，下次打开时生效")
-            : checked.server
-              ? tr("已是服务器上的最新版本，{{v1}}检查", { v1: ago(checked.at, new Date()) })
-              : tr("已是最新版本，{{v1}}检查", { v1: ago(checked.at, new Date()) });
+            : tr("已是最新版本，{{v1}}检查", { v1: ago(checked.at, new Date()) });
   return text && <span className="folder-sub full">{text}</span>;
 }
 

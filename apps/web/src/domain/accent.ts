@@ -6,21 +6,21 @@ import { type Hex, hexOfArgb as hex, parseHex } from "./color";
 
 /** An accent's HCT hue; none for gray, whose colours have no chroma. */
 type Hue = number | null;
-/** The accents besides the default, emerald, by their hue, in the order they are offered; also the app
+/** The accents besides emerald, by their hue, in the order they are offered; also the app
  * icon's colours (`scripts/icons.js`). */
 export const PRESETS = { lime: 120, cyan: 210, blue: 260, indigo: 285, purple: 310, pink: 350, gray: null } as const satisfies Record<string, Hue>;
 /** Emerald's hue, that of its hand-tuned primary, for what is made from a hue all the same: the app icon on
  * white, the preset nearest a colour of the user's own. */
 export const EMERALD_HUE = 169;
 export type Preset = keyof typeof PRESETS;
-/** The default, emerald, is the colours `:root` has; the others are made from a hue: a preset's, or
- * that of a colour of the user's own, which makes gray when it has next to no chroma. */
+/** The default, blue, is made from a hue like the others; emerald is the colours `:root` has, and a colour
+ * of the user's own makes gray when it has next to no chroma. */
 export type Accent = "emerald" | Preset | Hex;
 
 export const isPreset = (a: string): a is Preset => Object.hasOwn(PRESETS, a);
 
 /** An accent as kept: anything else, written by a version to come say, is the default. */
-export const accentOf = (kept: string | null | undefined): Accent => (!kept ? "emerald" : isPreset(kept) ? kept : (parseHex(kept) ?? "emerald"));
+export const accentOf = (kept: string | null | undefined): Accent => (!kept ? "blue" : isPreset(kept) ? kept : (parseHex(kept) ?? "blue"));
 
 export function hueOf(a: Preset | Hex): Hue {
   if (isPreset(a)) return PRESETS[a];

@@ -126,7 +126,6 @@ const TABLES: &[(&str, Kept)] = &[
     ("plugin_check_failures", Kept::Own),
     ("plugin_runs", Kept::Own),
     ("pushed", Kept::Own),
-    ("sync_outbox", Kept::Own),
     ("sync_runs", Kept::Own),
     ("sync_state", Kept::Own),
     ("tokens", Kept::Own),
@@ -198,8 +197,6 @@ fn replace(c: &mut Connection, number: i64) -> rusqlite::Result<()> {
            WHERE id NOT IN (SELECT id FROM main.mutations) ORDER BY seq;
          DELETE FROM main.deliveries;
          INSERT INTO main.deliveries (user_id, seq, effects) SELECT owner_id, seq, NULL FROM main.mutations WHERE effects IS NOT NULL;
-         -- Locally made changes still waiting to be uploaded stay in this device's outbox.
-         DELETE FROM main.sync_outbox WHERE json_extract(item, '$.Mutation.id') IN (SELECT id FROM s.mutations);
          -- The pages here download everything again.
          UPDATE main.users SET pruned_seq = (SELECT coalesce(max(seq), 0) FROM main.mutations);",
     )?;

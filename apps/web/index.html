@@ -44,13 +44,13 @@
           localStorage.setItem("getdone.scheme", was);
           localStorage.removeItem("getdone.theme");
         }
-        const scheme = localStorage.getItem("getdone.scheme");
-        const dark = scheme === "dark" || (scheme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        const scheme = localStorage.getItem("getdone.scheme") ?? "light";
+        const dark = scheme === "dark" || (scheme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
         const root = document.documentElement;
         // Android's quick add card shows the app it is over around its sheet (api/http.ts `inCard`).
         if (location.pathname === "/quick-add" && "androidBridge" in globalThis) root.classList.add("in-card");
         root.dataset.scheme = dark ? "dark" : "light";
-        const theme = localStorage.getItem("getdone.lookTheme");
+        const theme = localStorage.getItem("getdone.lookTheme") ?? "glass";
         if (["plain", "paper", "glass"].includes(theme)) root.dataset.theme = root.dataset.controls = theme;
         const backdrop = localStorage.getItem(`getdone.backdrop.${root.dataset.scheme}`);
         if (backdrop) {

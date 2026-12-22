@@ -2,6 +2,42 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 1.2.0 · 2026-12-22
+
+### New features
+
+#### Apps
+
+- Tap the app version in Settings → About to check for updates; installers are downloaded from GitHub Releases.
+
+### Improvements
+
+#### Tasks
+
+- Completed items in all lists now appear in a separate section, styled like the date folds.
+- Subtasks are no longer shown in list rows; open an item to see them, with the subtask area the same width as Description and Attachments.
+- Removed the Ready state, and folder counts now say To-do.
+
+#### Appearance
+
+- Default to the Glass theme, light scheme and blue accent.
+
+#### Accounts and sync
+
+- Restored automatic sync on launch, resume and timers; the Sync now button moved next to the avatar in Settings.
+- Apps of different versions and platforms keep syncing the same data, skipping parts in newer formats instead of stopping.
+- WebDAV now defaults to Koofr, Nutstore hints are removed and the password hint reads App password.
+
+#### Apps
+
+- Desktop widgets and the menu bar panel no longer show a sync button.
+
+### Fixes
+
+#### Apps
+
+- Fixed the reversed arrow icons for Import data and Export data in Settings.
+
 ## 1.1.0 · 2026-12-22
 
 ### Improvements

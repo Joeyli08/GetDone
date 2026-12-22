@@ -353,29 +353,6 @@ export function TaskRow({
             </button>
           )}
         </div>
-        {!choosing && !!t.subtasks?.length && (
-          <div className="subtasks" onClick={(e) => e.stopPropagation()}>
-            {t.subtasks.map((s) => (
-              <div key={s.id} className={`subtask${s.done ? " done" : ""}`}>
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={s.done}
-                  aria-label={s.title}
-                  className={`subtask-check${s.done ? " done" : ""}`}
-                  disabled={viewing}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    actions.subtaskToggle(acted, s.id);
-                  }}
-                >
-                  {s.done && <Icon of={CheckIcon} size={12} width={3} />}
-                </button>
-                <span className="subtask-title">{s.title}</span>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
       {opened && <TaskMenuAt key={opened.n} task={acted} now={now} actions={actions} selected={selected} path={path} how={opened.how} at={opened.at} />}
     </>
@@ -747,8 +724,7 @@ export function FolderRow({
   onOpen(): void;
 }) {
   const pending = board.within(folder.id).filter((t) => t.done_at === null);
-  const ready = pending.filter((t) => board.status(t) === "ready").length;
-  const sub = pending.length ? tr("{{ready}} 项可做，共 {{length}} 项待办", { ready, length: pending.length }) : tr("{{count}} 个列表", { count: board.subfolders(folder.id).length });
+  const sub = pending.length ? tr("{{count}} 项待办", { count: pending.length }) : tr("{{count}} 个列表", { count: board.subfolders(folder.id).length });
   return (
     <FolderContextMenu folder={folder.id}>
       <button className="row folder-row" data-into={folder.id} style={{ "--depth": depth }} onClick={onOpen}>

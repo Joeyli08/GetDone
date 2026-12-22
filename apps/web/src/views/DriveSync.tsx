@@ -47,6 +47,12 @@ export function useSyncNow(): { text: string; warn: boolean; busy: boolean; stop
   const { snack } = useFeedback();
   const [state, , now] = useDriveSync(true);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    // Back online, the drive is looked at at once, not at the next retry (docs/local/drive.md#运行).
+    const back = () => void now().catch((e) => snack(forUser(tr("同步"), e)));
+    addEventListener("online", back);
+    return () => removeEventListener("online", back);
+  }, [now, snack]);
   if (!state || (!state.status && !state.stopped)) return null;
   const sync = async () => {
     if (busy) return;
@@ -73,7 +79,7 @@ export function useSyncNow(): { text: string; warn: boolean; busy: boolean; stop
   return { text, warn: !busy && !!problem, busy, stopped: false, sync };
 }
 
-/** The phone's line under the date on “待办” (docs/ui.md#同步状态). */
+/** The sync status and button by the nickname and avatar on the settings page (docs/ui.md#同步状态). */
 export function SyncLine() {
   const shown = useSyncNow();
   const [dialog, setDialog] = useState(false);
@@ -167,7 +173,7 @@ function DriveForm({ shown, stopped = null, onCancel, onDone }: { shown?: DriveC
     try {
       if (shown) {
         await local.changeDrive(drive.config);
-        snack(tr("已保存，点击同步后生效"));
+        snack(tr("已保存，照常同步"));
         return onDone();
       }
       const replace = (body: string) => confirm({ title: tr("用网盘中的数据替换这台设备上的全部数据？"), body, ok: tr("替换"), danger: true });
@@ -206,10 +212,10 @@ function DriveForm({ shown, stopped = null, onCancel, onDone }: { shown?: DriveC
       <form id={form} onSubmit={submit}>
         <p className="empty">
           {shown ? (
-            tr("网盘的密码、密钥或地址变更时在此处修改，保存后仍需点击同步按钮。密码和 Secret Access Key 须重新填写。如需更换网盘，请先停止同步，再在新网盘上开启。")
+            tr("网盘的密码、密钥或地址变更时在此处修改，同步照常进行。密码和 Secret Access Key 须重新填写。如需更换网盘，请先停止同步，再在新网盘上开启。")
           ) : (
             <>
-              {tr("多台设备的本机模式通过网盘同步，无需服务器。改动先保存在本机，只有点击同步按钮时才会读取其他设备的改动并上传本机改动。请先在数据最全的设备上开启；其他设备开启时，本机数据将被网盘中的数据替换，不合并。")}
+              {tr("多台设备的本机模式通过网盘同步，无需服务器，改动几十秒内同步到其他设备。请先在数据最全的设备上开启；其他设备开启时，本机数据将被网盘中的数据替换，不合并。")}
               {BETWEEN}
               <Help to="local#drive">{tr("如何设置")}</Help>
             </>
