@@ -21,13 +21,18 @@ on:
         description: Previous successful Android run ID when building iOS only
         required: false
         type: string
+      publish_android:
+        description: Publish the APK from android_run_id without building
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
   android:
-    if: inputs.platform != 'ios'
+    if: inputs.platform != 'ios' && !inputs.publish_android
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -93,7 +98,7 @@ jobs:
           if-no-files-found: error
 
   ios:
-    if: inputs.platform != 'android'
+    if: inputs.platform != 'android' && !inputs.publish_android
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -175,6 +180,32 @@ jobs:
             apps/ios/build/GetDone.ipa
             apps/ios/build/sidestore.json
           if-no-files-found: error
+
+  publish_android:
+    if: inputs.publish_android
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dawidd6/action-download-artifact@v11
+        with:
+          workflow: ${{ inputs.android_run_id }}
+          name: GetDone-android
+          path: apk
+      - name: Publish APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat deploy/version)
+          mkdir assets
+          cp apk/app-release.apk assets/GetDone-android.apk
+          (cd assets && sha256sum GetDone* > SHA256SUMS)
+          awk '/^## /{n++} n==1' CHANGELOG.md > release-notes.md
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "v$version" assets/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "v$version" assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "GetDone $version" --notes-file release-notes.md --latest
+          fi
 
   release:
     needs: [android, ios]
