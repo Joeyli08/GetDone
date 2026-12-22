@@ -20,4 +20,4 @@ xcodebuild archive -quiet -project App/App.xcodeproj -scheme App -configuration 
 mkdir -p "$out/Payload"
 cp -R "$out/GetDone.xcarchive/Products/Applications/App.app" "$out/Payload/"
 (cd "$out" && zip -qr ../GetDone.ipa Payload)
-echo "已构建 build/GetDone.ipa（$version）"
+echo "已构建 build/GetDone.ipa（${version}）"

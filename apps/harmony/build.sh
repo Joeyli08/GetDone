@@ -47,4 +47,4 @@ rm -rf build
 GETDONE_VERSION=$version GETDONE_VERSION_CODE=$commits hvigor assembleHap --no-incremental --mode module -p product=default -p buildMode=release
 mkdir -p build
 cp entry/build/default/outputs/default/entry-default-unsigned.hap build/GetDone-harmony.hap
-echo "已构建 build/GetDone-harmony.hap（$version）"
+echo "已构建 build/GetDone-harmony.hap（${version}）"
