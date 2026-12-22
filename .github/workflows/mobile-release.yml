@@ -36,9 +36,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
       - name: Install Android dependencies
         run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          command -v sdkmanager
           cargo install cargo-ndk --locked
           rustup target add aarch64-linux-android
           sdkmanager "ndk;27.2.12479018" "platforms;android-36" "build-tools;36.0.0"
@@ -80,6 +83,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: crates/ios -> target
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
       - name: Build unsigned IPA
         run: pnpm --dir apps/web ios:build
       - name: Create SideStore source
