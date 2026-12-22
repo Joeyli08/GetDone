@@ -199,6 +199,15 @@ jobs:
           version=$(cat deploy/version)
           mkdir assets
           cp apk/app-release.apk assets/GetDone-android.apk
+          python3 - assets/GetDone-android.apk assets/android.json <<'PY'
+          import json, os, pathlib, sys, zipfile
+          apk, out = sys.argv[1], sys.argv[2]
+          with zipfile.ZipFile(apk) as archive:
+              web = json.loads(archive.read('assets/public/app/web.json'))
+          version = pathlib.Path('deploy/version').read_text().strip()
+          url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{version}/GetDone-android.apk"
+          pathlib.Path(out).write_text(json.dumps({'native': web['native'], 'versionName': version, 'url': url}, indent=2) + '\n')
+          PY
           (cd assets && sha256sum GetDone* > SHA256SUMS)
           awk '/^## /{n++} n==1' CHANGELOG.md > release-notes.md
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -230,15 +239,23 @@ jobs:
       - name: Prepare release files
         run: |
           mkdir release
-          cp assets/GetDone-android/app-release.apk release/GetDone-android.apk
-          cp assets/GetDone-ios/GetDone.ipa release/GetDone-ios.ipa
-          cp assets/GetDone-ios/sidestore.json release/sidestore.json
-          (cd release && sha256sum GetDone* > SHA256SUMS)
-          python3 - <<'PY'
-          import pathlib
-          notes = pathlib.Path('CHANGELOG.md').read_text().split('\n## ', 1)[0]
-          pathlib.Path('release-notes.md').write_text(notes)
+          apk=$(find assets -name app-release.apk -type f | head -n 1)
+          ios=$(find assets -name GetDone.ipa -type f | head -n 1)
+          source=$(find assets -name sidestore.json -type f | head -n 1)
+          cp "$apk" release/GetDone-android.apk
+          cp "$ios" release/GetDone-ios.ipa
+          cp "$source" release/sidestore.json
+          python3 - release/GetDone-android.apk release/android.json <<'PY'
+          import json, os, pathlib, sys, zipfile
+          apk, out = sys.argv[1], sys.argv[2]
+          with zipfile.ZipFile(apk) as archive:
+              web = json.loads(archive.read('assets/public/app/web.json'))
+          version = pathlib.Path('deploy/version').read_text().strip()
+          url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{version}/GetDone-android.apk"
+          pathlib.Path(out).write_text(json.dumps({'native': web['native'], 'versionName': version, 'url': url}, indent=2) + '\n')
           PY
+          (cd release && sha256sum GetDone* > SHA256SUMS)
+          awk '/^## /{n++} n==1' CHANGELOG.md > release-notes.md
       - name: Publish draft release
         env:
           GH_TOKEN: ${{ github.token }}
