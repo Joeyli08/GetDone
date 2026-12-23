@@ -650,7 +650,10 @@ class GetDonePlugin : Plugin() {
         waiting = false
         val saved = apkToSave
         apkToSave = null
-        if (call == null) return saved?.first?.delete()
+        if (call == null) {
+            saved?.first?.delete()
+            return
+        }
         val uri = result.data?.data
         if (uri == null || saved == null) {
             saved?.first?.delete()
