@@ -34,7 +34,7 @@ import { WidgetSettings } from "./WidgetSettings";
 import { type SettingsSection, pluginUrl, settingsUrl } from "./nav";
 import { Account } from "./AccountSettings";
 import { LocalPage, WebdavPage } from "./DataMode";
-import { ExportPage, ImportPage } from "./DataExchange";
+import { ClearData, ExportPage, ImportPage } from "./DataExchange";
 import { ProfileCard } from "./ProfileCard";
 import { AccountsSheet, accountLines, addAccount } from "./accounts";
 import { Appearance } from "./AppearanceSettings";
@@ -114,7 +114,6 @@ function useGroups(): Group[] {
   const { devices } = board.snapshot;
   const me = thisDevice(user.id);
   const inLocal = local.inLocalMode();
-  const apps = app === "android" || app === "harmony" || app === "desktop";
   // Under Wayland, Linux lets a window neither place itself nor stay on top (docs/desktop.md#linux).
   const widgets = widgetsHere || (app === "desktop" && desktopOs !== "Linux");
   // The privacy lock's settings while it is on here, and the user's web and desktop apps to lock
@@ -140,7 +139,7 @@ function useGroups(): Group[] {
         ...(ai || agent ? (["ai"] as const) : []),
         "attachments",
         ...(locks ? (["lock"] as const) : []),
-        ...(apps || !inLocal ? (["system"] as const) : []),
+        "system",
       ],
     },
     { key: "settings-app", title: tr("应用信息"), items: ["about", "open-source", "thanks"] },
@@ -328,6 +327,7 @@ export function SettingsPage({ at: { section, channel, plugin }, onSignOut }: { 
       <>
         {builtInHere(board, "ical") && (local.inLocalMode() ? app === "desktop" && <LanCalendarLinks /> : <CalendarLinks />)}
         {app === "android" || app === "harmony" ? <SystemSettings /> : app === "desktop" && <DesktopSystem />}
+        <ClearData />
       </>
     ),
     plugins: () => <PluginsPage />,

@@ -14,7 +14,7 @@ import { clearDataOps, exportData, importOps, parseExchange, toTar, type Exchang
 import { isoDate } from "../domain/dates";
 import { tr } from "../i18n";
 
-/** 导入: a file of tasks and lists, merged into the data or replacing it; and deleting everything. */
+/** 导入: a file of tasks and lists, merged into the data or replacing it. */
 export function ImportPage() {
   const { board } = useView();
   const commit = useCommit();
@@ -58,25 +58,6 @@ export function ImportPage() {
     }
   };
 
-  const clearAll = async () => {
-    if (busy) return;
-    const body = tr("将删除你创建的全部事项、列表、标签、完成记录和附件，且无法撤销。他人共享给你的内容、账号、外观和同步设置会保留，建议先导出备份。");
-    if (!(await confirm({ title: tr("删除所有数据？"), body, ok: tr("删除"), danger: true }))) return;
-    setBusy(true);
-    try {
-      const ops = clearDataOps(board);
-      const BATCH = 900;
-      for (let i = 0; i < ops.length; i += BATCH) {
-        if (!commit(ops.slice(i, i + BATCH))) return;
-      }
-      snack(tr("已删除所有数据"));
-    } catch (e) {
-      snack(forUser(tr("删除所有数据"), e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const choose = async (mode: ImportMode) => {
     const body =
       mode === "replace"
@@ -91,9 +72,6 @@ export function ImportPage() {
     <>
       <div className="group">
         <Action label={tr("导入数据")} sub={tr("从文件导入，可选择替换或合并。")} icon={<Download size={20} />} onClick={() => void doPick()} />
-      </div>
-      <div className="group">
-        <Action danger label={tr("删除所有数据")} sub={tr("清空创建的全部事项、列表、标签和记录，无法撤销。")} icon={<Icon of={Trash2} size={20} />} onClick={() => void clearAll()} />
       </div>
       {pending && (
         <Modal
@@ -141,6 +119,39 @@ export function ExportPage() {
   return (
     <div className="group">
       <Action label={tr("导出数据")} sub={tr("把全部任务和列表层级保存为文件，由你选择存放文件夹。")} icon={<Upload size={20} />} onClick={() => void doExport()} />
+    </div>
+  );
+}
+
+/** 系统: deleting everything one created, kept apart from importing so it is not reached by mistake. */
+export function ClearData() {
+  const { board } = useView();
+  const commit = useCommit();
+  const { snack, confirm } = useFeedback();
+  const [busy, setBusy] = useState(false);
+
+  const clearAll = async () => {
+    if (busy) return;
+    const body = tr("将删除你创建的全部事项、列表、标签、完成记录和附件，且无法撤销。他人共享给你的内容、账号、外观和同步设置会保留，建议先导出备份。");
+    if (!(await confirm({ title: tr("删除所有数据？"), body, ok: tr("删除"), danger: true }))) return;
+    setBusy(true);
+    try {
+      const ops = clearDataOps(board);
+      const BATCH = 900;
+      for (let i = 0; i < ops.length; i += BATCH) {
+        if (!commit(ops.slice(i, i + BATCH))) return;
+      }
+      snack(tr("已删除所有数据"));
+    } catch (e) {
+      snack(forUser(tr("删除所有数据"), e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="group">
+      <Action danger label={tr("删除所有数据")} sub={tr("清空创建的全部事项、列表、标签和记录，无法撤销。")} icon={<Icon of={Trash2} size={20} />} onClick={() => void clearAll()} />
     </div>
   );
 }
