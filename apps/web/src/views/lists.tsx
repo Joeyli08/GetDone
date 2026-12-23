@@ -41,7 +41,6 @@ import { said } from "./plugin-switches";
 import { JobRows } from "./jobs";
 import { foldAway, setFolderOpen, useOpenFolders } from "./open-folders";
 import { FolderRow, RailList, TaskRow, TimeDoneRow } from "./rows";
-import { StartTip } from "./start-tip";
 import { tr } from "../i18n";
 import { PluginPanels } from "./PluginPanels";
 import { EmptyArt } from "../ui/theme-art";
@@ -163,7 +162,6 @@ export function NextBody({ now }: { now: Date }) {
   return (
     <>
       {within === undefined && <PluginPanels at="next" view={{ byFolder }} />}
-      <StartTip ready={ready} now={now} />
       {jobs.length > 0 && (
         <section>
           <h2 className="group-title">{tr("AI 整理")}</h2>

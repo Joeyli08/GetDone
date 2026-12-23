@@ -35,7 +35,6 @@ import { folderUrl, inMainWindow, taskIndexUrl, useSelection } from "./nav";
 import { FolderPicker, TaskPicker } from "./pickers";
 import { AssigneePicker } from "./share";
 import { TagPicker } from "./tags";
-import { startTipSeen } from "./start-tip";
 import { Title, DescriptionSection, DescriptionView } from "./detail-text";
 import { FolderPath, PropChips } from "./detail-head";
 import { tr } from "../i18n";
@@ -44,7 +43,7 @@ import { PluginTaskMenu } from "./plugin-menus";
 
 const STATUS: Record<Exclude<Status, "ready">, string> = { waiting: tr("等待中"), paused: tr("已暂停"), done: tr("已完成"), dropped: tr("已放弃") };
 
-type Panel = "folder" | "tags" | "assignees" | "start" | "from" | "due" | "pred" | "succ" | "completions" | "doneAt" | null;
+type Panel = "folder" | "tags" | "assignees" | "due" | "pred" | "succ" | "completions" | "doneAt" | null;
 
 /** `closing`: the desktop pane is sliding away with this task still in it. Its panels close at once,
  * so their focus trap does not hold on to focus that has moved on, such as to a quick add. `page`: shown as
@@ -314,13 +313,12 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
           onClose={() => setPanel(null)}
         />
       )}
-      {(panel === "due" || panel === "from" || panel === "start") && (
+      {panel === "due" && (
         <DatesEditor
           task={t}
-          tab={panel}
           prereqs={board.before(t).length > 0}
           endedAs={status === "done" || status === "dropped" ? STATUS[status] : null}
-          onSave={(f) => update(f) && f.start && startTipSeen(board.me)}
+          onSave={(f) => update(f)}
           onClose={() => setPanel(null)}
         />
       )}

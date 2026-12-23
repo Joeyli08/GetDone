@@ -8,7 +8,7 @@ import { useBuiltIn, useSetPrefs, useView } from "../session";
 import { type ReactNode, useEffect, useState } from "react";
 import type { Remind } from "../api/types/Remind";
 import { app } from "../api/http";
-import { DAY_REMINDERS, MAX_REMINDERS, REMINDERS, fromRemindLabel, inOrder, remindLabel, remindersLabel, startRemindLabel } from "../domain/dates";
+import { DAY_REMINDERS, MAX_REMINDERS, REMINDERS, inOrder, remindLabel, remindersLabel } from "../domain/dates";
 import {
   AGAIN_MINUTES,
   badgesHere,
@@ -29,7 +29,7 @@ import {
   useRemindAgain,
   useRemindNotes,
 } from "../remind-settings";
-import { MultiSelect, Seg, Select, Switch } from "../ui/controls";
+import { MultiSelect, Select, Switch } from "../ui/controls";
 import { Modal, useFeedback } from "../ui/feedback";
 import { ChannelRows } from "./Channels";
 import { TimeRow } from "./day-time";
@@ -47,36 +47,24 @@ function useLauncherBadge() {
   return takes;
 }
 
-/** What the defaults go by, as their menu groups and dialog name it, and the way a reminder by it is written. */
-const KINDS = [
-  { by: "due", group: tr("截止"), name: tr("任务时间"), label: remindLabel },
-  { by: "from", group: tr("开始"), name: tr("开始"), label: fromRemindLabel },
-  { by: "start", group: tr("可做时间"), name: tr("可做时间"), label: startRemindLabel },
-] as const;
-type By = (typeof KINDS)[number]["by"];
-
-/** One row of the defaults: the menu of `presets` and those picked by each of `KINDS`, ordered as for one at
- * `time`; “自定义…” opens a dialog of which it goes by and the rows of `custom`, adding its reminder. */
-function Pick<R extends Remind>(p: { label: string; presets: R[]; have: Record<By, R[]>; time: string | undefined; onChange(to: Record<By, R[]>): void; custom: [ReactNode, R] }) {
+/** One row of the defaults: the menu of `presets` and those picked by the due time, ordered as for one at
+ * `time`; “自定义…” opens a dialog of the rows of `custom`, adding its reminder. */
+function Pick<R extends Remind>(p: { label: string; presets: R[]; have: R[]; time: string | undefined; onChange(to: R[]): void; custom: [ReactNode, R] }) {
   const [adding, setAdding] = useState(false);
-  const [by, setBy] = useState<By>("due");
   const { snack } = useFeedback();
   const key = (r: Remind) => JSON.stringify(r);
-  // A task given a due date, a start or when it can be done from gets them all, and can't be saved with more.
-  const set = (to: Record<By, R[]>) =>
-    to.due.length + to.from.length + to.start.length > MAX_REMINDERS ? snack(tr("提醒最多 {{MAX_REMINDERS}} 个", { MAX_REMINDERS })) : p.onChange(to);
-  const have = { due: inOrder(p.have.due, p.time), from: inOrder(p.have.from, p.time), start: inOrder(p.have.start, p.time) };
+  const set = (to: R[]) => (to.length > MAX_REMINDERS ? snack(tr("提醒最多 {{MAX_REMINDERS}} 个", { MAX_REMINDERS })) : p.onChange(to));
+  const have = inOrder(p.have, p.time);
   // From the time back.
-  const listed = (b: By) => inOrder([...p.presets, ...have[b]], p.time).reverse();
-  const picked = (keys: string[], b: By) => listed(b).filter((r) => keys.includes(`${b} ${key(r)}`));
+  const listed = inOrder([...p.presets, ...have], p.time).reverse();
   return (
     <>
       <MultiSelect
         label={p.label}
-        text={remindersLabel(KINDS.flatMap((k) => have[k.by].map(k.label)))}
-        groups={KINDS.map((k) => ({ label: k.group, options: listed(k.by).map((r) => ({ value: `${k.by} ${key(r)}`, text: k.label(r) })) }))}
-        value={KINDS.flatMap((k) => have[k.by].map((r) => `${k.by} ${key(r)}`))}
-        onChange={(keys) => set({ due: picked(keys, "due"), from: picked(keys, "from"), start: picked(keys, "start") })}
+        text={remindersLabel(have.map(remindLabel))}
+        groups={[{ label: tr("截止"), options: listed.map((r) => ({ value: key(r), text: remindLabel(r) })) }]}
+        value={have.map(key)}
+        onChange={(keys) => set(listed.filter((r) => keys.includes(key(r))))}
         none={tr("不提醒")}
         more={[tr("自定义…"), () => setAdding(true)]}
       />
@@ -89,15 +77,12 @@ function Pick<R extends Remind>(p: { label: string; presets: R[]; have: Record<B
               <button className="text-btn" onClick={() => setAdding(false)}>
                 {tr("取消")}
               </button>
-              <button className="filled-btn" onClick={() => (set({ ...have, [by]: inOrder([...have[by], p.custom[1]], p.time) }), setAdding(false))}>
+              <button className="filled-btn" onClick={() => (set(inOrder([...have, p.custom[1]], p.time)), setAdding(false))}>
                 {tr("添加")}
               </button>
             </>
           }
         >
-          <div className="due-mode">
-            <Seg<By> label={tr("参照时间")} items={KINDS.map((k): [By, string] => [k.by, k.name])} value={by} onChange={setBy} />
-          </div>
           <div className="group settings">{p.custom[0]}</div>
         </Modal>
       )}
@@ -128,17 +113,17 @@ export function RemindSettings() {
         <Pick
           label={tr("有时间的事项")}
           presets={REMINDERS.map((before) => ({ before }))}
-          have={{ due: defaults.timed, from: defaults.timed_from ?? [], start: defaults.timed_start ?? [] }}
+          have={defaults.timed}
           time="00:00"
-          onChange={(to) => setPrefs({ reminders: { ...defaults, timed: to.due, timed_from: to.from, timed_start: to.start } })}
+          onChange={(timed) => setPrefs({ reminders: { ...defaults, timed } })}
           custom={before}
         />
         <Pick
           label={tr("仅有日期的事项")}
           presets={DAY_REMINDERS}
-          have={{ due: defaults.dated, from: defaults.dated_from ?? [], start: defaults.dated_start ?? [] }}
+          have={defaults.dated}
           time={undefined}
-          onChange={(to) => setPrefs({ reminders: { ...defaults, dated: to.due, dated_from: to.from, dated_start: to.start } })}
+          onChange={(dated) => setPrefs({ reminders: { ...defaults, dated } })}
           custom={on}
         />
       </div>

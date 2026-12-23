@@ -13,7 +13,7 @@ import { dueAfterLabel, formatDueDate, remindersLabel, upperFirst } from "../dom
 import { reminderLabels, snoozed } from "../domain/reminders";
 import { repeatLabel, usual } from "../domain/repeat";
 import { Tip } from "../ui/feedback";
-import { Bell, CirclePlay, Clock, Hourglass, Icon, Plus, Repeat, Tag as TagIcon, Users } from "../ui/icons";
+import { Bell, Clock, Icon, Plus, Repeat, Tag as TagIcon, Users } from "../ui/icons";
 import { MenuButton, type MenuItem } from "../ui/menu";
 import { Reminders } from "./remind";
 import { dueClass } from "./rows";
@@ -55,8 +55,8 @@ export function dueText(due: Due | null, after: DueAfter | null | undefined, now
   return upperFirst(formatDueDate(due, now)) + repeat;
 }
 
-/** Where a chip's tap goes: what sets that, `from` the start of a span. The repeat is set with the due date. */
-export type Setter = "due" | "doneAt" | "from" | "start" | "tags" | "assignees";
+/** Where a chip's tap goes: what sets that. The repeat is set with the due date. */
+export type Setter = "due" | "doneAt" | "tags" | "assignees";
 
 /** What is set for `t`, each in a chip that `onOpen` opens where it is set; then, for the due date, the
  * most used, a chip of only a border while there is none, and a menu of the rest that can be set and
@@ -105,8 +105,6 @@ export function PropChips({
   const unset: [boolean, MenuItem][] = onOpen
     ? [
         [ended && !t.due && !t.due_after, { icon: Clock, label: tr("任务时间"), onSelect: () => onOpen("due") }],
-        [!!t.due && !t.due_after && !t.due.from, { icon: CirclePlay, label: tr("开始时间"), onSelect: () => onOpen("from") }],
-        [!t.start, { icon: Hourglass, label: tr("可做时间"), onSelect: () => onOpen("start") }],
         [!ended && !reminders.length, { icon: Bell, label: tr("提醒"), onSelect: () => setReminding(true) }],
         [!ended && !t.due_after && !t.due?.repeat, { icon: Repeat, label: tr("重复"), onSelect: () => onOpen("due") }],
         [!t.tags?.length, { icon: TagIcon, label: tr("标签"), onSelect: () => onOpen("tags") }],
