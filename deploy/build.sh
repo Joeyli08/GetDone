@@ -168,8 +168,9 @@ jq -n --arg version "$version" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg
 cp "$apk" "$assets/GetDone-${version}-android.apk"
 cp apps/ios/build/GetDone.ipa "$assets/GetDone-${version}-ios.ipa"
 cp "apps/harmony/build/GetDone-${version}-harmony.hap" "$assets/GetDone-${version}-harmony.hap"
-# What the HarmonyOS app checks the latest release for (docs/harmonyos.md#更新).
-jq -n --arg version "$version" --argjson code "${version##*.}" '{version: $version, versionCode: $code}' > "$assets/harmony.json"
+# What the HarmonyOS app checks the latest release for (docs/harmonyos.md#更新, docs/harmonyos.md#构建和发布):
+# the version, and the commits count hvigor wrote as the app's versionCode.
+jq -n --arg version "$version" --argjson code "$(git rev-list --count HEAD)" '{version: $version, versionCode: $code}' > "$assets/harmony.json"
 cp "$bundle/dmg/GetDone_${version}_aarch64.dmg" "$assets/GetDone-${version}-macos-arm64.dmg"
 cp "$intel/dmg/GetDone_${version}_x64.dmg" "$assets/GetDone-${version}-macos-x64.dmg"
 cp "$windows" "$assets/GetDone-${version}-windows-x64-setup.exe"
