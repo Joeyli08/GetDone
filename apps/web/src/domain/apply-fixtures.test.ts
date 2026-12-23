@@ -109,7 +109,7 @@ function given(c: Given): Data {
       folder_id,
       kind: "organize",
       text: "整理",
-      local_time: "2026-11-23 10:00 星期一",
+      local_time: "2026-11-23 10:00 周一",
       state,
       error: state === "failed" ? "模型接口出错" : null,
       suggestions: null,

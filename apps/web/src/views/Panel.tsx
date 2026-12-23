@@ -16,6 +16,7 @@ import { composing } from "../ui/keys";
 import { useTapOpens } from "../ui/menu";
 import { back } from "../ui/back";
 import { Sheet } from "../ui/Sheet";
+import { KeptScroll } from "../ui/scroll";
 import { AddedBody } from "./added";
 import { BatchBar, BatchHead, useBatch } from "./batch";
 import { Detail } from "./Detail";
@@ -235,7 +236,7 @@ export function Panel() {
           </div>
         )}
         {/* Keyed apart from the quick add beside it, which is keyed by the page too. */}
-        <div key={`page:${path}`} className="panel-scroll">
+        <KeptScroll key={`page:${path}`} scrollKey={`panel:${path}`} className="panel-scroll">
           {next ? (
             <NextBody now={now} />
           ) : today ? (
@@ -249,7 +250,7 @@ export function Panel() {
           ) : (
             <FolderBody folder={folder} now={now} />
           )}
-        </div>
+        </KeptScroll>
         {batch.on && <BatchBar />}
       </div>
       {/* At the root's end, as the day's list over the month is: the later over the earlier. */}

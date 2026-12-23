@@ -268,7 +268,7 @@ mod tests {
         // An AI job started by the server, as the queue does.
         let job = id();
         p.change(json!([{
-            "op": "ai_job.create", "id": job, "text": "下周要交开题报告", "local_time": "2026-11-17 16:30 星期二",
+            "op": "ai_job.create", "id": job, "text": "下周要交开题报告", "local_time": "2026-11-17 16:30 周二",
             "reminders": { "timed": [{ "before": 30 }], "dated": [] },
         }]));
         let started = p.a.hold(|c| {

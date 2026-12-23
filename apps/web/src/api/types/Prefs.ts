@@ -31,7 +31,11 @@ language?: Language,
 /**
  * The reminders a task gets as it is given a due date.
  */
-reminders?: DefaultReminders, accent?: Accent, theme?: Theme, 
+reminders?: DefaultReminders, accent?: Accent, 
+/**
+ * The avatar the user picked, as a small JPEG data URL, shared with all their devices.
+ */
+avatar?: string, theme?: Theme, 
 /**
  * A plugin's theme, used where it can be; where it can't, `theme`, its base when it was picked
  * (docs/design/plugins/theme.md).

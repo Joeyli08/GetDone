@@ -15,7 +15,10 @@ export function landed() {
     if (leaving || !launch.isConnected) return;
     leaving = true;
     launch.classList.add("out");
-    const drop = () => launch.remove();
+    const drop = () => {
+      launch.remove();
+      document.documentElement.classList.remove("launching");
+    };
     launch.addEventListener("animationend", (e) => e.target === launch && drop());
     window.setTimeout(drop, OUT_MS);
   };

@@ -201,6 +201,10 @@ if_updated_at?: number, } | { "op": "share.add", folder_id: FolderId, username: 
  */
 role?: Role, } | { "op": "share.remove", folder_id: FolderId, user_id: string, } | { "op": "share.role", folder_id: FolderId, user_id: string, role: Role, } | { "op": "prefs.set", reminders?: DefaultReminders | null, language?: Language | null, accent?: Accent | null, 
 /**
+ * The avatar as a JPEG data URL, or `null` for the default one.
+ */
+avatar?: string | null, 
+/**
  * One of GetDone's own themes; given without `plugin_theme`, it is in use instead of a plugin's.
  */
 theme?: Theme | null, 

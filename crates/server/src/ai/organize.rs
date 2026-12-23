@@ -107,7 +107,7 @@ pub const SYSTEM: &str = r#"你负责把用户随手写下的一段话整理成�
   {"tasks": [{"ref": "a", "title": "整理报销单和发票"}]}
 - 原文“先订好酒店，再按酒店的位置规划每天的行程”，输出：
   {"tasks": [{"ref": "a", "title": "订酒店"}, {"ref": "b", "title": "按酒店位置规划每天的行程", "after": ["a"]}]}
-- local_time 是 2026-11-04 16:30 星期三，原文“每周五下午五点前交周报，另外让运维把日志清理改成每天自动跑”，输出：
+- local_time 是 2026-11-04 16:30 周三，原文“每周五下午五点前交周报，另外让运维把日志清理改成每天自动跑”，输出：
   {"tasks": [{"ref": "a", "title": "交周报", "due": "2026-11-06 17:00", "repeat": "1w"}, {"ref": "b", "title": "让运维把日志清理改成每天自动运行"}]}
 - 原文“供应商的报价单发来以后 3 天内给他们答复”，输出：
   {"tasks": [{"ref": "a", "title": "收到供应商的报价单"}, {"ref": "b", "title": "答复供应商", "after": ["a"], "due_after": "3d"}]}"#;
@@ -175,12 +175,12 @@ const KEPT_MARKS: [&str; 2] = ["原来设好的：", "Set before:"];
 /// moves the model off other cases (docs/ai.md#重新添加).
 const KEPT: &str = r#"原文最后一段以“原来设好的：”（英文是 “Set before:”）开头，是这件事原来就设好的可做时间、截止、提醒、重复和标签：照写进 start、due、remind、repeat、repeat_until、tags，不按第 7 条增减：只有提醒、没有截止的不补 due，有可做时间的保留 start（更早写成“开始：”的也是可做时间，这时“开始前”的提醒按它算）；按天数写的周期照天数写（“每 30 天”是 "30d"）；“下一次从完成那天算”的另写 "repeat_from": "done"。拆成几条时放到对应的事项上。"#;
 
-const CALENDAR: &str = r#"有 day 时，day 是用户在日历选中的日期、星期和可选的钟点，例如 "2026-11-30 星期一 13:00"。它不作相对日期的基准；“明天”“周五”“三天后”等仍从 local_time 算，即使选中的是今天。
+const CALENDAR: &str = r#"有 day 时，day 是用户在日历选中的日期、星期和可选的钟点，例如 "2026-11-30 周一 13:00"。它不作相对日期的基准；“明天”“周五”“三天后”等仍从 local_time 算，即使选中的是今天。
 先按原规则识别可做时间、时段、完成、前置完成后多久截止、重复、提醒，以及原文明说的截止日期和钟点。不要给已完成的事项补截止，不给有 due_after 的事项加 due，不改变重复事项按原规则算出的首次截止。
 其他待做事项的 due 按下面补齐。这覆盖第 7 条里只有原文明确说了时间才写 due、只有原文说了几点才写钟点、只有可做时间而无截止就不写 due 的限制：
 - 截止的日期和钟点分开判断：原文有截止日期的照原文；没说是哪天，就用 day 的日期，不默认今天。只说“几点去做”是截止钟点，不是 start；只说了几点开始的会议、约见也只是截止钟点，不补出时段；用 day 的日期配上原文的钟点，即使今天已经过了那个钟点。原文没给截止钟点而 day 带钟点的，用 day 的钟点；两处都没给钟点才只写日期。原文说的是哪天到哪天、只有日期的时段（“21 号到 23 号出差”），照样只写日期，不补钟点。
 - 原文只说了可做时间而没说截止的，照原规则写 start，并用 day 补一个 due；如果这样补出的 due 早于 start，就只写 start。不要把 start 当作截止日期或钟点来补 due。
-例如 local_time 是 2026-11-11 16:30 星期三，day 是 2026-12-01 星期二 10:30：原文“下周二前交报价单”，due 是 "2026-11-17 10:30"；原文“上午九点去还书”，due 是 "2026-12-01 09:00"，不写 start。"#;
+例如 local_time 是 2026-11-11 16:30 周三，day 是 2026-12-01 周二 10:30：原文“下周二前交报价单”，due 是 "2026-11-17 10:30"；原文“上午九点去还书”，due 是 "2026-12-01 09:00"，不写 start。"#;
 
 /// What a chat shows: the tasks, by the numbers it shows them by, the only ones its tasks may follow or
 /// come before (by id, as a task's number changes if it moves to another owner's while the model
@@ -268,7 +268,7 @@ pub fn prompt(
         // The Unix epoch was a Thursday.
         let weekday = (day.days_after(&Date::utc(0)) + 3).rem_euclid(7) as usize;
         let weekday = ["一", "二", "三", "四", "五", "六", "日"][weekday];
-        let mut picked = format!("{} 星期{weekday}", day.as_str());
+        let mut picked = format!("{} 周{weekday}", day.as_str());
         if let Some(time) = &job.time {
             picked.push(' ');
             picked.push_str(time.as_str());
@@ -319,7 +319,7 @@ pub fn prompt(
 /// instructions `system` and those for what else the input has: the people of a shared folder, other
 /// folders to put tasks in, the user's notes, the job's attachments, the calendar day and what a task handed
 /// back to AI add had set. Without pictures. The local time has
-/// the day in the lunar calendar after it, `2026-11-26 10:00 星期四 农历十月十八`: models can't work it out.
+/// the day in the lunar calendar after it, `2026-11-26 10:00 周四 农历十月十八`: models can't work it out.
 pub fn chat(system: &str, input: &Value) -> Prompt {
     let mut system = system.to_owned();
     for (key, more) in [

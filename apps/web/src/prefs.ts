@@ -68,7 +68,7 @@ export type Look = Pick<Extract<Op, { op: "prefs.set" }>, "accent" | "theme" | "
  * account's not to take its place (`followPrefs`). */
 export function keepLook(look: Look) {
   const flag = (on: boolean | null) => (on === false ? "off" : "on");
-  if (look.accent !== undefined) keep(ACCENT, look.accent ?? "blue");
+  if (look.accent !== undefined) keep(ACCENT, look.accent ?? "emerald");
   if (look.theme !== undefined) keep(THEME, look.theme ?? "glass");
   if (look.plugin_theme !== undefined) keep(PLUGIN_THEME_PICKED, JSON.stringify(look.plugin_theme));
   if (look.time_grid !== undefined) keep(TIME_GRID, flag(look.time_grid));

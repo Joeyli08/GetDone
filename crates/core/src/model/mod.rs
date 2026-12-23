@@ -220,7 +220,7 @@ text_type!(
     }
 );
 text_type!(
-    /// The user's local time as written by their device, such as `2026-11-04 16:30 星期三`: what
+    /// The user's local time as written by their device, such as `2026-11-04 16:30 周三`: what
     /// "tomorrow" means in a text submitted for AI to organize.
     LocalTime,
     |s| line(s, || tr!("本地时间"), 40)

@@ -41,7 +41,7 @@ async fn source() -> Source {
                 { "op": "next.order", "task": draft, "sort_key": "a0" },
                 { "op": "task.create", "id": daily, "title": "背单词", "folder_id": weekly, "due": due },
                 { "op": "task.create", "id": attached, "title": "带附件的", "folder_id": work },
-                { "op": "ai_job.create", "id": id(), "text": "下周开会", "local_time": "2026-11-04 16:30 星期三", "folder_id": work },
+                { "op": "ai_job.create", "id": id(), "text": "下周开会", "local_time": "2026-11-04 16:30 周三", "folder_id": work },
             ]),
         )
         .await;
@@ -64,7 +64,7 @@ async fn source() -> Source {
             &alice,
             json!([
                 { "op": "task.create", "id": id(), "title": "Alice 在 Bob 那里加的", "folder_id": theirs },
-                { "op": "ai_job.create", "id": id(), "text": "Bob 那里的", "local_time": "2026-11-04 16:30 星期三", "folder_id": theirs },
+                { "op": "ai_job.create", "id": id(), "text": "Bob 那里的", "local_time": "2026-11-04 16:30 周三", "folder_id": theirs },
             ]),
         )
         .await;

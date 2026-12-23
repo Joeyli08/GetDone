@@ -601,7 +601,7 @@ fn added(
 }
 
 /// The day and time job `j` was asked on its device, as its `local_time` has them first,
-/// `2026-11-04 16:30 星期三`; UTC's when it was made when it doesn't.
+/// `2026-11-04 16:30 周三`; UTC's when it was made when it doesn't.
 pub(super) fn asked(j: &AiJob) -> Now {
     let mut parts = j.local_time.as_str().split_whitespace();
     let today = parts.next().and_then(|d| Date::try_from(d.to_owned()).ok());

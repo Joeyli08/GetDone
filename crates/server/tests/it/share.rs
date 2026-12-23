@@ -255,7 +255,7 @@ async fn members_leave_or_are_removed_with_what_they_had_there() {
     t.ok(&s.alice, "share", json!({ "folder": "/装修", "users": ["carol"] })).await;
     t.ok(&s.alice, "edit", json!({ "task": 1, "assign": ["bob", "carol"] })).await;
     let (organize, tidy) = (id(), id());
-    let local_time = "2026-11-07 10:00 星期六";
+    let local_time = "2026-11-07 10:00 周六";
     t.mutate(
         &s.bob,
         json!([
@@ -296,7 +296,7 @@ async fn moving_the_folder_around_a_shared_one_leaves_the_members_jobs_in_it() {
         { "op": "folder.update", "id": s.home, "parent_id": home },
     ]);
     assert_eq!(t.mutate(&s.alice, made).await.status, StatusCode::OK);
-    let local_time = "2026-11-07 10:00 星期六";
+    let local_time = "2026-11-07 10:00 周六";
     let jobs = json!([
         { "op": "ai_job.create", "id": id(), "text": "买插座", "local_time": local_time, "folder_id": s.home },
         { "op": "ai_job.create", "id": id(), "kind": "tidy", "text": "整理一下", "local_time": local_time, "folder_id": s.home },
@@ -753,7 +753,7 @@ async fn a_task_handed_back_to_ai_add_is_undone_only_by_whoever_holds_the_reques
     let t = &s.t;
     let hand_back = |task: &str, job: &str| {
         json!([
-            { "op": "ai_job.create", "id": job, "text": "买瓷砖", "local_time": "2026-11-04 16:30 星期三", "folder_id": s.home },
+            { "op": "ai_job.create", "id": job, "text": "买瓷砖", "local_time": "2026-11-04 16:30 周三", "folder_id": s.home },
             { "op": "task.delete", "id": task },
         ])
     };

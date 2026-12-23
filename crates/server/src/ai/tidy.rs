@@ -1058,7 +1058,7 @@ mod tests {
     fn job() -> AiJob {
         serde_json::from_value(json!({
             "id": "00000000-0000-7000-8000-000000000099", "folder_id": id(100), "kind": "tidy", "text": "整理一下",
-            "local_time": "2026-11-07 10:00 星期六", "state": "running", "error": null, "created_at": 0, "updated_at": 0,
+            "local_time": "2026-11-07 10:00 周六", "state": "running", "error": null, "created_at": 0, "updated_at": 0,
         }))
         .unwrap()
     }

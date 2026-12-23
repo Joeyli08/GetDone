@@ -400,7 +400,7 @@ async fn give(w: &mut World, c: &Case, me: &str) {
         w.plugin = false;
     }
     for (job, folder, _) in &c.jobs {
-        let op = json!({ "op": "ai_job.create", "id": job, "text": "整理", "local_time": "2026-11-23 10:00 星期一", "folder_id": folder });
+        let op = json!({ "op": "ai_job.create", "id": job, "text": "整理", "local_time": "2026-11-23 10:00 周一", "folder_id": folder });
         w.given(me, vec![op]).await;
     }
     for (a, of) in &c.attachments {

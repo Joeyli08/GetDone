@@ -47,7 +47,7 @@ import { LANGUAGES, type LanguageSetting, tr } from "../i18n";
 const LANGUAGE_SETTINGS: [LanguageSetting, string][] = [["system", tr("跟随系统")], ...LANGUAGES];
 
 const THEMES: [Theme, string][] = [
-  ["default", tr("默认")],
+  ["default", tr("原生")],
   ["plain", tr("简洁")],
   ["paper", tr("纸张")],
   ["glass", tr("玻璃")],

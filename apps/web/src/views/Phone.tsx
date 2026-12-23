@@ -7,6 +7,7 @@ import type { TaskId } from "../api/types/TaskId";
 import { formatToday } from "../domain/dates";
 import { useBuiltIn, useConnection, useView } from "../session";
 import { useBack } from "../ui/back";
+import { useKeptScroll } from "../ui/scroll";
 import { useKeyboardUp } from "../ui/keyboard";
 import { RootContext, Tip } from "../ui/feedback";
 import { useNow } from "../ui/hooks";
@@ -207,6 +208,8 @@ function Screen(p: {
   const lists = useContext(ListsContext);
   const [scrolled, setScrolled] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
+  const [location] = useLocation();
+  useKeptScroll(scroller, location);
   const art = useRef<HTMLImageElement | null>(null);
   // The large title is under the bar 36 down, past the theme's picture over it: one whose height changes as it
   // loads or the scheme turns moves it, scrolling or not.

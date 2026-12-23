@@ -785,6 +785,7 @@ class Applier {
           language: to(was.language, op.language),
           reminders: to(was.reminders, op.reminders),
           accent: to(was.accent, op.accent),
+          avatar: to(was.avatar, op.avatar),
           theme: to(was.theme, op.theme),
           // One of GetDone's own themes picked puts it back.
           plugin_theme: op.theme !== undefined && op.plugin_theme === undefined && !op.if_unset ? undefined : to(was.plugin_theme, op.plugin_theme),

@@ -33,7 +33,7 @@ import { KeptPluginTheme } from "../plugins/theme";
 import { SwipedMenus } from "../plugins/host";
 import { told, untold } from "../plugins/waiting";
 import { olderThanApp, useServerVersions } from "../server-update";
-import { EVERY_MS, check, install, newer, restart, useDownload, usePending } from "../updates";
+import { EVERY_MS, check, newer } from "../updates";
 import { BatchProvider } from "./batch";
 import { Card } from "./Card";
 import { WhatsNew } from "./Changelog";
@@ -246,41 +246,21 @@ function LocalRunner() {
   return null;
 }
 
-/** Looks for updates when the app opens, comes back to the front, and while it runs, and tells the
- * user once about one waiting. */
+/** Looks for updates when the app opens, comes back to the front, and while it runs. New versions are
+ * not pushed with a notice bar: the user checks them in 关于. */
 function Updates() {
-  const { snack } = useFeedback();
-  const [, navigate] = useLocation();
-  const pending = usePending();
-  const download = useDownload();
   const { local } = useSession().user;
   const server = useServerVersions()?.server ?? null;
   useEffect(() => {
     const shown = () => document.visibilityState === "visible" && void check({ local, server });
     void check({ local, server });
     document.addEventListener("visibilitychange", shown);
-    // The desktop app may stay open, or in the menu bar or tray, for days.
     const timer = setInterval(() => void check({ local, server }), EVERY_MS);
     return () => {
       document.removeEventListener("visibilitychange", shown);
       clearInterval(timer);
     };
   }, [local, server]);
-  useEffect(() => {
-    if (pending?.kind === "apk") {
-      const downloading = () => snack({ text: tr("正在下载 {{version}}…", { version: pending.version }), action: tr("查看"), onAction: () => navigate(settingsUrl("about")), news: true });
-      snack({ text: tr("GetDone {{version}} 可供安装", { version: pending.version }), action: tr("安装"), onAction: () => (downloading(), void install(pending, snack)), news: true });
-    }
-    if (pending?.kind === "restart") snack({ text: tr("新版本已准备好，重启后生效"), action: tr("重启"), onAction: () => void restart(snack), news: true });
-    if (pending?.kind === "sidestore") snack({ text: tr("GetDone {{version}} 已发布，请在 SideStore 中更新", { version: pending.version }), news: true });
-    if (pending?.kind === "sideload") snack({ text: tr("GetDone {{version}} 已发布，请用侧载工具重新安装", { version: pending.version }), news: true });
-  }, [pending, snack, navigate]);
-  // In a browser: it loads once downloaded, which would otherwise come out of the blue; nor is the user
-  // left waiting for that when the download fails.
-  useEffect(() => {
-    if (download === "downloading") snack({ text: tr("正在下载新版本，完成后自动刷新"), news: true });
-    if (download === "failed") snack({ text: tr("新版本未下载完成，稍后自动重试"), news: true });
-  }, [download, snack]);
   return null;
 }
 

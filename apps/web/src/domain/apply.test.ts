@@ -177,7 +177,7 @@ test("attachments go with their task, folder or AI job, and come back with undo"
     { op: "folder.create", id: id(1), name: "报销" },
     { op: "task.create", id: id(2), title: "交发票", folder_id: id(1) },
     add(3, { task_id: id(2) }),
-    { op: "ai_job.create", id: id(4), text: "整理这些票", local_time: "2026-11-17 09:00 星期二" },
+    { op: "ai_job.create", id: id(4), text: "整理这些票", local_time: "2026-11-17 09:00 周二" },
     add(5, { job_id: id(4) }),
   ]);
   expect(() => apply(d, [add(6, { task_id: id(99) })], cx)).toThrow("事项不存在");
@@ -212,7 +212,7 @@ test("attachments go with their task, folder or AI job, and come back with undo"
   // A task handed back to AI add (docs/ai.md#重新添加): its files go with the job, and come back with undo.
   expect(() => apply(d, [{ op: "attachment.update", id: id(5), task_id: id(2), job_id: id(4) }], cx)).toThrow(Rejected);
   run(d, 134, [
-    { op: "ai_job.create", id: id(7), text: "交发票", local_time: "2026-11-17 09:00 星期二" },
+    { op: "ai_job.create", id: id(7), text: "交发票", local_time: "2026-11-17 09:00 周二" },
     { op: "attachment.update", id: id(5), job_id: id(7) },
     { op: "task.delete", id: id(2) },
   ]);
@@ -220,7 +220,7 @@ test("attachments go with their task, folder or AI job, and come back with undo"
   run(d, 135, [{ op: "undo", mutation: id(134) }]);
   expect([d.tasks.has(id(2)), d.jobs.has(id(7)), d.attachments.get(id(5))!.task_id, d.attachments.get(id(5))!.job_id]).toEqual([true, false, id(2), null]);
   // Not into one being organized, which has read what it is made of.
-  run(d, 136, [{ op: "ai_job.create", id: id(8), text: "交发票", local_time: "2026-11-17 09:00 星期二" }]);
+  run(d, 136, [{ op: "ai_job.create", id: id(8), text: "交发票", local_time: "2026-11-17 09:00 周二" }]);
   d.jobs.set(id(8), { ...d.jobs.get(id(8))!, state: "running" });
   expect(() => apply(d, [{ op: "attachment.update", id: id(5), job_id: id(8) }], cx)).toThrow(new Rejected("conflict", "正在整理，请稍后再修改"));
 });
@@ -585,7 +585,7 @@ test("AI's results don't go in a plugin's hidden folder", () => {
   const d = empty();
   const habits = { ...cx, plugin: "file/habits" };
   apply(d, [{ op: "folder.create", id: id(1), name: "习惯", access: "hidden" }, { op: "folder.create", id: id(2), name: "读书" }], habits);
-  const job = { op: "ai_job.create", id: id(3), text: "读完第三章", local_time: "2026-11-04 16:30 星期三" } as const;
+  const job = { op: "ai_job.create", id: id(3), text: "读完第三章", local_time: "2026-11-04 16:30 周三" } as const;
   expect(() => apply(d, [{ ...job, folder_id: id(1) }], habits)).toThrow("AI 整理不能用在插件隐藏的列表里");
   apply(d, [{ ...job, folder_id: id(2) }], habits);
   d.jobs.set(id(3), { ...d.jobs.get(id(3))!, state: "failed" });
@@ -641,7 +641,7 @@ test("AI jobs: only a failed one is retried, they go with their folder, and one 
   const job = (state: "waiting" | "running" | "failed") => ({ ...d.jobs.get(id(2))!, state, error: state === "failed" ? "接口超时" : null });
   run(d, 110, [
     { op: "folder.create", id: id(1), name: "读书" },
-    { op: "ai_job.create", id: id(2), text: "读完第三章", local_time: "2026-11-04 16:30 星期三", folder_id: id(1), day: "2026-11-30", time: "13:00" },
+    { op: "ai_job.create", id: id(2), text: "读完第三章", local_time: "2026-11-04 16:30 周三", folder_id: id(1), day: "2026-11-30", time: "13:00" },
   ]);
   expect(d.jobs.get(id(2))).toMatchObject({ state: "waiting", day: "2026-11-30", time: "13:00" });
   expect(() => apply(d, [{ op: "ai_job.retry", id: id(2) }], cx)).toThrow("这条请求已在等待整理");
@@ -663,7 +663,7 @@ test("AI jobs: only a failed one is retried, they go with their folder, and one 
 
 test("AI jobs: undoing what organizing added brings one it left for tidying back as asked, also once gone, and undoing that leaves it as it was left; a retry is not undone", () => {
   const d = empty();
-  run(d, 150, [{ op: "ai_job.create", id: id(2), text: "周报已经交了，另外把发票寄给财务", local_time: "2026-11-04 16:30 星期三" }]);
+  run(d, 150, [{ op: "ai_job.create", id: id(2), text: "周报已经交了，另外把发票寄给财务", local_time: "2026-11-04 16:30 周三" }]);
   const asked = { ...d.jobs.get(id(2))!, state: "running" as const };
   // Left before now, so that bringing it back stamps it anew.
   const left = { ...asked, text: "周报已经交了", state: "failed" as const, error: "此处只能新建事项，修改已有事项请用 AI 整理事项", to_tidy: true, updated_at: 500 };
@@ -697,7 +697,7 @@ test("AI jobs: a tidying with suggestions is tidied again from scratch, and come
   const d = empty();
   run(d, 120, [
     { op: "task.create", id: id(1), title: "官网" },
-    { op: "ai_job.create", id: id(2), kind: "tidy", text: "整理一下", local_time: "2026-11-07 10:00 星期六", apply: true },
+    { op: "ai_job.create", id: id(2), kind: "tidy", text: "整理一下", local_time: "2026-11-07 10:00 周六", apply: true },
   ]);
   expect(d.jobs.get(id(2))).toMatchObject({ kind: "tidy", state: "waiting", suggestions: null, apply: true });
   // As the server has it by now: ready, with what AI suggests.
@@ -808,7 +808,7 @@ test("sharing: once the user can only view a shared folder, nothing in it change
   run(d, 245, [{ op: "folder.create", id: id(11), name: "灯具", parent_id: id(6) }]);
   run(d, 246, [{ op: "task.update", id: id(7), done: true }]);
   run(d, 247, [
-    { op: "ai_job.create", id: id(12), text: "装哪种灯", local_time: "2026-11-20 10:00 星期五", folder_id: id(6) },
+    { op: "ai_job.create", id: id(12), text: "装哪种灯", local_time: "2026-11-20 10:00 周五", folder_id: id(6) },
     { op: "attachment.add", id: id(13), name: "灯.png", type: "image/png", size: 100, job_id: id(12) },
   ]);
   run(d, 248, [{ op: "ai_job.delete", id: id(12) }]);

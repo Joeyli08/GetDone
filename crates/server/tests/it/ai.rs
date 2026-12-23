@@ -111,7 +111,7 @@ fn server() -> (TestApp, Arc<Fake>) {
 }
 
 fn create(job: &str, text: &str, folder: Option<&str>) -> Value {
-    let mut op = json!({ "op": "ai_job.create", "id": job, "text": text, "local_time": "2026-11-04 16:30 星期三" });
+    let mut op = json!({ "op": "ai_job.create", "id": job, "text": text, "local_time": "2026-11-04 16:30 周三" });
     if let Some(f) = folder {
         op["folder_id"] = f.into();
     }
@@ -174,7 +174,7 @@ async fn a_job_becomes_tasks_and_undoing_that_gives_it_back() {
     let (key, shown) = fake.asked().pop().unwrap();
     assert_eq!(key, "sk-test-1234");
     let shown: Value = serde_json::from_str(&shown).unwrap();
-    assert_eq!(shown["local_time"], "2026-11-04 16:30 星期三 农历九月廿六", "with the day in the lunar calendar");
+    assert_eq!(shown["local_time"], "2026-11-04 16:30 周三 农历九月廿六", "with the day in the lunar calendar");
     assert_eq!(shown["folder"], "/手工");
     assert_eq!(shown["open_tasks"], json!([{ "number": 1, "title": "买材料", "due": "2026-11-06" }]));
     assert_eq!(shown["text"], "先写初稿，写完明天下午三点前改好");
@@ -272,7 +272,7 @@ async fn a_calendar_job_keeps_its_day_and_time_when_retried() {
     let (t, fake) = server();
     let s = t.admin().await;
     t.call("PUT", "/ai/settings", Some(&s), Some(settings(config()))).await;
-    for (time, expected) in [(None, "2026-11-30 星期一"), (Some("13:00"), "2026-11-30 星期一 13:00")] {
+    for (time, expected) in [(None, "2026-11-30 周一"), (Some("13:00"), "2026-11-30 周一 13:00")] {
         let job = id();
         let mut op = create(&job, "寄发票", None);
         op["day"] = "2026-11-30".into();
@@ -287,7 +287,7 @@ async fn a_calendar_job_keeps_its_day_and_time_when_retried() {
         assert_eq!(snap["ai_jobs"][0].get("time").and_then(Value::as_str), time);
         let first: Value = serde_json::from_str(&fake.asked().last().unwrap().1).unwrap();
         assert_eq!(first["day"], expected);
-        assert_eq!(first["local_time"], "2026-11-04 16:30 星期三 农历九月廿六");
+        assert_eq!(first["local_time"], "2026-11-04 16:30 周三 农历九月廿六");
 
         fake.answer(Err("模型仍出错"));
         let res = t.mutate(&s, json!([{ "op": "ai_job.retry", "id": job, "text": "邮寄发票" }])).await;
@@ -1231,7 +1231,7 @@ async fn organizing_a_completed_task_shifts_the_creation_timestamp_by_local_days
     fake.answer(Ok(r#"{"tasks":[{"title":"开组会","done":"2025-11-01"}]}"#));
     let job = id();
     let mut op = create(&job, "记一下昨天开了组会", None);
-    op["local_time"] = "2025-11-02 09:05 星期日".into();
+    op["local_time"] = "2025-11-02 09:05 周日".into();
     assert_eq!(t.mutate(&s, json!([op])).await.status, StatusCode::OK);
     let snap =
         until(&t, &s, |s| s["ai_jobs"].as_array().unwrap().is_empty() || job_state(s, &job).is_some_and(|(state, _)| state == "failed"))

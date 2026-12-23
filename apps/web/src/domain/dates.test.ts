@@ -26,7 +26,7 @@ test("dates are the day it is here, also after the time zone has changed", () =>
   const d = new Date(2027, 0, 1, 1, 30);
   expect(monthDay(d)).toBe("1月1日");
   expect(monthTitle(2027, 0)).toBe("2027年1月");
-  expect(localTime(d)).toBe("2027-01-01 01:30 星期五");
+  expect(localTime(d)).toBe("2027-01-01 01:30 周五");
 });
 
 test("task lists show the planned due date and weekday, not a countdown or time", () => {

@@ -1,13 +1,13 @@
-// The profile at the top of the settings: the avatar and the nickname, both editable here on the
-// device. The nickname is the account's display name; the avatar is a picture kept by this browser.
+// The profile at the top of the settings: the avatar and the nickname, both editable here. The
+// nickname is the account's display name; the avatar is kept in the account's settings so it syncs.
 
 import { Camera } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../api/http";
 import type { User } from "../api/types/User";
 import { checkDisplayName } from "../domain/text";
-import { avatarFrom, setAvatar, shownName, useAvatar } from "../profile";
-import { useSession } from "../session";
+import { avatarFrom, avatarOf, setAvatar, shownName } from "../profile";
+import { usePrefs, useSession, useSetPrefs } from "../session";
 import { Action } from "../ui/controls";
 import { Avatar } from "../ui/Avatar";
 import { forUser, useFeedback } from "../ui/feedback";
@@ -17,20 +17,36 @@ import { tr } from "../i18n";
 export function ProfileCard() {
   const session = useSession();
   const user = session.user;
-  const picked = useAvatar(user.id);
+  const prefs = usePrefs();
+  const setPrefs = useSetPrefs();
+  const picked = prefs.avatar ?? avatarOf(user.id);
   const { prompt, snack } = useFeedback();
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+
+  // Move an avatar picked before avatars went with the account into the account's settings.
+  useEffect(() => {
+    if (prefs.avatar !== undefined) return;
+    const local = avatarOf(user.id);
+    if (local) setPrefs({ avatar: local });
+  }, [prefs.avatar, user.id, setPrefs]);
 
   const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const chosen = e.target.files?.[0];
     e.target.value = "";
     if (!chosen) return;
     try {
-      setAvatar(user.id, await avatarFrom(chosen));
+      const data = await avatarFrom(chosen);
+      setAvatar(user.id, data);
+      setPrefs({ avatar: data });
     } catch (err) {
       snack(forUser(tr("更换头像"), err));
     }
+  };
+
+  const reset = () => {
+    setAvatar(user.id, null);
+    setPrefs({ avatar: null });
   };
 
   const rename = async () => {
@@ -68,7 +84,7 @@ export function ProfileCard() {
       </div>
       <div className="group">
         <Action label={tr("更换头像")} value={tr("从图片中选择")} onClick={() => file.current?.click()} />
-        {picked && <Action label={tr("恢复默认头像")} onClick={() => setAvatar(user.id, null)} />}
+        {picked && <Action label={tr("恢复默认头像")} onClick={reset} />}
       </div>
     </div>
   );

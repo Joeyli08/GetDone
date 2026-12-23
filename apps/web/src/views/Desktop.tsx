@@ -4,6 +4,7 @@
 import { CalendarClock, ChevronRight, ChevronsDownUp, ChevronsUpDown, Lock, PanelLeft, Star, Sun } from "lucide-react";
 import { Fragment, type MouseEvent, type ReactNode, type RefObject, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { Link, Redirect, useLocation, useSearchParams } from "wouter";
+import { useKeptScroll } from "../ui/scroll";
 import { useHistoryState } from "wouter/use-browser-location";
 import type { FolderId } from "../api/types/FolderId";
 import { formatToday } from "../domain/dates";
@@ -420,6 +421,9 @@ function Page(p: {
   children: ReactNode;
 }) {
   const { title, icon, crumbs, actions, description, add, scroll = true, children } = p;
+  const [location] = useLocation();
+  const scroller = useRef<HTMLDivElement>(null);
+  useKeptScroll(scroller, location);
   return (
     <>
       <header className={`main-head${p.narrow ? " narrow" : ""}${p.narrow === "calendar" ? " cal-narrow" : ""}`} data-tauri-drag-region="deep">
@@ -436,7 +440,7 @@ function Page(p: {
       </header>
       {description}
       {add}
-      {scroll ? <div className="main-scroll">{children}</div> : children}
+      {scroll ? <div ref={scroller} className="main-scroll">{children}</div> : children}
     </>
   );
 }

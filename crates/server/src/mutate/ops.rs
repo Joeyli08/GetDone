@@ -638,6 +638,7 @@ impl Cx<'_> {
                 language,
                 reminders,
                 accent,
+                avatar,
                 theme,
                 plugin_theme,
                 week_start,
@@ -671,6 +672,7 @@ impl Cx<'_> {
                 set(&mut p.language, language, *if_unset);
                 set(&mut p.reminders, reminders, *if_unset);
                 set(&mut p.accent, accent, *if_unset);
+                set(&mut p.avatar, avatar, *if_unset);
                 set(&mut p.theme, theme, *if_unset);
                 set(&mut p.plugin_theme, plugin_theme, *if_unset);
                 // One of GetDone's own themes picked.

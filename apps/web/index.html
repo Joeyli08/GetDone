@@ -17,8 +17,8 @@
     <style>
       /* The phone apps' launch screen, going on from the system's (docs/ui.md#启动画面): its parts move into the
          logo once the system's has faded, 0.2 s in; once the first page is drawn, it goes (launch.ts). */
-      #launch { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; background: var(--surface, #F5FBF6); }
-      :root[data-scheme="dark"] #launch { background: var(--surface, #0F1512); }
+      #launch { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; background: var(--launch-bg, #F5FBF6); }
+      :root[data-scheme="dark"] #launch { background: var(--launch-bg, #0F1512); }
       #launch svg { width: var(--launch-size, 152px); height: var(--launch-size, 152px); }
       #launch [class^="l-"] { transform-box: view-box; }
       #launch .l-g { transform-origin: 512px 512px; animation: launch-g .3s .03s cubic-bezier(.34, 1.4, .64, 1) both; }
@@ -49,7 +49,11 @@
         const root = document.documentElement;
         // Android's quick add card shows the app it is over around its sheet (api/http.ts `inCard`).
         if (location.pathname === "/quick-add" && "androidBridge" in globalThis) root.classList.add("in-card");
+        root.classList.add("launching");
         root.dataset.scheme = dark ? "dark" : "light";
+        // Keep the launch screen's colour fixed from the first paint: the glass theme changes
+        // --surface as it loads, which would make the logo jump mid-animation.
+        root.style.setProperty("--launch-bg", localStorage.getItem(`getdone.surface.${dark ? "dark" : "light"}`) ?? (dark ? "#0F1512" : "#F5FBF6"));
         const theme = localStorage.getItem("getdone.lookTheme") ?? "glass";
         if (["plain", "paper", "glass"].includes(theme)) root.dataset.theme = root.dataset.controls = theme;
         const backdrop = localStorage.getItem(`getdone.backdrop.${root.dataset.scheme}`);
@@ -76,6 +80,7 @@
         document.documentElement.lang = zh ? "zh-CN" : "en";
         const icon = document.querySelector('link[rel="icon"]').href;
         document.getElementById("launch")?.remove();
+        document.documentElement.classList.remove("launching");
         const app = document.getElementById("app");
         app.innerHTML = `<div class="login"><div class="login-card"><div class="login-brand"><img class="brand-mark" src="${icon}" alt="" /><h1>GetDone</h1><p>${motto}</p></div><p class="form-error">${text}</p><button class="filled-btn">${again}</button></div></div>`;
         app.querySelector("button").onclick = () => location.reload();

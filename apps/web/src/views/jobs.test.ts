@@ -21,7 +21,7 @@ test.each([
     folder_id: null,
     kind: "organize",
     text: "明天寄发票",
-    local_time: "2026-11-04 16:30 星期三",
+    local_time: "2026-11-04 16:30 周三",
     state: "failed",
     error: "接口超时",
     suggestions: null,

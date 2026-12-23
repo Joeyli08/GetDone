@@ -207,7 +207,7 @@ test("a change turned down as the folder it was made in is no longer shared with
   store.commit([{ op: "folder.update", id: wiring.id, parent_id: null }]);
   store.commit([{ op: "task.update", id: id(3), title: "布线和插座" }]);
   store.commit([{ op: "folder.delete", id: paint.id }]);
-  store.commit([{ op: "ai_job.create", id: id(20), text: "周末买灯", local_time: "2026-11-17 09:00 星期二", folder_id: shared.id }]);
+  store.commit([{ op: "ai_job.create", id: id(20), text: "周末买灯", local_time: "2026-11-17 09:00 周二", folder_id: shared.id }]);
   store.commit([{ op: "attachment.update", id: receipt.id, task_id: id(2) }]);
   // Made here, moved out and changed again: the server has none of it.
   store.commit([{ op: "task.create", id: id(4), title: "买灯", sort_key: "a4", folder_id: shared.id }]);

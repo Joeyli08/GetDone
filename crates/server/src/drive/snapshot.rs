@@ -305,7 +305,7 @@ mod tests {
         };
         old.execute(
             "INSERT INTO ai_jobs (id, owner_id, kind, text, local_time, state, suggestions, created_at, updated_at)
-             VALUES (?1, ?2, 'tidy', '组会已开完', '2026-11-26 10:00 星期四', 'ready', ?3, 1, 1)",
+             VALUES (?1, ?2, 'tidy', '组会已开完', '2026-11-26 10:00 周四', 'ready', ?3, 1, 1)",
             rusqlite::params![id, user, suggestions(serde_json::json!(true))],
         )
         .unwrap();

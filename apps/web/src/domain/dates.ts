@@ -20,7 +20,8 @@ function format(options: Intl.DateTimeFormatOptions) {
 /** The days of a week from Sunday, as `format` writes them; 2023-01-01 was a Sunday. */
 const week = (weekday: "narrow" | "short" | "long") => Array.from({ length: 7 }, (_, i) => format({ weekday })(new Date(2023, 0, 1 + i)));
 const WEEK_SHORT = week("short");
-const WEEK_LONG = week("long");
+/** `周一` … `周日` in Chinese, `Monday` … in other languages. */
+const WEEK_LONG = week("long").map((name) => (language === "zh" ? name.replace(/^星期/, "周") : name));
 const narrow = week("narrow");
 /** The shortest names that tell the days apart: the narrow ones in Chinese, `五`; in English, where two
  * are `T`, the short ones, `Fri`. */
@@ -53,9 +54,9 @@ export function parseTime(s: string): string | null {
   return h < 24 && min < 60 ? `${pad(h)}:${pad(min)}` : null;
 }
 
-/** `2026-11-04 16:30 星期三`: the local time, as AI organizing reads "tomorrow" by, whatever the
+/** `2026-11-04 16:30 周三`: the local time, as AI organizing reads "tomorrow" by, whatever the
  * interface's language. */
-export const localTime = (d: Date) => `${isoDate(d)} ${isoTime(d)} 星期${"日一二三四五六"[d.getDay()]}`;
+export const localTime = (d: Date) => `${isoDate(d)} ${isoTime(d)} 周${"日一二三四五六"[d.getDay()]}`;
 
 /** `11月20日`, `Nov 20`. */
 export const monthDay = format(MONTH_DAY);
@@ -77,12 +78,12 @@ export function daysOf(from: Date, to: Date, now: Date): [string, string] {
 export const weekdayName = (d: Date) => WEEK_SHORT[d.getDay()];
 
 /** Day `i` of a week from Monday, 0–6, as repeats pick them: `一`, `Mon`; in a circle, `一`, `Mo`; in
- * full, `星期一`, `Monday`. */
+ * full, `周一`, `Monday`. */
 export const nthWeekday = (i: number) => WEEK[(i + 1) % 7];
 export const nthWeekdayCircle = (i: number) => WEEK_CIRCLE[(i + 1) % 7];
 export const nthWeekdayLong = (i: number) => WEEK_LONG[(i + 1) % 7];
 
-/** `星期五`, `Friday`. */
+/** `周五`, `Friday`. */
 export const weekdayLong = (d: Date) => WEEK_LONG[d.getDay()];
 
 const monthShort = format({ month: "short" });
@@ -270,7 +271,7 @@ export function monthGrid(year: number, month: number, start: WeekStart, weeks =
 export const weeksOf = (year: number, month: number, start: WeekStart) =>
   Math.ceil((new Date(year, month + 1, 0).getDate() - gridStart(year, month, start) + 1) / 7);
 
-/** `11月2日 星期一`, `Monday, Nov 2`. */
+/** `11月2日 周一`, `Monday, Nov 2`. */
 export const formatToday = (now: Date) => tr("{{date}} {{weekday}}", { date: monthDay(now), weekday: weekdayLong(now) });
 
 /** `今天 周一`, `昨天 周日`, `11月1日 周六`, `Sat, Nov 1`, with the year when it is not this year. */

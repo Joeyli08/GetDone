@@ -113,7 +113,7 @@ test("the calendar gets back a job's draft when an attachment cannot go", async 
   const m: Mutation = {
     id: id(1),
     ops: [
-      { op: "ai_job.create", id: job, text, local_time: "2026-11-04 16:30 星期三", day: "2026-11-30", time: "13:00" },
+      { op: "ai_job.create", id: job, text, local_time: "2026-11-04 16:30 周三", day: "2026-11-30", time: "13:00" },
       { op: "attachment.add", id: id(6), name: "图片 1.png", type: "image/png", size: 3, job_id: job },
     ],
   };

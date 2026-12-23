@@ -948,6 +948,13 @@
             }
           ]
         },
+        "avatar": {
+          "description": "The avatar as a JPEG data URL, or `null` for the default one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "calendar_only_mine": {
           "type": [
             "array",

@@ -456,6 +456,11 @@ pub enum Op {
         #[schemars(transform = or_null)]
         #[ts(optional)]
         accent: Option<Option<Accent>>,
+        /// The avatar as a JPEG data URL, or `null` for the default one.
+        #[serde(default, deserialize_with = "nullable", skip_serializing_if = "Option::is_none")]
+        #[schemars(transform = or_null)]
+        #[ts(optional)]
+        avatar: Option<Option<String>>,
         /// One of GetDone's own themes; given without `plugin_theme`, it is in use instead of a plugin's.
         #[serde(default, deserialize_with = "nullable", skip_serializing_if = "Option::is_none")]
         #[schemars(transform = or_null)]

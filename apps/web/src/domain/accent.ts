@@ -13,14 +13,14 @@ export const PRESETS = { lime: 120, cyan: 210, blue: 260, indigo: 285, purple: 3
  * white, the preset nearest a colour of the user's own. */
 export const EMERALD_HUE = 169;
 export type Preset = keyof typeof PRESETS;
-/** The default, blue, is made from a hue like the others; emerald is the colours `:root` has, and a colour
- * of the user's own makes gray when it has next to no chroma. */
+/** The default, emerald, is the colours `:root` has; the others are made from a hue, and a colour of
+ * the user's own makes gray when it has next to no chroma. */
 export type Accent = "emerald" | Preset | Hex;
 
 export const isPreset = (a: string): a is Preset => Object.hasOwn(PRESETS, a);
 
 /** An accent as kept: anything else, written by a version to come say, is the default. */
-export const accentOf = (kept: string | null | undefined): Accent => (!kept ? "blue" : isPreset(kept) ? kept : (parseHex(kept) ?? "blue"));
+export const accentOf = (kept: string | null | undefined): Accent => (!kept ? "emerald" : isPreset(kept) ? kept : (parseHex(kept) ?? "emerald"));
 
 export function hueOf(a: Preset | Hex): Hue {
   if (isPreset(a)) return PRESETS[a];

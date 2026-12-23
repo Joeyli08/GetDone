@@ -283,6 +283,10 @@
 :root[data-motion="glass"] .dialog-scrim.enter .dialog { animation: grow calc(.35s * var(--pace)) var(--glide); }
 :root[data-motion="glass"] :is(.desk .modal.enter, .desk .editor.enter) { animation: grow calc(.35s * var(--pace)) var(--glide); }
 :root[data-motion="glass"] .menu[data-state="open"] { animation: lens-open calc(.25s * var(--pace)) var(--glide); }
+/* While the launch screen is up, glass's blur and page animations stay off: compositing them under the
+   launching logo makes the intro stutter, and then fades into the glass look in one step. */
+:root.launching :is(.group, .modal, .sheet, .editor, .dialog, .menu, .quick-add, .tabbar, .sidebar, .detail-pane) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root.launching .screen.anim-pop { animation: none; }
 /* A page of the middle column, and a screen gone back to, come without fading: inside what fades, WebKit leaves
    the glass bars unblurred till it ends, what scrolls under them showing through. */
 :root[data-theme="glass"] .main > :not(.main-tools) { animation: none; }

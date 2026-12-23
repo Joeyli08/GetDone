@@ -1136,6 +1136,7 @@ macro_rules! prefs_set {
             language: None,
             reminders: None,
             accent: None,
+            avatar: None,
             theme: None,
             plugin_theme: None,
             week_start: None,

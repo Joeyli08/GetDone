@@ -1,7 +1,7 @@
-// The local profile shown in the lists drawer and the settings: a nickname, which is the account's
+// The profile shown in the lists drawer and the settings: a nickname, which is the account's
 // display name, shown in 【】 while it is one Chinese character (the default is 我), and an avatar
-// kept on this device. A picture picked here is scaled down before it is saved, so that the
-// browser's storage for it stays small.
+// kept in the account's settings so it follows the user across devices. Old pictures kept only in
+// this browser are still read as a fallback and moved into the account when it is available.
 
 import { useSyncExternalStore } from "react";
 import { UserError, tr } from "./i18n";
@@ -12,10 +12,10 @@ const KEY = "getdone.avatar:";
 export const DEFAULT_AVATAR = `${import.meta.env.BASE_URL}avatar-default.svg`;
 
 /** How large the picture may be, in pixels on each side. */
-const SIDE = 256;
+const SIDE = 160;
 
-/** The largest data URL kept: a few such pictures fit in the browser's storage. */
-const MAX_CHARS = 1_500_000;
+/** The largest data URL kept: small enough to travel with the account's settings. */
+const MAX_CHARS = 300_000;
 
 const listeners = new Set<() => void>();
 const cache = new Map<string, string | null>();
@@ -26,7 +26,7 @@ const oneHan = (name: string) => /^[\u3400-\u9fff]$/.test(name);
 /** The nickname as the interface shows it: 我 → 【我】, a longer name as it is. */
 export const shownName = (name: string) => (oneHan(name) ? `【${name}】` : name);
 
-/** The avatar data URL `userId` picked on this device, or null for the default. */
+/** The avatar data URL `userId` picked on this device before avatars went with the account, or null. */
 export function avatarOf(userId: string): string | null {
   if (!cache.has(userId)) {
     try {
@@ -38,7 +38,7 @@ export function avatarOf(userId: string): string | null {
   return cache.get(userId) ?? null;
 }
 
-/** Picks `data` as `userId`'s avatar here, or takes it back to the default with null. */
+/** Keeps `data` for `userId` on this device (used while the account's settings are not known yet). */
 export function setAvatar(userId: string, data: string | null) {
   try {
     if (data === null) localStorage.removeItem(KEY + userId);
@@ -76,7 +76,7 @@ export async function avatarFrom(file: File): Promise<string> {
     ctx.fillRect(0, 0, SIDE, SIDE);
     const side = Math.min(img.naturalWidth, img.naturalHeight);
     ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, SIDE, SIDE);
-    const data = canvas.toDataURL("image/jpeg", 0.86);
+    const data = canvas.toDataURL("image/jpeg", 0.82);
     if (data.length > MAX_CHARS) throw new UserError(tr("这张图片太大，请换一张"));
     return data;
   } finally {
