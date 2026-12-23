@@ -67,7 +67,7 @@ export function nextMoves(board: Board, listed: Task[], tasks: Task[], from: num
 
 /** Where `list[from]` may go in `list`, a folder's tasks as it lists them. Keys only order the tasks
  * at each level among themselves: it alone gets a new one, as a rule. */
-export function moves(board: Board, list: Task[], from: number): Moves {
+export function moves(board: Board, list: Task[], from: number, desc = false): Moves {
   const up = parents(board, list);
   const parent = up[from];
   // Those at its level are in the run of the one it follows, which ends at the first task not after
@@ -84,8 +84,8 @@ export function moves(board: Board, list: Task[], from: number): Moves {
     if (!plans.has(k)) {
       const wanted = [...others];
       wanted.splice(k, 0, t);
-      const keys = rekey(wanted, t.id);
-      plans.set(k, { rows: relisted(board, list, keys).map((x) => index.get(x.id)!), keys });
+      const keys = rekey(desc ? [...wanted].reverse() : wanted, t.id);
+      plans.set(k, { rows: relisted(board, list, keys, desc).map((x) => index.get(x.id)!), keys });
     }
     return plans.get(k)!;
   };
@@ -131,9 +131,12 @@ export function arrange(board: Board, list: Task[], order: TaskId[]): { keys: Ke
 
 /** `list`, a folder's tasks as it lists them sorted otherwise than by hand (docs/design.md#排序), with
  * the sort keys that list them so by hand: the tasks at each level keep theirs where they can. */
-export function asShown(board: Board, list: Task[]): { list: Task[]; keys: Keyed[] } {
+export function asShown(board: Board, list: Task[], desc = false): { list: Task[]; keys: Keyed[] } {
   const up = parents(board, list);
-  const keys = [...new Set(up)].flatMap((p) => rekey(list.filter((_, i) => up[i] === p), ""));
+  const keys = [...new Set(up)].flatMap((p) => {
+    const level = list.filter((_, i) => up[i] === p);
+    return rekey(desc ? [...level].reverse() : level, "");
+  });
   const key = new Map(keys.map((k) => [k.id, k.sort_key]));
   return { list: list.map((t) => (key.has(t.id) ? { ...t, sort_key: key.get(t.id)! } : t)), keys };
 }
@@ -183,13 +186,16 @@ function reach(start: Task, next: (t: Task) => Task[], listed: Set<TaskId>): Set
 }
 
 /** `list`, a folder's tasks, as it will list them with the sort keys `keys`. */
-function relisted(board: Board, list: Task[], keys: Keyed[]): Task[] {
+function relisted(board: Board, list: Task[], keys: Keyed[], desc = false): Task[] {
   const key = new Map(keys.map((k) => [k.id, k.sort_key]));
   const task = new Map(list.map((t) => [t.id, t]));
   return board
     .order(
       list.map((t) => (key.has(t.id) ? { ...t, sort_key: key.get(t.id)! } : t)),
       (t) => t.done_at === null,
+      undefined,
+      undefined,
+      desc,
     )
     .map((t) => task.get(t.id)!);
 }

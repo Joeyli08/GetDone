@@ -1,6 +1,6 @@
 // The bodies of the main pages: what is next, what is done, a folder (the root too), search results.
 
-import { ChevronsDownUp, Folders, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsDownUp, Folders, type LucideIcon } from "lucide-react";
 import { Fragment, type ReactNode, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useLocation } from "wouter";
@@ -35,6 +35,7 @@ import { Chain, goesOn, useChains } from "./chain";
 import { type DueGroup, type FolderGroup, setGroupClosed, useClosedGroups } from "./closed-groups";
 import { moved, nearest, useIntoDrag, useRowDrag } from "./drag";
 import { usePlaceFolder } from "./FolderMenu";
+import { setListDir, useListDir } from "./list-dir";
 import { useMarking, useMarks, useReturning } from "./marks";
 import { type FolderView, folderUrl, pluginViewKey, useFolderView, useSelection, useShowing } from "./nav";
 import { said } from "./plugin-switches";
@@ -298,6 +299,7 @@ function useHeld() {
   const prefs = usePrefs();
   const kept = keptEnded(board, prefs.keep_done ?? 0, prefs.keep_chains === true, new Set(linger.keys()), leaving);
   const sortedBy = useBadgeSorts();
+  const dirs = useListDir();
   return (folder: FolderId | null) => {
     const finished = board.ended(folder);
     const { shown, folding } = kept(finished);
@@ -319,6 +321,7 @@ function useHeld() {
         (t) => t.done_at === null,
         board.sortBy(folder),
         plugin && rankBy(board, plugin),
+        dirs(folder),
       )
       .map((t) => done(t) ?? t);
     return { open, folding, done: finished.filter((t) => !shown.has(t.id)) };
@@ -348,6 +351,24 @@ function useUnfolding(held: ReturnType<typeof useHeld>) {
       return u ? [...choosableUnder(u.folders), ...(board.editable(f.id) ? u.open : [])] : [];
     });
   return { opened, holds, choosableUnder };
+}
+
+/** The arrow beside a folder's “事项” title: down lists its tasks earliest first, up latest first
+ * (views/list-dir.ts, docs/ui.md#交互细节). */
+function SortDirButton({ folder }: { folder: FolderId | null }) {
+  const { board } = useView();
+  const desc = useListDir()(folder);
+  return (
+    <button
+      type="button"
+      className="sort-dir"
+      aria-label={desc ? tr("时间从后到前") : tr("时间从前到后")}
+      aria-pressed={desc}
+      onClick={() => setListDir(board.me, folder, !desc)}
+    >
+      <Icon of={desc ? ArrowUp : ArrowDown} size={16} width={3} />
+    </button>
+  );
 }
 
 /** A folder's subfolders and tasks. The root is the default list: it only holds the tasks put right in
@@ -417,6 +438,7 @@ export function FolderBody({ folder, now }: { folder: FolderId | null; now: Date
         <>
           <h2 className="group-title">
             <span>{tr("事项")}</span>
+            {open.length > 0 && <SortDirButton folder={folder} />}
           </h2>
           {(jobs.length > 0 || open.length > 0) && (
             <div className="group tasks">

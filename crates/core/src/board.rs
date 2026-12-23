@@ -785,7 +785,7 @@ impl<'a> Board<'a> {
         };
         let due_by = if by == Some(SortBy::Due) { self.due_by() } else { HashMap::new() };
         // What it goes by before its manual order: the deadline it is to make, its start, or when it was
-        // made, latest first; one without a deadline or start after those with one.
+        // made, earliest first; one without a deadline or start after those with one.
         let lead = |t: &'a Task| match by {
             None => (false, None, Reverse(0)),
             Some(SortBy::Due) => {
@@ -796,7 +796,7 @@ impl<'a> Board<'a> {
                 let start = t.start.as_ref().map(|d| (d.as_str(), t.start_time.as_ref().map_or("", Time::as_str)));
                 (start.is_none(), start, Reverse(0))
             }
-            Some(SortBy::Created) => (false, None, Reverse(t.created_at)),
+            Some(SortBy::Created) => (false, None, Reverse(-t.created_at)),
         };
         let mut heaps = vec![BinaryHeap::new()];
         let mut list = Vec::with_capacity(tasks.len());

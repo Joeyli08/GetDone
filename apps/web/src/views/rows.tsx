@@ -46,6 +46,7 @@ import { usePluginMenu } from "./plugin-menus";
 import { TagsMeta, useHasStar } from "./tags";
 import { useFolderPaths } from "../widget";
 import { tr } from "../i18n";
+import { useListDir } from "./list-dir";
 import { ARRIVE_MS, justArrived } from "../arrivals";
 import { textScale } from "../text-scale";
 import { pace, useDensity } from "../theme";
@@ -817,19 +818,20 @@ export function RailList({
   // (docs/design.md#排序).
   const folder = tasks[0].folder_id;
   const sorted = board.sortBy(folder) !== undefined;
-  const shown = () => (sorted ? asShown(board, tasks) : { list: tasks, keys: [] });
+  const desc = useListDir()(folder);
+  const shown = () => (sorted ? asShown(board, tasks, desc) : { list: tasks, keys: [] });
   // Only into a folder while listed by a plugin's badges, the user's own order, which would become all members'
   // by hand.
   const byBadges = useBadgeSorts()(folder) !== undefined;
   useRowDrag(list, ".row.task", {
     off: choice.on || tasks.some((t) => !board.editable(t.folder_id)),
     noHold: true,
-    places: (from) => (byBadges ? inPlace(list, ".row.task", from) : moves(board, shown().list, from).to),
+    places: (from) => (byBadges ? inPlace(list, ".row.task", from) : moves(board, shown().list, from, desc).to),
     drop(from, target) {
       if (byBadges) return;
       const t = tasks[from];
       const now = shown();
-      const { to, follows } = moves(board, now.list, from);
+      const { to, follows } = moves(board, now.list, from, desc);
       // The one it follows may be done already, kept in the list.
       if (target < to[0].at) snack(tr("{{v1}}，只能排在其后", { v1: follows!.done_at === null ? tr("“{{title}}”需等待“{{title2}}”完成", { title: t.title, title2: follows!.title }) : tr("“{{title}}”在“{{title2}}”之后", { title: t.title, title2: follows!.title }) }));
       else if (target > to.at(-1)!.at) snack(tr("“{{title}}”排在“{{title2}}”之后，只能在同一串中移动", { title: t.title, title2: follows!.title }));

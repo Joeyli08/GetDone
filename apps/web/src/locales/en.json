@@ -2643,5 +2643,8 @@
   "GetDone 基于 NextTodo 开源项目进行二次开发。感谢原作者的开源贡献，为 GetDone 提供了重要的基础。": "GetDone is built on the open-source NextTodo project. Thanks to the original author for their open-source contribution, which laid an important foundation for GetDone.",
   "第三方开源项目": "Third-party open-source projects",
   "感谢以下开源项目及其开发者为 GetDone 提供的技术支持。": "Thanks to the following open-source projects and their developers for the technical support they provide to GetDone.",
-  "感谢所有开源项目的作者、维护者和贡献者。": "Thanks to all authors, maintainers and contributors of open-source projects."
+  "感谢所有开源项目的作者、维护者和贡献者。": "Thanks to all authors, maintainers and contributors of open-source projects.",
+  "到期日": "Due date",
+  "时间从前到后": "Earliest first",
+  "时间从后到前": "Latest first"
 }

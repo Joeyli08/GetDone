@@ -1,5 +1,11 @@
 .group-title { margin: 22px 32px 8px; font-size: 13px; font-weight: 600; color: var(--on-surface-variant); display: flex; justify-content: space-between; }
 .group-title.overdue { color: var(--error); }
+/* The arrow beside a folder's “事项” title, in the task star's column: down lists earliest first, up
+   latest first (views/list-dir.ts, docs/ui.md#交互细节). */
+.sort-dir { flex: none; width: 28px; height: 24px; margin: -3px -4px -3px 0; display: inline-grid; place-items: center; border-radius: 8px; color: var(--on-surface-variant); transition: color .15s, background-color .15s; }
+.sort-dir:active { background: var(--press); color: var(--on-surface); }
+.sort-dir[aria-pressed="true"] { color: var(--primary); }
+@media (hover: hover) { .sort-dir:hover { color: var(--on-surface); } }
 .group-title.today { color: var(--warn); }
 .group-title.day { color: var(--primary); }
 /* “待办”'s groups fold away by their titles (docs/design.md#待办): taller than the text to take a tap. */

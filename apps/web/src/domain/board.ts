@@ -35,7 +35,13 @@ type Lead = [number | null, string | null, number];
 
 const lastNone = <T extends number | string>(a: T | null, b: T | null) => (a === b ? 0 : a === null ? 1 : b === null ? -1 : a < b ? -1 : 1);
 
-const compareLead = (a: Lead, b: Lead) => lastNone(a[0], b[0]) || lastNone(a[1], b[1]) || a[2] - b[2];
+const compareLead = (a: Lead, b: Lead, desc = false) => {
+  const one = <T extends number | string>(x: T | null, y: T | null) => {
+    if (x === null || y === null) return lastNone(x, y);
+    return (x < y ? -1 : x > y ? 1 : 0) * (desc ? -1 : 1);
+  };
+  return one(a[0], b[0]) || one(a[1], b[1]) || one(a[2], b[2]);
+};
 
 /** What the user and their agents see of `s`: without plugins' hidden folders and all in them
  * (docs/design/plugins/folders.md). As `Snapshot::shown`. */
@@ -794,7 +800,7 @@ export class Board {
    * same one, the one with the smallest `rank` goes first, those without after, then the one first `by`,
    * then the one earliest in manual order, by the sort keys of `tasks`, which may be ones they are yet
    * to have. */
-  order(tasks: Task[], through: (t: Task) => boolean, by?: SortBy, rank?: (t: Task) => number | undefined): Task[] {
+  order(tasks: Task[], through: (t: Task) => boolean, by?: SortBy, rank?: (t: Task) => number | undefined, desc = false): Task[] {
     const members = new Map(tasks.map((t) => [t.id, t]));
     // The members and the tasks through which they depend on each other.
     const relevant = new Set<TaskId>();
@@ -822,8 +828,8 @@ export class Board {
       }
     };
     // What it goes by before its manual order: the deadline it is to make, its start, or when it was made,
-    // latest first; one without a deadline or start after those with one. One ended, among the open ones,
-    // as it was before it ended (`endedBy`).
+    // earliest first, or the other way `desc`; one without a deadline or start after those with one. One
+    // ended, among the open ones, as it was before it ended (`endedBy`).
     const due = (t: Task): string | null => {
       const s = (t.done_at === null ? this.dueBy() : this.endedBy()).get(t.id);
       return s ? toMake(s) : deadline(t);
@@ -832,10 +838,11 @@ export class Board {
       const r = rank?.(t) ?? null;
       if (by === "due") return [r, due(t), 0];
       if (by === "start") return [r, t.start ? `${t.start} ${t.start_time ?? ""}` : null, 0];
-      return [r, "", by === "created" ? -t.created_at : 0];
+      return [r, "", by === "created" ? t.created_at : 0];
     };
     const leads = new Map(tasks.map((t) => [t.id, lead(t)]));
-    const byKey = (a: Task, b: Task) => compareLead(leads.get(a.id)!, leads.get(b.id)!) || compare(this.key(a), this.key(b));
+    const byKey = (a: Task, b: Task) =>
+      compareLead(leads.get(a.id)!, leads.get(b.id)!, desc) || (desc ? compare(this.key(b), this.key(a)) : compare(this.key(a), this.key(b)));
     const heaps = [new Heap<Task>(byKey)];
     const list: Task[] = [];
     for (;;) {

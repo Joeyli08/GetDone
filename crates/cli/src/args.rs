@@ -544,7 +544,7 @@ pub struct DescribeArgs {
 pub struct SortArgs {
     #[arg(help = tr!("文件夹路径，/ 即根目录"))]
     pub folder: String,
-    #[arg(value_parser = ["manual", "due", "start", "created"], help = tr!("manual 自定义（手动顺序），due 按截止，start 按可做时间，created 按创建时间（新的在前）"))]
+    #[arg(value_parser = ["manual", "due", "start", "created"], help = tr!("manual 自定义（手动顺序），due 按截止，start 按可做时间，created 按创建时间（旧的在前）"))]
     pub by: String,
 }
 
