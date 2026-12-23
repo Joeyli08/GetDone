@@ -13,7 +13,7 @@ import { app, phoneApp, serverUrl } from "./api/http";
 import { CapacitorHttp } from "./capacitor";
 import { GetDone } from "./native";
 import { tr } from "./i18n";
-import { GITHUB, keep, latestFile, mirrors, on, type Mirror } from "./releases";
+import { GITHUB, latestFile } from "./releases";
 
 /** What waits for the user: an APK to install, a version downloaded that a restart runs, or one to
  * update to in SideStore, or to install again with a sideloading tool. */
@@ -248,13 +248,11 @@ async function checkWorker(r: ServiceWorkerRegistration) {
   if (next && !(await installed(next))) throw new Failed("unavailable", "the new service worker did not install");
 }
 
-/** Downloads the desktop version of the latest release when it is newer, from the place that gives it faster. */
+/** Downloads the desktop version of the latest release when it is newer, from GitHub. */
 async function checkDesktop() {
-  const from = { releases: mirrors() };
   const downloading = new Channel(track);
   // Its messages may come after the answer.
-  const got = await invoke<{ version: string | null; mirror: Mirror | null }>("update", { from, progress: downloading }).finally(() => ((downloading.onmessage = () => {}), track(null)));
-  if (got.mirror) keep(got.mirror);
+  const got = await invoke<{ version: string | null }>("update", { progress: downloading }).finally(() => ((downloading.onmessage = () => {}), track(null)));
   if (got.version) set({ kind: "restart", version: got.version });
 }
 
@@ -279,7 +277,7 @@ function failureOf(e: unknown): Failure {
  * for an app installer, the server for the web part). */
 export function failureText(doing: string, f: Failure, from = source()) {
   const why = {
-    offline: from === GITHUB ? tr("无法连接 GitHub，请检查网络后重试") : tr("无法连接服务器，请检查网络后重试"),
+    offline: from === GITHUB ? tr("GitHub 连接超时，请复制发行版地址，在浏览器中打开") : tr("无法连接服务器，请检查网络后重试"),
     unavailable: tr("暂时无法获取新版本，请稍后重试"),
     install: tr("新版本无法安装，请从官网下载最新版本"),
   };
@@ -306,18 +304,15 @@ export function started() {
 }
 
 /** Downloads the APK `apk` offers and asks the user where to save it, following the download
- * (`useProgress`) and saying what goes wrong. One of the latest release comes from the place it comes
- * from faster. */
+ * (`useProgress`) and saying what goes wrong. */
 export async function saveApk({ version, url }: { version: string; url: string }, snack: (s: string) => void) {
   if (progress) return;
-  const [first, then] = mirrors();
   const released = url.startsWith(GITHUB);
   const name = `GetDone-${version}-android.apk`;
   track({ version, percent: null });
   const following = await GetDone.addListener("installProgress", ({ percent }) => track({ version, percent: percent ?? null }));
   try {
-    const got = await GetDone.saveApk(released ? { name, url: on(url, first), elsewhere: on(url, then) } : { name, url });
-    if (released && got.elsewhere !== undefined) keep(got.elsewhere ? then : first);
+    const got = await GetDone.saveApk({ name, url });
     if (got.saved) snack(tr("安装包已保存为 {{name}}", { name: got.saved }));
   } catch (e) {
     console.warn("new version not downloaded", e);

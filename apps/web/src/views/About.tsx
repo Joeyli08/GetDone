@@ -15,6 +15,8 @@ import { forUser, useFeedback } from "../ui/feedback";
 import { REPOSITORY } from "../ui/help";
 import { Icon } from "../ui/icons";
 import { appVersion, check, failureText, newer, progressText, restart, saveApk, useChecked, useChecking, usePending, useProgress, useWorker } from "../updates";
+import { GITHUB, RELEASES_PAGE } from "../releases";
+import { copyText } from "../ui/clipboard";
 import { Changelog } from "./Changelog";
 import { settingsUrl } from "./nav";
 import { tr } from "../i18n";
@@ -42,6 +44,7 @@ export function About() {
   const { snack } = useFeedback();
   const pending = usePending();
   const progress = useProgress();
+  const checked = useChecked();
   const { user } = useSession();
   const server = useServerVersions();
   const worker = useWorker();
@@ -77,6 +80,28 @@ export function About() {
           </button>
         ) : (
           <Info label={tr("网页版本")} value={version} />
+        )}
+        {checked?.failure === "offline" && checked.from === GITHUB && (
+          <div className="row">
+            <div className="row-inner">
+              <span className="folder-main">
+                <span>{tr("GitHub 连接超时，请复制发行版地址，在浏览器中打开")}</span>
+                <a
+                  className="folder-sub full link-copy"
+                  href={RELEASES_PAGE}
+                  onClick={(e) =>
+                    void (e.preventDefault(),
+                    copyText(RELEASES_PAGE).then(
+                      () => snack(tr("复制成功，请打开浏览器粘贴访问")),
+                      () => snack(tr("复制失败，请手动复制地址")),
+                    ))
+                  }
+                >
+                  {RELEASES_PAGE}
+                </a>
+              </span>
+            </div>
+          </div>
         )}
         {asks && server && newer(version, server.server) && (
           <div className="row">
@@ -175,6 +200,8 @@ function LastCheck() {
   const progress = useProgress();
   // The desktop app's download, under way while it checks.
   if (progress && !pending) return <span className="folder-sub full">{progressText(progress)}</span>;
+  // A GitHub timeout is shown below, with the releases page to copy.
+  if (!checking && checked?.failure === "offline" && checked.from === GITHUB) return null;
   const text = checking
     ? tr("正在检查更新…")
     : !checked

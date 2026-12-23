@@ -10,7 +10,7 @@ import type { FolderId } from "../api/types/FolderId";
 import { formatToday } from "../domain/dates";
 import { lockNow, usePrivacyLock } from "../lock";
 import { useBlankCloses } from "../prefs";
-import { useBuiltIn, useConnection, useSession, useView } from "../session";
+import { useBuiltIn, useSession, useView } from "../session";
 import { back, useBack } from "../ui/back";
 import { Tip } from "../ui/feedback";
 import { Fold } from "../ui/fold";
@@ -42,10 +42,8 @@ import { type SettingsAt, SettingsPage, settingsHead, useSettingsAt } from "./Se
 import { Avatar } from "../ui/Avatar";
 import { shownName } from "../profile";
 import { FolderName, SharedWith, sharer } from "./share";
-import { useSyncNow } from "./DriveSync";
 import { FolderDescription } from "./folder-description";
 import { type AttachmentKind, AttachmentsBody, KindSeg } from "./folder-attachments";
-import * as local from "../local";
 import { tr } from "../i18n";
 
 /** What a click in the middle column is meant for; anywhere else there it closes the details. The
@@ -636,22 +634,18 @@ function Sidebar({ at, query, setQuery, field }: { at: string | null; query: str
           {extras.length > 0 && <div className="sb-extra">{extras.map((p) => item(at === pageKey(p), pageUrl(p), <PageIcon p={p} size={18} />, pageTitle(p)))}</div>}
         </div>
         <div className="sb-foot">
-          {local.inLocalMode() ? <LocalFoot on={at === "settings"} go={go} /> : <Foot on={at === "settings"} go={go} sub={null} />}
+          <Foot on={at === "settings"} go={go} />
         </div>
       </div>
     </nav>
   );
 }
 
-/** The sidebar's bottom rows: the settings, and the lock; in local mode, how syncing through a drive goes. */
-function Foot({ on, go, sub, children }: { on: boolean; go(to: string): void; sub: { text: string; warn: boolean } | null; children?: ReactNode }) {
-  const { pending } = useView();
-  const connection = useConnection();
+/** The sidebar's bottom rows: the settings, and the lock. */
+function Foot({ on, go, children }: { on: boolean; go(to: string): void; children?: ReactNode }) {
   const lock = usePrivacyLock();
-  const text = connection === "offline" && pending ? tr("离线，{{count}} 项改动待同步", { count: pending }) : sub?.text;
   return (
     <>
-      {text && <div className={`sb-sync${connection === "offline" || sub?.warn ? " warn" : ""}`}>{text}</div>}
       <button className={`sb-item sb-settings${on ? " on" : ""}`} onClick={() => go(settingsUrl())}>
         <span className="tw" />
         <Icon of={Settings} size={18} />
@@ -667,9 +661,4 @@ function Foot({ on, go, sub, children }: { on: boolean; go(to: string): void; su
       )}
     </>
   );
-}
-/** In local mode, how syncing through a drive goes in the sidebar's bottom rows (docs/ui.md#同步状态). */
-function LocalFoot({ on, go }: { on: boolean; go(to: string): void }) {
-  const shown = useSyncNow();
-  return <Foot on={on} go={go} sub={shown} />;
 }

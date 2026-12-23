@@ -1,12 +1,11 @@
-//! Updates from the server the app is signed in to, or as the page asks from the latest release, on
-//! GitHub or its mirror: a newer version is downloaded, and runs from the next start. See
-//! docs/desktop.md#更新, docs/local.md#更新 and docs/design/updates.md#下载源.
+//! Updates from the latest release on GitHub, as the page asks: a newer version is downloaded, and
+//! runs from the next start. See docs/desktop.md#更新, docs/local.md#更新 and docs/design/updates.md.
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use tauri::ipc::Channel;
 use tauri::utils::config::BundleType;
@@ -25,8 +24,8 @@ fn installs_on_restart() -> bool {
 }
 
 /// Why looking for or getting a version failed, which the page tells the user in its words
-/// (apps/web/src/updates.ts): the place updates come from out of reach, nothing usable there, or a
-/// version downloaded that would not install. What went wrong exactly goes to the log.
+/// (apps/web/src/updates.ts): GitHub could not be reached, nothing usable there, or a version
+/// downloaded that would not install. What went wrong exactly goes to the log.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Failure {
@@ -36,9 +35,8 @@ pub enum Failure {
 }
 
 impl Failure {
-    /// Offline when the place could not be reached, else unavailable; logged under `doing`. Errors
-    /// are logged without their address: the server's may have been typed with a password in it, and
-    /// GitHub's downloads redirect to addresses signed for a while.
+    /// Offline when GitHub could not be reached, else unavailable; logged under `doing`. Errors
+    /// are logged without their address: GitHub's downloads redirect to addresses signed for a while.
     fn fetching(doing: &str, unreached: bool, e: impl std::fmt::Display) -> Self {
         (if unreached { Failure::Offline } else { Failure::Unavailable }).logged(doing, e)
     }
@@ -49,64 +47,15 @@ impl Failure {
     }
 }
 
-/// Where the page takes updates from (apps/web/src/updates.ts): the manifest a server gives at an
-/// address, or the latest release's, from these places in this order.
-#[derive(Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum From {
-    Server(String),
-    Releases(Vec<Mirror>),
-}
-
-/// Where the latest release is: on GitHub, or its mirror on AtomGit (docs/design/updates.md#下载源).
-#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Mirror {
-    Github,
-    Atomgit,
-}
-
-/// A release's files on GitHub, as the manifests name them; on AtomGit under the same paths.
+/// A release's files on GitHub, as the manifests name them.
 const GITHUB: &str = "https://github.com/Joeyli08/GetDone/releases";
-const ATOMGIT: &str = "https://atomgit.com/Joeyli08/GetDone/releases";
-/// AtomGit has no address for the latest release's files: its API names the release.
-const ATOMGIT_LATEST: &str = "https://api.atomgit.com/api/v5/repos/Joeyli08/GetDone/releases/latest";
-/// How long a place may take to give the manifest before the other is asked.
+/// How long GitHub may take to give the manifest before giving up as a timeout.
 const PATIENCE: Duration = Duration::from_secs(10);
 
-impl Mirror {
-    /// `url`, a file of a release on GitHub, here.
-    fn on(self, url: &str) -> String {
-        match self {
-            Mirror::Github => url.to_owned(),
-            Mirror::Atomgit => url.replacen(GITHUB, ATOMGIT, 1),
-        }
-    }
-
-    /// The latest release's manifest here.
-    async fn manifest(self) -> Result<(Url, serde_json::Value), Failure> {
-        let url = match self {
-            Mirror::Github => format!("{GITHUB}/latest/download/desktop.json"),
-            Mirror::Atomgit => {
-                #[derive(Deserialize)]
-                struct Release {
-                    tag_name: String,
-                }
-                let release: Release = serde_json::from_slice(&get(ATOMGIT_LATEST).await?)
-                    .map_err(|e| Failure::Unavailable.logged("checking for updates", e))?;
-                format!("{ATOMGIT}/download/{}/desktop.json", release.tag_name)
-            }
-        };
-        manifest(&url).await
-    }
-}
-
-/// What a look for updates found: the version downloaded, if there was a newer one; and the place of
-/// the latest release that gave it, or else the manifest, to ask first next time.
+/// What a look for updates found: the version downloaded, if there was a newer one.
 #[derive(Serialize)]
 pub struct Found {
     version: Option<String>,
-    mirror: Option<Mirror>,
 }
 
 /// How far the download of `version` has come, for the page to show: the percent, when its size is known.
@@ -116,74 +65,36 @@ pub struct Progress {
     percent: Option<u8>,
 }
 
-/// Downloads the version `from` offers when it is newer, and returns it; nothing when this one is the
-/// newest. The latest release's comes from the place that gives it faster. Tells `progress` how far
-/// the download has come.
+/// Downloads the version of the latest GitHub release when it is newer, and returns it; nothing
+/// when this one is the newest. Tells `progress` how far the download has come.
 #[tauri::command]
-pub async fn update(app: AppHandle, downloaded: State<'_, Downloaded>, from: From, progress: Channel<Progress>) -> Result<Found, Failure> {
+pub async fn update(app: AppHandle, downloaded: State<'_, Downloaded>, progress: Channel<Progress>) -> Result<Found, Failure> {
     // `tauri dev` runs from the build folder, not a bundle: the released app would be installed over
     // the folder, and the one running would no longer be what macOS knows it as.
     if tauri::is_dev() {
-        return Ok(Found { version: None, mirror: None });
+        return Ok(Found { version: None });
     }
-    let ((url, manifest), mirrors) = match from {
-        From::Server(url) => (manifest(&url).await?, Vec::new()),
-        From::Releases(order) => released(order).await?,
-    };
+    let (url, manifest) = manifest(&format!("{GITHUB}/latest/download/desktop.json")).await?;
     let updater = app
         .updater_builder()
         .endpoints(vec![url])
         .and_then(|b| b.build())
         .map_err(|e| Failure::Unavailable.logged("checking for updates", e))?;
     let Some(mut update) = updater.restore_update(manifest).map_err(|e| Failure::Unavailable.logged("update manifest invalid", e))? else {
-        return Ok(Found { version: None, mirror: mirrors.first().copied() });
+        return Ok(Found { version: None });
     };
     // The plugin's client brings no TLS crypto, and panics with none installed: its own check
     // installs ring, which restoring an update skips. Installing fails only when one is already.
     let _ = rustls::crypto::ring::default_provider().install_default();
-    let places: Vec<_> = if mirrors.is_empty() {
-        vec![(None, update.download_url.to_string())]
-    } else {
-        mirrors.iter().map(|&m| (Some(m), m.on(update.download_url.as_str()))).collect()
-    };
-    let mut got = None;
-    for (i, (mirror, at)) in places.iter().enumerate() {
-        update.download_url = Url::parse(at).map_err(|e| Failure::Unavailable.logged("update address invalid", e))?;
-        update.proxy = proxy(at).await?;
-        match download(&update, i + 1 < places.len(), &progress).await {
-            Ok(bytes) => {
-                got = Some((bytes, *mirror));
-                break;
-            }
-            Err(e) if i + 1 < places.len() => tracing::warn!("the update not downloaded from {mirror:?}, trying the next: {e:?}"),
-            Err(e) => return Err(e),
-        }
-    }
-    let (bytes, mirror) = got.expect("the last place's failure returned");
+    update.proxy = proxy(update.download_url.as_str()).await?;
+    let bytes = download(&update, &progress).await?;
     let version = update.version.clone();
     if installs_on_restart() {
         *downloaded.0.lock().expect("never poisoned") = Some((update, bytes));
     } else {
         update.install(bytes).map_err(|e| Failure::Install.logged("installing the update", e))?;
     }
-    Ok(Found { version: Some(version), mirror })
-}
-
-/// The latest release's manifest from the first of `order` that gives it within `PATIENCE`; and the
-/// places, that one first.
-async fn released(mut order: Vec<Mirror>) -> Result<((Url, serde_json::Value), Vec<Mirror>), Failure> {
-    let mut failure = Failure::Unavailable;
-    for i in 0..order.len() {
-        match tokio::time::timeout(PATIENCE, order[i].manifest()).await {
-            Ok(Ok(found)) => {
-                order.rotate_left(i);
-                return Ok((found, order));
-            }
-            Ok(Err(e)) => failure = e,
-            Err(_) => failure = Failure::Offline.logged("checking for updates", format!("{:?} took over {PATIENCE:?}", order[i])),
-        }
-    }
-    Err(failure)
+    Ok(Found { version: Some(version) })
 }
 
 /// The manifest at `url`, its downloads made full addresses: a server gives them relative to itself,
@@ -204,13 +115,13 @@ async fn manifest(url: &str) -> Result<(Url, serde_json::Value), Failure> {
     Ok((url, manifest))
 }
 
-/// The file at `url`.
+/// The file at `url`, giving up after `PATIENCE`.
 async fn get(url: &str) -> Result<Vec<u8>, Failure> {
     let fetched = |e: reqwest::Error| {
         let e = e.without_url();
         Failure::fetching("checking for updates", e.is_connect() || e.is_timeout(), e)
     };
-    let mut client = reqwest::Client::builder();
+    let mut client = reqwest::Client::builder().timeout(PATIENCE);
     if let Some(proxy) = proxy(url).await? {
         client = client.proxy(reqwest::Proxy::all(proxy).expect("a proxy reqwest takes"));
     }
@@ -230,55 +141,29 @@ async fn proxy(url: &str) -> Result<Option<Url>, Failure> {
     }
 }
 
-/// The update downloaded, and checked against its signature. `hurried`, it gives up on a place that
-/// sends nothing for 20 s, or after 10 s would at its pace take over two minutes more, for the next.
-async fn download(update: &Update, hurried: bool, progress: &Channel<Progress>) -> Result<Vec<u8>, Failure> {
+/// The update downloaded from GitHub, and checked against its signature.
+async fn download(update: &Update, progress: &Channel<Progress>) -> Result<Vec<u8>, Failure> {
     let (got, total, told) = (AtomicU64::new(0), AtomicU64::new(0), AtomicU8::new(u8::MAX));
     // A page gone meanwhile has nothing to show it on.
     let tell = |percent| drop(progress.send(Progress { version: update.version.clone(), percent }));
     tell(None);
-    let fetching = async {
-        let counted = |n: usize, of: Option<u64>| {
-            let n = got.fetch_add(n as u64, Ordering::Relaxed) + n as u64;
-            total.store(of.unwrap_or(0), Ordering::Relaxed);
-            if let Some(of) = of.filter(|&of| of > 0) {
-                let percent = (n * 100 / of).min(100) as u8;
-                if told.swap(percent, Ordering::Relaxed) != percent {
-                    tell(Some(percent));
-                }
-            }
-        };
-        update.download(counted, || {}).await.map_err(|e| match e {
-            tauri_plugin_updater::Error::Reqwest(e) => {
-                let e = e.without_url();
-                Failure::fetching("downloading the update", e.is_connect() || e.is_timeout(), e)
-            }
-            e => Failure::Install.logged("downloading the update", e),
-        })
-    };
-    if !hurried {
-        return fetching.await;
-    }
-    tokio::pin!(fetching);
-    let start = Instant::now();
-    let mut grew = (0, start);
-    let mut tick = tokio::time::interval(Duration::from_secs(1));
-    loop {
-        tokio::select! {
-            done = &mut fetching => return done,
-            _ = tick.tick() => {
-                let (n, of, now) = (got.load(Ordering::Relaxed), total.load(Ordering::Relaxed), Instant::now());
-                if n > grew.0 {
-                    grew = (n, now);
-                }
-                let ms = now.duration_since(start).as_millis() as u64;
-                let slow = ms > 10_000 && n > 0 && of.saturating_sub(n) * ms / n > 120_000;
-                if slow || now.duration_since(grew.1) > Duration::from_secs(20) {
-                    return Err(Failure::Offline.logged("downloading the update", format!("too slow: {n} of {of} bytes in {ms} ms")));
-                }
+    let counted = |n: usize, of: Option<u64>| {
+        let n = got.fetch_add(n as u64, Ordering::Relaxed) + n as u64;
+        total.store(of.unwrap_or(0), Ordering::Relaxed);
+        if let Some(of) = of.filter(|&of| of > 0) {
+            let percent = (n * 100 / of).min(100) as u8;
+            if told.swap(percent, Ordering::Relaxed) != percent {
+                tell(Some(percent));
             }
         }
-    }
+    };
+    update.download(counted, || {}).await.map_err(|e| match e {
+        tauri_plugin_updater::Error::Reqwest(e) => {
+            let e = e.without_url();
+            Failure::fetching("downloading the update", e.is_connect() || e.is_timeout(), e)
+        }
+        e => Failure::Install.logged("downloading the update", e),
+    })
 }
 
 /// Starts the app again, running the version downloaded if there is one: on Windows its installer

@@ -255,6 +255,8 @@
 a.text-btn { display: inline-flex; align-items: center; }
 .copy-value { height: 40px; padding: 0 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .copy-value:active { background: var(--press); }
+a.link-copy { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; cursor: pointer; }
+a.link-copy:active { opacity: .7; }
 .text-btn:active { background: var(--press); }
 
 /* Above a panel too, which leaves nothing else to take a click. On a phone, 12px over what floats
