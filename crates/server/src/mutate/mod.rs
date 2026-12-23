@@ -19,7 +19,7 @@ use getdone_core::board::{Now, comes_round, holds_up};
 use getdone_core::model::{
     Access, AiJob, AiJobId, Attachment, CARDS_MAX, Change, Completion, Dependency, Effect, Enabled, Folder, FolderId, Holder, JobState,
     Link, MARKS_MAX, MutationId, Name, NextOrder, NoteText, PLUGIN_DATA_MAX, Package, Person, Plugin, PluginBadge, PluginCard, PluginData,
-    PluginFolder, PluginId, PluginMark, Share, SortKey, Task, TaskId,
+    PluginFolder, PluginId, PluginMark, Prefs, Share, SortKey, Task, TaskId,
 };
 use getdone_core::ops::{MAX_OPS, Mutation, Op};
 use getdone_core::{i18n, tr};
@@ -355,10 +355,20 @@ pub fn renamed(c: &Connection, actor: &Actor, before: Person, after: Person, now
     record(c, actor, MutationId(Uuid::now_v7()), &[], &done, now)
 }
 
+/// The nickname and avatar an imported backup brings for the account.
+pub struct Profile {
+    pub display_name: String,
+    /// `None` when the backup has no avatar field at all (keep this account's),
+    /// `Some(None)` for the default avatar, `Some(Some(url))` for a picked one.
+    pub avatar: Option<Option<String>>,
+}
+
 /// What an import adds to a user's data (docs/local/backup.md#导入): all of it new here, with ids of its own,
 /// each folder after the one it is in, the tasks in the order to number them, the dependencies in no
 /// circle.
 pub struct Import {
+    /// The backup owner's nickname and avatar, taking over this account's own.
+    pub profile: Profile,
     pub folders: Vec<Folder>,
     pub tasks: Vec<Task>,
     pub dependencies: Vec<Dependency>,
@@ -488,6 +498,23 @@ pub fn import(conn: &mut Connection, actor: &Actor, id: MutationId, import: Impo
     }
     if !not_uploaded.is_empty() {
         return Err(ApiError::not_uploaded(&not_uploaded));
+    }
+    // The backup's nickname and avatar take over the account's own as part of this change.
+    let before = store::person(&tx, user)?;
+    let after = Person { display_name: import.profile.display_name, ..before.clone() };
+    if after != before {
+        tx.execute("UPDATE users SET display_name = ?1 WHERE id = ?2", params![after.display_name, user])?;
+        let mut users = store::known_by(&tx, user)?;
+        users.push(user.to_owned());
+        let side = Side { users, root_of: None };
+        cx.push(Effect::Person(Change::Updated { before, after }), side.clone(), side, false);
+    }
+    if let Some(avatar) = import.profile.avatar {
+        let before = store::prefs(&tx, user)?;
+        if before.avatar != avatar {
+            let after = Prefs { avatar, ..before.clone() };
+            cx.set_prefs(before, after)?;
+        }
     }
     let had = store::ai_notes(&tx, user)?;
     for (folder, text) in import.notes.into_iter().filter(|(folder, _)| folder.is_some() || !had.contains_key(&None)) {

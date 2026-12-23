@@ -167,8 +167,8 @@ pub async fn import(State(st): State<AppState>, auth: Auth, Json(req): Json<Impo
     let import = crate::spawn_blocking(move || {
         // Read on a copy: a file stays as it was uploaded.
         let copy = stored.copy(database, size)?;
-        let (data, notes) = read(copy.path())?;
-        remap(data, notes, &files)
+        let Backup { data, notes, profile } = read(copy.path())?;
+        remap(data, notes, profile, &files)
     })
     .await
     .expect("reading the backup panicked")?;
@@ -208,8 +208,15 @@ fn imported(applied: &Applied, backed: &[Plugin]) -> Imported {
     }
 }
 
+/// What a backup's database holds, once checked and migrated.
+struct Backup {
+    data: Snapshot,
+    notes: HashMap<Option<FolderId>, NoteText>,
+    profile: mutate::Profile,
+}
+
 /// The data in the backup's database at `path`, checked as a restore checks it, then migrated.
-fn read(path: &Path) -> Result<(Snapshot, HashMap<Option<FolderId>, NoteText>), ApiError> {
+fn read(path: &Path) -> Result<Backup, ApiError> {
     let mut c = Connection::open(path)?;
     match db::ours(&c) {
         Ok(true) => {}
@@ -223,6 +230,16 @@ fn read(path: &Path) -> Result<(Snapshot, HashMap<Option<FolderId>, NoteText>), 
     };
     c.pragma_update(None, "foreign_keys", true)?;
     db::migrate(&mut c).map_err(failed)?;
+    let (display_name, prefs): (String, String) =
+        c.query_row("SELECT display_name, prefs FROM users WHERE id = ?1", [user], |r| Ok((r.get(0)?, r.get(1)?)))?;
+    let prefs: Value = serde_json::from_str(&prefs).map_err(|_| not_ours())?;
+    let avatar = match prefs.get("avatar") {
+        None => None,
+        Some(Value::Null) => Some(None),
+        Some(Value::String(url)) => Some(Some(url.clone())),
+        Some(_) => return Err(not_ours()),
+    };
+    let profile = mutate::Profile { display_name, avatar };
     // Not taken along; without them nothing reads down the folders before they are checked for circles.
     c.execute("DELETE FROM members", [])?;
     // Through JSON, as the API takes it: what it checks of each value is checked here too.
@@ -231,13 +248,18 @@ fn read(path: &Path) -> Result<(Snapshot, HashMap<Option<FolderId>, NoteText>), 
         .into_iter()
         .map(|(folder, text)| Ok((folder, NoteText::try_from(String::from(text)).map_err(|_| not_ours())?)))
         .collect::<Result<_, ApiError>>()?;
-    Ok((data, notes))
+    Ok(Backup { data, notes, profile })
 }
 
 /// A backup's data as the account gets it: everything with a new id, made in the order of the old
 /// ones so that what came first still does, and each attachment with the file its file was uploaded
 /// as, as `files` has it.
-fn remap(data: Snapshot, notes: HashMap<Option<FolderId>, NoteText>, files: &HashMap<FileId, FileId>) -> Result<Import, ApiError> {
+fn remap(
+    data: Snapshot,
+    notes: HashMap<Option<FolderId>, NoteText>,
+    profile: mutate::Profile,
+    files: &HashMap<FileId, FileId>,
+) -> Result<Import, ApiError> {
     let Snapshot {
         folders,
         mut tasks,
@@ -311,6 +333,7 @@ fn remap(data: Snapshot, notes: HashMap<Option<FolderId>, NoteText>, files: &Has
     // Numbered in the order they were.
     tasks.sort_by_key(|t| t.number);
     Ok(Import {
+        profile,
         folders: parents_first(folders)
             .ok_or_else(not_ours)?
             .into_iter()

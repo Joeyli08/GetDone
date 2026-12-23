@@ -644,3 +644,43 @@ async fn an_import_that_wont_do_adds_nothing() {
     assert_eq!(import(&t, &me, &id(), &uploaded).await.status, StatusCode::OK);
     let _ = std::fs::remove_file(path);
 }
+
+#[tokio::test]
+async fn an_import_replaces_the_accounts_nickname_and_avatar() {
+    let s = source().await;
+    let avatar = "data:image/jpeg;base64,/9j/4AAQSkZJRg";
+    let r = s.t.call("PATCH", "/me", Some(&s.alice), Some(json!({ "display_name": "爱丽丝" }))).await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.body);
+    let r = s.t.mutate(&s.alice, json!([{ "op": "prefs.set", "avatar": avatar }])).await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.body);
+
+    let tar = export(&s.t, &s.alice).await;
+    let path = database(&tar);
+    let c = Connection::open(&path).unwrap();
+    assert_eq!(column(&c, "SELECT display_name FROM users"), ["爱丽丝"]);
+    assert!(column(&c, "SELECT prefs FROM users")[0].contains(avatar), "the export carries the avatar");
+    drop(c);
+
+    let t = TestApp::new();
+    let me = t.admin().await;
+    let r = t.call("PATCH", "/me", Some(&me), Some(json!({ "display_name": "管理员" }))).await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.body);
+    let r = t.mutate(&me, json!([{ "op": "prefs.set", "avatar": "data:image/jpeg;base64,OLD" }])).await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.body);
+    assert_eq!(t.call("GET", "/me", Some(&me), None).await.body["display_name"], "管理员");
+    assert_eq!(t.snapshot(&me).await["prefs"]["avatar"], "data:image/jpeg;base64,OLD");
+
+    let r = import(&t, &me, &id(), &upload(&t, &me, &tar).await).await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.body);
+    assert_eq!(t.call("GET", "/me", Some(&me), None).await.body["display_name"], "爱丽丝");
+    let snap = t.snapshot(&me).await;
+    assert_eq!(snap["prefs"]["avatar"], avatar);
+    let me_id = t.me(&me).await;
+    assert_eq!(find(&snap, "people", "id", &me_id)["display_name"], "爱丽丝");
+
+    // Undoing the import does not roll back account settings, as elsewhere.
+    t.ok(&me, "undo", json!({ "batch": r.body["batch"] })).await;
+    assert_eq!(t.call("GET", "/me", Some(&me), None).await.body["display_name"], "爱丽丝");
+    assert_eq!(t.snapshot(&me).await["prefs"]["avatar"], avatar);
+    let _ = std::fs::remove_file(path);
+}
