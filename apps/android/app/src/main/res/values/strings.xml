@@ -196,6 +196,7 @@
     <string name="reading_attachment">Reading the attachment</string>
     <string name="opening_attachment">Opening the attachment</string>
     <string name="saving_export">Saving the export</string>
+    <string name="saving_update">Saving the installer</string>
     <string name="saving_attachment">Saving the attachment</string>
     <string name="sharing">Sharing</string>
     <string name="copying">Copying</string>

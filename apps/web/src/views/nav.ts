@@ -20,19 +20,27 @@ import { scale } from "../zoom";
 /** A section of the settings, a page of its own (views/Settings.tsx). */
 export type SettingsSection =
   | "account"
+  | "import"
+  | "export"
+  | "local"
+  | "webdav"
+  | "server"
   | "log"
   | "index"
-  | "lock"
   | "appearance"
   | "lists"
+  | "chain"
   | "tags"
   | "reminders"
   | "widget"
-  | "system"
   | "plugins"
   | "ai"
-  | "server"
-  | "about";
+  | "attachments"
+  | "about"
+  | "open-source"
+  | "thanks"
+  | "lock"
+  | "system";
 
 export const settingsUrl = (section?: SettingsSection) => (section ? `/settings/${section}` : "/settings");
 

@@ -207,10 +207,10 @@ impl Worker {
             // commits since, and is there when they were deleted.
             let dir = format!("{}/snapshots", self.generation);
             let newest = self.call(move |r| Ok(snapshots(&r.list(&dir)?).last().copied())).await?;
-            if let Some(number) = newest.filter(|n| *n >= self.applied + SNAPSHOT_EVERY) {
-                if self.swap(number).await? {
-                    return Ok(true);
-                }
+            if let Some(number) = newest.filter(|n| *n >= self.applied + SNAPSHOT_EVERY)
+                && self.swap(number).await?
+            {
+                return Ok(true);
             }
         }
         let (generation, from, n) = (self.generation.clone(), self.applied + 1, self.ahead);

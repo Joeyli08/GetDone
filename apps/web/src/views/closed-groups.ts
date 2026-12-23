@@ -36,7 +36,10 @@ export type SidebarGroup = "sidebar-more";
 /** The completed list's years, months and days. */
 export type DoneGroup = `done-${"year" | "month" | "day"}:${string}`;
 
-type Group = DueGroup | FolderGroup | FilterGroup | CalendarGroup | PlannedGroup | LogGroup | TagsGroup | PluginsGroup | SidebarGroup | DoneGroup;
+/** A group of the settings' home page (docs/ui/settings.md). */
+export type SettingsGroup = "settings-data" | "settings-history" | "settings-style" | "settings-features" | "settings-app";
+
+type Group = DueGroup | FolderGroup | FilterGroup | CalendarGroup | PlannedGroup | LogGroup | TagsGroup | PluginsGroup | SidebarGroup | DoneGroup | SettingsGroup;
 
 const PREFIX = "getdone.closedGroups:";
 

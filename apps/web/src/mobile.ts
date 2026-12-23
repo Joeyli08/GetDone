@@ -206,12 +206,11 @@ export interface GetDonePlugin {
   openApp(o: { url: string }): Promise<void>;
   /** Downloads `server`'s build of the web app for the next start; the version when there was one. */
   updateWeb(o: { server: string }): Promise<{ staged?: string }>;
-  /** Downloads the APK at `url`, or at `elsewhere` should that fail or be slow, and hands it to the
-   * system installer; `elsewhere` tells where it came from, but not from an APK before it, nor when a
-   * download was under way already. `started: false` when the app may not install apps yet, and the
-   * settings page that allows it opened instead. */
-  installApp(o: { url: string; elsewhere?: string }): Promise<{ started: boolean; elsewhere?: boolean }>;
-  /** Follows `installApp`'s download: the `percent` come, as it grows, should the size be known. */
+  /** Downloads the APK at `url`, or at `elsewhere` should that fail or be slow, and asks where to save it
+   * as `name`: `saved` is what the file is called, nothing when the user cancelled, and `elsewhere`
+   * whether it came from the place after the first. */
+  saveApk(o: { name: string; url: string; elsewhere?: string }): Promise<{ saved?: string; elsewhere?: boolean }>;
+  /** Follows `saveApk`'s download: the `percent` come, as it grows, should the size be known. */
   addListener(event: "installProgress", f: (e: { percent?: number }) => void): Promise<PluginListenerHandle>;
   /** On Android, the reminder card's “改期到明天”, which it leaves to the app's page: `task`, of the time
    * `occurrence` of a repeating one, to be due on `date` (docs/android/reminders.md#弹窗提醒). Those asked for

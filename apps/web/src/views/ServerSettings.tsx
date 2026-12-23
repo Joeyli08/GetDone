@@ -1,6 +1,6 @@
 // The server's own settings, its admin's: its version and upgrading it, accounts, invites, the mailbox email
-// reminders come from, its network, and attachments; in local mode the attachments alone, the server being
-// the app's (docs/ui/settings.md).
+// reminders come from, its network, and its backups, under the page of the server the data is kept on
+// (docs/ui/settings.md).
 
 import { Copy, KeyRound, Mail } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -31,9 +31,10 @@ import { MenuButton } from "../ui/menu";
 import { newer } from "../updates";
 import { type FieldError, driveHost, useDriveFields } from "./DriveFields";
 import { Avatar } from "./share";
+import { ServerMode } from "./DataMode";
 import { BETWEEN, tr } from "../i18n";
 
-export function ServerPage() {
+export function ServerPage({ onSignOut }: { onSignOut(): void }) {
   const { user } = useSession();
   const admin = user.is_admin && !inLocalMode();
   const server = useServerVersions();
@@ -41,35 +42,37 @@ export function ServerPage() {
   useEffect(() => {
     if (admin) void checkServer({ now: true, latest: true });
   }, [admin]);
-  if (!admin) return <AttachmentSettings />;
   return (
     <>
-      {server && (
+      <ServerMode onSignOut={onSignOut} />
+      {admin && (
         <>
-          <h2 className="group-title">{tr("版本")}</h2>
+          {server && (
+            <>
+              <h2 className="group-title">{tr("版本")}</h2>
+              <div className="group">
+                <ServerVersion server={server} />
+              </div>
+            </>
+          )}
+          <h2 className="group-title">{tr("用户")}</h2>
+          <Accounts />
+          <h2 className="group-title">{tr("邀请注册")}</h2>
+          <Invites />
+          <h2 className="group-title">{tr("邮件和推送")}</h2>
+          <PushSettings />
+          <h2 className="group-title">{tr("网络")}</h2>
           <div className="group">
-            <ServerVersion server={server} />
+            <ServerSwitch
+              setting="private_network"
+              label={tr("允许连接内网地址")}
+              sub={tr("AI 整理和 Webhook 可连接服务器所在内网的地址，也可使用 http://。开启后，所有用户均可经由服务器访问该内网。")}
+            />
           </div>
+          <h2 className="group-title">{tr("备份")}</h2>
+          <Backups />
         </>
       )}
-      <h2 className="group-title">{tr("用户")}</h2>
-      <Accounts />
-      <h2 className="group-title">{tr("邀请注册")}</h2>
-      <Invites />
-      <h2 className="group-title">{tr("邮件和推送")}</h2>
-      <PushSettings />
-      <h2 className="group-title">{tr("网络")}</h2>
-      <div className="group">
-        <ServerSwitch
-          setting="private_network"
-          label={tr("允许连接内网地址")}
-          sub={tr("AI 整理和 Webhook 可连接服务器所在内网的地址，也可使用 http://。开启后，所有用户均可经由服务器访问该内网。")}
-        />
-      </div>
-      <h2 className="group-title">{tr("附件")}</h2>
-      <AttachmentSettings />
-      <h2 className="group-title">{tr("备份")}</h2>
-      <Backups />
     </>
   );
 }
@@ -482,18 +485,28 @@ function Invites() {
   );
 }
 
-/** Whether photos are made smaller before they are uploaded (docs/design/attachments.md), for everyone on the
- * server. */
-function AttachmentSettings() {
+/** 附件: whether photos are made smaller before they are uploaded (docs/design/attachments.md), for
+ * everyone on the server; its administrator sets it, in local mode the one user. */
+export function AttachmentsPage() {
+  const { user } = useSession();
+  const editable = user.is_admin || inLocalMode();
   return (
-    <div className="group">
-      <ServerSwitch setting="compress_images" label={tr("压缩图片")} sub={tr("上传前将 JPEG 照片缩小到长边 2560 像素以内，并去除拍摄地点等信息。对所有用户生效。")} />
-    </div>
+    <>
+      <div className="group settings">
+        <ServerSwitch
+          setting="compress_images"
+          label={tr("压缩图片")}
+          sub={tr("上传前将 JPEG 照片缩小到长边 2560 像素以内，并去除拍摄地点等信息。对所有用户生效。")}
+          disabled={!editable}
+        />
+      </div>
+      {!editable && <p className="group-note">{tr("仅管理员可修改服务器的设置")}</p>}
+    </>
   );
 }
 
 /** One of the server's settings that is on or off: as last fetched, then as the server has it. */
-function ServerSwitch({ setting, label, sub }: { setting: keyof SetServerSettings; label: string; sub: string }) {
+function ServerSwitch({ setting, label, sub, disabled }: { setting: keyof SetServerSettings; label: string; sub: string; disabled?: boolean }) {
   const { snack } = useFeedback();
   const [on, setOn] = useState(() => serverSettings()[setting]);
   useEffect(() => {
@@ -508,7 +521,7 @@ function ServerSwitch({ setting, label, sub }: { setting: keyof SetServerSetting
       snack(forUser(tr("修改设置"), e));
     }
   };
-  return <Switch label={label} sub={sub} on={on} onChange={(to) => void change(to)} />;
+  return <Switch label={label} sub={sub} on={on} disabled={disabled} onChange={(to) => void change(to)} />;
 }
 
 /** The mailbox email reminders go out from (docs/design/push.md#发信邮箱), and the bot QQ reminders go by

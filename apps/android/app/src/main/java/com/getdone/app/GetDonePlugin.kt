@@ -58,21 +58,10 @@ import java.time.LocalDate
 import java.util.UUID
 import javax.net.ssl.SSLPeerUnverifiedException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
-
-/** The APK download under way, whichever activity asked for it (each one has a plugin of its own): from
- * where, and whether it came from the place after the first. One at a time. */
-private var installing: Pair<List<String>, Deferred<Boolean>>? = null
-private val installingLock = Any()
-
-/** Whether the APKs earlier runs of the app downloaded have gone. This run's stay: an installer may
- * not have read them yet. */
-private var cleared = false
 
 /** The app's own page while it is there, AppActivity's and not the quick add card's: the reminder card hands it the
  * tasks it moves, kept here until there is one. */
@@ -105,6 +94,10 @@ class GetDonePlugin : Plugin() {
     /** Whether a call waits for an activity's result: Capacitor answers only the latest, another would leave it
      * unanswered. Each `@ActivityCallback` clears it. */
     @Volatile private var waiting = false
+
+    /** The APK downloaded for the user to save, and whether it came from the place after the first, while
+     * the page asks where it goes. */
+    @Volatile private var apkToSave: Pair<File, Boolean>? = null
 
     /** Calendar access as the calendars can be read: granted, the system's app ops may still turn it down
      * (`DeviceCalendar.allowed`), and then the user is to allow it in the system's settings. */
@@ -618,53 +611,59 @@ class GetDonePlugin : Plugin() {
     }
 
     /** Downloads the APK at `url`, or at `elsewhere` should that fail or be slow (`downloadFirst`), and
-     * hands it to the system installer, resolving whether it came from `elsewhere`. Without the
-     * permission to install apps, opens the page that allows it instead and resolves `started: false`.
-     * One download at a time: asked again meanwhile for the same APK, by the page loaded again say, it
-     * waits for that one, which it hears the progress of, and resolves without `elsewhere`; for another,
-     * it fails as unavailable for now. Tells `installProgress` listeners the
-     * `percent` come as it grows, should the size be known, and none when it is not. */
+     * asks where to save it, offering `name`, writing it there: resolves `saved`, what the file is called,
+     * or nothing when the user cancelled, and `elsewhere`, whether it came from the place after the first.
+     * Tells `installProgress` listeners the `percent` come as it grows, should the size be known, and none
+     * when it is not. */
     @PluginMethod
-    fun installApp(call: PluginCall) {
-        if (!context.packageManager.canRequestPackageInstalls()) {
-            val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
-            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            call.resolve(JSObject().put("started", false))
-            return
-        }
+    fun saveApk(call: PluginCall) {
         val urls = listOfNotNull(call.getString("url")!!, call.getString("elsewhere"))
-        val joined = synchronized(installingLock) {
-            val running = installing?.takeIf { it.second.isActive }
-            when {
-                running == null -> CoroutineScope(Dispatchers.IO).async { downloadApk(urls) }.also { installing = urls to it } to true
-                running.first == urls -> running.second to false
-                else -> null
+        val name = call.getString("name") ?: "GetDone.apk"
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val (bytes, from) = downloadFirst(urls) { percent -> notifyListeners("installProgress", JSObject().apply { if (percent != null) put("percent", percent) }) }
+                val dir = File(context.cacheDir, "update").apply { mkdirs() }
+                // A file of its own, which nothing else writes while the user saves it.
+                val apk = File.createTempFile("GetDone-", ".apk", dir)
+                apk.writeBytes(bytes)
+                Handler(Looper.getMainLooper()).post {
+                    if (waiting) {
+                        apk.delete()
+                        call.reject(Language.speaking(context).getString(R.string.sheet_open), "busy")
+                        return@post
+                    }
+                    apkToSave = apk to (from > 0)
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/vnd.android.package-archive")
+                        .putExtra(Intent.EXTRA_TITLE, name)
+                    startActivityForResult(call, intent, "apkSaved")
+                }
+            } catch (e: Exception) {
+                val speaking = Language.speaking(context)
+                call.reject(forUser(speaking, speaking.getString(R.string.downloading_version), e), kind(e), e)
             }
-        }
-        work(call, R.string.downloading_version) {
-            val (download, mine) = joined ?: throw Unavailable("another APK is downloading")
-            val elsewhere = download.await()
-            JSObject().put("started", true).apply { if (mine) put("elsewhere", elsewhere) }
         }
     }
 
-    /** Downloads the APK from the first of `urls` that gives it in good time and hands it to the system
-     * installer; whether it came from the place after the first. */
-    private fun downloadApk(urls: List<String>): Boolean {
-        val dir = File(context.cacheDir, "update")
-        if (!cleared) {
-            dir.deleteRecursively()
-            cleared = true
+    @ActivityCallback
+    private fun apkSaved(call: PluginCall?, result: ActivityResult) {
+        waiting = false
+        val saved = apkToSave
+        apkToSave = null
+        if (call == null) return saved?.first?.delete()
+        val uri = result.data?.data
+        if (uri == null || saved == null) {
+            saved?.first?.delete()
+            return call.resolve(JSObject())
         }
-        dir.mkdirs()
-        // A file of its own, which nothing writes while the installer reads it.
-        val apk = File.createTempFile("GetDone-", ".apk", dir)
-        val (bytes, from) = downloadFirst(urls) { percent -> notifyListeners("installProgress", JSObject().apply { if (percent != null) put("percent", percent) }) }
-        apk.writeBytes(bytes)
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
-        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-        context.startActivity(intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
-        return from > 0
+        work(call, R.string.saving_update) {
+            try {
+                context.contentResolver.openOutputStream(uri, "wt")!!.use { out -> saved.first.inputStream().use { it.copyTo(out) } }
+                JSObject().put("saved", name(uri)).put("elsewhere", saved.second)
+            } finally {
+                saved.first.delete()
+            }
+        }
     }
 
     /** Local mode (`Local`): the server's address, the session's token, the local user and the epoch,

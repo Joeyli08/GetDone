@@ -1,14 +1,12 @@
-// The profile at the top of the settings: the avatar and the nickname, both editable here. The
+// The profile at the top of the settings: the avatar and the nickname, changed by tapping them. The
 // nickname is the account's display name; the avatar is kept in the account's settings so it syncs.
 
-import { Camera } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../api/http";
 import type { User } from "../api/types/User";
 import { checkDisplayName } from "../domain/text";
 import { avatarFrom, avatarOf, setAvatar, shownName } from "../profile";
 import { usePrefs, useSession, useSetPrefs } from "../session";
-import { Action } from "../ui/controls";
 import { Avatar } from "../ui/Avatar";
 import { forUser, useFeedback } from "../ui/feedback";
 import { SyncLine } from "./DriveSync";
@@ -19,7 +17,6 @@ export function ProfileCard() {
   const user = session.user;
   const prefs = usePrefs();
   const setPrefs = useSetPrefs();
-  const picked = prefs.avatar ?? avatarOf(user.id);
   const { prompt, snack } = useFeedback();
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -44,11 +41,6 @@ export function ProfileCard() {
     }
   };
 
-  const reset = () => {
-    setAvatar(user.id, null);
-    setPrefs({ avatar: null });
-  };
-
   const rename = async () => {
     const name = await prompt({ title: tr("修改昵称"), label: tr("昵称"), value: user.display_name, ok: tr("保存"), check: checkDisplayName });
     if (name === null) return;
@@ -69,22 +61,14 @@ export function ProfileCard() {
       <div className="profile-top">
         <button type="button" className="profile-avatar" onClick={() => file.current?.click()} aria-label={tr("更换头像")}>
           <Avatar user={user} size={64} />
-          <span className="profile-avatar-edit">
-            <Camera size={14} />
-          </span>
         </button>
         <div className="profile-info">
-          <span className="profile-name">{shownName(user.display_name)}</span>
-          <button type="button" className="text-btn profile-rename" disabled={busy} onClick={() => void rename()}>
-            {tr("修改昵称")}
+          <button type="button" className="profile-name" disabled={busy} onClick={() => void rename()}>
+            {shownName(user.display_name)}
           </button>
+          <SyncLine />
         </div>
-        <SyncLine />
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => void pick(e)} />
-      </div>
-      <div className="group">
-        <Action label={tr("更换头像")} value={tr("从图片中选择")} onClick={() => file.current?.click()} />
-        {picked && <Action label={tr("恢复默认头像")} onClick={reset} />}
       </div>
     </div>
   );

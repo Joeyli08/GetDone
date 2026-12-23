@@ -267,19 +267,6 @@
   height: 64px;
   border-radius: 50%;
 }
-.profile-avatar-edit {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--gd-blue);
-  color: #fff;
-  box-shadow: 0 0 0 2px var(--surface);
-}
 .profile-info {
   display: flex;
   flex-direction: column;
@@ -287,28 +274,21 @@
   gap: 2px;
   min-width: 0;
 }
-.profile-top .sync-line {
-  margin: 0 0 0 auto;
+.profile-info .sync-line {
+  margin: 0;
   padding: 0;
-  max-width: 45%;
-  flex: 0 1 auto;
-  justify-content: flex-end;
+  max-width: 100%;
 }
 .profile-name {
   max-width: 100%;
+  padding: 0;
   font-size: 22px;
   font-weight: 650;
+  color: var(--on-surface);
+  text-align: left;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-.profile-rename {
-  padding-left: 0;
-  color: var(--gd-blue);
-  font-weight: 500;
-}
-.profile-card > .group {
-  margin: 0;
 }
 .data-mode {
   margin: 18px 16px 0;
@@ -357,6 +337,12 @@
 }
 .data-server-form {
   margin-top: 2px;
+}
+.repo-url {
+  color: var(--gd-blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- smart lists ---------- */

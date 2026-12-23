@@ -1,8 +1,8 @@
 //! GitHub, as plugins are installed from it and shown (docs/design/plugins/install.md): read through its
-//! API without an account, which allows 60 calls an hour, so what does not change often is kept a while, and what is
-//! only counted waits for what the hour has to spare. Packages
-//! are downloaded from the website, which is not a call of the API; when the API turns the server away for the
-//! hour, files come from where GitHub serves them as they are, and the latest release's tag from the website.
+//! API without an account, which allows 60 calls an hour, so what does not change often is kept a while.
+//! Packages are downloaded from the website, which is not a call of the API; when the API turns the server
+//! away for the hour, files come from where GitHub serves them as they are, and the latest release's tag
+//! from the website.
 
 use std::collections::HashMap;
 use std::io::Read;
@@ -15,16 +15,11 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use crate::error::ApiError;
-use crate::plugins::Counted;
 
-/// The repository of the community list and the plugins turned off for good.
+/// The repository of the plugins turned off for good.
 pub const LIST: &str = "Joeyli08/getdone-plugins";
 
 const A_DAY: Duration = Duration::from_secs(24 * 3600);
-/// How long the list is kept: a plugin merged into it shows within this.
-const LIST_KEPT: Duration = Duration::from_secs(5 * 60);
-/// The most calls an hour reading the list again takes, of the API's 60.
-pub const LIST_READS: u32 = (3600 / LIST_KEPT.as_secs()) as u32;
 const JSON: &str = "application/vnd.github+json";
 /// A file's content as it is.
 const RAW: &str = "application/vnd.github.raw";
@@ -81,17 +76,6 @@ struct Released {
 struct Asset {
     name: String,
     browser_download_url: String,
-    #[serde(default)]
-    download_count: u64,
-}
-
-/// A release among a repository's, as the API lists them.
-#[derive(Deserialize)]
-struct Listed {
-    prerelease: bool,
-    #[serde(with = "rfc3339")]
-    published_at: i64,
-    assets: Vec<Asset>,
 }
 
 #[derive(Deserialize)]
@@ -101,15 +85,6 @@ pub struct Repository {
     pub stargazers_count: u32,
     pub homepage: Option<String>,
     pub license: Option<License>,
-}
-
-/// What counting a plugin on the list finds.
-pub struct Found {
-    pub counted: Counted,
-    /// Where its latest release's `plugin.zip` is downloaded, if it has one.
-    pub package: Option<String>,
-    /// Its repository's name as GitHub writes it.
-    pub name: String,
 }
 
 #[derive(Deserialize)]
@@ -199,45 +174,9 @@ impl GitHub {
         json(&self.kept(&path, A_DAY, || Ok(self.api(&path, JSON)?))?)
     }
 
-    /// The community list.
-    pub fn listed(&self) -> Result<Arc<[u8]>, ApiError> {
-        self.kept("plugins.json", LIST_KEPT, || self.listed_file("plugins.json"))
-    }
-
-    /// What plugin `repo` counts now (docs/design/plugins/install.md): its stars, the downloads of `plugin.zip`
-    /// in its latest 100 releases, and when the latest of them that is not a pre-release came out; where that one's
-    /// `plugin.zip` is downloaded, if it has one; and the repository's name as GitHub writes it. None without such a
-    /// release, or without the repository. Turned away rather than leave fewer than `keep` calls this hour.
-    pub fn count(&self, repo: &PluginId, keep: u32) -> Result<Option<Found>, ApiError> {
-        let releases: Vec<Listed> = match self.api(&format!("/repos/{}/releases?per_page=100", repo.as_str()), JSON) {
-            Ok(body) => json(&body)?,
-            Err(Refused::Failed(e)) if e.code() == "not_found" => return Ok(None),
-            Err(e) => return Err(e.into()),
-        };
-        let Some(latest) = releases.iter().find(|r| !r.prerelease) else { return Ok(None) };
-        let downloads = releases.iter().flat_map(|r| &r.assets).filter(|a| a.name == "plugin.zip").map(|a| a.download_count).sum();
-        // The repository is one call more, unless kept from the details page.
-        if let Some(wait) = self.spare(keep + 1) {
-            return Err(limited(wait).into());
-        }
-        let package = latest.assets.iter().find(|a| a.name == "plugin.zip").map(|a| a.browser_download_url.clone());
-        let r = self.repository(repo)?;
-        Ok(Some(Found {
-            counted: Counted { stars: r.stargazers_count, downloads, released: latest.published_at },
-            package,
-            name: r.full_name,
-        }))
-    }
-
-    /// How long to wait for `calls` calls to be left this hour: none when they are.
-    pub fn spare(&self, calls: u32) -> Option<Duration> {
-        let left = self.left.lock().unwrap_or_else(PoisonError::into_inner);
-        left.as_ref().filter(|l| l.calls < calls).and_then(|l| l.until.checked_duration_since(Instant::now()))
-    }
-
     /// The blocklist now: a version added to it is not to be installed from then on.
     pub fn blocklist(&self) -> Result<Vec<u8>, ApiError> {
-        self.listed_file("blocked.json")
+        self.repo_file("blocked.json")
     }
 
     /// The package at `url`, no bigger than any file is; none when there is none there.
@@ -256,9 +195,9 @@ impl GitHub {
         Ok(Some(bytes))
     }
 
-    /// File `path` of the community list's repository as it is now: from the API, which servers in mainland China
+    /// File `path` of the plugins repository (`LIST`) as it is now: from the API, which servers in mainland China
     /// reach where raw.githubusercontent.com often isn't; from there while the API turns the server away.
-    fn listed_file(&self, path: &str) -> Result<Vec<u8>, ApiError> {
+    fn repo_file(&self, path: &str) -> Result<Vec<u8>, ApiError> {
         match self.api(&format!("/repos/{LIST}/contents/{path}"), RAW) {
             Ok(body) => Ok(body),
             Err(Refused::Limited(_)) => self.read(&format!("{}/{LIST}/HEAD/{path}", self.raw)),

@@ -139,9 +139,6 @@ pub struct AppState {
     /// Where plugins are installed from; none in the browser, which can't download them (docs/design/plugins/install.md).
     #[cfg(not(target_family = "wasm"))]
     pub github: Arc<github::GitHub>,
-    /// What the community list shows of each plugin on it.
-    #[cfg(not(target_family = "wasm"))]
-    pub counts: Arc<plugins::counts::Counts>,
     /// In the app, for its one user, with its data directory (docs/local.md).
     pub local: Option<PathBuf>,
     /// The daily snapshots of the database (docs/deploy.md#备份和恢复). None in the browser: beside the
@@ -188,8 +185,6 @@ impl AppState {
             files: Arc::new(files),
             #[cfg(not(target_family = "wasm"))]
             github: Arc::new(github::GitHub::default()),
-            #[cfg(not(target_family = "wasm"))]
-            counts: Arc::default(),
             local: None,
             #[cfg(not(target_family = "wasm"))]
             snapshots: None,
@@ -326,8 +321,6 @@ pub fn app(state: AppState) -> Router {
         .route("/import", post(transfer::import))
         .route("/local/sync", get(drive::setup::get).put(drive::setup::put).patch(drive::setup::patch).delete(drive::setup::delete))
         .route("/local/sync/now", post(drive::setup::sync_now))
-        .route("/plugins/listed", get(plugins::listed))
-        .route("/plugins/screenshot", get(plugins::screenshot).layer(page_cors()))
         .route("/plugins/repository", get(plugins::repository))
         .route("/plugins/check-failure", get(plugins::check_failure));
     #[cfg(feature = "mail")]

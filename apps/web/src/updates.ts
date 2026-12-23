@@ -305,20 +305,20 @@ export function started() {
   if (app === "android") void GetDone.webReady();
 }
 
-/** Downloads the APK `apk` offers and opens the system installer, following the download
+/** Downloads the APK `apk` offers and asks the user where to save it, following the download
  * (`useProgress`) and saying what goes wrong. One of the latest release comes from the place it comes
  * from faster. */
-export async function install({ version, url }: { version: string; url: string }, snack: (s: string) => void) {
+export async function saveApk({ version, url }: { version: string; url: string }, snack: (s: string) => void) {
   if (progress) return;
   const [first, then] = mirrors();
   const released = url.startsWith(GITHUB);
+  const name = `GetDone-${version}.apk`;
   track({ version, percent: null });
   const following = await GetDone.addListener("installProgress", ({ percent }) => track({ version, percent: percent ?? null }));
   try {
-    const got = await GetDone.installApp(released ? { url: on(url, first), elsewhere: on(url, then) } : { url });
+    const got = await GetDone.saveApk(released ? { name, url: on(url, first), elsewhere: on(url, then) } : { name, url });
     if (released && got.elsewhere !== undefined) keep(got.elsewhere ? then : first);
-    // The app may not install apps yet: the page that allows it has opened.
-    if (!got.started) snack(tr("请允许 GetDone 安装应用，然后重试"));
+    if (got.saved) snack(tr("安装包已保存为 {{name}}", { name: got.saved }));
   } catch (e) {
     console.warn("new version not downloaded", e);
     snack(failureText(tr("下载新版本"), failureOf(e), released ? GITHUB : url));

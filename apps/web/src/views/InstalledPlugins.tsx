@@ -1,19 +1,15 @@
 // The plugins installed on the account (docs/ui/settings.md#插件): listed below the built-in ones, added from
 // the community list, GitHub or a package, each with a page of what it is, what it may do and where it is on.
 
-import { CalendarCheck, ChartColumn, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Download, ExternalLink, Gamepad2, LayoutGrid, LoaderCircle, type LucideIcon, Palette, Plug, Shapes, Star, Timer, Wrench } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, type LucideIcon, Star } from "lucide-react";
 import { type ReactNode, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "wouter";
 import { v7 as uuidv7 } from "uuid";
-import { ApiError, api, desktopOs, fetchScreenshot, fileRequest, serverUrl, webLocal } from "../api/http";
-import type { Category } from "../api/types/Category";
+import { api, desktopOs, fileRequest, serverUrl, webLocal } from "../api/http";
 import type { CheckedPackage } from "../api/types/CheckedPackage";
-import type { CommunityList } from "../api/types/CommunityList";
-import type { Counted } from "../api/types/Counted";
 import type { Enabled } from "../api/types/Enabled";
 import type { FileId } from "../api/types/FileId";
 import type { FolderId } from "../api/types/FolderId";
-import type { ListedPlugin } from "../api/types/ListedPlugin";
 import type { Localized } from "../api/types/Localized";
 import type { Manifest } from "../api/types/Manifest";
 import type { PanelAt } from "../api/types/PanelAt";
@@ -42,7 +38,7 @@ import { PluginAiUsage } from "./AiUsage";
 import { PanelSwitches } from "./PluginPanels";
 import { Modal, Tip, forUser, useFeedback } from "../ui/feedback";
 import { useMedia } from "../ui/hooks";
-import { Bell, Icon, Puzzle, Search, X } from "../ui/icons";
+import { Icon, X } from "../ui/icons";
 import { Description } from "../ui/lazy-markdown";
 import type { Base } from "../ui/Markdown";
 import { language, tr } from "../i18n";
@@ -89,19 +85,6 @@ export function InstalledGroup() {
  * them (docs/design/plugins/install.md). */
 const fromGitHub = () => !(webLocal && local.inLocalMode());
 
-const CATEGORIES: [Category, string, LucideIcon][] = [
-  ["view", tr("视图"), LayoutGrid],
-  ["focus", tr("专注"), Timer],
-  ["habit", tr("习惯"), CalendarCheck],
-  ["stats", tr("统计"), ChartColumn],
-  ["reminder", tr("提醒"), Bell],
-  ["integration", tr("集成"), Plug],
-  ["theme", tr("主题"), Palette],
-  ["tool", tr("工具"), Wrench],
-  ["entertainment", tr("娱乐"), Gamepad2],
-  ["other", tr("其他"), Shapes],
-];
-
 export function AddPluginPage() {
   const install = useInstall();
   const { prompt } = useFeedback();
@@ -139,7 +122,7 @@ export function AddPluginPage() {
         <Action label={tr("从文件安装")} value={checking("file")} onClick={() => install.pick()} />
       </div>
       <p className="group-note">
-        {tr("社区插件未经审核，请仅安装可信作者的插件。")}
+        {tr("插件未经审核，请仅安装可信作者的插件。")}
         {!github && (
           <>
             <br />
@@ -147,7 +130,6 @@ export function AddPluginPage() {
           </>
         )}
       </p>
-      {github && <Community checking={checking} onPick={(id) => install.fromRepo(id, id)} />}
       {install.element}
     </>
   );
@@ -166,210 +148,7 @@ function Count({ of, n, said }: { of: LucideIcon; n: number; said: string }) {
   );
 }
 
-const downloadsOf = (n: number) => <Count key="downloads" of={Download} n={n} said={tr("下载 {{count}} 次", { count: n })} />;
 const starsOf = (n: number) => <Count key="stars" of={Star} n={n} said={tr("{{count}} 个星标", { count: n })} />;
-/** `12月10日`, `added` a `YYYY-MM-DD` day. */
-const addedOn = (added: string) => dateOf(new Date(`${added}T12:00`), new Date());
-
-/** Who made `p`: the GitHub user whose repository it is, as the list checks, the name as GitHub writes it once
- * counted; the devices it is only for, what the server counted of it, and a day: when it joined the list, sorted by
- * that or not counted yet; else when it came out last. */
-function about(p: ListedPlugin, order: Order) {
-  const only = p.screens.length === 1 && (p.screens[0] === "phone" ? tr("仅手机") : tr("仅电脑"));
-  const day = order === "added" || !p.stats ? tr("{{date}}加入", { date: addedOn(p.added) }) : tr("{{date}}更新", { date: dateOf(new Date(p.stats.released), new Date()) });
-  return dotted([(p.repository ?? p.id).split("/")[0], only, p.stats && downloadsOf(p.stats.downloads), p.stats && starsOf(p.stats.stars), day]);
-}
-
-/** What the community list is sorted by: the most first, the newest of the same first; those not counted yet
- * last. */
-type Order = keyof Counted | "added";
-const ORDERS: [Order, string][] = [
-  ["downloads", tr("下载最多")],
-  ["stars", tr("星标最多")],
-  ["released", tr("最近更新")],
-  ["added", tr("最新加入")],
-];
-
-const byOrder = (order: Order) => (a: ListedPlugin, b: ListedPlugin) =>
-  (order === "added" ? 0 : (b.stats?.[order] ?? -1) - (a.stats?.[order] ?? -1)) || b.added.localeCompare(a.added);
-
-/** The community list as last read while the app runs, and from which server: shown at once when the page is
- * opened again on that server, while it is read anew. */
-let lastListed: { server: string; plugins: ListedPlugin[] } | null = null;
-
-/** How many of the community list show at first, and more each time. */
-const AT_ONCE = 20;
-
-/** The community list: searched, of a category, sorted as picked. */
-function Community({ checking, onPick }: { checking(key: string): string | undefined; onPick(id: PluginId): void }) {
-  const [, navigate] = useLocation();
-  const { board } = useView();
-  const [list, setList] = useState(() => (lastListed?.server === serverUrl() ? lastListed.plugins : null));
-  const [failed, setFailed] = useState<string | null>(null);
-  const [slow, setSlow] = useState(false);
-  const [round, setRound] = useState(0);
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<Category | null>(null);
-  const [order, setOrder] = useState<Order>("downloads");
-  // How many show: from the first again as what is searched and picked changes.
-  const [count, setCount] = useState(AT_ONCE);
-  useEffect(() => {
-    let live = true;
-    // A list that comes within this shows without a spinner flashing before it.
-    const slowly = setTimeout(() => setSlow(true), 300);
-    const server = serverUrl();
-    api<CommunityList>("GET", "/plugins/listed")
-      .then(
-        (l) => {
-          lastListed = { server, plugins: l.plugins };
-          if (live) setList(l.plugins);
-        },
-        (e) => live && setFailed(forUser(tr("读取社区插件"), e)),
-      )
-      .finally(() => clearTimeout(slowly));
-    return () => {
-      live = false;
-      clearTimeout(slowly);
-    };
-  }, [round]);
-  const retry = () => {
-    setFailed(null);
-    setSlow(false);
-    setRound((r) => r + 1);
-  };
-  const typed = query.trim().toLowerCase();
-  const found = (list ?? []).filter((p) => !typed || [said(p.name), said(p.description), p.author.name, p.id].some((t) => t.toLowerCase().includes(typed)));
-  const shown = found.filter((p) => !category || p.categories.includes(category)).sort(byOrder(order));
-  // Each with how many of those searched for it has.
-  const categories: [Category | "all", string, string][] = [
-    ["all", tr("全部"), String(found.length)],
-    ...CATEGORIES.map(([c, label]): [Category, string, string] => [c, label, String(found.filter((p) => p.categories.includes(c)).length)]),
-  ];
-  const installed = (id: PluginId) => board.snapshot.plugins.some((p) => p.id === id && p.package);
-  return (
-    <>
-      <h2 className="group-title">{tr("社区插件")}</h2>
-      <div className="search-row plugin-search">
-        <label className="search">
-          <Icon of={Search} size={18} />
-          <input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setCount(AT_ONCE);
-            }}
-            placeholder={tr("搜索插件")}
-            autoComplete="off"
-          />
-        </label>
-        <Select<Category | "all">
-          label={tr("分类")}
-          items={categories}
-          value={category ?? "all"}
-          onChange={(c) => {
-            setCategory(c === "all" ? null : c);
-            setCount(AT_ONCE);
-          }}
-        />
-      </div>
-      {/* One read before stays shown when reading it anew fails: an older list does better than none. */}
-      {list === null ? (
-        failed ? (
-          <p className="empty">
-            {failed}
-            <br />
-            <button className="text-btn" onClick={retry}>
-              {tr("重试")}
-            </button>
-          </p>
-        ) : (
-          slow && (
-            <p className="empty spin">
-              <Icon of={LoaderCircle} size={16} /> {tr("正在加载")}
-            </p>
-          )
-        )
-      ) : !shown.length ? (
-        <p className="empty">{tr("未找到插件")}</p>
-      ) : (
-        <div className="group settings">
-          <Select<Order>
-            look="row"
-            label={tr("排序方式")}
-            items={ORDERS}
-            value={order}
-            onChange={(o) => {
-              setOrder(o);
-              setCount(AT_ONCE);
-            }}
-          />
-          {shown.slice(0, count).map((p) => (
-            <button key={p.id} className="row" onClick={() => (installed(p.id) ? navigate(pluginUrl(p.id)) : onPick(p.id))}>
-              <div className="row-inner">
-                {/* Drawn as installed ones' are: the shape alone, in the text's colour. */}
-                {p.icon ? (
-                  <span className="plugin-icon" style={{ "--size": "24px", "--icon": `url("data:image/svg+xml,${encodeURIComponent(p.icon)}")` }} />
-                ) : (
-                  <Icon of={Puzzle} size={24} />
-                )}
-                <span className="folder-main">
-                  <span className="plugin-title">
-                    <span>{said(p.name)}</span>
-                    {CATEGORIES.filter(([c]) => p.categories.includes(c)).map(([c, label, icon]) => (
-                      <span key={c} className="m-tag">
-                        <Icon of={icon} size={12} />
-                        {label}
-                      </span>
-                    ))}
-                  </span>
-                  <span className="folder-sub two-lines">{said(p.description)}</span>
-                  <span className="folder-sub full">{about(p, order)}</span>
-                </span>
-                <span className="row-value">{installed(p.id) ? tr("已安装") : checking(p.id)}</span>
-                {p.screenshot && <ListedShot p={p} />}
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
-      {shown.length > count && (
-        <button className="text-btn log-more" onClick={() => setCount(count + AT_ONCE)}>
-          {tr("加载更多")}
-        </button>
-      )}
-    </>
-  );
-}
-
-/** The first screenshots of the plugins on the community list read here, by plugin and release: kept while the app
- * runs, small as they are. */
-const listedShots = new Map<string, Promise<string>>();
-
-/** Plugin `p`'s first screenshot, as its row on the community list shows it; the space for it till it is read. */
-function ListedShot({ p }: { p: ListedPlugin }) {
-  const key = `${p.id} ${p.stats?.released}`;
-  const [shown, setShown] = useState<{ key: string; url: string }>();
-  useEffect(() => {
-    let read = listedShots.get(key);
-    if (!read) {
-      read = fetchScreenshot(p.id, new AbortController().signal).then((b) => URL.createObjectURL(b));
-      listedShots.set(key, read);
-    }
-    let live = true;
-    read.then(
-      (url) => live && setShown({ key, url }),
-      (e: unknown) => {
-        // Shown again once it can be read: with the list, which says when it can't.
-        listedShots.delete(key);
-        if (!(e instanceof ApiError)) throw e;
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [key, p.id]);
-  return shown?.key === key ? <img className="listed-shot" src={shown.url} alt="" /> : <span className="listed-shot" />;
-}
 
 export function InstalledPage({ id }: { id: PluginId }) {
   const [, navigate] = useLocation();
@@ -382,7 +161,6 @@ export function InstalledPage({ id }: { id: PluginId }) {
   const errors = useErrors(id);
   const repository = useRepository(id);
   const failure = useCheckFailure(id);
-  const counted = useCounted(id);
   const [notes, setNotes] = useState(false);
   const installed = board.snapshot.plugins.find((p) => p.id === id);
   const k = installed?.package;
@@ -424,7 +202,7 @@ export function InstalledPage({ id }: { id: PluginId }) {
       <p className="group-note">
         {said(m.description)}
         <br />
-        {dotted([m.author.name, m.version, !github && tr("本地"), counted && downloadsOf(counted.downloads), repository && starsOf(repository.stars)])}
+        {dotted([m.author.name, m.version, !github && tr("本地"), repository && starsOf(repository.stars)])}
       </p>
       {!supports(m.api) && (
         <div className="group settings">
@@ -757,30 +535,6 @@ function useCheckFailure(id: PluginId): PluginCheckFailure | null {
     };
   }, [id, github]);
   return failure?.id === id ? failure.f : null;
-}
-
-/** What the server counted of plugin `id`, from the list as read while the app runs or read now: none for one
- * not on it or not counted yet. */
-function useCounted(id: PluginId): Counted | undefined {
-  const github = !id.startsWith("file/") && fromGitHub();
-  const [listed, setListed] = useState(() => (lastListed?.server === serverUrl() ? lastListed.plugins : null));
-  useEffect(() => {
-    if (!github || listed) return;
-    let live = true;
-    const server = serverUrl();
-    api<CommunityList>("GET", "/plugins/listed").then(
-      (l) => {
-        lastListed = { server, plugins: l.plugins };
-        if (live) setListed(l.plugins);
-      },
-      // eslint-disable-next-line no-restricted-syntax -- shown when GitHub answers: offline, the page goes without
-      (e) => console.warn("community list not read", e),
-    );
-    return () => {
-      live = false;
-    };
-  }, [github, listed]);
-  return listed?.find((p) => p.id === id)?.stats;
 }
 
 /** A group of what plugin is or does, a row each, under `title`; none without any. */

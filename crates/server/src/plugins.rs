@@ -2,20 +2,13 @@
 //! files stored as they are, for devices to read without unpacking anything.
 
 #[cfg(not(target_family = "wasm"))]
-use std::collections::BTreeSet;
-
-#[cfg(not(target_family = "wasm"))]
 use axum::extract::Query;
 use axum::extract::State;
-#[cfg(not(target_family = "wasm"))]
-use axum::http::header;
-#[cfg(not(target_family = "wasm"))]
-use axum::response::{IntoResponse, Response};
 #[cfg(not(target_family = "wasm"))]
 use getdone_core::i18n;
 use getdone_core::model::{Asks, FileId, FileSize, Manifest, Package, PluginId, Release};
 #[cfg(not(target_family = "wasm"))]
-use getdone_core::model::{Author, Category, Date, DeviceKind, Localized, web_link};
+use getdone_core::model::{Localized, web_link};
 use getdone_core::tr;
 use getdone_plugin_check::Refused;
 use serde::{Deserialize, Serialize};
@@ -31,8 +24,6 @@ use crate::error::{ApiError, Json};
 use crate::github;
 use crate::store::{self, Fetched, StoredFile};
 
-#[cfg(not(target_family = "wasm"))]
-pub mod counts;
 #[cfg(not(target_family = "wasm"))]
 pub mod updates;
 
@@ -250,85 +241,6 @@ async fn from_github(_: &AppState, _: &str) -> Result<(Vec<u8>, Fetched, String)
     Err(ApiError::invalid(tr!("网页的本机模式仅可从文件安装插件"), Some("repo".into())))
 }
 
-/// A plugin on the community list (docs/design/plugins/install.md).
-#[cfg(not(target_family = "wasm"))]
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct ListedPlugin {
-    id: PluginId,
-    name: Localized,
-    description: Localized,
-    author: Author,
-    categories: BTreeSet<Category>,
-    screens: BTreeSet<DeviceKind>,
-    added: Date,
-    /// None till this server has counted it, or for one without a release.
-    #[serde(skip_deserializing, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    stats: Option<Counted>,
-    /// The SVG of the icon in its latest release: none till this server has read it, or when it can't.
-    #[serde(skip_deserializing, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    icon: Option<String>,
-    /// Whether this server has the first screenshot in its latest release, made small for the list:
-    /// `/plugins/screenshot`.
-    #[serde(skip_deserializing, skip_serializing_if = "std::ops::Not::not")]
-    #[ts(optional, as = "Option<bool>")]
-    screenshot: bool,
-    /// Its repository's name as GitHub writes it, `Oahgnoh/getdone-pixel-blocks`: none till this server has counted
-    /// it. The ID is the same in lowercase.
-    #[serde(skip_deserializing, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    repository: Option<String>,
-}
-
-/// What this server counted of a plugin on the list (docs/design/plugins/install.md).
-#[cfg(not(target_family = "wasm"))]
-#[derive(Clone, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct Counted {
-    pub(crate) stars: u32,
-    /// Of `plugin.zip` in its latest 100 releases.
-    pub(crate) downloads: u64,
-    /// When its latest release that is not a pre-release came out, in milliseconds.
-    pub(crate) released: i64,
-}
-
-#[cfg(not(target_family = "wasm"))]
-#[derive(Serialize, TS)]
-#[ts(export)]
-pub struct CommunityList {
-    plugins: Vec<ListedPlugin>,
-}
-
-/// The community list, as it is on GitHub.
-#[cfg(not(target_family = "wasm"))]
-pub async fn listed(State(st): State<AppState>, _: Auth) -> Result<Json<CommunityList>, ApiError> {
-    #[derive(Deserialize)]
-    struct Plugins<T> {
-        plugins: T,
-    }
-    fn parsed<T: serde::de::DeserializeOwned>(body: &[u8]) -> Result<T, ApiError> {
-        serde_json::from_slice::<Plugins<T>>(body)
-            .map(|l| l.plugins)
-            .map_err(|e| ApiError::upstream(tr!("无法解析社区列表：{{e}}", e = e.to_string())))
-    }
-    let github = st.github.clone();
-    let list = crate::spawn_blocking(move || github.listed()).await.expect("reading the list panicked")?;
-    // One written as later versions of the list have it is left out, the rest shown.
-    let plugins: Vec<ListedPlugin> = parsed::<Vec<serde_json::Value>>(&list)?
-        .into_iter()
-        .filter_map(|p| serde_json::from_value::<ListedPlugin>(p).ok())
-        .filter(|p| p.id.github() && p.author.url.as_deref().is_none_or(web_link))
-        .map(|p| {
-            let (icon, screenshot) = st.counts.pictures(&p.id);
-            ListedPlugin { stats: st.counts.of(&p.id), icon, screenshot, repository: st.counts.name(&p.id), ..p }
-        })
-        .collect();
-    counts::refresh(&st, plugins.iter().map(|p| p.id.clone()).collect());
-    Ok(Json(CommunityList { plugins }))
-}
-
 /// The versions of plugins turned off for good, as the blocklist has them (docs/design/plugins/install.md).
 #[cfg(not(target_family = "wasm"))]
 pub struct Blocklist(Vec<Blocked>);
@@ -368,14 +280,6 @@ pub async fn blocklist(st: &AppState) -> Result<Blocklist, ApiError> {
 #[derive(Deserialize)]
 pub struct Asking {
     plugin: PluginId,
-}
-
-/// The first screenshot in the latest release of plugin `plugin` on the community list, made small for it, as the list
-/// has it (`ListedPlugin::screenshot`): a JPEG.
-#[cfg(not(target_family = "wasm"))]
-pub async fn screenshot(State(st): State<AppState>, _: Auth, Query(asked): Query<Asking>) -> Result<Response, ApiError> {
-    let shot = st.counts.shot(&asked.plugin).ok_or_else(|| ApiError::not_found(tr!("社区列表上没有这个插件的截图")))?;
-    Ok(([(header::CONTENT_TYPE, "image/jpeg")], shot).into_response())
 }
 
 /// What GitHub says of a plugin's repository, as its page shows it.

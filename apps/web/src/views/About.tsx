@@ -14,7 +14,7 @@ import { Info } from "../ui/controls";
 import { forUser, useFeedback } from "../ui/feedback";
 import { Help, REPOSITORY } from "../ui/help";
 import { Icon } from "../ui/icons";
-import { appVersion, check, failureText, install, newer, progressText, restart, useChecked, useChecking, usePending, useProgress, useWorker } from "../updates";
+import { appVersion, check, failureText, newer, progressText, restart, saveApk, useChecked, useChecking, usePending, useProgress, useWorker } from "../updates";
 import { Changelog } from "./Changelog";
 import { settingsUrl } from "./nav";
 import { tr } from "../i18n";
@@ -101,8 +101,8 @@ export function About() {
                 </span>
               </span>
               {pending.kind === "apk" && !progress && (
-                <button className="text-btn" onClick={() => void install(pending, snack)}>
-                  {tr("下载安装")}
+                <button className="text-btn" onClick={() => void saveApk(pending, snack)}>
+                  {tr("下载安装包")}
                 </button>
               )}
               {pending.kind === "restart" && (
@@ -138,23 +138,33 @@ export function About() {
         )}
       </div>
       {changelog && <Changelog onClose={() => setChangelog(false)} />}
-      <div className="group">
-        <div className="row">
-          <div className="row-inner">
-            <span className="folder-main">
-              <span>GitHub</span>
-              <span className="folder-sub">{tr("开源项目，欢迎 Star 支持")}</span>
-            </span>
-            <a className="text-btn" href={REPOSITORY} target="_blank" rel="noreferrer">
-              {tr("打开")}
-            </a>
-          </div>
-        </div>
-      </div>
       <p className="help-line">
         <Help to="">{tr("使用教程")}</Help>
       </p>
     </>
+  );
+}
+
+/** 开源地址: the GitHub project, and its address as a link (docs/ui/settings.md). */
+export function OpenSource() {
+  return (
+    <div className="group">
+      <div className="row">
+        <div className="row-inner">
+          <span className="folder-main">
+            <span>GitHub</span>
+            <span className="folder-sub">{tr("开源项目，欢迎 Star 支持")}</span>
+          </span>
+        </div>
+      </div>
+      <a className="row repo-link" href={REPOSITORY} target="_blank" rel="noreferrer">
+        <div className="row-inner">
+          <span className="folder-main">
+            <span className="repo-url">{REPOSITORY}</span>
+          </span>
+        </div>
+      </a>
+    </div>
   );
 }
 

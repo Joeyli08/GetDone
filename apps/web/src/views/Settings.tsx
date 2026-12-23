@@ -1,6 +1,6 @@
-// The settings: a home page that lists the sections, each a page of its own (docs/ui/settings.md).
+// The settings: a home page that lists the sections in groups, each a page of its own (docs/ui/settings.md).
 
-import { ArrowLeftRight, ChevronRight, GitMerge, History, Info, LayoutGrid, ListPlus, ListTree, Lock, type LucideIcon, MonitorSmartphone, Palette, Server, Sparkles } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Cloud, Code, Download, GitMerge, HardDrive, Heart, History, Info, LayoutGrid, ListPlus, ListTree, Lock, type LucideIcon, MonitorSmartphone, Palette, Server, Sparkles, Upload } from "lucide-react";
 import { Fragment, type ReactNode, useState } from "react";
 import { useAccounts } from "../accounts";
 import { useLocation } from "wouter";
@@ -14,9 +14,10 @@ import { usePrivacyLock } from "../lock";
 import { useBuiltIn, useSession, useView } from "../session";
 import { Bell, Icon, Paperclip, Puzzle, Tag } from "../ui/icons";
 import { Switch } from "../ui/controls";
+import { Fold, FoldTitle } from "../ui/fold";
 import { useChainOn } from "../prefs";
 import { newer, usePending } from "../updates";
-import { About } from "./About";
+import { About, OpenSource } from "./About";
 import { AiPage, useAiSummary } from "./AiSettings";
 import { NotificationSettings, SystemSettings } from "./Background";
 import { DesktopSystem } from "./DesktopSystem";
@@ -28,12 +29,12 @@ import { RemindSettings } from "./RemindSettings";
 import { LockPage } from "./Lock";
 import { LogPage } from "./Log";
 import { TaskIndex } from "./TaskIndex";
-import { ServerPage } from "./ServerSettings";
+import { AttachmentsPage, ServerPage } from "./ServerSettings";
 import { WidgetSettings } from "./WidgetSettings";
 import { type SettingsSection, pluginUrl, settingsUrl } from "./nav";
 import { Account } from "./AccountSettings";
-import { DataModeSection } from "./DataMode";
-import { DataExchangeSection } from "./DataExchange";
+import { LocalPage, WebdavPage } from "./DataMode";
+import { ExportPage, ImportPage } from "./DataExchange";
 import { ProfileCard } from "./ProfileCard";
 import { AccountsSheet, accountLines, addAccount } from "./accounts";
 import { Appearance } from "./AppearanceSettings";
@@ -41,49 +42,73 @@ import { Lists } from "./ListSettings";
 import { TagSettings } from "./TagSettings";
 import { Agent } from "./AgentSettings";
 import { type PluginAt, PluginPage, PluginsPage, usePluginAt } from "./PluginSettings";
+import { type SettingsGroup, setGroupClosed, useClosedGroups } from "./closed-groups";
 import { tr } from "../i18n";
 
 const TITLES: Record<SettingsSection, string> = {
   account: tr("账号"),
+  import: tr("导入"),
+  export: tr("导出"),
+  local: tr("纯本地"),
+  webdav: tr("WebDAV 同步"),
+  server: tr("自建服务器"),
   log: tr("改动记录"),
   index: tr("任务索引"),
-  lock: tr("隐私锁"),
   appearance: tr("外观"),
-  lists: tr("列表和添加"),
+  lists: tr("列表"),
+  chain: tr("关系串联"),
   tags: tr("标签"),
   reminders: tr("提醒"),
   widget: tr("小组件"),
-  system: tr("系统"),
   plugins: tr("插件"),
   ai: tr("AI 整理"),
-  server: tr("服务器"),
+  attachments: tr("附件"),
   about: tr("关于"),
+  "open-source": tr("开源地址"),
+  thanks: tr("致谢"),
+  lock: tr("隐私锁"),
+  system: tr("系统"),
 };
 
 const ICONS: Record<Exclude<SettingsSection, "account">, LucideIcon> = {
+  import: Download,
+  export: Upload,
+  local: HardDrive,
+  webdav: Cloud,
+  server: Server,
   log: History,
   index: ListTree,
-  lock: Lock,
   appearance: Palette,
   lists: ListPlus,
+  chain: GitMerge,
   tags: Tag,
   reminders: Bell,
   widget: LayoutGrid,
-  system: MonitorSmartphone,
   plugins: Puzzle,
   ai: Sparkles,
-  server: Server,
+  attachments: Paperclip,
   about: Info,
+  "open-source": Code,
+  thanks: Heart,
+  lock: Lock,
+  system: MonitorSmartphone,
 };
 
-/** In local mode the server is the app's, and has nothing of its own to set but the attachments. */
-export const settingsTitle = (section: SettingsSection) => (section === "server" && local.inLocalMode() ? tr("附件") : TITLES[section]);
+export const settingsTitle = (section: SettingsSection) => TITLES[section];
 
-const icon = (section: Exclude<SettingsSection, "account">) => (section === "server" && local.inLocalMode() ? Paperclip : ICONS[section]);
+/** A section listed on the home page: any but the account, which the card at the top opens. */
+type Item = Exclude<SettingsSection, "account">;
 
-/** The sections here, in the home page's groups. Agents reach no phone in local mode: its server
- * listens on the phone alone, which has no command line. */
-function useSections(): SettingsSection[][] {
+/** A group of the home page: its title, which folds its sections away, and the sections in it. */
+interface Group {
+  key: SettingsGroup;
+  title: string;
+  items: Item[];
+}
+
+/** The groups on the home page, in order (docs/ui/settings.md). Agents reach no phone in local mode: its
+ * server listens on the phone alone, which has no command line. */
+function useGroups(): Group[] {
   const { user } = useSession();
   const { board } = useView();
   const { devices } = board.snapshot;
@@ -95,23 +120,31 @@ function useSections(): SettingsSection[][] {
   // The privacy lock's settings while it is on here, and the user's web and desktop apps to lock
   // (docs/ui/lock.md).
   const locks = usePrivacyLock() !== null || devices?.some((d) => d.id !== me && lockable(d, user.local));
-  // 本机模式 has no section of its own any more: where the data is kept has its own entry at the top
-  // (数据保存方式), so the card here would only repeat it.
-  const groups: SettingsSection[][] = [
-    [...(inLocal ? [] : (["account"] as const)), "log", "index", ...(locks ? (["lock"] as const) : [])],
-    // Widgets and the system's settings only in the apps, the web has the browser's; with a server, the
-    // calendar to subscribe to everywhere (docs/design/ical.md).
-    ["appearance", "lists", "tags", "reminders", ...(widgets ? (["widget"] as const) : []), ...(apps || !inLocal ? (["system"] as const) : [])],
-  ];
   // The agent's settings live on the AI page: the AI plugin's on devices that have it, and the agent's
   // wherever an agent can connect (a server, or the desktop app's own).
   const ai = builtInHere(board, "ai");
   const agent = !inLocal || app === "desktop";
-  groups.push(["plugins", ...(ai || agent ? (["ai"] as const) : [])]);
-  // The server's own: its admin's, or in local mode the user's, who has it alone.
-  if (user.is_admin || inLocal) groups.push(["server"]);
-  groups.push(["about"]);
-  return groups;
+  return [
+    { key: "settings-data", title: tr("数据管理"), items: ["import", "export", "local", "webdav", "server"] },
+    { key: "settings-history", title: tr("溯源"), items: ["log", "index"] },
+    { key: "settings-style", title: tr("风格"), items: ["appearance", "lists"] },
+    {
+      key: "settings-features",
+      title: tr("特色功能"),
+      items: [
+        "chain",
+        "tags",
+        "reminders",
+        ...(widgets ? (["widget"] as const) : []),
+        "plugins",
+        ...(ai || agent ? (["ai"] as const) : []),
+        "attachments",
+        ...(locks ? (["lock"] as const) : []),
+        ...(apps || !inLocal ? (["system"] as const) : []),
+      ],
+    },
+    { key: "settings-app", title: tr("应用信息"), items: ["about", "open-source", "thanks"] },
+  ];
 }
 
 /** A page of the settings: the home page, with no section; a section; a way's page in “提醒”; or a plugin's
@@ -125,7 +158,7 @@ export interface SettingsAt {
 /** The page at `location`; undefined for one not here, such as the invites for someone not an admin. A
  * way's page where the server sends nothing, an app's own, finds so itself. */
 export function useSettingsAt(location: string): SettingsAt | undefined {
-  const sections = useSections().flat();
+  const sections: SettingsSection[] = [...useGroups().flatMap((g) => g.items), ...(local.inLocalMode() ? [] : (["account"] as const))];
   const plugin = usePluginAt(location);
   const channel = channelAt(location);
   const pushed = useBuiltIn("push");
@@ -145,10 +178,11 @@ export function settingsHead({ section, channel, plugin }: SettingsAt): { title:
   return section ? { title: settingsTitle(section), up: [settingsUrl(), tr("设置")] } : { title: tr("设置"), up: null };
 }
 
-function SettingsHome({ onSignOut }: { onSignOut(): void }) {
+function SettingsHome() {
   const [, navigate] = useLocation();
   const session = useSession();
   const { user } = session;
+  const { board } = useView();
   const accounts = useAccounts();
   const [switching, setSwitching] = useState(false);
   const kept = accounts.find((a) => a.user.id === user.id);
@@ -158,7 +192,8 @@ function SettingsHome({ onSignOut }: { onSignOut(): void }) {
   const pending = usePending();
   const server = useServerVersions();
   const upgradable = user.is_admin && !local.inLocalMode() && server?.latest && newer(server.latest, server.server);
-  const waiting = useView().board.snapshot.plugins.filter((p) => p.package?.pending).length;
+  const waiting = board.snapshot.plugins.filter((p) => p.package?.pending).length;
+  const closed = useClosedGroups(board.me);
   // Only what is worth seeing without opening it.
   const values: Partial<Record<SettingsSection, string>> = {
     plugins: waiting ? tr("{{count}} 个待确认更新", { count: waiting }) : undefined,
@@ -170,54 +205,56 @@ function SettingsHome({ onSignOut }: { onSignOut(): void }) {
   return (
     <div className="settings-page">
       <ProfileCard />
-      <DataExchangeSection />
-      <DataModeSection onSignOut={onSignOut} />
-      <RelationsSwitch />
-      {useSections().map((group) => (
-        <div key={group[0]} className="group">
-          {group.map((s) => (
-            <Fragment key={s}>
-              <Entry onClick={open(s)}>
-                {s === "account" ? (
-                  <>
-                    <span className="avatar" style={{ margin: 0 }}>
-                      {[...card.name][0]}
-                    </span>
-                    <span className="folder-main">
-                      <span>{card.name}</span>
-                      <span className="folder-sub">{card.sub}</span>
-                    </span>
-                  </>
-                ) : (
-                  <>
+      {!local.inLocalMode() && (
+        <div className="group">
+          <Entry onClick={open("account")}>
+            <span className="avatar" style={{ margin: 0 }}>
+              {[...card.name][0]}
+            </span>
+            <span className="folder-main">
+              <span>{card.name}</span>
+              <span className="folder-sub">{card.sub}</span>
+            </span>
+          </Entry>
+          {accounts.length > 1 && (
+            <Entry onClick={() => setSwitching(true)}>
+              <span className="token-ic">
+                <Icon of={ArrowLeftRight} size={18} />
+              </span>
+              <span className="row-name">{tr("切换账号")}</span>
+              <span className="row-value long">{tr("{{count}} 个", { count: accounts.length, context: "account" })}</span>
+            </Entry>
+          )}
+        </div>
+      )}
+      {useGroups().map(({ key, title, items }) => {
+        const shown = !closed.has(key);
+        return (
+          <Fragment key={key}>
+            <FoldTitle label={title} open={shown} onToggle={() => setGroupClosed(board.me, key, shown)} />
+            <Fold open={shown}>
+              <div className="group">
+                {items.map((s) => (
+                  <Entry key={s} onClick={open(s)}>
                     <span className="token-ic">
-                      <Icon of={icon(s)} size={18} />
+                      <Icon of={ICONS[s]} size={18} />
                     </span>
                     <span className="row-name">{settingsTitle(s)}</span>
                     <span className="row-value long">{values[s]}</span>
-                  </>
-                )}
-              </Entry>
-              {s === "account" && accounts.length > 1 && (
-                <Entry onClick={() => setSwitching(true)}>
-                  <span className="token-ic">
-                    <Icon of={ArrowLeftRight} size={18} />
-                  </span>
-                  <span className="row-name">{tr("切换账号")}</span>
-                  <span className="row-value long">{tr("{{count}} 个", { count: accounts.length, context: "account" })}</span>
-                </Entry>
-              )}
-            </Fragment>
-          ))}
-        </div>
-      ))}
+                  </Entry>
+                ))}
+              </div>
+            </Fold>
+          </Fragment>
+        );
+      })}
       {switching && <AccountsSheet session={session} onAdd={() => void addAccount(session)} onClose={() => setSwitching(false)} />}
     </div>
   );
 }
 
 /** 关系串联: off by default; on, the details and the new task page show 前置 and 后续 and how to add them. */
-function RelationsSwitch() {
+function ChainPage() {
   const [on, setOn] = useChainOn();
   return (
     <div className="group settings">
@@ -266,14 +303,19 @@ export function SettingsPage({ at: { section, channel, plugin }, onSignOut }: { 
       </div>
     );
   }
-  if (!section) return <SettingsHome onSignOut={onSignOut} />;
+  if (!section) return <SettingsHome />;
   const pages: Record<SettingsSection, () => ReactNode> = {
     account: () => <Account onSignOut={onSignOut} />,
+    import: () => <ImportPage />,
+    export: () => <ExportPage />,
+    local: () => <LocalPage />,
+    webdav: () => <WebdavPage />,
+    server: () => <ServerPage onSignOut={onSignOut} />,
     log: () => <LogPage />,
     index: () => <TaskIndex />,
-    lock: () => <LockPage />,
     appearance: () => <Appearance />,
     lists: () => <Lists />,
+    chain: () => <ChainPage />,
     tags: () => <TagSettings />,
     reminders: () => (
       <>
@@ -295,8 +337,11 @@ export function SettingsPage({ at: { section, channel, plugin }, onSignOut }: { 
         {(!local.inLocalMode() || app === "desktop") && <Agent />}
       </>
     ),
-    server: () => <ServerPage />,
+    attachments: () => <AttachmentsPage />,
     about: () => <About />,
+    "open-source": () => <OpenSource />,
+    thanks: () => null,
+    lock: () => <LockPage />,
   };
   return <div className="settings-page">{pages[section]()}</div>;
 }

@@ -44,8 +44,8 @@ export function ClipboardOffers() {
       title: tr("添加剪贴板里的文字？"),
       body:
         offered.kind === "text"
-          ? tr("将放进“待办”的快速添加栏。可在“设置 → 列表和添加”中关闭识别。")
-          : tr("剪贴板里的文字像是一项日程，将放进“待办”的快速添加栏。可在“设置 → 列表和添加”中关闭识别。"),
+          ? tr("将放进“待办”的快速添加栏。可在“设置 → 列表”中关闭识别。")
+          : tr("剪贴板里的文字像是一项日程，将放进“待办”的快速添加栏。可在“设置 → 列表”中关闭识别。"),
       detail: offered.kind === "text" ? offered.text.trim() : undefined,
       ok: tr("添加"),
     });

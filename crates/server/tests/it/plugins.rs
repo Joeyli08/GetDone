@@ -50,21 +50,6 @@ pub(crate) fn zipped<T: AsRef<[u8]>>(files: &[(&str, T)]) -> Vec<u8> {
     z.finish().unwrap().into_inner()
 }
 
-/// A package of Pomodoro at 1.0.0 with a screenshot, a PNG of a phone's shape at a third of its size.
-fn screenshotted() -> Vec<u8> {
-    let manifest = json!({
-        "name": { "zh": "番茄钟", "en": "Pomodoro" }, "description": { "zh": "专注 25 分钟" }, "author": { "name": "A" },
-        "version": "1.0.0", "api": "1.0", "categories": ["focus"], "icon": "icon.svg", "screens": ["phone"],
-        "screenshots": ["shot.png"], "pages": [{ "id": "timer", "title": { "zh": "番茄钟" }, "icon": "icon.svg", "file": "timer.html" }]
-    });
-    let mut png = Vec::new();
-    image::RgbImage::from_pixel(360, 800, image::Rgb([40, 120, 90])).write_to(&mut Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
-    let manifest = manifest.to_string();
-    let files: [(&str, &[u8]); 4] =
-        [("plugin.json", manifest.as_bytes()), ("icon.svg", b"<svg/>"), ("shot.png", &png), ("timer.html", b"<p>25:00</p>")];
-    zipped(&files)
-}
-
 /// A package of Pomodoro giving agents actions: `start`, which may wait for a device, and `today`, read-only.
 fn acting() -> Vec<u8> {
     let manifest = json!({
@@ -921,8 +906,7 @@ struct Stub {
     base: String,
 }
 
-/// A stand-in for GitHub's API, at the address it gives: `joeyli08/pomodoro`, the community list and the
-/// blocklist.
+/// A stand-in for GitHub's API, at the address it gives: `joeyli08/pomodoro` and the blocklist.
 async fn github(latest: Latest, blocked: Blocked) -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
@@ -936,32 +920,6 @@ async fn github(latest: Latest, blocked: Blocked) -> String {
                     "full_name": "Joeyli08/Pomodoro", "stargazers_count": 12, "homepage": "javascript:alert(1)",
                     "license": { "spdx_id": "MIT" }
                 }))
-            }),
-        )
-        .route(
-            "/repos/Joeyli08/getdone-plugins/contents/plugins.json",
-            get(|| async {
-                json!({ "plugins": [
-                { "id": "joeyli08/pomodoro", "name": { "zh": "番茄钟" }, "description": { "zh": "专注 25 分钟" }, "author": { "name": "A" },
-                  "categories": ["focus"], "screens": ["phone"], "added": "2026-12-01" },
-                { "id": "joeyli08/later", "name": { "zh": "以后的" }, "description": { "zh": "新写法" }, "author": { "name": "B" },
-                  "categories": ["someday"], "screens": ["phone"], "added": "2026-12-02" }
-            ] })
-                .to_string()
-            }),
-        )
-        .route(
-            "/repos/joeyli08/pomodoro/releases",
-            get(|State(s): State<Stub>| async move {
-                let zip = |downloads: u64| {
-                    json!({ "name": "plugin.zip", "browser_download_url": format!("{}/download/plugin.zip", s.base), "size": 1, "download_count": downloads })
-                };
-                let other = json!({ "name": "other.zip", "browser_download_url": "", "size": 1, "download_count": 999 });
-                axum::Json(json!([
-                    { "prerelease": true, "published_at": "2026-12-08T08:00:00Z", "assets": [zip(5)] },
-                    { "prerelease": false, "published_at": "2026-12-01T08:00:00Z", "assets": [zip(300), other] },
-                    { "prerelease": false, "published_at": "2026-11-01T08:00:00Z", "assets": [zip(35)] },
-                ]))
             }),
         )
         .route(
@@ -1002,10 +960,7 @@ async fn while_the_api_turns_the_server_away_plugins_still_install_from_the_webs
         (StatusCode::FORBIDDEN, headers, "{}")
     };
     let to = |status: StatusCode, location: String| move || std::future::ready((status, [("location", location)]));
-    let list = json!({ "plugins": [{ "id": "joeyli08/pomodoro", "name": { "zh": "番茄钟" }, "description": { "zh": "专注 25 分钟" },
-        "author": { "name": "A" }, "categories": ["focus"], "screens": ["phone"], "added": "2026-12-01" }] });
     let app = Router::new()
-        .route("/Joeyli08/getdone-plugins/HEAD/plugins.json", get(move || std::future::ready(list.to_string())))
         .route("/Joeyli08/getdone-plugins/HEAD/blocked.json", get(|| async { r#"{"blocked":[]}"# }))
         // Renamed: its old name goes to its new one first.
         .route(
@@ -1022,14 +977,9 @@ async fn while_the_api_turns_the_server_away_plugins_still_install_from_the_webs
     assert_eq!(status, StatusCode::OK, "{checked}");
     // The website doesn't tell when it was published, nor what changed.
     assert_eq!((&checked["manifest"]["version"], &checked["release"]), (&json!("1.0.0"), &json!({ "notes": "" })));
-    let r = t.call("GET", "/plugins/listed", Some(&s), None).await;
-    assert_eq!((&r.body["plugins"][0]["id"], &r.body["plugins"][0]["stats"]), (&json!("joeyli08/pomodoro"), &Value::Null), "{}", r.body);
     // What only the API tells waits for it.
     let r = t.call("GET", "/plugins/repository?plugin=joeyli08/pomodoro", Some(&s), None).await;
     assert_eq!((r.status, r.body["message"].as_str()), (StatusCode::BAD_GATEWAY, Some("GitHub 访问次数已达上限，请 23 分钟后重试")));
-    // Counting waits for the reset too, by GitHub's clock.
-    let wait = t.state.github.spare(20).unwrap();
-    assert!(wait > std::time::Duration::from_secs(22 * 60) && wait <= std::time::Duration::from_secs(1350), "{wait:?}");
 }
 
 #[tokio::test]
@@ -1074,51 +1024,11 @@ async fn a_plugin_from_github_is_installed_as_its_repository_with_its_release() 
 }
 
 #[tokio::test]
-async fn the_community_list_and_a_repository_are_read_from_github() {
-    let t = TestApp::with_github(&github(Arc::new(Mutex::new(("v1.0.0".into(), Some(screenshotted())))), nothing_blocked()).await);
+async fn a_repository_is_read_from_github() {
+    let t = TestApp::with_github(&github(Arc::new(Mutex::new(("v1.0.0".into(), Some(package("1.0.0"))))), nothing_blocked()).await);
     let s = t.admin().await;
-    let r = t.call("GET", "/plugins/listed", Some(&s), None).await;
-    // The one written as a later list has it is left out.
-    let ids: Vec<&Value> = r.body["plugins"].as_array().unwrap().iter().map(|p| &p["id"]).collect();
-    assert_eq!(ids, [&json!("joeyli08/pomodoro")], "{}", r.body);
-    // Counted in the background from then on: of plugin.zip in every release, released when the latest that is not
-    // a pre-release came out, and the icon and first screenshot in that one's package.
-    assert_eq!(r.body["plugins"][0]["stats"], Value::Null);
-    let mut listed = Value::Null;
-    for _ in 0..300 {
-        listed = t.call("GET", "/plugins/listed", Some(&s), None).await.body["plugins"][0].clone();
-        if !listed["stats"].is_null() {
-            break;
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
-    }
-    assert_eq!(listed["stats"], json!({ "stars": 12, "downloads": 340, "released": 1_796_112_000_000_i64 }));
-    assert_eq!((&listed["icon"], &listed["screenshot"]), (&json!("<svg/>"), &json!(true)));
-    let shot = |id: &str| {
-        let req = axum::http::Request::builder()
-            .uri(format!("/api/v1/plugins/screenshot?plugin={id}"))
-            .header(axum::http::header::AUTHORIZATION, format!("Bearer {s}"));
-        t.raw(req, axum::body::Body::empty())
-    };
-    // Made as small as the list shows it.
-    let (status, headers, jpeg) = shot("joeyli08/pomodoro").await;
-    assert_eq!((status, headers[axum::http::header::CONTENT_TYPE].to_str().unwrap()), (StatusCode::OK, "image/jpeg"));
-    let small = image::load_from_memory_with_format(&jpeg, image::ImageFormat::Jpeg).unwrap();
-    assert_eq!((small.width(), small.height()), (180, 400));
-    assert_eq!(shot("joeyli08/other").await.0, StatusCode::NOT_FOUND);
-    // Read by the phone apps' pages, as attachments' files are.
-    let preflight = axum::http::Request::builder()
-        .method("OPTIONS")
-        .uri("/api/v1/plugins/screenshot?plugin=joeyli08/pomodoro")
-        .header(axum::http::header::ORIGIN, "https://localhost")
-        .header(axum::http::header::ACCESS_CONTROL_REQUEST_METHOD, "GET")
-        .header(axum::http::header::ACCESS_CONTROL_REQUEST_HEADERS, "authorization");
-    let (status, h, _) = t.raw(preflight, axum::body::Body::empty()).await;
-    assert_eq!((status, h[axum::http::header::ACCESS_CONTROL_ALLOW_ORIGIN].to_str().unwrap()), (StatusCode::OK, "https://localhost"));
-    // Its name as GitHub writes it, while the ID is lowercase.
-    assert_eq!(listed["repository"], json!("Joeyli08/Pomodoro"));
     let r = t.call("GET", "/plugins/repository?plugin=joeyli08/pomodoro", Some(&s), None).await;
-    // Not a web address, the homepage is left out.
+    // Its name as GitHub writes it, while the ID is lowercase, and not a web address: the homepage is left out.
     assert_eq!(r.body, json!({ "name": "Joeyli08/Pomodoro", "stars": 12, "license": "MIT" }));
 }
 

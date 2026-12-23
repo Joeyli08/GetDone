@@ -1,5 +1,5 @@
-// Import and export of the tasks and their lists, at the top of the settings beside the way data is
-// kept. It is independent of that: importing keeps the current sync (drive or server) going, because
+// Import and export of the tasks and their lists (docs/ui/settings.md): each a page of its own. It is
+// independent of where the data is kept: importing keeps the current sync (drive or server) going, because
 // the data goes in as ordinary mutations through `store.commit`.
 
 import { useState } from "react";
@@ -14,30 +14,13 @@ import { clearDataOps, exportData, importOps, parseExchange, toTar, type Exchang
 import { isoDate } from "../domain/dates";
 import { tr } from "../i18n";
 
-/** The section shown above the data-mode one. */
-export function DataExchangeSection() {
+/** 导入: a file of tasks and lists, merged into the data or replacing it; and deleting everything. */
+export function ImportPage() {
   const { board } = useView();
   const commit = useCommit();
   const { snack, confirm } = useFeedback();
   const [pending, setPending] = useState<ExchangeFile | null>(null);
   const [busy, setBusy] = useState(false);
-
-  const doExport = async () => {
-    const data = exportData(board);
-    const bytes = toTar(data);
-    try {
-      const saved = await saveExport(
-        tr("GetDone-备份-{{date}}.tar", { date: isoDate(new Date()) }),
-        bytes,
-        "application/x-tar",
-      );
-      if (!saved) return;
-      const to = saved.path ?? (saved.folder ? `${saved.folder}/${saved.name}` : saved.name);
-      snack(tr("已导出 {{count}} 项任务和 {{folders}} 个列表到 {{to}}", { count: data.tasks.length, folders: data.folders.length, to }));
-    } catch (e) {
-      snack(forUser(tr("导出数据"), e));
-    }
-  };
 
   const doPick = async () => {
     const file = await pick(".tar,.json,.db,application/x-tar,application/json");
@@ -106,16 +89,12 @@ export function DataExchangeSection() {
 
   return (
     <>
-      <section className="data-mode data-exchange">
-        <div className="data-mode-head">
-          <h2>{tr("导入与导出")}</h2>
-        </div>
-        <div className="group">
-          <Action label={tr("导入数据")} sub={tr("从文件导入，可选择替换或合并。")} icon={<Download size={20} />} onClick={() => void doPick()} />
-          <Action label={tr("导出数据")} sub={tr("把全部任务和列表层级保存为文件，由你选择存放文件夹。")} icon={<Upload size={20} />} onClick={() => void doExport()} />
-          <Action danger label={tr("删除所有数据")} sub={tr("清空创建的全部事项、列表、标签和记录，无法撤销。")} icon={<Icon of={Trash2} size={20} />} onClick={() => void clearAll()} />
-        </div>
-      </section>
+      <div className="group">
+        <Action label={tr("导入数据")} sub={tr("从文件导入，可选择替换或合并。")} icon={<Download size={20} />} onClick={() => void doPick()} />
+      </div>
+      <div className="group">
+        <Action danger label={tr("删除所有数据")} sub={tr("清空创建的全部事项、列表、标签和记录，无法撤销。")} icon={<Icon of={Trash2} size={20} />} onClick={() => void clearAll()} />
+      </div>
       {pending && (
         <Modal
           title={tr("导入数据")}
@@ -134,5 +113,34 @@ export function DataExchangeSection() {
         </Modal>
       )}
     </>
+  );
+}
+
+/** 导出: all the tasks and the folders' order, as a file where the user chooses. */
+export function ExportPage() {
+  const { board } = useView();
+  const { snack } = useFeedback();
+
+  const doExport = async () => {
+    const data = exportData(board);
+    const bytes = toTar(data);
+    try {
+      const saved = await saveExport(
+        tr("GetDone-备份-{{date}}.tar", { date: isoDate(new Date()) }),
+        bytes,
+        "application/x-tar",
+      );
+      if (!saved) return;
+      const to = saved.path ?? (saved.folder ? `${saved.folder}/${saved.name}` : saved.name);
+      snack(tr("已导出 {{count}} 项任务和 {{folders}} 个列表到 {{to}}", { count: data.tasks.length, folders: data.folders.length, to }));
+    } catch (e) {
+      snack(forUser(tr("导出数据"), e));
+    }
+  };
+
+  return (
+    <div className="group">
+      <Action label={tr("导出数据")} sub={tr("把全部任务和列表层级保存为文件，由你选择存放文件夹。")} icon={<Upload size={20} />} onClick={() => void doExport()} />
+    </div>
   );
 }
