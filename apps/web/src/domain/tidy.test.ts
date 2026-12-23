@@ -158,7 +158,7 @@ test("an order brought no closer leaves the others where they are", () => {
 });
 
 test("an order taken in a folder sorted otherwise is then its order by hand, as its keys may have it already", () => {
-  const tasks = [task(1, "A", { folder_id: id(60), created_at: 1 }), task(2, "B", { folder_id: id(60), created_at: 2 })];
+  const tasks = [task(1, "A", { folder_id: id(60), created_at: 3 }), task(2, "B", { folder_id: id(60), created_at: 2 })];
   const { shown, after } = tidy(tasks, [], [{ order: [id(1), id(2)], reason: "" }], undefined, [{ ...folder(60, "学习"), sort_by: "created" }], 60);
   expect(shown.map((g) => g.key)).toEqual(["order"]);
   expect(after.tasksIn(id(60)).map((t) => t.title)).toEqual(["A", "B"]);

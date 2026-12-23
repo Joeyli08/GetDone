@@ -75,7 +75,7 @@
   "hidden 的列表不显示在任何地方，不能设置 show": "A hidden list shows nowhere, so it can't have show",
   "iOS App": "iOS app",
   "limit 须在 1 到 500 之间": "limit must be between 1 and 500",
-  "manual 自定义（手动顺序），due 按截止，start 按可做时间，created 按创建时间（新的在前）": "manual: custom (by hand); due: by due date; start: by available-from time; created: by date created, newest first",
+  "manual 自定义（手动顺序），due 按截止，start 按可做时间，created 按创建时间（旧的在前）": "manual: custom (by hand); due: by due date; start: by available-from time; created: by date created, oldest first",
   "messages 的最后一条须是 user 说的": "The last of messages must be the user's",
   "name 仅用于复制文件夹，副本的标题请用 edit 修改": "name is only for copying folders; change a copy's title with edit",
   "name 和 note 至少指定一个": "Give name or note, or both",
