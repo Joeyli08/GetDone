@@ -133,9 +133,11 @@ pub(crate) fn local_user(c: &mut Connection, now: i64) -> Result<String, ApiErro
         _ => return Err(ApiError::conflict(tr!("数据库中有多个用户，无法在本机使用"))),
     };
     // No password verifies against an empty hash: no one signs in, and nothing needs a password.
+    // The display name is set only when the local user is first created: a name the user chose, or
+    // one synced from another device, must survive restarts and backups (docs/local.md#本机用户).
     tx.execute(
-        "UPDATE users SET username = ?1, display_name = ?2, password_hash = '', is_admin = 0 WHERE id = ?3",
-        params![USERNAME, tr!("我"), id],
+        "UPDATE users SET username = ?1, password_hash = '', is_admin = 0 WHERE id = ?2",
+        params![USERNAME, id],
     )?;
     tx.execute("DELETE FROM invites", [])?;
     // Sealed with a server's key, which the app doesn't have.

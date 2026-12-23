@@ -2,6 +2,14 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.0.2 · 2026-12-24
+
+### Fixes
+
+#### Apps
+
+- Fixed local mode resetting the nickname to "Me" on every start; custom nicknames and nicknames synced through a drive are now kept.
+
 ## 2.0.1 · 2026-12-23
 
 ### New features

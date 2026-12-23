@@ -674,7 +674,7 @@ pub struct Profile {
 /// Changes the user's display name or username, which the people they share folders with see too.
 pub async fn update_me(State(st): State<AppState>, auth: Auth, Json(req): Json<Profile>) -> Result<Json<User>, ApiError> {
     auth.require_session()?;
-    // The local user's is set again as the app starts.
+    // The local user's username is set again as the app starts.
     if st.local.is_some() && req.username.is_some() {
         return Err(ApiError::invalid(tr!("本机模式不能修改用户名"), Some("username".into())));
     }

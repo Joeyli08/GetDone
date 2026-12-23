@@ -112,6 +112,29 @@ async fn a_new_device_gets_a_local_user_who_never_signs_in() {
 }
 
 #[tokio::test]
+async fn a_local_users_nickname_survives_restarts_and_restores() {
+    let (dir, file) = (data_dir(), data_dir().with_extension("db"));
+    let app = Process::start(&dir).await;
+    let session = app.local.session().await.unwrap();
+    assert_eq!(call(&app.local, "PATCH", "/me", &session, Some(json!({ "display_name": "小明" }))).await.0, 200);
+    app.local.backup(file.clone()).await.unwrap();
+    app.stop().await;
+
+    let again = Process::start(&dir).await;
+    let session = again.local.session().await.unwrap();
+    assert_eq!(call(&again.local, "GET", "/me", &session, None).await.1["display_name"], "小明");
+    again.stop().await;
+
+    getdone_server::backup::prepare(&dir, &file).unwrap();
+    getdone_server::backup::commit(&dir).unwrap();
+    let restored = Process::start(&dir).await;
+    let session = restored.local.session().await.unwrap();
+    assert_eq!(call(&restored.local, "GET", "/me", &session, None).await.1["display_name"], "小明");
+    restored.stop().await;
+    clean([dir, file]);
+}
+
+#[tokio::test]
 async fn a_database_from_a_server_becomes_the_local_users() {
     let dir = data_dir();
     let state = existing(&dir, &["alice"]).await;
@@ -137,6 +160,7 @@ async fn a_database_from_a_server_becomes_the_local_users() {
     assert_eq!(local.user, alice);
     let session = local.session().await.unwrap();
     assert_eq!(call(&local, "GET", "/me", &session, None).await.1["username"], "local");
+    assert_eq!(call(&local, "GET", "/me", &session, None).await.1["display_name"], "alice");
     assert_eq!(call(&local, "GET", "/me", "nt_agent", None).await.0, 200);
     assert_eq!(call(&local, "GET", "/me", "nt_phone", None).await.0, 401, "signed in to the server");
     // The password it had signs in no more.
