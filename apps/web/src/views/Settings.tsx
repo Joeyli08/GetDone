@@ -18,6 +18,7 @@ import { Fold, FoldTitle } from "../ui/fold";
 import { useChainOn } from "../prefs";
 import { newer, usePending } from "../updates";
 import { About, OpenSource } from "./About";
+import { Thanks } from "./Thanks";
 import { AiPage, useAiSummary } from "./AiSettings";
 import { NotificationSettings, SystemSettings } from "./Background";
 import { DesktopSystem } from "./DesktopSystem";
@@ -340,7 +341,7 @@ export function SettingsPage({ at: { section, channel, plugin }, onSignOut }: { 
     attachments: () => <AttachmentsPage />,
     about: () => <About />,
     "open-source": () => <OpenSource />,
-    thanks: () => null,
+    thanks: () => <Thanks />,
     lock: () => <LockPage />,
   };
   return <div className="settings-page">{pages[section]()}</div>;

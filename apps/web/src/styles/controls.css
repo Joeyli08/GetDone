@@ -271,3 +271,20 @@ label.row.off > .row-inner { opacity: .5; }
 .task-index-sub li { display: flex; align-items: flex-start; gap: 8px; }
 .task-index-sub li > span { padding-top: 1px; overflow-wrap: anywhere; }
 .task-index-more { display: flex; margin: 14px auto 0; }
+
+/* 致谢 (docs/ui/settings.md): the open source projects, as a page to read. */
+.thanks-page { padding-bottom: 12px; }
+.thanks-section { padding: 16px 18px; }
+.thanks-section h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+.thanks-section h3 { margin: 12px 0 2px; font-size: 15px; font-weight: 600; }
+.thanks-section h2 + h3 { margin-top: 4px; }
+.thanks-section p { margin: 4px 0; font-size: 14px; line-height: 1.65; color: var(--on-surface-variant); }
+.thanks-section p.thanks-author { color: var(--on-surface); font-weight: 500; }
+.thanks-section .thanks-group { margin-top: 12px; }
+.thanks-section .thanks-group h3 { margin: 0 0 4px; }
+.thanks-section ul { margin: 0; padding-left: 20px; list-style: disc; }
+.thanks-section li { margin: 2px 0; font-size: 14px; line-height: 1.6; }
+.thanks-section li::marker { color: var(--on-surface-variant); }
+.thanks-link { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.thanks-section hr { border: 0; border-top: .5px solid var(--outline-variant); margin: 14px 0 10px; }
+.thanks-section .thanks-end { text-align: center; }

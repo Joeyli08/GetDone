@@ -2634,5 +2634,15 @@
   "特色功能": "Features",
   "自建服务器": "Own server",
   "致谢": "Credits",
-  "风格": "Style"
+  "风格": "Style",
+  "前端与框架": "Frontend and frameworks",
+  "UI 与交互": "UI and interaction",
+  "内容与国际化": "Content and internationalization",
+  "Rust 与数据处理": "Rust and data processing",
+  "特别致谢": "Special thanks",
+  "作者：JunieXD": "Author: JunieXD",
+  "GetDone 基于 NextTodo 开源项目进行二次开发。感谢原作者的开源贡献，为 GetDone 提供了重要的基础。": "GetDone is built on the open-source NextTodo project. Thanks to the original author for their open-source contribution, which laid an important foundation for GetDone.",
+  "第三方开源项目": "Third-party open-source projects",
+  "感谢以下开源项目及其开发者为 GetDone 提供的技术支持。": "Thanks to the following open-source projects and their developers for the technical support they provide to GetDone.",
+  "感谢所有开源项目的作者、维护者和贡献者。": "Thanks to all authors, maintainers and contributors of open-source projects."
 }
