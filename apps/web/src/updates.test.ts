@@ -27,7 +27,7 @@ test("Android with a server looks at the latest release for its APK", async () =
   vi.resetModules();
   vi.doMock("./api/http", async (real) => ({ ...(await real<typeof import("./api/http")>()), app: "android", phoneApp: true, serverUrl: () => "https://todo.example.com" }));
   vi.doMock("./native", () => ({ GetDone: { appInfo: async () => ({ version: "1.1.1100", native: 1100 }), updateWeb: async () => ({ staged: false }) } }));
-  const fetched = vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json({ versionName: "1.1.1127", url: "https://github.com/Joeyli08/GetDone/releases/download/v1.1.1127/GetDone-android.apk" }));
+  const fetched = vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json({ versionName: "1.1.1127", url: "https://github.com/Joeyli08/GetDone/releases/download/v1.1.1127/GetDone-1.1.1127-android.apk" }));
   const updates = await import("./updates");
   await updates.check({ local: false, server: "1.1.1127", now: true });
   expect(fetched.mock.calls.map(([u]) => u)).toEqual(["https://github.com/Joeyli08/GetDone/releases/latest/download/android.json"]);

@@ -237,13 +237,13 @@ git remote set-url --add --push origin https://atomgit.com/Joeyli08/GetDone.git
 
 | 命令 | 做什么 |
 |---|---|
-| `deploy/build.sh` | 先跑全部检查（`check.sh`；发版前在干净的工作区里跑过 `./check.sh release` 的，它把通过的提交记在 `target/checked`，这个提交就不再跑），再构建全部，版本 `<deploy/version>`；Linux 版在 Docker 里和其他平台同时构建（见[桌面 App](desktop.md#构建)）。`target/deploy` 是镜像的内容（两种架构的服务端、网页、`/app/` 下的更新和 `/cli/` 下的[命令行](design/agent-setup.md#命令行从哪下载)），`target/release-assets` 是安装包、iOS 的 SideStore 软件源 `sidestore.json`、鸿蒙 App 查新版本用的 `harmony.json`、各平台的命令行 `getdone-*`、[不用 Docker](#不用-docker) 的服务端 `getdone-server-linux-*.tar.gz`、本机模式用的更新（`android.json`、`desktop.json`、`GetDone.app.tar.gz` 和 `GetDone-x64.app.tar.gz`）和 `SHA256SUMS` |
+| `deploy/build.sh` | 先跑全部检查（`check.sh`；发版前在干净的工作区里跑过 `./check.sh release` 的，它把通过的提交记在 `target/checked`，这个提交就不再跑），再构建全部，版本 `<deploy/version>`；Linux 版在 Docker 里和其他平台同时构建（见[桌面 App](desktop.md#构建)）。`target/deploy` 是镜像的内容（两种架构的服务端、网页、`/app/` 下的更新和 `/cli/` 下的[命令行](design/agent-setup.md#命令行从哪下载)），`target/release-assets` 是安装包、iOS 的 SideStore 软件源 `sidestore.json`、鸿蒙 App 查新版本用的 `harmony.json`、各平台的命令行 `getdone-*`、[不用 Docker](#不用-docker) 的服务端 `getdone-server-linux-*.tar.gz`、本机模式用的更新（`android.json`、`desktop.json`、`GetDone-<版本号>-macos-arm64.app.tar.gz` 和 `GetDone-<版本号>-macos-x64.app.tar.gz`）和 `SHA256SUMS` |
 | `deploy/release.sh` | 发布已推送的提交：镜像推到 GHCR 和 Docker Hub（各有版本号和 `latest` 两个标签），同样的安装包传到 AtomGit（提交和标签推过去，建版本，逐个上传，核对文件都在，只留最近 3 个版本的文件，见[下载源](design/updates.md#下载源)）和 GitHub Releases：GitHub 上先传成草稿，同时推镜像，镜像推完再传 AtomGit，都传完才公开 GitHub 的版本（标签 `v<版本号>`，本地也打上，[提交钩子](android.md#更新)按它算），说明取 `CHANGELOG.md` 最上面一节，它的版本号要和这次发布的一样（见[更新日志](design/updates.md#更新日志)）：写这一节的提交就是要发布的，版本号是提交以后的提交数。要先 `docker login ghcr.io`、`docker login`（Docker Hub，账号 `joeyli08`）、登录 `gh`，并设置好上面的 AtomGit 令牌 |
 | `deploy/deploy.sh` | 见[用部署脚本](#用部署脚本) |
 
 - 三个脚本都要求工作区干净。
 - `release.sh` 推送镜像或传 AtomGit 失败时停下，不发 GitHub Release；已经推上去的标签和传上去的文件不撤回，修好后在同一个提交上重跑（AtomGit 上同名的文件会被覆盖）。
-- 安装包和命令行的文件名不带版本号（`GetDone-android.apk`、`GetDone-ios.ipa`、`GetDone-harmony.hap`、`GetDone-macos-arm64.dmg`、`GetDone-macos-x64.dmg`、`GetDone-windows-x64-setup.exe`、`GetDone-linux-x64.AppImage`、`GetDone-linux-x64.deb`、`GetDone-linux-x64.rpm`、`GetDone-linux-arm64.deb`、`GetDone-linux-arm64.rpm`、`getdone-<平台>`、`getdone-server-linux-<架构>.tar.gz`），`https://github.com/Joeyli08/GetDone/releases/latest/download/<文件名>` 总是下载最新版，官网、README 和 App 都用这个地址。
+- 安装包文件名带版本号（`GetDone-<版本号>-android.apk`、`GetDone-<版本号>-ios.ipa`、`GetDone-<版本号>-harmony.hap`、`GetDone-<版本号>-macos-arm64.dmg`、`GetDone-<版本号>-macos-x64.dmg`、`GetDone-<版本号>-windows-x64-setup.exe`、`GetDone-<版本号>-linux-x64.AppImage`、`GetDone-<版本号>-linux-x64.deb`、`GetDone-<版本号>-linux-x64.rpm`、`GetDone-<版本号>-linux-arm64.deb`、`GetDone-<版本号>-linux-arm64.rpm`），清单（`android.json`、`desktop.json`、`sidestore.json`、`harmony.json`）和命令行（`getdone-<平台>`、`getdone-server-linux-<架构>.tar.gz`）的文件名不带版本号；`https://github.com/Joeyli08/GetDone/releases/latest/download/<清单>` 总是取最新版的清单，清单里的下载地址指向对应版本的安装包，官网、README 和 App 都从这里取。
 
 ## 官网
 

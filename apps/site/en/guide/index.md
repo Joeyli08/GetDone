@@ -6,18 +6,18 @@ GetDone is a task app built for finishing what you write down: note what you hav
 
 | Platform | Download | Requires |
 |---|---|---|
-| Android | [GetDone-android.apk](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-android.apk) | Android 8.0 or later |
+| Android | [GetDone-<version>-android.apk](https://github.com/Joeyli08/GetDone/releases/latest) | Android 8.0 or later |
 | iOS | Install with SideStore, see [Download and install](./install#ios) | iOS 16.4 or later |
-| HarmonyOS | Install [GetDone-harmony.hap](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-harmony.hap) with a sideloading tool, see [Download and install](./install#harmonyos) | HarmonyOS 5 or later |
-| macOS | [GetDone-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-macos-arm64.dmg) | Apple silicon, macOS 14 or later |
-| macOS | [GetDone-macos-x64.dmg](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-macos-x64.dmg) | Intel, macOS 14 or later |
-| Windows | [GetDone-windows-x64-setup.exe](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-windows-x64-setup.exe) | Windows 10 or 11, x64 |
-| Linux | [GetDone-linux-x64.deb](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-x64.deb) | Ubuntu 22.04, Debian 12 or later, x86_64 |
-| Linux | [GetDone-linux-x64.rpm](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-x64.rpm) | Fedora 38, openSUSE Tumbleweed or later, x86_64 |
-| Linux | [GetDone-linux-x64.AppImage](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-x64.AppImage) | Other distributions with glibc 2.39 or later, x86_64 |
-| Linux | [GetDone-linux-arm64.deb](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-arm64.deb), [GetDone-linux-arm64.rpm](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-arm64.rpm) | As the two above, on ARM64 (such as UOS V25 and deepin 23) |
+| HarmonyOS | Install [GetDone-<version>-harmony.hap](https://github.com/Joeyli08/GetDone/releases/latest) with a sideloading tool, see [Download and install](./install#harmonyos) | HarmonyOS 5 or later |
+| macOS | [GetDone-<version>-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest) | Apple silicon, macOS 14 or later |
+| macOS | [GetDone-<version>-macos-x64.dmg](https://github.com/Joeyli08/GetDone/releases/latest) | Intel, macOS 14 or later |
+| Windows | [GetDone-<version>-windows-x64-setup.exe](https://github.com/Joeyli08/GetDone/releases/latest) | Windows 10 or 11, x64 |
+| Linux | [GetDone-<version>-linux-x64.deb](https://github.com/Joeyli08/GetDone/releases/latest) | Ubuntu 22.04, Debian 12 or later, x86_64 |
+| Linux | [GetDone-<version>-linux-x64.rpm](https://github.com/Joeyli08/GetDone/releases/latest) | Fedora 38, openSUSE Tumbleweed or later, x86_64 |
+| Linux | [GetDone-<version>-linux-x64.AppImage](https://github.com/Joeyli08/GetDone/releases/latest) | Other distributions with glibc 2.39 or later, x86_64 |
+| Linux | [GetDone-<version>-linux-arm64.deb](https://github.com/Joeyli08/GetDone/releases/latest), [GetDone-<version>-linux-arm64.rpm](https://github.com/Joeyli08/GetDone/releases/latest) | As the two above, on ARM64 (such as UOS V25 and deepin 23) |
 
-The links always download the latest version. The system may block the first launch; see [Download and install](./install) for what to do.
+The links open the latest release page; pick the installer whose filename carries the version (for example `GetDone-2.0.0-android.apk`). The system may block the first launch; see [Download and install](./install) for what to do.
 
 ## 2. Choose how to use it {#modes}
 

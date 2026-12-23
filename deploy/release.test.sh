@@ -17,7 +17,7 @@ mkdir -p "$tmp/bin" "$repo/deploy" "$repo/target/release-assets"
 cp "$(dirname "$0")/release.sh" "$repo/deploy/"
 echo 1.1.5 > "$repo/deploy/version"
 printf '## 1.1.5 · 2026-12-18\n\n- 新功能\n' | tee "$repo/CHANGELOG.md" > "$repo/CHANGELOG.en.md"
-assets=(GetDone-android.apk GetDone-ios.ipa)
+assets=(GetDone-1.1.5-android.apk GetDone-1.1.5-ios.ipa)
 for asset in "${assets[@]}"; do touch "$repo/target/release-assets/$asset"; done
 
 # Each stand-in writes what it does to $LOG. An upload held (HOLD has docker or gh) goes on until stopped,
@@ -163,7 +163,7 @@ never "atomgit push"
 HOLD=gh run atomgit_fails FAIL_ATOMGIT=1
 refused
 
-run atomgit_misses MISS=GetDone-ios.ipa
+run atomgit_misses MISS=GetDone-1.1.5-ios.ipa
 refused
 
 run github_fails FAIL_GH=1

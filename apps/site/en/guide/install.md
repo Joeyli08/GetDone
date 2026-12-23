@@ -1,12 +1,12 @@
 # Download and install
 
-GetDone has Android, iOS, HarmonyOS, macOS, Windows and Linux apps, and without installing anything you can use the [web version](#web) in a browser. The download links below are always the latest version.
+GetDone has Android, iOS, HarmonyOS, macOS, Windows and Linux apps, and without installing anything you can use the [web version](#web) in a browser. The links below open the latest release page; pick the installer whose filename carries the version (for example `GetDone-2.0.0-android.apk`), and replace `<version>` in the commands with that version.
 
 ## Android
 
 Requires Android 8.0 or later.
 
-1. Open [GetDone-android.apk](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-android.apk) in the phone's browser to download the installer.
+1. Open [GetDone-<version>-android.apk](https://github.com/Joeyli08/GetDone/releases/latest) in the phone's browser to download the installer.
 2. Open it when it's downloaded. The first time you install an app downloaded by the browser, the system says it isn't allowed to install unknown apps: tap "Settings", turn on "Allow from this source", go back and install. The wording differs a little between brands.
 3. Open GetDone and [choose how to use it](./#modes).
 
@@ -112,7 +112,7 @@ GetDone isn't on Huawei's AppGallery: install it with a sideloading tool, which 
 
 1. Install a sideloading tool (such as Xiaobai Debug Assistant or Qingqi Installer) and sign in to your Huawei account as it explains.
 2. As the tool explains, turn on developer mode and wireless debugging on the phone, and connect the tool to it.
-3. Download [GetDone-harmony.hap](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-harmony.hap) and install it with the tool.
+3. Download [GetDone-<version>-harmony.hap](https://github.com/Joeyli08/GetDone/releases/latest) and install it with the tool.
 4. Open GetDone and [choose how to use it](./#modes).
 
 ::: warning Reinstall before the signature expires
@@ -132,8 +132,8 @@ Long-press the GetDone icon on the home screen and add "Next", "Agenda", "Week",
 Requires macOS 14 or later.
 
 1. Download the installer and double-click it:
-   - Apple silicon (M1 and later): [GetDone-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-macos-arm64.dmg)
-   - Intel: [GetDone-macos-x64.dmg](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-macos-x64.dmg)
+   - Apple silicon (M1 and later): [GetDone-<version>-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)
+   - Intel: [GetDone-<version>-macos-x64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)
 
    Not sure which? Open the Apple menu at the top left → "About This Mac": a "Chip" row with something like Apple M1 means Apple silicon, a "Processor" row with Intel means Intel.
 2. Drag GetDone in the window into the "Applications" folder. Don't open it from that window, or the command line can't be installed later.
@@ -174,7 +174,7 @@ To keep Next, the calendar or a folder on the desktop, click "Add widget" in "Se
 
 Requires Windows 10 or 11, x64.
 
-1. Download [GetDone-windows-x64-setup.exe](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-windows-x64-setup.exe) and double-click it.
+1. Download [GetDone-<version>-windows-x64-setup.exe](https://github.com/Joeyli08/GetDone/releases/latest) and double-click it.
 2. When "Windows protected your PC" appears, click "More info", then "Run anyway". As on macOS, the installer isn't signed, which costs money.
 3. Follow the installer; if the system lacks WebView2, it's downloaded automatically.
    - A double-click installs for the current user only, without administrator rights.
@@ -209,26 +209,26 @@ The AppImage's web component may be older than the system's, and after the deb o
 
 ### deb {#linux-deb}
 
-Download [GetDone-linux-x64.deb](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-x64.deb), open a terminal in the download folder, and run:
+Download [GetDone-<version>-linux-x64.deb](https://github.com/Joeyli08/GetDone/releases/latest), open a terminal in the download folder, and run:
 
 ```sh
-sudo apt install ./GetDone-linux-x64.deb
+sudo apt install ./GetDone-<version>-linux-x64.deb
 ```
 
 Then open GetDone from the app list. To uninstall, run `sudo apt remove getdone`.
 
 ### rpm {#linux-rpm}
 
-Download [GetDone-linux-x64.rpm](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-x64.rpm), open a terminal in the download folder, and run, by distribution:
+Download [GetDone-<version>-linux-x64.rpm](https://github.com/Joeyli08/GetDone/releases/latest), open a terminal in the download folder, and run, by distribution:
 
 ::: code-group
 
 ```sh [Fedora]
-sudo dnf install ./GetDone-linux-x64.rpm
+sudo dnf install ./GetDone-<version>-linux-x64.rpm
 ```
 
 ```sh [openSUSE]
-sudo zypper install --allow-unsigned-rpm ./GetDone-linux-x64.rpm
+sudo zypper install --allow-unsigned-rpm ./GetDone-<version>-linux-x64.rpm
 ```
 
 :::
@@ -237,11 +237,11 @@ Then open GetDone from the app list. To uninstall, run `sudo dnf remove getdone`
 
 ### AppImage {#linux-appimage}
 
-Download [GetDone-linux-x64.AppImage](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-x64.AppImage), put it in a folder it will stay in (such as `~/Applications`), open a terminal there, and run:
+Download [GetDone-<version>-linux-x64.AppImage](https://github.com/Joeyli08/GetDone/releases/latest), put it in a folder it will stay in (such as `~/Applications`), open a terminal there, and run:
 
 ```sh
-chmod +x GetDone-linux-x64.AppImage
-./GetDone-linux-x64.AppImage
+chmod +x GetDone-<version>-linux-x64.AppImage
+./GetDone-<version>-linux-x64.AppImage
 ```
 
 From then on, double-click it to open it. It needs no installing: deleting the file uninstalls it.

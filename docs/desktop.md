@@ -201,7 +201,7 @@
 
 总体见[总体设计](design/updates.md)。用 `tauri-plugin-updater`：
 
-- 版本 `<deploy/version>`，由 `deploy/build.sh` 打包时写入。`tauri build` 同时生成更新包和它的签名（`createUpdaterArtifacts`）：macOS 是 `GetDone.app.tar.gz`（Intel 版的改名为 `GetDone-x64.app.tar.gz`），Windows 直接用安装程序，Linux 直接用 AppImage、deb 和 rpm（`linux-x86_64-appimage`、`linux-x86_64-deb`、`linux-x86_64-rpm`，ARM 版的 `linux-aarch64-deb`、`linux-aarch64-rpm`，更新插件按 App 自己是哪种包取对应的一项）。构建脚本据此写出 Release 的 `desktop.json`，其中的下载地址是这个 Release 的完整地址。
+- 版本 `<deploy/version>`，由 `deploy/build.sh` 打包时写入。`tauri build` 同时生成更新包和它的签名（`createUpdaterArtifacts`）：macOS 是 `GetDone.app.tar.gz`（Intel 版同名），发布时改为带版本号的 `GetDone-<版本号>-macos-arm64.app.tar.gz` 和 `GetDone-<版本号>-macos-x64.app.tar.gz`；Windows 直接用安装程序，发布时改名为 `GetDone-<版本号>-windows-x64-setup.exe`；Linux 直接用 AppImage、deb 和 rpm（`linux-x86_64-appimage`、`linux-x86_64-deb`、`linux-x86_64-rpm`，ARM 版的 `linux-aarch64-deb`、`linux-aarch64-rpm`，更新插件按 App 自己是哪种包取对应的一项），发布时文件名也加上版本号。构建脚本据此写出 Release 的 `desktop.json`，其中的下载地址是这个 Release 的完整地址。
 - 启动时和之后每 6 小时，Rust 取 GitHub 最新 Release 的 `desktop.json`（GitHub 慢或连不上时取 AtomGit 上的同一份，更新包也一样，见[下载源](design/updates.md#下载源)），交给更新插件判断版本、下载并校验签名。签名里记着版本号，必须和文件里写的一致。
 - 下载好以后，macOS 和 Linux 的 AppImage 当场替换 App，下次启动生效；Windows 的安装程序一运行就会关掉 App，Linux 的 deb 和 rpm 要用 `pkexec dpkg -i`、`pkexec rpm -U --nosignature` 安装、由系统弹窗要管理员密码（rpm 由 App 自己装：插件用的 `rpm -U` 在 Fedora 上不装没有 rpm 签名的包，我们的包没有，下载时已按更新的签名校验过），所以都先留在内存里，等点了“重启”再安装（Windows 是被动模式，只显示进度条），装完自动打开。提示条显示“新版本已准备好，重启后生效”，附“重启”；macOS 和 AppImage 不点的话，下次退出再打开时生效，Windows、deb 和 rpm 不点的话，退出后这次的下载作废，下次启动重新检查。
 - 更新密钥：私钥文件路径和密码从环境变量 `TAURI_SIGNING_PRIVATE_KEY`、`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` 读取，不进仓库；公钥写在 `tauri.conf.json`。私钥丢了，已装的 App 就收不到更新，只能手动装一次换了公钥的新版本。

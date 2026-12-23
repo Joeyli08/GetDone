@@ -21,7 +21,7 @@ pub fn explain() -> ExitCode {
         "{}",
         tr!("这是 GetDone 的命令行工具，在终端里使用，也可以交给 agent 使用，见 https://joeyli08.github.io/GetDone/guide/agent")
     );
-    println!("{}", tr!("要使用 GetDone App，请下载并运行 GetDone-windows-x64-setup.exe。"));
+    println!("{}", tr!("要使用 GetDone App，请下载并运行最新版本的 Windows 安装程序（GetDone-<版本号>-windows-x64-setup.exe）。"));
     print!("\n{}", tr!("按回车键关闭"));
     let waited = std::io::stdout().flush().and_then(|()| std::io::stdin().read_line(&mut String::new()));
     if waited.is_ok() { ExitCode::SUCCESS } else { ExitCode::FAILURE }

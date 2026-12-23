@@ -23,15 +23,13 @@ const ATOMGIT: &str = "https://atomgit.com/Joeyli08/GetDone/releases/download";
 /// What the apps take from here, as `deploy/build.sh` names them in a release: the manifests, and what
 /// they name.
 const MANIFESTS: [&str; 3] = ["desktop.json", "sidestore.json", "harmony.json"];
-const IPA: &str = "GetDone-ios.ipa";
-const PACKAGES: [&str; 6] = [
-    "GetDone-linux-x64.AppImage",
-    "GetDone-linux-x64.deb",
-    "GetDone-linux-x64.rpm",
-    "GetDone-linux-arm64.deb",
-    "GetDone-linux-arm64.rpm",
-    IPA,
-];
+const IPA: &str = "ios.ipa";
+const PACKAGES: [&str; 6] = ["linux-x64.AppImage", "linux-x64.deb", "linux-x64.rpm", "linux-arm64.deb", "linux-arm64.rpm", IPA];
+
+/// The suffix of `file` when it is a package of `version`, `GetDone-<version>-<suffix>`.
+fn package_of<'a>(file: &'a str, version: &str) -> Option<&'a str> {
+    file.strip_prefix(&format!("GetDone-{version}-")).filter(|suffix| PACKAGES.contains(suffix))
+}
 
 /// Whether AtomGit gave the last file whole, to be asked first then.
 static MIRRORED: AtomicBool = AtomicBool::new(false);
@@ -51,7 +49,7 @@ impl Place {
 /// Where to ask for `file`, the one that gave the last first. The iOS app on GitHub alone: nothing of ours
 /// signs it, so a copy from the mirror couldn't be checked; Linux's apps check theirs against the update key.
 fn places(file: &str) -> Vec<Place> {
-    if file == IPA {
+    if file.ends_with("-ios.ipa") {
         vec![Place::Github]
     } else if MIRRORED.load(Ordering::Relaxed) {
         vec![Place::Atomgit, Place::Github]
@@ -70,7 +68,7 @@ pub async fn get(Path(file): Path<String>, headers: HeaderMap) -> Result<Respons
         let mut res = axum::Json(json).into_response();
         res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
         Ok(res)
-    } else if PACKAGES.contains(&file.as_str()) {
+    } else if package_of(&file, version).is_some() {
         let download = crate::spawn_blocking(move || Download::open(version, file)).await.expect("never panics")?;
         let (sender, body) = Channel::new(4);
         let mut res = Response::new(Body::new(body));
@@ -168,7 +166,11 @@ fn manifest(version: &str, file: &str, origin: &str) -> Result<Value, ApiError> 
 
 fn rewritten(file: &str, version: &str, origin: &str, mut json: Value) -> Value {
     let release = format!("{GITHUB}/v{version}/");
-    let here = |url: &Value| url.as_str()?.strip_prefix(&release).filter(|f| PACKAGES.contains(f) && *f != IPA).map(str::to_owned);
+    let here = |url: &Value| {
+        let f = url.as_str()?.strip_prefix(&release)?;
+        let suffix = package_of(f, version)?;
+        (suffix != IPA).then(|| f.to_owned())
+    };
     match file {
         "desktop.json" => {
             if let Some(platforms) = json["platforms"].as_object_mut() {
@@ -183,8 +185,9 @@ fn rewritten(file: &str, version: &str, origin: &str, mut json: Value) -> Value 
         }
         "sidestore.json" => {
             json["sourceURL"] = format!("{origin}/app/github/sidestore.json").into();
+            let download = format!("{origin}/app/github/GetDone-{version}-{IPA}");
             for version in json["apps"].as_array_mut().into_iter().flatten().filter_map(|a| a["versions"].as_array_mut()).flatten() {
-                version["downloadURL"] = format!("{origin}/app/github/{IPA}").into();
+                version["downloadURL"] = download.clone().into();
             }
         }
         _ => {}
@@ -295,15 +298,15 @@ mod tests {
     #[test]
     fn linux_takes_its_packages_from_here() {
         let desktop = json!({"version": "1.1.1010", "platforms": {
-            "darwin-aarch64": {"signature": "m", "url": format!("{RELEASE}/GetDone.app.tar.gz")},
-            "linux-x86_64-appimage": {"signature": "a", "url": format!("{RELEASE}/GetDone-linux-x64.AppImage")},
-            "linux-aarch64-rpm": {"signature": "r", "url": format!("{RELEASE}/GetDone-linux-arm64.rpm")},
+            "darwin-aarch64": {"signature": "m", "url": format!("{RELEASE}/GetDone-1.1.1010-macos-arm64.app.tar.gz")},
+            "linux-x86_64-appimage": {"signature": "a", "url": format!("{RELEASE}/GetDone-1.1.1010-linux-x64.AppImage")},
+            "linux-aarch64-rpm": {"signature": "r", "url": format!("{RELEASE}/GetDone-1.1.1010-linux-arm64.rpm")},
         }});
         assert_eq!(
             rewritten("desktop.json", "1.1.1010", "https://todo.example.com", desktop),
             json!({"version": "1.1.1010", "platforms": {
-                "linux-x86_64-appimage": {"signature": "a", "url": "GetDone-linux-x64.AppImage"},
-                "linux-aarch64-rpm": {"signature": "r", "url": "GetDone-linux-arm64.rpm"},
+                "linux-x86_64-appimage": {"signature": "a", "url": "GetDone-1.1.1010-linux-x64.AppImage"},
+                "linux-aarch64-rpm": {"signature": "r", "url": "GetDone-1.1.1010-linux-arm64.rpm"},
             }})
         );
     }
@@ -312,13 +315,13 @@ mod tests {
     fn sidestore_downloads_from_here_in_full() {
         // The second as a copy from the mirror might have it, changed.
         let source = json!({"sourceURL": "https://github.com/Joeyli08/GetDone/releases/latest/download/sidestore.json",
-            "apps": [{"versions": [{"version": "1.1.1010", "downloadURL": format!("{RELEASE}/GetDone-ios.ipa")},
-                {"version": "1.1.1009", "downloadURL": "https://elsewhere.example.com/GetDone-ios.ipa"}]}]});
+            "apps": [{"versions": [{"version": "1.1.1010", "downloadURL": format!("{RELEASE}/GetDone-1.1.1010-ios.ipa")},
+                {"version": "1.1.1009", "downloadURL": "https://elsewhere.example.com/GetDone-1.1.1010-ios.ipa"}]}]});
         assert_eq!(
             rewritten("sidestore.json", "1.1.1010", "https://todo.example.com", source),
             json!({"sourceURL": "https://todo.example.com/app/github/sidestore.json",
-                "apps": [{"versions": [{"version": "1.1.1010", "downloadURL": "https://todo.example.com/app/github/GetDone-ios.ipa"},
-                    {"version": "1.1.1009", "downloadURL": "https://todo.example.com/app/github/GetDone-ios.ipa"}]}]})
+                "apps": [{"versions": [{"version": "1.1.1010", "downloadURL": "https://todo.example.com/app/github/GetDone-1.1.1010-ios.ipa"},
+                    {"version": "1.1.1009", "downloadURL": "https://todo.example.com/app/github/GetDone-1.1.1010-ios.ipa"}]}]})
         );
     }
 

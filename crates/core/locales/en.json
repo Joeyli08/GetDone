@@ -1445,7 +1445,7 @@
   "补记完成：YYYY-MM-DD 或 YYYY-MM-DD HH:MM": "When it was done, if earlier: YYYY-MM-DD or YYYY-MM-DD HH:MM",
   "装饰图 {{file}} 不应超过 4 MB": "Decorative image {{file}} shouldn't be over 4 MB",
   "装饰图 {{file}} 应为 PNG、JPEG 或 WebP 文件": "Decorative image {{file}} should be a PNG, JPEG or WebP file",
-  "要使用 GetDone App，请下载并运行 GetDone-windows-x64-setup.exe。": "For the GetDone app, download and run GetDone-windows-x64-setup.exe.",
+  "要使用 GetDone App，请下载并运行最新版本的 Windows 安装程序（GetDone-<版本号>-windows-x64-setup.exe）。": "For the GetDone app, download and run the latest Windows installer (GetDone-<version>-windows-x64-setup.exe).",
   "要修改的那条完成记录：那一次的截止日期，如 2026-12-19；不写时，还在重复的是最晚完成的那条": "Which completion to change: the date that time was due, as 2026-12-19; without it, for a task still repeating, the one done last",
   "要求不能为空": "The request can't be empty",
   "要移动的事项和文件夹，最后一个是目标文件夹": "The tasks and folders to move, the last being the folder to move them to",

@@ -2,6 +2,55 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.0.0 · 2026-12-23
+
+### New features
+
+#### Tasks
+
+- The list sort menu drops Ready time and renames Due to Due date; a sort direction arrow now sits beside the Tasks heading in lists, ascending by default (earliest first) and switching to descending (latest first) when tapped.
+- Newly added tasks unfold and fade in place, while deleted tasks fade and fold away before removal, with the rows below moving smoothly; bulk deletes fold at once.
+- Date and Reminder panels remove Start and Ready; reminders keep only the due time.
+- The add task box no longer shows time chips above the title; Today and Tomorrow can be tapped again to clear, and the list picker is now a round icon button.
+
+#### Apps
+
+- The Settings home groups items under Data, Provenance, Style, Features and App info, with each group collapsible and each item opening its own page; returning from a subpage restores the previous scroll position.
+- Tap the avatar or nickname to change it; sync status moves below the nickname, and the camera badge and Change avatar / Edit nickname entries are removed.
+- Add plugin now only offers Install from GitHub and Install from file, with the community list removed.
+- Tap the app version in About to check for updates; a new version can be downloaded and saved where you choose, and the Guide link is removed.
+- Added a Source code page with the GitHub project link, and a Credits page listing NextTodo and third-party open-source projects.
+- Sync now includes nickname and avatar, migrating older local avatars.
+
+### Improvements
+
+#### Tasks
+
+- Weekdays now read Mon through Sun.
+- The Today suggestion drawer no longer shows “Add tasks without a due date to Today”, and Done no longer folds by year.
+- Delete all data moved to Settings → System.
+- Export now creates a file and asks where to save it, opening Downloads by default.
+
+#### Appearance
+
+- Renamed the Default theme to Native, and fixed accent selection jumping to blue instead of the first colour.
+- Removed the new-version banner while keeping background checks.
+
+#### Apps
+
+- Installers on every platform now include the version in their filenames and share one signing setup, making direct upgrades easier.
+- Saving an APK on Android now uses the system save dialog so the user picks the location.
+
+### Fixes
+
+#### Appearance
+
+- Fixed the launch animation stuttering.
+
+#### Apps
+
+- Fixed the Android crash when choosing a folder to export to.
+
 ## 1.2.0 · 2026-12-22
 
 ### New features

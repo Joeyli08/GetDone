@@ -8,16 +8,16 @@ The questions asked most on GitHub. Each answer comes first; follow the links fo
 
 | Device | Download |
 |---|---|
-| Android phone | `GetDone-android.apk` |
-| Windows computer | `GetDone-windows-x64-setup.exe` |
-| Linux computer (Ubuntu, Debian and the like) | `GetDone-linux-x64.deb` |
-| Linux computer (Fedora, openSUSE) | `GetDone-linux-x64.rpm` |
-| Linux computer (other distributions) | `GetDone-linux-x64.AppImage` |
-| ARM Linux computer | `GetDone-linux-arm64.deb` or `GetDone-linux-arm64.rpm` |
-| Mac (Apple silicon) | `GetDone-macos-arm64.dmg` |
-| Mac (Intel) | `GetDone-macos-x64.dmg` |
+| Android phone | `GetDone-<version>-android.apk` |
+| Windows computer | `GetDone-<version>-windows-x64-setup.exe` |
+| Linux computer (Ubuntu, Debian and the like) | `GetDone-<version>-linux-x64.deb` |
+| Linux computer (Fedora, openSUSE) | `GetDone-<version>-linux-x64.rpm` |
+| Linux computer (other distributions) | `GetDone-<version>-linux-x64.AppImage` |
+| ARM Linux computer | `GetDone-<version>-linux-arm64.deb` or `GetDone-<version>-linux-arm64.rpm` |
+| Mac (Apple silicon) | `GetDone-<version>-macos-arm64.dmg` |
+| Mac (Intel) | `GetDone-<version>-macos-x64.dmg` |
 | iPhone | Not downloaded directly: install it with SideStore, see [iOS](./install#ios) |
-| HarmonyOS phone (HarmonyOS 5 or later) | `GetDone-harmony.hap`, installed with a sideloading tool, see [HarmonyOS](./install#harmonyos) |
+| HarmonyOS phone (HarmonyOS 5 or later) | `GetDone-<version>-harmony.hap`, installed with a sideloading tool, see [HarmonyOS](./install#harmonyos) |
 
 The ones starting with a lowercase `getdone-` are the [command line](./agent#cli) for agents, and those starting with `getdone-server-` the [server](./server#no-docker) without Docker, not the app; the other `.tar.gz`, `.sig` and `.json` files and `SHA256SUMS` are for automatic updates and checking downloads. Most people need none of them.
 
@@ -41,7 +41,7 @@ Yes. Phones and tablets on HarmonyOS 5 or later (HarmonyOS NEXT) have a HarmonyO
 
 ### On HarmonyOS, installing says the app identity in pack.info doesn't match the HAP's manifest {#harmony-identity}
 
-The package is from before 1.1. Download `GetDone-harmony.hap` of 1.1 or later and install it again as in [HarmonyOS](./install#harmonyos).
+The package is from before 1.1. Download `GetDone-<version>-harmony.hap` of 1.1 or later and install it again as in [HarmonyOS](./install#harmonyos).
 
 ### The Android app opens blank, or says “The system WebView needs updating”? {#webview}
 
@@ -49,7 +49,7 @@ GetDone's pages are shown by the phone's Android System WebView, which must be v
 
 ### On Android, installing says the package contains no certificates {#apk-certificates}
 
-The package didn't download completely. Delete it, download `GetDone-android.apk` again and install it; if it keeps coming down incomplete, download it in another browser.
+The package didn't download completely. Delete it, download `GetDone-<version>-android.apk` again and install it; if it keeps coming down incomplete, download it in another browser.
 
 ### Does it work on Linux? {#linux}
 

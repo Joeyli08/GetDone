@@ -114,7 +114,7 @@ iOS App（iPhone 和 iPad）：和 [Android](android.md) 一样，Capacitor 外�
 - 需要 Xcode（不必设为当前的开发者目录，脚本默认用 `/Applications/Xcode.app`，可以用 `DEVELOPER_DIR` 另指）、`rustup target add aarch64-apple-ios aarch64-apple-ios-sim`。
 - `pnpm ios:build`（在 `apps/web` 下）：构建网页端、`cap sync ios`，再由 `apps/ios/build.sh` 用 `xcodebuild archive` 构建不签名的正式版（`CODE_SIGNING_ALLOWED=NO`），打成 `apps/ios/build/GetDone.ipa`。
 - `xcodebuild` 都带 `-packageAuthorizationProvider netrc`：依赖都是公开的，不加的话 SwiftPM 去钥匙串里找 GitHub 的账号，可能停在一个看不见的授权弹窗上。
-- `deploy/build.sh` 把 IPA（`GetDone-ios.ipa`）和 `sidestore.json` 放进 Release 的文件，见[部署](deploy.md#构建发布)。`sidestore.json` 是 SideStore（AltStore 格式）的软件源，只列这一个版本，下载地址写成这个 Release 的完整地址；权限（`appPermissions`）从构建出的 App 的 `Info.plist` 读：和 IPA 对不上的，SideStore 拒绝安装。
+- `deploy/build.sh` 把 IPA（`GetDone-<版本号>-ios.ipa`）和 `sidestore.json` 放进 Release 的文件，见[部署](deploy.md#构建发布)。`sidestore.json` 是 SideStore（AltStore 格式）的软件源，只列这一个版本，下载地址写成这个 Release 的完整地址；权限（`appPermissions`）从构建出的 App 的 `Info.plist` 读：和 IPA 对不上的，SideStore 拒绝安装。
 - **安装**：用户在 iPhone 上装好 SideStore，加入软件源 `sidestore.json` 的地址，在那里安装 GetDone，以后也在那里更新。SideStore 用用户自己的 Apple ID 给 App 签名，免费账号签的 7 天后到期，SideStore 在到期前续签（打开 SideStore 或它在后台续签），过期了 App 打不开，续签后数据还在。步骤见官网的[下载和安装](https://joeyli08.github.io/GetDone/guide/install#ios)。
 - 不做 App Store 和 TestFlight，不付费开发者账号：上架要审核和年费，TestFlight 每 90 天要重新发。
 

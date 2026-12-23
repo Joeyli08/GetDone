@@ -6,18 +6,18 @@ GetDone 是一个以完成为目标的待办事项记录应用：记下要做的
 
 | 平台 | 下载 | 要求 |
 |---|---|---|
-| Android | [GetDone-android.apk](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-android.apk) | Android 8.0 及以上 |
+| Android | [GetDone-<版本号>-android.apk](https://github.com/Joeyli08/GetDone/releases/latest) | Android 8.0 及以上 |
 | iOS | 用 SideStore 安装，见[下载和安装](./install#ios) | iOS 16.4 及以上 |
-| 鸿蒙 | 用侧载工具安装 [GetDone-harmony.hap](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-harmony.hap)，见[下载和安装](./install#harmonyos) | HarmonyOS 5 及以上 |
-| macOS | [GetDone-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-macos-arm64.dmg) | Apple 芯片，macOS 14 及以上 |
-| macOS | [GetDone-macos-x64.dmg](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-macos-x64.dmg) | Intel 芯片，macOS 14 及以上 |
-| Windows | [GetDone-windows-x64-setup.exe](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-windows-x64-setup.exe) | Windows 10 或 11，x64 |
-| Linux | [GetDone-linux-x64.deb](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-x64.deb) | Ubuntu 22.04、Debian 12 及更新的版本，x86_64 |
-| Linux | [GetDone-linux-x64.rpm](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-x64.rpm) | Fedora 38、openSUSE Tumbleweed 及更新的版本，x86_64 |
-| Linux | [GetDone-linux-x64.AppImage](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-x64.AppImage) | 其他发行版，glibc 2.39 及以上，x86_64 |
-| Linux | [GetDone-linux-arm64.deb](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-arm64.deb)、[GetDone-linux-arm64.rpm](https://github.com/Joeyli08/GetDone/releases/latest/download/GetDone-linux-arm64.rpm) | 同上两种，ARM64（如统信 UOS V25、deepin 23） |
+| 鸿蒙 | 用侧载工具安装 [GetDone-<版本号>-harmony.hap](https://github.com/Joeyli08/GetDone/releases/latest)，见[下载和安装](./install#harmonyos) | HarmonyOS 5 及以上 |
+| macOS | [GetDone-<版本号>-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest) | Apple 芯片，macOS 14 及以上 |
+| macOS | [GetDone-<版本号>-macos-x64.dmg](https://github.com/Joeyli08/GetDone/releases/latest) | Intel 芯片，macOS 14 及以上 |
+| Windows | [GetDone-<版本号>-windows-x64-setup.exe](https://github.com/Joeyli08/GetDone/releases/latest) | Windows 10 或 11，x64 |
+| Linux | [GetDone-<版本号>-linux-x64.deb](https://github.com/Joeyli08/GetDone/releases/latest) | Ubuntu 22.04、Debian 12 及更新的版本，x86_64 |
+| Linux | [GetDone-<版本号>-linux-x64.rpm](https://github.com/Joeyli08/GetDone/releases/latest) | Fedora 38、openSUSE Tumbleweed 及更新的版本，x86_64 |
+| Linux | [GetDone-<版本号>-linux-x64.AppImage](https://github.com/Joeyli08/GetDone/releases/latest) | 其他发行版，glibc 2.39 及以上，x86_64 |
+| Linux | [GetDone-<版本号>-linux-arm64.deb](https://github.com/Joeyli08/GetDone/releases/latest)、[GetDone-<版本号>-linux-arm64.rpm](https://github.com/Joeyli08/GetDone/releases/latest) | 同上两种，ARM64（如统信 UOS V25、deepin 23） |
 
-链接下载的都是最新版。第一次打开时系统可能会拦下，处理办法见[下载和安装](./install)。
+链接都到最新版本发布页，请选文件名里带版本号的安装包（如 `GetDone-2.0.0-android.apk`）。第一次打开时系统可能会拦下，处理办法见[下载和安装](./install)。
 
 ## 2. 选择用法 {#modes}
 

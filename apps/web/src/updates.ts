@@ -312,7 +312,7 @@ export async function saveApk({ version, url }: { version: string; url: string }
   if (progress) return;
   const [first, then] = mirrors();
   const released = url.startsWith(GITHUB);
-  const name = `GetDone-${version}.apk`;
+  const name = `GetDone-${version}-android.apk`;
   track({ version, percent: null });
   const following = await GetDone.addListener("installProgress", ({ percent }) => track({ version, percent: percent ?? null }));
   try {

@@ -267,7 +267,7 @@ $ getdone graph 工作
   | Linux arm64 | `getdone-linux-arm64` |
   | Windows x64 | `getdone-windows-x64.exe` |
 
-  Windows 上在资源管理器里双击它（不带参数，窗口是为它开的）时，它不打印帮助就关掉，而是说明这是命令行工具、App 要下载 `GetDone-windows-x64-setup.exe`，按回车再关：发布页上两个文件挨着，有人下错了以为 App 打不开。
+  Windows 上在资源管理器里双击它（不带参数，窗口是为它开的）时，它不打印帮助就关掉，而是说明这是命令行工具、App 要下载 `GetDone-<版本号>-windows-x64-setup.exe`，按回车再关：发布页上两个文件挨着，有人下错了以为 App 打不开。
 
 - **从源码**：装了 Rust 的，运行 `cargo install --git https://github.com/Joeyli08/GetDone getdone-cli`。
 

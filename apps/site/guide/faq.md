@@ -8,16 +8,16 @@ GitHub 上问得多的问题。每条先说结论，详细的步骤点链接去�
 
 | 设备 | 下载 |
 |---|---|
-| Android 手机 | `GetDone-android.apk` |
-| Windows 电脑 | `GetDone-windows-x64-setup.exe` |
-| Linux 电脑（Ubuntu、Debian 等） | `GetDone-linux-x64.deb` |
-| Linux 电脑（Fedora、openSUSE） | `GetDone-linux-x64.rpm` |
-| Linux 电脑（其他发行版） | `GetDone-linux-x64.AppImage` |
-| ARM 的 Linux 电脑 | `GetDone-linux-arm64.deb` 或 `GetDone-linux-arm64.rpm` |
-| Mac（Apple 芯片） | `GetDone-macos-arm64.dmg` |
-| Mac（Intel 芯片） | `GetDone-macos-x64.dmg` |
+| Android 手机 | `GetDone-<版本号>-android.apk` |
+| Windows 电脑 | `GetDone-<版本号>-windows-x64-setup.exe` |
+| Linux 电脑（Ubuntu、Debian 等） | `GetDone-<版本号>-linux-x64.deb` |
+| Linux 电脑（Fedora、openSUSE） | `GetDone-<版本号>-linux-x64.rpm` |
+| Linux 电脑（其他发行版） | `GetDone-<版本号>-linux-x64.AppImage` |
+| ARM 的 Linux 电脑 | `GetDone-<版本号>-linux-arm64.deb` 或 `GetDone-<版本号>-linux-arm64.rpm` |
+| Mac（Apple 芯片） | `GetDone-<版本号>-macos-arm64.dmg` |
+| Mac（Intel 芯片） | `GetDone-<版本号>-macos-x64.dmg` |
 | iPhone | 不直接下载，用 SideStore 安装，见 [iOS](./install#ios) |
-| 鸿蒙手机（HarmonyOS 5 及以上） | `GetDone-harmony.hap`，用侧载工具安装，见[鸿蒙](./install#harmonyos) |
+| 鸿蒙手机（HarmonyOS 5 及以上） | `GetDone-<版本号>-harmony.hap`，用侧载工具安装，见[鸿蒙](./install#harmonyos) |
 
 小写的 `getdone-` 开头的是给 agent 用的[命令行](./agent#cli)，`getdone-server-` 开头的是不用 Docker 时的[服务端](./server#no-docker)，都不是 App；其余的 `.tar.gz`、`.sig`、`.json` 和 `SHA256SUMS` 是自动更新和校验用的。普通用户都不用下。
 
@@ -41,7 +41,7 @@ Windows 安装程序没有付费签名，下载的人又不多，Edge 会把它�
 
 ### 鸿蒙上安装时提示“pack.info 与 HAP 清单的应用身份不一致” {#harmony-identity}
 
-用的是 1.1 以前的安装包。下载 1.1 或更新版本的 `GetDone-harmony.hap`，按[鸿蒙](./install#harmonyos)的步骤重新安装。
+用的是 1.1 以前的安装包。下载 1.1 或更新版本的 `GetDone-<版本号>-harmony.hap`，按[鸿蒙](./install#harmonyos)的步骤重新安装。
 
 ### Android 手机打开是白屏，或者提示“需要更新系统 WebView”？ {#webview}
 
@@ -49,7 +49,7 @@ GetDone 的页面由手机的 Android System WebView 显示，要 99 或更新�
 
 ### Android 上安装时提示“该安装包未包含任何证书” {#apk-certificates}
 
-安装包没下载完整。删掉它，重新下载 `GetDone-android.apk` 再装；总是下不完整的，换个浏览器下载。
+安装包没下载完整。删掉它，重新下载 `GetDone-<版本号>-android.apk` 再装；总是下不完整的，换个浏览器下载。
 
 ### Linux 上能用吗？ {#linux}
 

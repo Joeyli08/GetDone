@@ -164,7 +164,7 @@ jobs:
                   'versions': [{
                       'version': version, 'buildVersion': sys.argv[2],
                       'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                      'downloadURL': f'https://github.com/Joeyli08/GetDone/releases/download/v{version}/GetDone-ios.ipa',
+                      'downloadURL': f'https://github.com/Joeyli08/GetDone/releases/download/v{version}/GetDone-{version}-ios.ipa',
                       'size': (root / 'apps/ios/build/GetDone.ipa').stat().st_size, 'minOSVersion': '16.4'
                   }],
                   'appPermissions': {'entitlements': [], 'privacy': privacy}
@@ -198,14 +198,14 @@ jobs:
         run: |
           version=$(cat deploy/version)
           mkdir assets
-          cp apk/app-release.apk assets/GetDone-android.apk
-          python3 - assets/GetDone-android.apk assets/android.json <<'PY'
+          cp apk/app-release.apk "assets/GetDone-${version}-android.apk"
+          python3 - "assets/GetDone-${version}-android.apk" assets/android.json <<'PY'
           import json, os, pathlib, sys, zipfile
           apk, out = sys.argv[1], sys.argv[2]
           with zipfile.ZipFile(apk) as archive:
               web = json.loads(archive.read('assets/public/app/web.json'))
           version = pathlib.Path('deploy/version').read_text().strip()
-          url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{version}/GetDone-android.apk"
+          url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{version}/GetDone-{version}-android.apk"
           pathlib.Path(out).write_text(json.dumps({'native': web['native'], 'versionName': version, 'url': url}, indent=2) + '\n')
           PY
           (cd assets && sha256sum GetDone* > SHA256SUMS)
@@ -238,20 +238,21 @@ jobs:
           path: assets
       - name: Prepare release files
         run: |
+          version=$(cat deploy/version)
           mkdir release
           apk=$(find assets -name app-release.apk -type f | head -n 1)
           ios=$(find assets -name GetDone.ipa -type f | head -n 1)
           source=$(find assets -name sidestore.json -type f | head -n 1)
-          cp "$apk" release/GetDone-android.apk
-          cp "$ios" release/GetDone-ios.ipa
+          cp "$apk" "release/GetDone-${version}-android.apk"
+          cp "$ios" "release/GetDone-${version}-ios.ipa"
           cp "$source" release/sidestore.json
-          python3 - release/GetDone-android.apk release/android.json <<'PY'
+          python3 - "release/GetDone-${version}-android.apk" release/android.json <<'PY'
           import json, os, pathlib, sys, zipfile
           apk, out = sys.argv[1], sys.argv[2]
           with zipfile.ZipFile(apk) as archive:
               web = json.loads(archive.read('assets/public/app/web.json'))
           version = pathlib.Path('deploy/version').read_text().strip()
-          url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{version}/GetDone-android.apk"
+          url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{version}/GetDone-{version}-android.apk"
           pathlib.Path(out).write_text(json.dumps({'native': web['native'], 'versionName': version, 'url': url}, indent=2) + '\n')
           PY
           (cd release && sha256sum GetDone* > SHA256SUMS)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the HarmonyOS app (docs/harmonyos.md#构建和发布) with the web app in apps/web/dist, which
 # `pnpm harmony:build` in apps/web builds first, and crates/harmony:
-#   build.sh            the release, unsigned, as build/GetDone-harmony.hap: sideloading tools sign it
+#   build.sh            the release, unsigned, as build/GetDone-<version>-harmony.hap: sideloading tools sign it
 #                       with the user's own Huawei account;
 #   build.sh --install  a debug build, signed with DevEco's automatic signing (.sign/, the developer's own
 #                       Huawei account), installed on the device or emulator hdc is connected to, and started.
@@ -46,5 +46,5 @@ version=$(<../../deploy/version)
 rm -rf build
 GETDONE_VERSION=$version GETDONE_VERSION_CODE=$commits hvigor assembleHap --no-incremental --mode module -p product=default -p buildMode=release
 mkdir -p build
-cp entry/build/default/outputs/default/entry-default-unsigned.hap build/GetDone-harmony.hap
-echo "已构建 build/GetDone-harmony.hap（${version}）"
+cp entry/build/default/outputs/default/entry-default-unsigned.hap "build/GetDone-${version}-harmony.hap"
+echo "已构建 build/GetDone-${version}-harmony.hap（${version}）"

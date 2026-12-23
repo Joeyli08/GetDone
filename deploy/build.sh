@@ -164,20 +164,20 @@ jq -n --arg version "$version" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg
     "windows-x86_64": {signature: $windows, url: "GetDone-setup.exe"}
   }}' > "$app/desktop.json"
 
-# Without the version in their names, so that `releases/latest/download/<name>` always finds them.
-cp "$apk" "$assets/GetDone-android.apk"
-cp apps/ios/build/GetDone.ipa "$assets/GetDone-ios.ipa"
-cp apps/harmony/build/GetDone-harmony.hap "$assets/GetDone-harmony.hap"
+# Installers carry the version in their names (docs/deploy.md#构建发布).
+cp "$apk" "$assets/GetDone-${version}-android.apk"
+cp apps/ios/build/GetDone.ipa "$assets/GetDone-${version}-ios.ipa"
+cp "apps/harmony/build/GetDone-${version}-harmony.hap" "$assets/GetDone-${version}-harmony.hap"
 # What the HarmonyOS app checks the latest release for (docs/harmonyos.md#更新).
 jq -n --arg version "$version" --argjson code "${version##*.}" '{version: $version, versionCode: $code}' > "$assets/harmony.json"
-cp "$bundle/dmg/GetDone_${version}_aarch64.dmg" "$assets/GetDone-macos-arm64.dmg"
-cp "$intel/dmg/GetDone_${version}_x64.dmg" "$assets/GetDone-macos-x64.dmg"
-cp "$windows" "$assets/GetDone-windows-x64-setup.exe"
-cp "$linux.AppImage" "$assets/GetDone-linux-x64.AppImage"
-cp "$linux.deb" "$assets/GetDone-linux-x64.deb"
-cp "$rpm" "$assets/GetDone-linux-x64.rpm"
-cp "$arm_deb" "$assets/GetDone-linux-arm64.deb"
-cp "$arm_rpm" "$assets/GetDone-linux-arm64.rpm"
+cp "$bundle/dmg/GetDone_${version}_aarch64.dmg" "$assets/GetDone-${version}-macos-arm64.dmg"
+cp "$intel/dmg/GetDone_${version}_x64.dmg" "$assets/GetDone-${version}-macos-x64.dmg"
+cp "$windows" "$assets/GetDone-${version}-windows-x64-setup.exe"
+cp "$linux.AppImage" "$assets/GetDone-${version}-linux-x64.AppImage"
+cp "$linux.deb" "$assets/GetDone-${version}-linux-x64.deb"
+cp "$rpm" "$assets/GetDone-${version}-linux-x64.rpm"
+cp "$arm_deb" "$assets/GetDone-${version}-linux-arm64.deb"
+cp "$arm_rpm" "$assets/GetDone-${version}-linux-arm64.rpm"
 cp target/aarch64-apple-darwin/release/getdone "$assets/getdone-macos-arm64"
 cp target/x86_64-apple-darwin/release/getdone "$assets/getdone-macos-x64"
 cp target/x86_64-unknown-linux-musl/release/getdone "$assets/getdone-linux-x64"
@@ -192,21 +192,21 @@ done
 # (docs/local.md#更新): their downloads named in full, in this release, so that a manifest never
 # points into another one.
 release=https://github.com/Joeyli08/GetDone/releases/download/v$version
-cp "$bundle/macos/GetDone.app.tar.gz" "$assets/"
-cp "$intel/macos/GetDone.app.tar.gz" "$assets/GetDone-x64.app.tar.gz"
-jq --arg url "$release/GetDone-android.apk" '.url = $url' "$app/android.json" > "$assets/android.json"
+cp "$bundle/macos/GetDone.app.tar.gz" "$assets/GetDone-${version}-macos-arm64.app.tar.gz"
+cp "$intel/macos/GetDone.app.tar.gz" "$assets/GetDone-${version}-macos-x64.app.tar.gz"
+jq --arg url "$release/GetDone-${version}-android.apk" '.url = $url' "$app/android.json" > "$assets/android.json"
 # Linux only here: the server's image leaves its bundles out, about 180 MB together (docs/design/updates.md).
 appimage_signature=$(cat "$linux.AppImage.sig")
 deb_signature=$(cat "$linux.deb.sig")
 rpm_signature=$(cat "$rpm.sig")
 arm_deb_signature=$(cat "$arm_deb.sig")
 arm_rpm_signature=$(cat "$arm_rpm.sig")
-jq --arg mac "$release/GetDone.app.tar.gz" --arg intel "$release/GetDone-x64.app.tar.gz" --arg windows "$release/GetDone-windows-x64-setup.exe" \
-  --arg appimage "$release/GetDone-linux-x64.AppImage" --arg appimage_signature "$appimage_signature" \
-  --arg deb "$release/GetDone-linux-x64.deb" --arg deb_signature "$deb_signature" \
-  --arg rpm "$release/GetDone-linux-x64.rpm" --arg rpm_signature "$rpm_signature" \
-  --arg arm_deb "$release/GetDone-linux-arm64.deb" --arg arm_deb_signature "$arm_deb_signature" \
-  --arg arm_rpm "$release/GetDone-linux-arm64.rpm" --arg arm_rpm_signature "$arm_rpm_signature" \
+jq --arg mac "$release/GetDone-${version}-macos-arm64.app.tar.gz" --arg intel "$release/GetDone-${version}-macos-x64.app.tar.gz" --arg windows "$release/GetDone-${version}-windows-x64-setup.exe" \
+  --arg appimage "$release/GetDone-${version}-linux-x64.AppImage" --arg appimage_signature "$appimage_signature" \
+  --arg deb "$release/GetDone-${version}-linux-x64.deb" --arg deb_signature "$deb_signature" \
+  --arg rpm "$release/GetDone-${version}-linux-x64.rpm" --arg rpm_signature "$rpm_signature" \
+  --arg arm_deb "$release/GetDone-${version}-linux-arm64.deb" --arg arm_deb_signature "$arm_deb_signature" \
+  --arg arm_rpm "$release/GetDone-${version}-linux-arm64.rpm" --arg arm_rpm_signature "$arm_rpm_signature" \
   '.platforms["darwin-aarch64"].url = $mac | .platforms["darwin-x86_64"].url = $intel | .platforms["windows-x86_64"].url = $windows
    | .platforms["linux-x86_64-appimage"] = {signature: $appimage_signature, url: $appimage}
    | .platforms["linux-x86_64-deb"] = {signature: $deb_signature, url: $deb}
@@ -218,7 +218,7 @@ jq --arg mac "$release/GetDone.app.tar.gz" --arg intel "$release/GetDone-x64.app
 # whose permissions differ from its source's.
 plist=apps/ios/build/release/GetDone.xcarchive/Products/Applications/App.app/Info.plist
 jq -n --arg version "$version" --arg build "${version##*.}" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  --arg url "$release/GetDone-ios.ipa" --argjson size "$(stat -f %z "$assets/GetDone-ios.ipa")" \
+  --arg url "$release/GetDone-${version}-ios.ipa" --argjson size "$(stat -f %z "$assets/GetDone-${version}-ios.ipa")" \
   --argjson privacy "$(plutil -convert json -o - "$plist" | jq 'with_entries(select(.key | endswith("UsageDescription")))')" \
   '{name: "GetDone", identifier: "com.getdone.app.source",
     sourceURL: "https://github.com/Joeyli08/GetDone/releases/latest/download/sidestore.json",
