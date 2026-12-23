@@ -2,6 +2,27 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.0.1 · 2026-12-23
+
+### New features
+
+#### Accounts and sync
+
+- Importing a backup now also overwrites the nickname and avatar.
+
+### Improvements
+
+#### Apps
+
+- Update checks now use GitHub only; when GitHub times out, About shows a copyable link to the releases page.
+- The settings bar now fills the bottom of the sidebar.
+
+### Fixes
+
+#### Apps
+
+- Fixed the HarmonyOS update manifest reporting a version code that did not match the app package.
+
 ## 2.0.0 · 2026-12-23
 
 ### New features
