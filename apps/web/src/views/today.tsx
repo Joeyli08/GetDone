@@ -88,7 +88,6 @@ export function TodaySuggestButton({ now }: { now: Date }) {
             <Icon of={X} />
           </button>
         </header>
-        <p className="group-note suggest-note">{tr("把没有截止日期的事项加入今日待办")}</p>
         <div className="suggest-list">
           {added.map((t) => (
             <SuggestionRow key={`added ${t.id}`} task={t} folder={t.folder_id ? board.place(t.folder_id) : ""} done />

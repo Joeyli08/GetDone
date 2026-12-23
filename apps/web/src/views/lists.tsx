@@ -15,7 +15,7 @@ import { finds, names, searching } from "../domain/tags";
 import { completionKey } from "../domain/apply";
 import { nextMoves } from "../domain/reorder";
 import { type DoneOn, doneByDay, doneInOrder, endedByDay } from "../domain/calendar";
-import { day, dueKind, formatDay, isoDate, monthTitle, upperFirst, yearTitle } from "../domain/dates";
+import { day, dueKind, formatDay, isoDate, monthTitle, upperFirst } from "../domain/dates";
 import { useAiOn, useCommit, usePrefs, useView } from "../session";
 import { useChainOn } from "../prefs";
 import { widgetLabel } from "../desktop";
@@ -617,12 +617,11 @@ export function DoneBody({ now }: { now: Date }) {
   const back = useReturning((t) => board.mine(t) && board.shows(t.folder_id, "tree"));
   const days = withReturned(board, endedByDay(board, (t) => board.mine(t) && board.shows(t.folder_id, "tree")), back);
   const drawn = days.slice(0, shown);
-  const years = new Map<string, Map<string, [string, DoneOn[]][]>>();
+  const months = new Map<string, [string, DoneOn[]][]>();
   for (const [date, items] of drawn) {
     const [year, month] = date.split("-");
-    const months = years.get(year) ?? new Map<string, [string, DoneOn[]][]>();
-    months.set(month, [...(months.get(month) ?? []), [date, items]]);
-    years.set(year, months);
+    const key = `${year}-${month}`;
+    months.set(key, [...(months.get(key) ?? []), [date, items]]);
   }
   // Chosen all, those shown, not the times done (docs/ui/batch.md).
   useListed(drawn.flatMap(([, items]) => items.flatMap((d) => (d.record ? [] : [d.task]))));
@@ -646,33 +645,22 @@ export function DoneBody({ now }: { now: Date }) {
           {tr("暂无已完成的事项。")}
         </p>
       )}
-      {[...years].map(([year, months]) => {
-        const yearKey = `done-year:${year}` as const;
-        const yearOpen = !closed.has(yearKey);
-        const count = [...months.values()].flat().reduce((n, [, items]) => n + items.length, 0);
+      {[...months].map(([key, dates]) => {
+        const [year, month] = key.split("-");
+        const monthKey = `done-month:${key}` as const;
+        const monthOpen = !closed.has(monthKey);
+        const monthCount = dates.reduce((n, [, items]) => n + items.length, 0);
         return (
-          <section key={year}>
-            <FoldTitle label={yearTitle(Number(year))} open={yearOpen} count={tr("{{count}} 项", { count })} onToggle={() => setGroupClosed(board.me, yearKey, yearOpen)} />
-            <Fold open={yearOpen}>
-              {[...months].map(([month, dates]) => {
-                const monthKey = `done-month:${year}-${month}` as const;
-                const monthOpen = !closed.has(monthKey);
-                const monthCount = dates.reduce((n, [, items]) => n + items.length, 0);
+          <section key={key}>
+            <FoldTitle as="h3" label={monthTitle(Number(year), Number(month) - 1)} open={monthOpen} count={tr("{{count}} 项", { count: monthCount })} onToggle={() => setGroupClosed(board.me, monthKey, monthOpen)} />
+            <Fold open={monthOpen}>
+              {dates.map(([date, items]) => {
+                const dayKey = `done-day:${date}` as const;
+                const dayOpen = !closed.has(dayKey);
                 return (
-                  <section key={month}>
-                    <FoldTitle as="h3" label={monthTitle(Number(year), Number(month) - 1)} open={monthOpen} count={tr("{{count}} 项", { count: monthCount })} onToggle={() => setGroupClosed(board.me, monthKey, monthOpen)} />
-                    <Fold open={monthOpen}>
-                      {dates.map(([date, items]) => {
-                        const dayKey = `done-day:${date}` as const;
-                        const dayOpen = !closed.has(dayKey);
-                        return (
-                          <section key={date}>
-                            <FoldTitle as="h4" label={upperFirst(formatDay(day(date).getTime(), now))} open={dayOpen} count={tr("{{count}} 项", { count: items.length })} onToggle={() => setGroupClosed(board.me, dayKey, dayOpen)} />
-                            <Fold open={dayOpen}>{rows(items)}</Fold>
-                          </section>
-                        );
-                      })}
-                    </Fold>
+                  <section key={date}>
+                    <FoldTitle as="h4" label={upperFirst(formatDay(day(date).getTime(), now))} open={dayOpen} count={tr("{{count}} 项", { count: items.length })} onToggle={() => setGroupClosed(board.me, dayKey, dayOpen)} />
+                    <Fold open={dayOpen}>{rows(items)}</Fold>
                   </section>
                 );
               })}
