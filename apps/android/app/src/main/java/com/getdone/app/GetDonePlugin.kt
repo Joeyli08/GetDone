@@ -3,7 +3,6 @@ package com.getdone.app
 import android.Manifest
 import android.app.NotificationManager
 import android.content.ClipData
-import android.content.ContentResolver
 import android.content.ClipboardManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -98,6 +97,9 @@ class GetDonePlugin : Plugin() {
     /** The APK downloaded for the user to save, and whether it came from the place after the first, while
      * the page asks where it goes. */
     @Volatile private var apkToSave: Pair<File, Boolean>? = null
+
+    /** The exported data written to the cache, while the page asks where it goes. */
+    @Volatile private var exportToSave: File? = null
 
     /** Calendar access as the calendars can be read: granted, the system's app ops may still turn it down
      * (`DeviceCalendar.allowed`), and then the user is to allow it in the system's settings. */
@@ -781,64 +783,73 @@ class GetDonePlugin : Plugin() {
         }
     }
 
-    /** Asks for a folder and saves exported data there, named `name` of `type` (`data` is base64): `saved`,
-     * the file's name, and `folder`, the folder's, or nothing when the user cancelled. */
+    /** Writes exported data (`data` in base64) as `name` of `type` to the cache, then asks where to save
+     * it, opening the Downloads folder: `saved`, the file's name, or nothing when the user cancelled. */
     @PluginMethod
     fun saveExport(call: PluginCall) {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-        )
-        startActivityForResult(call, intent, "exportTo")
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val name = call.getString("name") ?: throw IllegalArgumentException("missing name")
+                if (name.isEmpty() || name.contains('/') || name.contains('\\') || name.any { it.code < 0x20 || it.code in 0x7f..0x9f }) {
+                    throw IllegalArgumentException("invalid name")
+                }
+                val type = call.getString("type") ?: "application/octet-stream"
+                val bytes = Base64.decode(call.getString("data") ?: throw IllegalArgumentException("missing data"), Base64.DEFAULT)
+                val dir = File(context.cacheDir, "export").apply { mkdirs() }
+                val file = File.createTempFile("GetDone-", ".tar", dir)
+                file.writeBytes(bytes)
+                Handler(Looper.getMainLooper()).post {
+                    if (waiting) {
+                        file.delete()
+                        call.reject(Language.speaking(context).getString(R.string.sheet_open), "busy")
+                        return@post
+                    }
+                    exportToSave = file
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType(type)
+                        .putExtra(Intent.EXTRA_TITLE, name)
+                    // The system's picker opens on Downloads where it can; ignored where there is none.
+                    runCatching { DocumentsContract.buildDocumentUri("com.android.providers.downloads.documents", "downloads") }
+                        .getOrNull()
+                        ?.let { intent.putExtra(Intent.EXTRA_INITIAL_URI, it) }
+                    try {
+                        startActivityForResult(call, intent, "exportTo")
+                    } catch (e: Exception) {
+                        file.delete()
+                        exportToSave = null
+                        val speaking = Language.speaking(context)
+                        call.reject(forUser(speaking, speaking.getString(R.string.saving_export), e), kind(e), e)
+                    }
+                }
+            } catch (e: Exception) {
+                val speaking = Language.speaking(context)
+                call.reject(forUser(speaking, speaking.getString(R.string.saving_export), e), kind(e), e)
+            }
+        }
     }
 
     @ActivityCallback
     private fun exportTo(call: PluginCall?, result: ActivityResult) {
         waiting = false
-        if (call == null) return
-        val tree = result.data?.data ?: return call.resolve()
+        val file = exportToSave
+        exportToSave = null
+        if (call == null) {
+            file?.delete()
+            return
+        }
+        val uri = result.data?.data
+        if (uri == null || file == null) {
+            file?.delete()
+            return call.resolve(JSObject())
+        }
         work(call, R.string.saving_export) {
-            val name = call.getString("name") ?: throw IllegalArgumentException("missing name")
-            if (name.isEmpty() || name.contains('/') || name.contains('\\') || name.any { it.code < 0x20 || it.code in 0x7f..0x9f }) {
-                throw IllegalArgumentException("invalid name")
-            }
-            val type = call.getString("type") ?: "application/octet-stream"
-            val bytes = Base64.decode(call.getString("data") ?: throw IllegalArgumentException("missing data"), Base64.DEFAULT)
-            val resolver = context.contentResolver
             try {
-                resolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-            } catch (_: SecurityException) {
-                // The grant the picker gave is enough for this write.
+                context.contentResolver.openOutputStream(uri, "wt")!!.use { out -> file.inputStream().use { it.copyTo(out) } }
+                JSObject().put("saved", name(uri))
+            } finally {
+                file.delete()
             }
-            val dirId = DocumentsContract.getTreeDocumentId(tree)
-            val dir = DocumentsContract.buildDocumentUriUsingTree(tree, dirId)
-            val folder = displayName(tree) ?: displayName(dir) ?: tree.lastPathSegment ?: ""
-            val saved = unusedExportName(resolver, tree, dirId, name)
-            val document = DocumentsContract.createDocument(resolver, dir, type, saved) ?: throw IOException("cannot create $saved")
-            resolver.openOutputStream(document, "wt")!!.use { out -> out.write(bytes) }
-            JSObject().put("saved", saved).put("folder", folder)
         }
-    }
-
-    /** What the user sees a document called, or null when none can be read. */
-    private fun displayName(uri: Uri): String? =
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-            if (it.moveToFirst()) it.getString(0) else null
-        }
-
-    /** `name` under `tree`'s folder `dirId`, with a number added if a file of that name is there already. */
-    private fun unusedExportName(resolver: ContentResolver, tree: Uri, dirId: String, name: String): String {
-        val taken = mutableSetOf<String>()
-        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, dirId)
-        resolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use {
-            while (it.moveToNext()) it.getString(0)?.let(taken::add)
-        }
-        if (name !in taken) return name
-        val dot = name.lastIndexOf('.')
-        val stem = if (dot > 0) name.substring(0, dot) else name
-        val extension = if (dot > 0) name.substring(dot) else ""
-        var n = 2
-        while ("$stem ($n)$extension" in taken) n++
-        return "$stem ($n)$extension"
     }
 
     /** Asks for a backup, and prepares it to replace the data: `picked`, whether the user picked one.

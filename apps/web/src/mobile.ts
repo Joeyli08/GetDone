@@ -237,8 +237,8 @@ export interface GetDonePlugin {
   /** Asks where to save a backup, offering `name`, and writes it there; `saved` is what the file is
    * called, nothing when the user cancelled. */
   backupLocal(o: { name: string }): Promise<{ saved?: string }>;
-  /** Saves exported data as `name` of `type` (base64 in `data`) in a folder the user picks: `saved` is
-   * the file's name and `folder` its folder's, or nothing when the user cancelled. */
+  /** Saves exported data as `name` of `type` (base64 in `data`) where the user chooses: `saved` is
+   * the file's name (and `folder` its folder's, where the app knows it), or nothing when cancelled. */
   saveExport(o: { name: string; type: string; data: string }): Promise<{ saved?: string; folder?: string }>;
   /** Asks for a backup and prepares it to replace the data; whether the user picked one. */
   prepareRestore(): Promise<{ picked: boolean }>;

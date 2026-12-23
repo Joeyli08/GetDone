@@ -118,7 +118,7 @@ export function ExportPage() {
 
   return (
     <div className="group">
-      <Action label={tr("导出数据")} sub={tr("把全部任务和列表层级保存为文件，由你选择存放文件夹。")} icon={<Upload size={20} />} onClick={() => void doExport()} />
+      <Action label={tr("导出数据")} sub={tr("把全部任务和列表层级保存为文件，由你选择存放位置。")} icon={<Upload size={20} />} onClick={() => void doExport()} />
     </div>
   );
 }
