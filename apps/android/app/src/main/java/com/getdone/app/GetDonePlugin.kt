@@ -811,7 +811,7 @@ class GetDonePlugin : Plugin() {
                     // The system's picker opens on Downloads where it can; ignored where there is none.
                     runCatching { DocumentsContract.buildDocumentUri("com.android.providers.downloads.documents", "downloads") }
                         .getOrNull()
-                        ?.let { intent.putExtra(Intent.EXTRA_INITIAL_URI, it) }
+                        ?.let { intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, it) }
                     try {
                         startActivityForResult(call, intent, "exportTo")
                     } catch (e: Exception) {
