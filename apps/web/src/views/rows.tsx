@@ -46,8 +46,9 @@ import { usePluginMenu } from "./plugin-menus";
 import { TagsMeta, useHasStar } from "./tags";
 import { useFolderPaths } from "../widget";
 import { tr } from "../i18n";
+import { ARRIVE_MS, justArrived } from "../arrivals";
 import { textScale } from "../text-scale";
-import { useDensity } from "../theme";
+import { pace, useDensity } from "../theme";
 import { useChainOn, useRowNotes } from "../prefs";
 
 export interface RowActions {
@@ -220,11 +221,28 @@ export function TaskRow({
   const row = useRef<HTMLDivElement>(null);
   // Reopened, on its way back to its list (views/marks.tsx): one done still shown where it was, folding away.
   const returning = marks.returned.has(t.id);
+  const removing = marks.removing.has(t.id);
   const foldingAway = leaving || (returning && t.done_at !== null);
-  // Folding from the height it has.
+  // Just added: drawn once at its height, then unfolding from nothing (views/arrivals.ts).
+  const [arriving, setArriving] = useState(false);
+  const newRow = useRef(justArrived(t.id));
+  // Folding from the height it has, or rising to it.
   useLayoutEffect(() => {
-    if (foldingAway) row.current!.style.setProperty("--h", `${row.current!.offsetHeight}px`);
-  }, [foldingAway]);
+    const el = row.current!;
+    if (foldingAway || removing) {
+      el.style.setProperty("--h", `${el.offsetHeight}px`);
+      return;
+    }
+    if (!newRow.current) return;
+    newRow.current = false;
+    el.style.setProperty("--h", `${el.offsetHeight}px`);
+    setArriving(true);
+  }, [foldingAway, removing, t.id]);
+  useEffect(() => {
+    if (!arriving) return;
+    const timer = setTimeout(() => setArriving(false), ARRIVE_MS * pace());
+    return () => clearTimeout(timer);
+  }, [arriving]);
   const choice = useChoice();
   const color = useTaskColor();
   // In a folder shared with the user only to view: opened, nothing more.
@@ -263,7 +281,7 @@ export function TaskRow({
   const swiped = useSwipe(inner, choosing || viewing ? null : { left: act(left), right: act(right) });
   // Held still, a row on a page that can choose tasks enters choosing with it (docs/ui/batch.md).
   const holdRef = useLongPress(() => choice.start(t.id), !!batchable && !viewing && !choice.on);
-  const cls = ["row", "task", status, note && "noted", doneToday && "done-today", theirs && "theirs", marks.flash.has(t.id) && "unlocked", leaving && "leaving", returning && (t.done_at !== null ? "returned" : "reopened"), fresh && "fresh", selected && "selected", chosen && "chosen", chain?.open && "chain-open"].filter(Boolean).join(" ");
+  const cls = ["row", "task", status, note && "noted", doneToday && "done-today", theirs && "theirs", marks.flash.has(t.id) && "unlocked", leaving && "leaving", removing && "removing", arriving && "arriving", returning && (t.done_at !== null ? "returned" : "reopened"), fresh && "fresh", selected && "selected", chosen && "chosen", chain?.open && "chain-open"].filter(Boolean).join(" ");
   const tap = (e: React.MouseEvent) => {
     if (swiped.current) return;
     if (choosing) choice.tap(t.id, e.shiftKey);

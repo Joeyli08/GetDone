@@ -10,6 +10,7 @@ import type { MutationId } from "./api/types/MutationId";
 import type { Op } from "./api/types/Op";
 import type { Task } from "./api/types/Task";
 import { noteAsked } from "./ai-notices";
+import { arrivedTasks } from "./arrivals";
 import { builtInHere } from "./builtins";
 import { Rejected } from "./domain/apply";
 import { countdownTags } from "./domain/tags";
@@ -47,6 +48,9 @@ export function useCommit() {
     try {
       const made = store.commit(ops);
       committed();
+      // The tasks it added, where it added only a few, rise in where they come; not the rows of an import.
+      const added = ops.flatMap((op) => (op.op === "task.create" ? [op.id] : []));
+      if (added.length > 0 && added.length <= 5) arrivedTasks(added);
       madeByUser(store, user.id, made.id, made.effects);
       noteAsked(user.id, made.effects);
       return made;

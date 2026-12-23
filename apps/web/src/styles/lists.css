@@ -159,6 +159,13 @@
 .task.leaving { overflow: hidden; animation: fold .4s var(--ease-move) forwards; }
 @keyframes fold { from { height: var(--h); } 40% { height: var(--h); opacity: 0; } to { height: 0; opacity: 0; } }
 .rail-list:has(.leaving) .rail { opacity: 0; }
+/* Added by hand, one rises in where it comes, the rows below moving down; deleted, it fades and folds away
+   before it goes (views/arrivals.ts, views/marks.tsx; docs/ui.md#交互细节). */
+.task.arriving { overflow: hidden; animation: arrive calc(.3s * var(--pace)) var(--ease-move); }
+@keyframes arrive { from { height: 0; opacity: 0; } to { height: var(--h); opacity: 1; } }
+.task.removing { overflow: hidden; pointer-events: none; animation: remove-task calc(.24s * var(--pace)) var(--ease-move) forwards; }
+@keyframes remove-task { from { height: var(--h); opacity: 1; } to { height: 0; opacity: 0; } }
+.rail-list:has(.arriving) .rail, .rail-list:has(.removing) .rail { opacity: 0; }
 /* A repeating task's next time fades in where it is, as its time just done goes. */
 .task.fresh { animation: fade .2s var(--ease); }
 /* Reopened: it folds away out of 已完成, and rises in where it goes back to (views/marks.tsx). */

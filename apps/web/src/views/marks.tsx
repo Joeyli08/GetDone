@@ -19,6 +19,8 @@ interface Marks {
   was: ReadonlyMap<TaskId, Task>;
   /** Lingering, now folding away. */
   leaving: Set<TaskId>;
+  /** Being deleted, folding away before the change that takes them out is made. */
+  removing: Set<TaskId>;
   /** The next time of a repeating task just done, fading in where it is. */
   fresh: Set<TaskId>;
   flash: Set<TaskId>;
@@ -35,9 +37,11 @@ interface Marking {
   flash(ids: TaskId[]): void;
   /** Reopened: `was` it as it was done. */
   returned(was: Task): void;
+  /** Takes tasks out of their lists: each folds away where it is, then `done` makes the change. */
+  removing(ids: TaskId[], done: () => void): void;
 }
 
-const MarksContext = createContext<Marks>({ pop: new Set(), linger: new Map(), was: new Map(), leaving: new Set(), fresh: new Set(), flash: new Set(), returned: new Map() });
+const MarksContext = createContext<Marks>({ pop: new Set(), linger: new Map(), was: new Map(), leaving: new Set(), removing: new Set(), fresh: new Set(), flash: new Set(), returned: new Map() });
 const MarkingContext = createContext<Marking>(null!);
 
 export const useMarks = () => useContext(MarksContext);
@@ -66,6 +70,8 @@ export function useReturning(belongs: (t: Task) => boolean) {
 export const LINGER_MS = 1200;
 /** As long as `.task.leaving` takes to fade and fold (styles/lists.css). */
 const LEAVE_MS = 400;
+/** As long as `.task.removing` takes to fade and fold (styles/lists.css). */
+const REMOVE_MS = 240;
 /** As long as `.task.fresh` takes to fade in (styles/lists.css). */
 const FRESH_MS = 200;
 /** As long as `.task.returned` takes to fade and fold, and `.task.reopened` to rise in (styles/lists.css). */
@@ -76,9 +82,9 @@ const POP_MS = 700;
 
 export function MarksProvider({ children }: { children: ReactNode }) {
   const { board } = useView();
-  const [marks, setMarks] = useState<Marks>({ pop: new Set(), linger: new Map(), was: new Map(), leaving: new Set(), fresh: new Set(), flash: new Set(), returned: new Map() });
+  const [marks, setMarks] = useState<Marks>({ pop: new Set(), linger: new Map(), was: new Map(), leaving: new Set(), removing: new Set(), fresh: new Set(), flash: new Set(), returned: new Map() });
   const [marking, undone] = useMemo(() => {
-    const change = (key: "pop" | "leaving" | "fresh" | "flash", ids: TaskId[], add: boolean) =>
+    const change = (key: "pop" | "leaving" | "removing" | "fresh" | "flash", ids: TaskId[], add: boolean) =>
       setMarks((m) => {
         const set = new Set(m[key]);
         for (const id of ids) {
@@ -111,6 +117,8 @@ export function MarksProvider({ children }: { children: ReactNode }) {
       change("flash", ids, true);
       setTimeout(() => change("flash", ids, false), FLASH_MS);
     };
+    /** The tasks on their way out, while they fold away. */
+    const taking = new Set<TaskId>();
     /** The reopened tasks' timers. */
     const backs = new Map<TaskId, ReturnType<typeof setTimeout>>();
     const back = (id: TaskId, was?: Task) => {
@@ -161,6 +169,18 @@ export function MarksProvider({ children }: { children: ReactNode }) {
         flash(unlocked);
       },
       returned: (was) => back(was.id, was),
+      removing(ids, done) {
+        // One already on its way out is not asked for twice.
+        const going = ids.filter((id) => !taking.has(id));
+        if (!going.length) return;
+        for (const id of going) taking.add(id);
+        change("removing", going, true);
+        setTimeout(() => {
+          for (const id of going) taking.delete(id);
+          change("removing", going, false);
+          done();
+        }, REMOVE_MS * pace());
+      },
     };
     const undone = (id: TaskId) => {
       for (const t of timers.get(id) ?? []) clearTimeout(t);

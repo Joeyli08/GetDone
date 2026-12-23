@@ -365,8 +365,13 @@ function useBatchActions(place: Place, chosen: Task[], end: () => void): { actio
     if (!(await confirm({ title: tr("删除 {{count}} 项？", { count: chosen.length }), body, ok: tr("删除"), danger: true }))) return;
     const going = still(chosen);
     if (!going.length) return end();
-    const r = commit(going.map((t): Op => ({ op: "task.delete", id: t.id })));
-    if (r) done(r, tr("已删除 {{count}} 项", { count: going.length }));
+    // Chosen no more, then each folds away before they go as one change (docs/ui.md#交互细节).
+    const ids = going.map((t) => t.id);
+    end();
+    marking.removing(ids, () => {
+      const r = commit(going.map((t): Op => ({ op: "task.delete", id: t.id })));
+      if (r) snack({ text: tr("已删除 {{count}} 项", { count: going.length }), action: tr("撤销"), onAction: () => undo(r.id) });
+    });
   };
 
   const none = chosen.length === 0;

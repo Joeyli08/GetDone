@@ -330,10 +330,13 @@ export function useTaskActions(): RowActions & {
     },
 
     remove(t) {
-      const r = commit([{ op: "task.delete", id: t.id }]);
-      if (!r) return;
+      // It folds away first, then goes, as one done does (docs/ui.md#交互细节).
       if (selected === t.id) close();
-      snack({ text: tr("已删除“{{title}}”", { title: t.title }), action: tr("撤销"), onAction: () => undo(r.id) });
+      marking.removing([t.id], () => {
+        const r = commit([{ op: "task.delete", id: t.id }]);
+        if (!r) return;
+        snack({ text: tr("已删除“{{title}}”", { title: t.title }), action: tr("撤销"), onAction: () => undo(r.id) });
+      });
     },
 
     subtaskAdd(task, title) {
