@@ -12,7 +12,7 @@ import { useSession } from "../session";
 import { ago } from "../domain/dates";
 import { Info } from "../ui/controls";
 import { forUser, useFeedback } from "../ui/feedback";
-import { Help, REPOSITORY } from "../ui/help";
+import { REPOSITORY } from "../ui/help";
 import { Icon } from "../ui/icons";
 import { appVersion, check, failureText, newer, progressText, restart, saveApk, useChecked, useChecking, usePending, useProgress, useWorker } from "../updates";
 import { Changelog } from "./Changelog";
@@ -138,9 +138,6 @@ export function About() {
         )}
       </div>
       {changelog && <Changelog onClose={() => setChangelog(false)} />}
-      <p className="help-line">
-        <Help to="">{tr("使用教程")}</Help>
-      </p>
     </>
   );
 }

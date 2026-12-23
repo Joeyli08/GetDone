@@ -1510,7 +1510,6 @@
   "使用 AI：插件交给它的内容（可能包括事项）会发给你设置的 AI 服务，按你的服务商计费": "Use AI: what the plugin hands it, tasks perhaps among it, goes to the AI service you set up, billed by your provider",
   "使用 npm run dev 实时预览自己编写的插件": "Preview a plugin you're writing live with npm run dev",
   "使用此令牌的 agent 和命令行将立即失去访问权限。": "Agents and command lines using this token lose access at once.",
-  "使用教程": "Guide",
   "使用中": "In use",
   "事项": "Tasks",
   "事项 ID 已存在": "The task ID already exists",
