@@ -331,6 +331,8 @@
 .log-open { align-self: flex-start; }
 .look-value { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
 .look-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--fc-accent); }
+.look-dot-box { flex: none; width: 18px; display: grid; place-items: center; }
+.look-dot-box > .look-dot { width: 10px; height: 10px; }
 .chev { color: var(--outline); }
 /* Unfolding into place and folding away (ui/fold.tsx); clipped only meanwhile, so that a folder
    dragged out of its place in the tree still shows. */
@@ -579,6 +581,7 @@ label.row { cursor: pointer; }
 .plugin-readme > .desc-fold { margin: 0 16px 12px; }
 .plugin-panel > .plugin-failed { margin: var(--panel-y) 0; }
 .plugin-panel > .plugin-frame { display: block; width: calc(100% + 2 * var(--panel-x)); max-height: 50vh; margin: 0 calc(-1 * var(--panel-x)); }
+.plugin-panel.in-sidebar { --panel-x: 10px; }
 .plugin-icon { display: inline-block; flex: none; width: var(--size); height: var(--size); background: currentColor; mask: var(--icon) center / contain no-repeat; }
 .plugin-failed { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; flex: 1; padding: 24px 16px; color: var(--on-surface-variant); }
 .plugin-failed-actions { display: flex; gap: 8px; }

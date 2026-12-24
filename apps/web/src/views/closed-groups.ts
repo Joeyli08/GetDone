@@ -30,8 +30,8 @@ export type TagsGroup = `tag:${string}`;
 /** A group of the plugins in the settings (docs/ui/settings.md#插件). */
 export type PluginsGroup = "plugins-built-in" | "plugins-installed" | "plugins-pages" | "plugins-panels";
 
-/** The plugins' pages in the sidebar (docs/ui/plugins.md#页面). */
-export type SidebarGroup = "sidebar-more";
+/** The plugins' pages in the sidebar (docs/ui/plugins.md#页面); what one of them has under its item there, by the page. */
+export type SidebarGroup = "sidebar-more" | `sidebar:${string}`;
 
 /** The completed list's years, months and days. */
 export type DoneGroup = `done-${"year" | "month" | "day"}:${string}`;

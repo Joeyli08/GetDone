@@ -64,7 +64,8 @@ export const addPluginUrl = `${settingsUrl("plugins")}/add`;
 export const ADD_PLUGIN_LINK = "/plugins/add";
 
 /** A plugin's page (views/PluginPages.tsx). */
-export const pluginPageUrl = (id: PluginId, page: string) => `/plugins/${id}/${page}`;
+export const pluginPageUrl = (id: PluginId, page: string, item?: string) =>
+  item == null ? `/plugins/${id}/${page}` : `/plugins/${id}/${page}?item=${encodeURIComponent(item)}`;
 
 /** Where plugin `id` opens, as a tap on one of its cards does (docs/design/plugins/runtime.md#卡片): its first page,
  * or its page under “插件” where it has none on this device. */

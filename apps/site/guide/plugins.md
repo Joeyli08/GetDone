@@ -81,12 +81,13 @@
 |---|---|---|
 | 页面 | `pages: [{id, title, icon, file}]` | 电脑左栏，手机底部栏的“更多”里（可以放到底部栏上） |
 | 文件夹视图 | `views: [{id, title, icon, file}]` | 文件夹页“列表、关系图”的切换里，`nt.context.folder` 是这个文件夹 |
-| 面板 | `panels: [{id, at, file}]`，`at` 是 `detail`、`next`、`tray`（1.2 起）、`folder`、`calendar` 或 `done`（1.5 起） | 事项详情里描述下面，“待办”的列表上面，桌面 App 菜单栏小窗里列表上面（“待办”、日程和日历三个视图都有，小窗弹出时才加载），文件夹页的列表上面（`nt.context.folder` 是这个文件夹，根目录没有），日历里月、周、年或时间轴下面，或“已完成”的列表上面 |
+| 面板 | `panels: [{id, at, file, description}]`，`at` 是 `detail`、`next`、`tray`（1.2 起）、`folder`、`calendar`、`done`（1.5 起）或 `sidebar`（1.6 起）；`description` 可以不写（1.6 起），一句话说它显示什么，写在用户关掉这个面板的开关下面 | 事项详情里描述下面，“待办”的列表上面，桌面 App 菜单栏小窗里列表上面（“待办”、日程和日历三个视图都有，小窗弹出时才加载），文件夹页的列表上面（`nt.context.folder` 是这个文件夹，根目录没有），日历里月、周、年或时间轴下面，“已完成”的列表上面，或[左栏](#sidebar)里 |
 | 菜单项 | `menus: [{id, on, title, file}]`，`on` 是 `task` 或 `folder` | 事项、文件夹的菜单里，点了打开插件的对话框 |
 | 对话框 | `dialogs: [{id, file}]`（1.2 起） | 插件用 `nt.ui.dialog` 打开，盖住整个窗口，同 GetDone 的对话框（手机上是底部面板）；表单这类放进来，不放在页面的一半里 |
 | 小标签 | `nt.badges.set(事项 ID, {text, color, place?, html?})` | 事项的行上和详情里，最多 8 个字，由 GetDone 画；给了 `html` 的画插件自己的样子 |
 | 日历上的标记 | `nt.marks.set(日子, {text, color})` | 日历里这一天的日期下面，最多 4 个字，由 GetDone 画（接口 1.2 起） |
 | 卡片 | `nt.cards.set(名字, {title, text, value?, progress?, html?})` | 别的插件的页面里（主页、仪表盘这类），用 `<nt-plugin-card>` 放进去，由 GetDone 画（1.5 起） |
+| 左栏里的内容 | `nt.sidebar.set(页面 ID, {value?, items?})` | [左栏](#sidebar)里这个页面的那一项：右边一个数，下面几条直达，由 GetDone 画（1.6 起） |
 | 设置页 | `settings: "settings.html"` | 设置“插件”里这个插件的详情页，和它的页面标题旁的“设置” |
 | 后台 | `background: "background.html"` | 不显示，GetDone 开着时运行，每台设备上同时只在一个页面里（经 HTTP 打开的网页上每个标签页各运行一份）；手机上 App 退到后台时暂停 |
 
@@ -98,7 +99,7 @@
 
 | 接口 | 做什么 |
 |---|---|
-| `nt.context` | 插件自己的 ID（`plugin`）、在哪个位置、哪个事项或文件夹、当前用户、界面语言（`zh`、`en`）、主题和深浅色、布局（`narrow`、`wide`）、这台设备能做什么（`can.notify`，1.2 起还有 `can.notifyActions`、`can.notifyWindow`、`can.paste`、`can.share`、`can.vibrate`、`can.keepAwake`，1.3 起还有 `can.location`），对话框里打开时给的参数（`args`，1.2 起），“待办”和日历的面板所在的视图（`view`，1.5 起：“待办”是 `{byFolder}`，日历是 `{view, date}`，`view` 是 `month`、`week`、`year`、`time`，`date` 是选中的日子），这台设备上往左、往右滑事项行做什么（`swipe`，1.5 起：`{left, right}`，各是 `done`、`reschedule`、`move`、`star`、`more`、`delete`，没设的和这个插件做不了的是 `null`）；变了时收到 `context` 事件 |
+| `nt.context` | 插件自己的 ID（`plugin`）、在哪个位置、哪个事项或文件夹、当前用户、界面语言（`zh`、`en`）、主题和深浅色、布局（`narrow`、`wide`）、这台设备能做什么（`can.notify`，1.2 起还有 `can.notifyActions`、`can.notifyWindow`、`can.paste`、`can.share`、`can.vibrate`、`can.keepAwake`，1.3 起还有 `can.location`），对话框里打开时给的参数（`args`，1.2 起），页面从左栏的哪一条点开（`item`，1.6 起，见[左栏](#sidebar)），“待办”和日历的面板所在的视图（`view`，1.5 起：“待办”是 `{byFolder}`，日历是 `{view, date}`，`view` 是 `month`、`week`、`year`、`time`，`date` 是选中的日子），这台设备上往左、往右滑事项行做什么（`swipe`，1.5 起：`{left, right}`，各是 `done`、`reschedule`、`move`、`star`、`copy`（1.6 起）、`more`、`delete`，没设的和这个插件做不了的是 `null`）；变了时收到 `context` 事件 |
 | `nt.data()` | 这台设备上的数据：事项（带“可做”“等待中”这些状态）、文件夹、依赖、完成记录（删除了的也在，带 `deleted: true`，不算数；事项的 `completions` 是做过几次，含删除了记录的那几次）、共享和成员，1.2 起还有附件 `attachments`（不含内容，用 `nt.files.read` 读），有 `read` 的还有账号的设置 `prefs`、插件 `plugins`（内置的和装上的，`{id, name, version?, on}`，`on` 是在这台设备上启用没有）和 AI 整理的请求 `ai_jobs`；要 `read`，插件[自己的文件夹](#插件的文件夹)不要；用户选了[范围](#权限)的，只有那些文件夹里的 |
 | `nt.on(事件, 函数)` | 监听[事件](#事件)，返回取消监听的函数 |
 | `nt.apply(ops)` | 提交一组改动，同 API 的[改动](https://github.com/Joeyli08/GetDone/blob/main/docs/api.md#改动)：事项、文件夹、依赖、标签和完成记录（`task.*`、`folder.*`、`dep.*`、`tag.*`、`completion.*`：完成记录可以改日子、删除和恢复，`completion.undo` 撤销最近一次完成，要 `write`、没选范围），一起生效，算一步撤销；要 `write`，只改自己的文件夹的不要。1.2 起还能改附件（`attachment.update`、`attachment.delete`，要 `attach`）、账号的设置（`prefs.set`，要 `settings`）、共享（`share.*`，要 `share`）和 AI 整理的请求（`ai_job.*`，要 `ai` 和 `write`，还要这台设备上开着 AI 整理），在自己的文件夹里也要这些权限；`share.*` 要单独提交，直接交给服务端，要联网，等服务端存下才返回，这台设备上的数据随后同步过来，还没同步上去的改动服务端还不知道（比如刚建的文件夹） |
@@ -107,8 +108,8 @@
 | `nt.badges` | `set(事项 ID, {text, color, place?, html?, rank?})` 加小标签，`color` 是 `primary`、`error`、`warn`、`neutral`；`place: "title"` 放在事项行的标题后面，标题长时先省略标题（接口 1.2 起），`"end"` 放在行的最右边，`"below"` 是行下面整宽的一条（1.5 起），不给是同标签一起；`html` 是插件自己画的样子，最多 1024 字节，见[事项上的内容](#事项上的内容)（1.5 起）；`rank` 是用户按它排序时用的整数（32 位，可以是负数），小的在前，也决定它在筛选里的先后（接口 1.2 起）；`null` 去掉；`set({事项 ID: 标签或 null, …})` 一次给多个事项；`list()` 列出加过的 |
 | `nt.marks` | `set(日子, {text, color})` 在日历的这一天上加标记，日子是 `YYYY-MM-DD`，`color` 同小标签；`null` 去掉；`set({日子: 标记或 null, …})` 一次给多天，最多 1000 天；`list(从, 到)` 列出这几天加过的。每个插件最多 2000 天；一天有标签的日历标记或几个插件的标记时只写一个，标签的在前，再按插件装上的先后（接口 1.2 起） |
 | `nt.notify` | `schedule({id, at, title, body, actions, card, window})` 在这台设备上到点发通知，`cancel(id)` 取消，`list()` 还排着的（接口 1.2 起）；要 `notify`，见[通知](#通知) |
-| `nt.ui` | `open(ID)` 打开事项或文件夹，`toast` 提示条，`confirm` 确认框，`pickTask`、`pickFolder`、`pickDate` 选择面板，`pickLook` 同文件夹的颜色和图标对话框（1.2 起），`choose` 挂在元素下面的下拉菜单，`openUrl` 先请用户确认再用浏览器打开，`close` 关掉自己的对话框（在 `dialog` 打开的对话框里 `close(结果)` 交回结果），`onBack` 登记一层[返回](#返回)（1.2 起），`dialog(ID, {title, args})` 打开自己的对话框，关掉时得到交回的结果，点外面或返回关掉的是 `null`，参数和结果都是 JSON，各最多 100 KB（1.2 起），`pickTime({at, value, optional})` GetDone 的时间选择，得到 `HH:MM`，没有 `value` 时从待办的整 5 分钟开始，`optional` 时能选“不设时间”得到空字符串，还是开始的 `value` 得到 `null`（1.2 起），`go(页面, 选项)` 打开“待办”（`"next"`）、某天的日历（`"calendar"`，`{date}`）、“已完成”（`"done"`）、搜索（`"search"`，`{text}` 填好关键词）、插件的页面（`"page"`，`{id, plugin}`，不写 `plugin` 是自己的）或别的插件（`"plugin"`，`{id}`，同点它的通知：它的第一个页面，没有页面的打开它在“插件”里的那一页），`quickAdd({text, folder})` 打开快速添加，填好文字，有 `folder` 时加到这个文件夹，`swipe(事项 ID, "left" 或 "right", {at})` 做这台设备上往这边滑事项行做的事，改期、更多的菜单挂在元素 `at` 下面，除了“更多”都要 `write`，`sound("done")` 响同完成事项时的音效，还有 `"unlock"`、`"clear"`，跟着用户选的完成音效和主题（这四个 1.5 起；`go`、`quickAdd` 先关掉插件所在的弹窗，对话框、设置都是，后台不能用）。选择面板、菜单、`pickTime` 和 `dialog` 每个页面同时只开一个，开着时再要的直接得到 `null` |
-| `nt.filter` | 这台设备上“待办”和日历的筛选：`get("next")`、`get("calendar")` 得到它，`set(页面, 筛选)` 换掉它，同用户在筛选弹窗里选；格式同保存的筛选，只是没有 `name`：`{folders, except_folders, tags, except_tags, badges, except_badges}`，都可以不写，`{}` 是全部；变了时收到 `filter` 事件。比如在“待办”顶部的面板里画一排标签，点了筛选。要 `read`，选了范围的不能用。1.5 起 |
+| `nt.ui` | `open(ID)` 打开事项或文件夹，`toast` 提示条，`confirm` 确认框，`pickTask`、`pickFolder`、`pickDate` 选择面板，`pickLook` 同文件夹的颜色和图标对话框（1.2 起），`choose` 挂在元素下面的下拉菜单，`openUrl` 先请用户确认再用浏览器打开，`close` 关掉自己的对话框（在 `dialog` 打开的对话框里 `close(结果)` 交回结果），`onBack` 登记一层[返回](#返回)（1.2 起），`dialog(ID, {title, args})` 打开自己的对话框，关掉时得到交回的结果，点外面或返回关掉的是 `null`，参数和结果都是 JSON，各最多 100 KB（1.2 起），`pickTime({at, value, optional})` GetDone 的时间选择，得到 `HH:MM`，没有 `value` 时从待办的整 5 分钟开始，`optional` 时能选“不设时间”得到空字符串，还是开始的 `value` 得到 `null`（1.2 起），`go(页面, 选项)` 打开“待办”（`"next"`）、某天的日历（`"calendar"`，`{date}`）、“已完成”（`"done"`）、搜索（`"search"`，`{text}` 填好关键词）、插件的页面（`"page"`，`{id, plugin, item}`，不写 `plugin` 是自己的，`item` 是[左栏](#sidebar)里的哪一条，1.6 起）或别的插件（`"plugin"`，`{id}`，同点它的通知：它的第一个页面，没有页面的打开它在“插件”里的那一页），`quickAdd({text, folder})` 打开快速添加，填好文字，有 `folder` 时加到这个文件夹，`swipe(事项 ID, "left" 或 "right", {at})` 做这台设备上往这边滑事项行做的事，改期、更多的菜单挂在元素 `at` 下面，除了复制标题和“更多”都要 `write`，`sound("done")` 响同完成事项时的音效，还有 `"unlock"`、`"clear"`，跟着用户选的完成音效和主题（这四个 1.5 起；`go`、`quickAdd` 先关掉插件所在的弹窗，对话框、设置都是，后台不能用）。选择面板、菜单、`pickTime` 和 `dialog` 每个页面同时只开一个，开着时再要的直接得到 `null` |
+| `nt.filter` | 这台设备上“待办”和日历的筛选：`get("next")`、`get("calendar")` 得到它，`set(页面, 筛选)` 换掉它，同用户在筛选弹窗里选；格式同保存的筛选，只是没有 `name`：`{folders, except_folders, tags, except_tags, badges, except_badges}`，1.6 起还有 `due`（`today` 已逾期和今天截止的，`tomorrow` 明天，`week` 7 天内，`none` 没有截止的；日历不按它筛）和 `direct`（`true` 时不含子文件夹），都可以不写，`{}` 是全部；变了时收到 `filter` 事件。比如在“待办”顶部的面板里画一排标签，点了筛选。要 `read`，选了范围的不能用。1.5 起 |
 | `nt.actions` | `handle(动作 ID, 函数)` 在后台实现给 agent 的动作，见[给 agent 用](#给-agent-用) |
 | `nt.format` | 按 GetDone 的写法写日期和截止：`date("2026-11-27")` 是“11月27日”，`due(截止, true)` 是“还剩 5 天”，1.4 起截止带时段的写成“12月21日 14:00–15:00”；`markdown(文字)` 按事项描述的写法转成 HTML |
 | `nt.dates` | GetDone 自己的日期计算，同列表和日历，不要权限：`next(重复, 截止, 今天)` 这天完成后的下一次截止，没有了是 `null`；`times(截止, 从, 到)` 两天之间（含）每一次截止的日子，同日历；`day(日子)` 这天的农历、节日、节气和放假补班（`holiday` 是 `off` 或 `work`），按设置里放假补班的地区。1.2 起 |
@@ -117,12 +118,13 @@
 | `nt.history(选项)` | 改动记录，同 agent 的 `log`：新的在前，`{limit, before}` 往前翻，`batch` 取一批的全部，`plugin` 只要某个插件做的，`deleted` 只要有删除的；要 `read`，选了范围的不能用。1.2 起 |
 | `nt.undo(批次)` | 撤销 `nt.history` 里的一个批次，同改动记录里的撤销，要联网；得到撤销这一步的批次号，没有可撤销的变化时是 `null`；要 `undo`，选了范围的不能用。同改动记录里的撤销，只是插件的文件夹里，隐藏的留着不动，别的插件只读的改不了。1.2 起 |
 | `nt.cards` | `set(名字, {title, text, value?, progress?, html?})` 发布一张卡片，给别的插件放进它们的页面，见[卡片](#卡片)；`null` 去掉；`set({名字: 卡片或 null, …})` 一次给几张；`list()` 列出发布了的。每个插件最多 8 张。1.5 起 |
+| `nt.sidebar` | `set(页面 ID, {value?, items?})` 给左栏里这个页面的那一项加上数值和直达，`null` 去掉，`get(页面 ID)` 读回来，见[左栏](#sidebar)。1.6 起 |
 | `nt.plugins` | 别的插件公开的数据：`keys(插件 ID)`、`get(插件 ID, 键)`，见[数据怎么设计](#数据怎么设计)；`cards()` 这台设备上启用着的插件发布的卡片，见[卡片](#卡片)（1.5 起）；要 `read`，选了范围的不能用。1.2 起 |
 | `nt.ai` | `complete({system, messages, images, json, thinking})` 用用户在 AI 整理里正在用的那套模型回答，得到 `{text, json?, usage?}`，`thinking` 是 `off`、`low`、`high`，不写用配置的；`available()` 正在用的模型 `{model, images}`，没有配置时是 `null`。要 `ai`，见[调用 AI](#调用-ai)。1.2 起 |
 | `nt.auth` | `signIn(授权地址)` 请用户登录别的网站的账号，得到对方带回的参数；`redirect` 是要在对方网站上登记的回调地址。要 `network`，见[登录别的网站](#登录别的网站)。1.3 起 |
 | `nt.backup()` | 得到和设置里“导出备份”一样的文件 `{name, file}`（`.tar`，`file` 是 `Blob`）：这个账号的事项、附件、设置和插件的数据，不含别人共享来的文件夹，给备份到网盘的插件，后台也能用。连不上服务器时报 `failed`，上一个没完时报 `too_fast`。恢复时插件把下载回来的文件经 `nt.files.save` 交给用户，用户在“导入备份”里选它。本机模式里（包括连着本机模式电脑的设备）报 `unsupported`。要 `backup`，选了范围的不能用。1.3 起 |
 
-每个插件在每台设备上的写入（`nt.apply`、`nt.storage`、`nt.badges`、`nt.marks`、`nt.cards`、`nt.notify`）合起来每分钟最多 60 次，一次调用算一次：给很多事项加小标签时一次给完。
+每个插件在每台设备上的写入（`nt.apply`、`nt.storage`、`nt.badges`、`nt.marks`、`nt.cards`、`nt.sidebar`、`nt.notify`）合起来每分钟最多 60 次，一次调用算一次：给很多事项加小标签时一次给完。
 
 ```ts
 import type { Badge, TaskId } from "@getdone/plugin";
@@ -165,7 +167,7 @@ await nt.badges.set(badges);
 ```
 
 - 每个小标签画在自己的 shadow root 里，只管得到里面；行上的最高一行字，`below` 的最高三行字，超出的截掉。
-- 只留排版的标签（`span`、`div`、`b`、`i`、`img`、`progress`、`meter` 这类）和 `class`、`style`、`data-action`，脚本和别的去掉；图片只能是 `data:image/` 的。样式里不能从网上加载东西：带 `url(` 的只留 `data:` 的，`@import`、`@font-face` 和 `:host` 的规则去掉。能用主题变量里的颜色和字体，如 `var(--nt-primary)`。
+- 只留排版的标签（`span`、`div`、`b`、`i`、`img`、`progress`、`meter` 这类）和 `class`、`style`、`data-action`，脚本和别的去掉；图片只能是 `data:image/` 的。1.6 起也能直接写 `<svg>` 画图：形状、文字和渐变，不能有链接、动画和别处的内容。样式里不能从网上加载东西：带 `url(` 的只留 `data:` 的和指同一张图里的（`#` 开头），`@import`、`@font-face` 和 `:host` 的规则去掉，`@container` 能用（1.6 起）。能用主题变量里的颜色和字体，如 `var(--nt-primary)`、`var(--nt-chart-1)`。
 - 点：带 `data-action` 的元素能点，后台收到 `badge.action` 事件 `{task, action}`，点别处照旧打开事项。要有后台。
 
 ```ts
@@ -195,12 +197,100 @@ for (const { plugin, name } of chosen) {
 }
 ```
 
-- 卡片有 `title`（最多 20 个字，一行）、`text`（最多 200 个字，能换行）、`value`（大字写的值，最多 12 个字）、`progress`（0 到 1）和 `html`（最多 4 KB），每个插件最多 8 张。读屏读 `title`、`value` 和 `text`，有 `html` 时也是。
+- 卡片有 `title`（最多 20 个字，一行）、`text`（最多 200 个字，能换行）、`value`（大字写的值，最多 12 个字）、`progress`（0 到 1）和 `html`（最多 16 KB，1.5 是 4 KB），每个插件最多 8 张。读屏读 `title`、`value` 和 `text`，有 `html` 时也是。
 - `<nt-plugin-card>` 按当前的主题画：一块同 `<nt-card>` 的底，上面是标题、值、说明和进度条；宽度跟着所在的地方，高度跟着内容，可以给它定高度。点了打开发布它的插件。没有这张卡片的（没装、停用了、去掉了）什么都不画。
-- 给了 `html` 的只画它，规则同[事项上的内容](#事项上的内容)，样式写在 `plugin.json` 的 `"cards": {"css": "cards.css"}` 里，可以和小标签的是同一个文件。卡片里的 `data-action` 不起作用：点击发生在别的插件的页面里。
+- 给了 `html` 的只画它，规则同[事项上的内容](#事项上的内容)，样式写在 `plugin.json` 的 `"cards": {"css": "cards.css"}` 里，可以和小标签的是同一个文件，见[自己设计卡片](#card-design)。卡片里的 `data-action` 不起作用：点击发生在别的插件的页面里。
 - 要自己画的用 `nt.plugins.cards()` 的数据：`html` 和 `css` 已经净化过，放进一个 shadow root 里就同 GetDone 画的一样。卡片变了时收到 `data`。
 - 卡片要同步，写入算进每分钟 60 次里：不要每秒去改它，倒计时写成几点结束。
 - 卡片也显示在小组件里：手机的“插件卡片”小组件显示用户选的一张，只画 `title`、`value`、`text` 和 `progress`，不画 `html`，所以给了 `html` 的也要把这几样写清楚；电脑的菜单栏小窗和桌面小组件的“插件卡片”视图显示全部。agent 用 `cards` 读到它们。
+
+#### 自己设计卡片 {#card-design}
+
+给了 `html`，卡片怎么画全由你定，圆环、柱状图、日历格子都行；同一份画在别的插件的页面、电脑的小窗和桌面小组件里。比如左边一个圆环写今天的，右边七根柱子是这周的，窄了只留圆环：
+
+```ts
+const [goal, days] = [120, [50, 75, 25, 100, 60, 0, 90]]; // 分钟，最后一个是今天
+const today = days.at(-1)!;
+const top = Math.max(goal, ...days);
+const html = `<div class="week">
+  <svg class="ring" viewBox="0 0 36 36">
+    <circle cx="18" cy="18" r="15" fill="none" stroke="var(--nt-rail)" stroke-width="4"/>
+    <circle cx="18" cy="18" r="15" fill="none" stroke="var(--nt-primary)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.min(100, (100 * today) / goal)} 100" transform="rotate(-90 18 18)"/>
+    <text x="18" y="21" font-size="9" text-anchor="middle">${today}</text>
+  </svg>
+  <div class="bars">${days.map((m) => `<div style="height: ${(100 * m) / top}%"></div>`).join("")}</div>
+</div>`;
+await nt.cards.set("week", { title: "本周专注", value: `${today} 分钟`, text: `本周共 ${days.reduce((a, b) => a + b)} 分钟`, html });
+```
+
+```css
+/* cards.css */
+.week { display: flex; align-items: center; gap: 14px; height: 100%; }
+.ring { flex: none; width: 64px; }
+.ring text { fill: var(--nt-text); font-weight: 600; }
+.bars { flex: 1; display: flex; align-items: flex-end; gap: 6px; height: 64px; }
+.bars div { flex: 1; min-height: 3px; border-radius: 3px; background: var(--nt-chart-1); }
+.bars div:last-child { background: var(--nt-primary); }
+@container (max-width: 170px) {
+  .week { justify-content: center; }
+  .bars { display: none; }
+}
+```
+
+- 颜色都写主题变量，深色、浅色和别的主题下都合适；图表的颜色是 `--nt-chart-1` 到 `--nt-chart-5`。
+- 宽度各处不同：按卡片的宽度换排法写 `@container`（1.6 起），平常的样子写在它外面，旧的内核不认识它。
+- 根元素写 `height: 100%`，在桌面小组件里就撑满；在页面里高度照旧跟着内容，所以图表这类要自己定高度。
+- 要铺满整张卡片的底色或图，根元素往四周的留白里伸出去（1.6 起），代替上面的 `height: 100%`，圆角由卡片裁：
+
+  ```css
+  .full {
+    box-sizing: border-box;
+    min-height: calc(100% + 2 * var(--nt-card-padding-y));
+    margin: calc(-1 * var(--nt-card-padding-y)) calc(-1 * var(--nt-card-padding-x));
+    padding: var(--nt-card-padding-y) var(--nt-card-padding-x);
+    background: linear-gradient(135deg, var(--nt-chart-1), var(--nt-chart-4));
+  }
+  ```
+- `title`、`value`、`text` 照样写清楚：读屏读它们，画不了 `html` 时（手机的“插件卡片”小组件）也只画它们和进度条。
+### 左栏 {#sidebar}
+
+插件的每个页面在左栏里有一项，手机上左栏在列表抽屉里，电脑上一直在。1.6 起能往里面加东西，两种办法可以一起用。
+
+**数值和直达**：给文字，由 GetDone 画，不用等你的插件加载，几台设备上一样。
+
+```ts
+// 在后台或页面里，数据变了就更新；"main" 是 plugin.json 里页面的 id
+await nt.sidebar.set("main", {
+  value: "90 分钟",
+  items: [
+    { id: "paper", title: "论文写作", value: "50", icon: "pen", color: "purple" },
+    { id: "words", title: "背单词", value: "40", color: "orange" },
+  ],
+});
+```
+
+```ts
+// 页面里：从哪一条点开的，换一条时收到 context
+const show = () => draw(nt.context.item ?? "all");
+show();
+nt.on("context", show);
+```
+
+- `value` 写在右边，最多 12 个字。`items` 最多 20 条，用户能收起；`id` 你定，最多 64 个字，不重复；`title` 最多 30 个字；`icon`、`color` 同文件夹的图标和颜色，只给颜色的是一个圆点，两样都可以不给。
+- 页面里自己换了一条时，用 `nt.ui.go("page", { id: "main", item: "words" })`，左栏里选中的跟着换。
+- 不认识的 `item`（比如那个项目已经删了）当作没有，显示全部。
+- 不要每秒去改它，倒计时写成几点结束；要走动的数字放进面板。几台设备都在记的，后台里要定时重算，见[数据怎么设计](#数据怎么设计)的“几台设备同时写”。
+
+**自己画一块**：`plugin.json` 的 `panels` 里 `at` 写 `sidebar`，内容是你的网页，和别的面板一样写。
+
+```json
+"panels": [{ "id": "month", "at": "sidebar", "file": "month.html", "description": { "zh": "本月的小月历", "en": "This month" } }]
+```
+
+- 默认在你的页面那一项下面，用户在插件详情页的“显示”里关掉，`description` 写在开关下面。
+- 左栏窄，手机上的列表抽屉宽 344 以内，电脑上 200 到 400：按宽度排版，不要写死。
+- 手机上每次打开左栏都重新加载，要小、要快；上次的样子记在 `nt.device.storage` 里，先画出来再更新。
+- 点了用 `nt.ui.go`、`nt.ui.open` 打开别处，手机上的列表抽屉自己收起。
 
 ### 事件
 
@@ -326,7 +416,7 @@ document.querySelector("#sign-in").addEventListener("click", async () => {
 
 | 权限 | 能做什么 | 安装时写 |
 |---|---|---|
-| 无需权限 | 自己的界面、`nt.storage`、`nt.badges`、`nt.marks`、`nt.cards`、[自己的文件夹](#插件的文件夹)、主题 | |
+| 无需权限 | 自己的界面、`nt.storage`、`nt.badges`、`nt.marks`、`nt.cards`、`nt.sidebar`、[自己的文件夹](#插件的文件夹)、主题 | |
 | `read` | `nt.data()`，事项的事件 | 读取事项、文件夹和共享 |
 | `write` | `nt.apply` 改事项、文件夹、依赖和标签，含 `read` | 修改事项和文件夹 |
 | `network` | 连 `network` 写明的网站，只能用 HTTPS | 连接 api.example.com，和 `network_reason` |
@@ -367,6 +457,7 @@ document.querySelector("#sign-in").addEventListener("click", async () => {
 | 事项上给人看的一点状态 | `nt.badges` | 番茄数、“今天” |
 | 某一天给人看的一点状态 | `nt.marks` | 打卡的“✓”、这天的番茄数 |
 | 给别的插件放进页面的现状 | `nt.cards` | 今天专注了多久、今天的打卡进度 |
+| 不打开页面就要看到、点到的 | `nt.sidebar` | 今天专注了多久、打卡的各组 |
 
 **ID**
 
@@ -380,6 +471,7 @@ document.querySelector("#sign-in").addEventListener("click", async () => {
 
 - `nt.storage` 的同一个键，几台设备都写时以后到服务端的为准，离线时写的联网后才到。所以一个键存一件事，不把整份列表或计数放进一个键：两台设备各记一次，后到的整份会盖掉先到的。
 - 一件事只该记一次时（比如一个番茄结束），给它一个开始时就定下的 ID，用 ID 作键写一条记录：几台设备、几个页面都写，也只是同一个键的同一个值。计数从记录算，不另存。
+- 从记录算出来给人看的（`nt.badges`、`nt.marks`、`nt.cards`、`nt.sidebar`）也会同步。一台设备离线时记了一笔，联网后记录合到了一起，它们却还是某一台早先算的，要有人重写：放在后台做，加载时算一次，之后每分钟一次，和读回来的（`nt.sidebar.get`、`nt.cards.list` 这些）不一样才写；`data` 事件里照旧不写。各台要算出一样的结果，不然会来回改：每条记录写下它算哪一天的（`YYYY-MM-DD`），别在算的时候按时区重新分；“今天”的数另记下是哪天的，已经是更晚一天的就不改。
 - 只该在一台设备上做的事（比如往别的服务同步），在 `plugin.json` 写 `"one_device": true`。
 
 **给别的插件用的数据**

@@ -33,7 +33,9 @@ import { PlannedBody, StarredBody, plannedTasks, starredTasks } from "./smart";
 import { QuickAdd } from "./quick-add";
 import { LevelCrumbs, PluginPageBody, PluginSettingsButton, PluginViewBody, usePluginPageAt } from "./PluginPages";
 import { MORE } from "./page-order";
-import { type Page, PageIcon, pageKey, pageTitle, pageUrl, useKeepLast, usePages } from "./pages";
+import { type Page, pageKey, useKeepLast, usePages } from "./pages";
+import { SidebarPanel } from "./PluginPanels";
+import { useSidebarEntries } from "./plugin-sidebar";
 import { type Levels, levelNames } from "../plugins/host";
 import { said } from "./plugin-switches";
 import { ROOT_KEY, type SmartKey, defaultSmart, movedKeys, useListOrder } from "./list-order";
@@ -559,6 +561,7 @@ function Sidebar({ at, query, setQuery, field }: { at: string | null; query: str
     const k = pageKey(e);
     if (e !== MORE && !smart.has(k) && !extras.some((p) => pageKey(p) === k)) extras.push(e);
   }
+  const sidebarEntries = useSidebarEntries(extras);
   // Below the line: 任务 (the default list) among the user's own lists, in the order this device keeps.
   return (
     <nav className="sidebar">
@@ -631,7 +634,38 @@ function Sidebar({ at, query, setQuery, field }: { at: string | null; query: str
             <Icon of={Plus} size={18} />
             <span>{tr("新建列表")}</span>
           </button>
-          {extras.length > 0 && <div className="sb-extra">{extras.map((p) => item(at === pageKey(p), pageUrl(p), <PageIcon p={p} size={18} />, pageTitle(p)))}</div>}
+          {extras.length > 0 && (
+            <div className="sb-extra">
+              {sidebarEntries.map((e) =>
+                e.kind === "row" ? (
+                  <button
+                    key={e.row.key}
+                    className={`sb-item${e.row.on ? " on" : ""}`}
+                    style={e.row.depth ? { paddingLeft: 10 + e.row.depth * 12 } : undefined}
+                    onClick={() => go(e.row.to)}
+                  >
+                    <span
+                      className={`tw${e.row.fold?.open ? " open" : ""}`}
+                      onClick={
+                        e.row.fold &&
+                        ((ev) => {
+                          ev.stopPropagation();
+                          e.row.fold!.turn();
+                        })
+                      }
+                    >
+                      {e.row.fold && <Icon of={ChevronRight} size={14} width={2.2} />}
+                    </span>
+                    {e.row.icon}
+                    <span className="truncate">{e.row.title}</span>
+                    {e.row.value !== undefined && <span className="count">{e.row.value}</span>}
+                  </button>
+                ) : (
+                  <SidebarPanel key={e.panel.key} of={e.panel} />
+                ),
+              )}
+            </div>
+          )}
         </div>
         <div className="sb-foot">
           <Foot on={at === "settings"} go={go} />

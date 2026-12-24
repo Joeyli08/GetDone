@@ -1459,7 +1459,9 @@ pub fn set_prefs(w: &WriteCx, a: SetPrefsArgs) -> Result<Write, ApiError> {
         }
         Ok(Filter {
             name: f.name,
+            due: None,
             folders,
+            direct: false,
             tags: f.tags,
             badges: f.badges,
             except_folders,

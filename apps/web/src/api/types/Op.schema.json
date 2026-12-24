@@ -2333,6 +2333,14 @@
             }
           }
         },
+        "direct": {
+          "description": "Only what is right in `folders`, the root when none is, not in the folders inside them. Since 1.6.",
+          "type": "boolean"
+        },
+        "due": {
+          "description": "Only the tasks due by this, `None` for any; the calendar does not filter by it. Since 1.6.",
+          "$ref": "#/$defs/FilterDue"
+        },
         "except_badges": {
           "type": "object",
           "additionalProperties": {
@@ -2383,6 +2391,16 @@
       "additionalProperties": false,
       "required": [
         "name"
+      ]
+    },
+    "FilterDue": {
+      "description": "How a filter picks by a task's due date (docs/design/plugins/runtime.md): `today` overdue and due today,\n`tomorrow` due tomorrow, `week` due within 7 days, `none` with no due date.",
+      "type": "string",
+      "enum": [
+        "today",
+        "tomorrow",
+        "week",
+        "none"
       ]
     },
     "FilterName": {
@@ -2844,6 +2862,10 @@
         "at": {
           "$ref": "#/$defs/PanelAt"
         },
+        "description": {
+          "description": "What it shows, by the switch that hides it. Since 1.6.",
+          "$ref": "#/$defs/Localized"
+        },
         "file": {
           "$ref": "#/$defs/PackagePath"
         },
@@ -2859,7 +2881,7 @@
       ]
     },
     "PanelAt": {
-      "description": "Where a panel goes: under a task's description in its details, above “待办”, in the desktop app's menu bar\npanel (since 1.2), above a folder's list, under the calendar's month, or above “已完成” (since 1.5).",
+      "description": "Where a panel goes: under a task's description in its details, above “待办”, in the desktop app's menu bar\npanel (since 1.2), above a folder's list, under the calendar's month, above “已完成” (since 1.5), or in the\nsidebar, among the pages (since 1.6).",
       "type": "string",
       "enum": [
         "detail",
@@ -2867,7 +2889,8 @@
         "tray",
         "folder",
         "calendar",
-        "done"
+        "done",
+        "sidebar"
       ]
     },
     "Panels": {

@@ -3,6 +3,7 @@
 import { ArrowUpRight, Ban, CalendarArrowRight, CheckCheck, ChevronDown, ChevronRight, Copy, FolderInput, Check as CheckIcon, type LucideIcon, PanelRightOpen, Pause, Play, RotateCcw, SkipForward, Sparkles, Star, StarOff } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { copyText } from "../ui/clipboard";
 import { useLocation } from "wouter";
 import type { Attachment } from "../api/types/Attachment";
 import type { Completion } from "../api/types/Completion";
@@ -275,6 +276,7 @@ export function TaskRow({
     if (a === "reschedule") return can.days ? (row) => open("reschedule", row) : null;
     if (a === "move") return can.move ? (row) => open("move", row) : null;
     if (a === "star") return hasStar ? () => actions.star(acted) : null;
+    if (a === "copy") return () => void copyText(acted.title);
     if (a === "more") return (row) => open("more", row);
     return null;
   };
@@ -560,6 +562,7 @@ export const SWIPES: Record<SwipeAction, [LucideIcon, string]> = {
   reschedule: [CalendarArrowRight, tr("改期")],
   move: [FolderInput, tr("移动到")],
   star: [Star, tr("标星")],
+  copy: [Copy, tr("复制标题")],
   more: [Ellipsis, tr("更多")],
   delete: [Trash2, tr("删除")],
 };

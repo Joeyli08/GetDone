@@ -630,7 +630,8 @@ export class Board {
    * and taking out `except`, each with the folders inside it: by the nearest of them on the way up from it,
    * none when there is none (docs/ui/next.md#待办的筛选). For “待办” (`next`), a folder hidden from it on
    * the way leaves it out, unless that folder is ticked itself (docs/design.md#待办). */
-  picks(f: FolderId | null, folders: readonly (FolderId | null)[], except: readonly FolderId[], next: boolean): boolean {
+  picks(f: FolderId | null, folders: readonly (FolderId | null)[], except: readonly FolderId[], next: boolean, direct = false): boolean {
+    if (direct) return folders.includes(f);
     const hidden = next ? (this.snapshot.prefs?.hidden_from_next ?? []) : [];
     for (let cur = f; ; cur = this.folders.get(cur)!.parent_id) {
       if (cur !== null && except.includes(cur)) return false;

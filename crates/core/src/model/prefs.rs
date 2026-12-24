@@ -557,6 +557,12 @@ text_type!(
     |s| line(s, || tr!("名字"), 20)
 );
 
+text_enum!(
+    /// How a filter picks by a task's due date (docs/design/plugins/runtime.md): `today` overdue and due today,
+    /// `tomorrow` due tomorrow, `week` due within 7 days, `none` with no due date.
+    FilterDue { Today = "today", Tomorrow = "tomorrow", Week = "week", Never = "none" }
+);
+
 /// A filter kept to be picked by name: the tasks in some folders and those inside them, all of them
 /// when none is given; and of those, the ones with any of some tags, when any is given
 /// (docs/design/tags.md#筛选), and with any of the badges given of each plugin
@@ -566,10 +572,18 @@ text_type!(
 #[ts(export)]
 pub struct Filter {
     pub name: FilterName,
+    /// Only the tasks due by this, `None` for any; the calendar does not filter by it. Since 1.6.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub due: Option<FilterDue>,
     /// Those ticked, each with the folders inside it, `None` the root; none is all of them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<Option<FolderId>>>", optional)]
     pub folders: Vec<Option<FolderId>>,
+    /// Only what is right in `folders`, the root when none is, not in the folders inside them. Since 1.6.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub direct: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<Tag>>", optional)]
     pub tags: Vec<Tag>,
@@ -594,7 +608,9 @@ pub struct Filter {
 impl Filter {
     /// Whether it leaves some tasks out: the root alone ticked is all of them.
     fn narrows(&self) -> bool {
-        self.folders.iter().any(Option::is_some)
+        self.due.is_some()
+            || self.direct
+            || self.folders.iter().any(Option::is_some)
             || !self.except_folders.is_empty()
             || !self.tags.is_empty()
             || !self.except_tags.is_empty()

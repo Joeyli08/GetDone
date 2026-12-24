@@ -37,7 +37,7 @@ Run them in the plugin's root, where its `plugin.json` is:
 
 | Command | What it does |
 |---|---|
-| `getdone-plugin build` | Builds each page `plugin.json` names, with its scripts, styles and pictures, into one HTML file with Vite, and packs them with the icons, screenshots and `README.md` into `dist/plugin.zip`, unpacked in `dist/plugin/` too |
+| `getdone-plugin build` | Builds each page `plugin.json` names, with its scripts, styles and pictures, into one HTML file with Vite, and packs them with the icons, screenshots, `README.md` and `README.en.md` into `dist/plugin.zip` (not `DEVELOPMENT.md`), unpacked in `dist/plugin/` too |
 | `getdone-plugin check [plugin.zip]` | Checks a package, `dist/plugin.zip` unless given: why it can't be installed, or each place it goes against the rules for plugins; the same code GetDone installs plugins with |
 | `getdone-plugin check --strict` | Also fails on what goes against the rules; the community list checks this way with the newest version, so run `npm i -D @getdone/plugin@latest` before opening a pull request |
 

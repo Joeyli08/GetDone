@@ -94,6 +94,7 @@ import { MOST, cancel, onTaps, schedule, scheduled, takeTaps } from "./notices";
 import { onClicks, takeClicks } from "./badge-clicks";
 import { cleanCss, cleanHtml } from "./plugin-html";
 import { pausedNow, running } from "./safety";
+import { OWN_KEYS, readSidebar, sidebarContents, sidebarKey } from "./sidebar";
 import { type FrameRan, serve } from "./actions";
 
 /** Where in a plugin a frame shows: the place, and the id in plugin.json of its page, view, panel, menu item or
@@ -109,6 +110,7 @@ export interface On {
   task?: TaskId;
   folder?: FolderId;
   view?: View;
+  item?: string;
 }
 
 /** The file of `m` shown `at`. */
@@ -346,7 +348,7 @@ async function asked<T>(what: string, answer: Promise<T>): Promise<T> {
 
 /** The address of GetDone's page `to` of `nt.ui.go`, on what `how` says, here; `self` the plugin asking. */
 function pageAt(board: Board, to: unknown, how: unknown, self: PluginId): string {
-  const on = (how ?? {}) as Partial<Record<"date" | "text" | "id" | "plugin", unknown>>;
+  const on = (how ?? {}) as Partial<Record<"date" | "text" | "id" | "plugin" | "item", unknown>>;
   switch (to) {
     case "next":
       if (!onHere(board, "next")) throw new Refused("not_found", tr("这台设备上没有启用“待办”"));
@@ -362,7 +364,7 @@ function pageAt(board: Board, to: unknown, how: unknown, self: PluginId): string
       const [id, of] = [text(on.id, 100), on.plugin === undefined ? self : text(on.plugin, 200)];
       if (!pluginsHere(board, pausedNow()).some((p) => p.id === of && p.package!.manifest.pages?.some((page) => page.id === id)))
         throw new Refused("not_found", tr("这台设备上没有这个插件页面"));
-      return pluginPageUrl(of, id);
+      return pluginPageUrl(of, id, on.item === undefined ? undefined : text(on.item, 64));
     }
     case "plugin": {
       const id = text(on.id, 200);
@@ -553,8 +555,8 @@ function useFrameContext(plugin: PluginId, { place, id }: At, on: On, args: Json
   const [left] = useSwipeAction("left");
   const [right] = useSwipeAction("right");
   const star = useHasStar();
-  // All but the task's menu change it.
-  const may = (a: SwipeAction | null) => (a === "more" || (writes && (a !== "star" || star)) ? a : null);
+  // All but copying the task's title and its menu change it.
+  const may = (a: SwipeAction | null) => (a === "copy" || a === "more" || (writes && (a !== "star" || star)) ? a : null);
   const swipe = { left: may(left), right: may(right) };
   return { plugin, place, ...(id && { id }), ...on, ...(args !== undefined && { args }), user: user.id, language, theme: { base, controls, motion, dark }, layout: wide ? "wide" : "narrow", can, swipe };
 }
@@ -745,7 +747,7 @@ function Frame({ plugin, at, on = {}, args: opened, onClose, fit, onLevels, onEr
     return asked(tr("提交改动"), api<Applied>("POST", "/mutations", made, undefined, { user: user.id }));
   };
   // The data as it is when asked, a change just taken in from another page with it (events.ts).
-  const kept = () => store.getView().board.snapshot.plugin_data.filter((d) => d.plugin === plugin.id);
+  const kept = () => store.getView().board.snapshot.plugin_data.filter((d) => d.plugin === plugin.id && !d.key.startsWith(OWN_KEYS));
   const here = () => deviceData(user.id, plugin.id, k.generation);
   // The menu bar panel's pages are its own: GetDone's are in the main window. Each time anew, for the page to show over
   // a search (views/Desktop.tsx), as what the panel opens does; the panels the frame is in closed first, which would
@@ -831,10 +833,12 @@ function Frame({ plugin, at, on = {}, args: opened, onClose, fit, onLevels, onEr
         const value = call === "storage.set" ? args[1] : null;
         if (value === undefined || !json(value)) throw new Refused("invalid", tr("值应为 JSON"));
         if (call === "storage.set" && value === null) throw new Refused("invalid", tr("值不能为 null，删除请用 remove"));
+        const key = text(args[0], 200);
+        if (key.startsWith(OWN_KEYS)) throw new Refused("invalid", tr("{{OWN_KEYS}} 开头的键由 GetDone 使用", { OWN_KEYS }));
         writing(run);
         await wrote(plugin.id);
         if (!live()) return;
-        return void commit([{ op: "plugin.set", plugin: plugin.id, generation: k.generation, key: text(args[0], 200), value }], signal, undefined, run);
+        return void commit([{ op: "plugin.set", plugin: plugin.id, generation: k.generation, key, value }], signal, undefined, run);
       }
       case "device.storage.get":
         return here().get(text(args[0], 200));
@@ -911,6 +915,22 @@ function Frame({ plugin, at, on = {}, args: opened, onClose, fit, onLevels, onEr
         await wrote(plugin.id);
         if (!live()) return;
         return void commit(ops, signal, undefined, run);
+      }
+      case "sidebar.get": {
+        const page = text(args[0], 100);
+        if (!m.pages?.some((p) => p.id === page)) throw new Refused("not_found", tr("plugin.json 中没有这个页面"));
+        return sidebarContents(store.getView().board.snapshot.plugin_data).get(`${plugin.id} ${page}`) ?? null;
+      }
+      case "sidebar.set": {
+        const page = text(args[0], 100);
+        if (!m.pages?.some((p) => p.id === page)) throw new Refused("not_found", tr("plugin.json 中没有这个页面"));
+        const key = sidebarKey(page);
+        const content = args[1] === null ? { ok: true as const, value: null } : readSidebar(args[1], isFolderIcon);
+        if (!content.ok) throw new Refused("invalid", content.error);
+        writing(run);
+        await wrote(plugin.id);
+        if (!live()) return;
+        return void commit([{ op: "plugin.set", plugin: plugin.id, generation: k.generation, key, value: content.value }], signal, undefined, run);
       }
       case "notify.schedule":
       case "notify.cancel":
@@ -1064,8 +1084,9 @@ function Frame({ plugin, at, on = {}, args: opened, onClose, fit, onLevels, onEr
         if (!t || !seenBy(all, plugin.id, may("read"), plugin.scope).tasks.some((s) => s.id === id)) throw new Refused("not_found", tr("事项不存在"));
         const how = context.swipe[side];
         if (!how) return;
-        if (how !== "more" && !board.editable(t.folder_id)) return snack(board.viewed(t.folder_id) ? tr("只能查看插件的列表，不能修改") : tr("只能查看该共享列表，不能修改"));
+        if (how !== "copy" && how !== "more" && !board.editable(t.folder_id)) return snack(board.viewed(t.folder_id) ? tr("只能查看插件的列表，不能修改") : tr("只能查看该共享列表，不能修改"));
         // As a row in the lists swipes: not done paused, nor moved to another day once done.
+        if (how === "copy") return void copyText(t.title);
         if (how === "done") return t.paused ? undefined : taskActions.toggle(t);
         if (how === "delete") return taskActions.remove(t);
         if (how === "star") return taskActions.star(t);
@@ -1084,7 +1105,7 @@ function Frame({ plugin, at, on = {}, args: opened, onClose, fit, onLevels, onEr
         const read = await readFilter(args[1]);
         if (!read.ok) throw new Refused("invalid", read.message);
         if (!live()) return;
-        return setFilter(user.id, page, { badges: undefined, except_badges: undefined, ...savedFilter(store.getView().board, read.value) });
+        return setFilter(user.id, page, { badges: undefined, except_badges: undefined, due: undefined, direct: false, ...savedFilter(store.getView().board, read.value) });
       }
       case "format.date":
         return dateOf(day(checked(args[0], checkDate)), new Date());

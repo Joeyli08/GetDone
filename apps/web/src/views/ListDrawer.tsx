@@ -16,7 +16,9 @@ import { moved, useRowDrag } from "./drag";
 import { useNewFolder, usePlaceFolder } from "./FolderMenu";
 import { ROOT_KEY, type SmartKey, defaultSmart, movedKeys, useListOrder } from "./list-order";
 import { folderUrl, settingsUrl } from "./nav";
-import { type Page, PageIcon, pageKey, pageTitle, pageUrl, usePages } from "./pages";
+import { type Page, pageKey, usePages } from "./pages";
+import { SidebarPanel } from "./PluginPanels";
+import { useSidebarEntries } from "./plugin-sidebar";
 import { plannedTasks, starredTasks } from "./smart";
 import { useTodayTasks } from "./today";
 import { tr } from "../i18n";
@@ -80,6 +82,7 @@ export function ListDrawer({ open, onClose }: { open: boolean; onClose(): void }
   const known = new Set(["today", "starred", "planned", "calendar", "folders", "settings"]);
   const extras: Page[] = [...more];
   const other = extras.filter((p, i) => !known.has(pageKey(p)) && extras.findIndex((q) => pageKey(q) === pageKey(p)) === i);
+  const sidebarEntries = useSidebarEntries(other);
   const smartRow = (k: SmartKey): ReactNode => {
     switch (k) {
       case "today":
@@ -178,14 +181,17 @@ export function ListDrawer({ open, onClose }: { open: boolean; onClose(): void }
             <>
               <div className="ld-sep" />
               <nav className="ld-nav ld-more">
-                {other.map((p) => (
-                  <button key={pageUrl(p)} className={`ld-item${cls(location === pageUrl(p))}`} onClick={() => go(pageUrl(p))}>
-                    <span className="ld-ic">
-                      <PageIcon p={p} size={20} />
-                    </span>
-                    <span className="ld-label">{pageTitle(p)}</span>
-                  </button>
-                ))}
+                {sidebarEntries.map((e) =>
+                  e.kind === "row" ? (
+                    <button key={e.row.key} className={`ld-item${cls(e.row.on)}`} style={e.row.depth ? { paddingLeft: 24 + e.row.depth * 12 } : undefined} onClick={() => go(e.row.to)}>
+                      <span className="ld-ic">{e.row.icon}</span>
+                      <span className="ld-label">{e.row.title}</span>
+                      {e.row.value !== undefined && <span className="ld-count">{e.row.value}</span>}
+                    </button>
+                  ) : (
+                    <SidebarPanel key={e.panel.key} of={e.panel} />
+                  ),
+                )}
               </nav>
             </>
           )}

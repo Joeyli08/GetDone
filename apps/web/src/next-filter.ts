@@ -7,13 +7,14 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import type { Filter } from "./api/types/Filter";
+import type { FilterDue } from "./api/types/FilterDue";
 import type { FolderId } from "./api/types/FolderId";
 import type { PluginId } from "./api/types/PluginId";
 import type { Tag } from "./api/types/Tag";
 import type { Task } from "./api/types/Task";
 import type { Board } from "./domain/board";
 import type { Shows } from "./domain/calendar";
-import { dueKind } from "./domain/dates";
+import { dueKind, isoDate } from "./domain/dates";
 import { widgetLabel } from "./desktop";
 import { keep, onKept } from "./kept";
 import { pluginsHere } from "./plugins/on-device";
@@ -28,6 +29,10 @@ export interface FolderPicks {
 }
 
 export interface NextFilter extends FolderPicks {
+  /** Only the tasks due by this; the calendar does not filter by it. Since 1.6. */
+  due?: FilterDue;
+  /** Only what is right in `folders`, not in the folders inside them. Since 1.6. */
+  direct?: boolean;
   /** None for any. */
   tags: Tag[];
   except_tags: Tag[];
@@ -112,7 +117,7 @@ const key = (part: Part | "within" | Shown, page: FilterPage, user: string, labe
 
 /** Calls `l` whenever a filter changes, in this window or another. */
 export const onFilters = (l: () => void) =>
-  onKept((key) => (key === null || /^(next|calendar-filter|recap-filter|widget)-((except_)?(folders|tags|badges)|within|later|ended):/.test(key)) && l());
+  onKept((key) => (key === null || /^(next|calendar-filter|recap-filter|widget)-((except_)?(folders|tags|badges)|due|direct|within|later|ended):/.test(key)) && l());
 
 function stored(page: FilterPage, user: string, label = widgetLabel) {
   const get = (part: Part) => localStorage.getItem(key(part, page, user, label));
@@ -120,6 +125,8 @@ function stored(page: FilterPage, user: string, label = widgetLabel) {
   return {
     folders: get("folders"),
     except_folders: get("except_folders"),
+    due: get("due"),
+    direct: get("direct"),
     tags: get("tags"),
     except_tags: get("except_tags"),
     badges: label ? null : get("badges"),
@@ -152,6 +159,8 @@ function live(board: Board, f: NextFilter, paused: Paused): NextFilter {
   return {
     folders: !kept.length || (kept.includes(null) && !except_folders.length) ? [null] : kept,
     except_folders,
+    ...(f.due && { due: f.due }),
+    ...(f.direct && { direct: true }),
     tags: f.tags,
     except_tags: f.except_tags,
     ...(badges && { badges }),
@@ -162,6 +171,8 @@ function live(board: Board, f: NextFilter, paused: Paused): NextFilter {
 const parsed = (k: Kept): NextFilter => ({
   folders: JSON.parse(k.folders ?? "[null]") as (FolderId | null)[],
   except_folders: JSON.parse(k.except_folders ?? "[]") as FolderId[],
+  ...(k.due !== null && { due: JSON.parse(k.due) as FilterDue }),
+  ...(k.direct !== null && { direct: k.direct === "1" }),
   tags: JSON.parse(k.tags ?? "[]") as Tag[],
   except_tags: JSON.parse(k.except_tags ?? "[]") as Tag[],
   ...(k.badges !== null && { badges: JSON.parse(k.badges) as BadgePicks }),
@@ -169,7 +180,10 @@ const parsed = (k: Kept): NextFilter => ({
 });
 
 /** `page`'s filter, read once. */
-export const filterOf = (board: Board, page: FilterPage) => live(board, parsed(stored(page, board.me)), pausedNow());
+export const filterOf = (board: Board, page: FilterPage) => {
+  const f = parsed(stored(page, board.me));
+  return live(board, page === "calendar" ? { ...f, due: undefined } : f, pausedNow());
+};
 
 export const nextFilter = (board: Board) => filterOf(board, "next");
 
@@ -211,15 +225,20 @@ export const madeWithin = (board: Board, within: Within | undefined, now: Date) 
 export function useFilter(board: Board, page: FilterPage, label = widgetLabel): NextFilter {
   const kept = useSyncExternalStore(onFilters, () => JSON.stringify(stored(page, board.me, label)));
   const paused = usePaused();
-  return useMemo(() => live(board, parsed(JSON.parse(kept) as Kept), paused), [board, kept, paused]);
+  return useMemo(() => {
+    const f = parsed(JSON.parse(kept) as Kept);
+    return live(board, page === "calendar" ? { ...f, due: undefined } : f, paused);
+  }, [board, kept, paused, page]);
 }
 
 /** `to.badges` takes the place of all picked before, those of plugins not filtering here too; none for a
  * widget's. */
 export function setFilter(user: string, page: FilterPage, to: Partial<NextFilter>, label = widgetLabel) {
   // Each part none when it picks all.
-  const put = (part: Part, value: object | null) => keep(key(part, page, user, label), value && JSON.stringify(value));
+  const put = (part: Part, value: unknown) => keep(key(part, page, user, label), value === null || value === undefined ? null : typeof value === "string" ? value : JSON.stringify(value));
   const listed = <T>(list: T[]) => (list.length ? list : null);
+  if (to.due !== undefined) put("due", to.due);
+  if (to.direct !== undefined) put("direct", to.direct ? "1" : null);
   if (to.folders) put("folders", everywhere(to.folders) ? null : to.folders);
   if (to.except_folders) put("except_folders", listed(to.except_folders));
   if (to.tags) put("tags", listed(to.tags));
@@ -268,7 +287,19 @@ export function retagFilter(user: string, from: Tag, to: Tag): () => void {
 }
 
 export const narrows = (f: NextFilter) =>
-  !everywhere(f.folders) || f.except_folders.length > 0 || f.tags.length > 0 || f.except_tags.length > 0 || f.badges !== undefined || f.except_badges !== undefined;
+  f.due !== undefined || !!f.direct || !everywhere(f.folders) || f.except_folders.length > 0 || f.tags.length > 0 || f.except_tags.length > 0 || f.badges !== undefined || f.except_badges !== undefined;
+
+/** Whether task `t` is due by `due` as of `board.now`, by the deadline it is to make. */
+const duePicks = (board: Board, due: FilterDue | undefined, t: Task) => {
+  if (!due) return true;
+  const date = board.making(t)?.date;
+  const now = new Date();
+  const at = (n: number) => isoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
+  if (due === "none") return date === undefined;
+  if (due === "today") return date !== undefined && date <= at(0);
+  if (due === "tomorrow") return date === at(1);
+  return date !== undefined && date <= at(7);
+};
 
 const tagged = ({ tags, except_tags }: NextFilter, t: Task) => (!tags.length || tags.some((g) => t.tags?.includes(g))) && !except_tags.some((g) => t.tags?.includes(g));
 
@@ -279,7 +310,7 @@ function badged(board: Board, { badges = {}, except_badges = {} }: NextFilter, t
 
 /** Whether `filter` lets task `t` through. */
 export const passes = (board: Board, filter: NextFilter, t: Task) =>
-  board.picks(t.folder_id, filter.folders, filter.except_folders, false) && tagged(filter, t) && badged(board, filter, t);
+  board.picks(t.folder_id, filter.folders, filter.except_folders, false, !!filter.direct) && duePicks(board, filter.due, t) && tagged(filter, t) && badged(board, filter, t);
 
 /** What the calendars show: of the tasks on the user's calendar, those the calendar's filter lets
  * through, and what it is set to show besides. */
@@ -306,7 +337,7 @@ export const setShown = (user: string, part: Shown, on: boolean) => keep(key(par
 /** Whether `filter` lets ready task `t` through to “待办”: not from within a folder hidden from it, unless
  * picked there. */
 export const listedIn = (board: Board, filter: NextFilter) => (t: Task) =>
-  board.picks(t.folder_id, filter.folders, filter.except_folders, true) && tagged(filter, t) && badged(board, filter, t);
+  board.picks(t.folder_id, filter.folders, filter.except_folders, true, !!filter.direct) && duePicks(board, filter.due, t) && tagged(filter, t) && badged(board, filter, t);
 
 /** The ready tasks `filter` lets through to “待办”. */
 export const readyIn = (board: Board, filter: NextFilter): Task[] => board.next().filter(listedIn(board, filter));
@@ -324,6 +355,8 @@ export const savedFilter = (board: Board, f: Omit<Filter, "name">): NextFilter =
     {
       folders: f.folders?.length ? f.folders : [null],
       except_folders: f.except_folders ?? [],
+      ...(f.due && { due: f.due }),
+      ...(f.direct && { direct: true }),
       tags: f.tags ?? [],
       except_tags: f.except_tags ?? [],
       ...(f.badges && { badges: f.badges }),
@@ -334,6 +367,8 @@ export const savedFilter = (board: Board, f: Omit<Filter, "name">): NextFilter =
 
 /** `filter` as one is saved: what it leaves out of all, none when nothing. */
 export const keptFilter = (f: NextFilter): Omit<Filter, "name"> => ({
+  ...(f.due && { due: f.due }),
+  ...(f.direct && { direct: true }),
   ...(!everywhere(f.folders) && { folders: f.folders }),
   ...(f.except_folders.length > 0 && { except_folders: f.except_folders }),
   ...(f.tags.length > 0 && { tags: f.tags }),
@@ -350,6 +385,8 @@ const sameBadges = (a: BadgePicks = {}, b: BadgePicks = {}) => same(Object.keys(
 
 /** Whether two filters let the same through. */
 export const sameFilter = (a: NextFilter, b: NextFilter) =>
+  a.due === b.due &&
+  !!a.direct === !!b.direct &&
   same(a.folders, b.folders) &&
   same(a.except_folders, b.except_folders) &&
   same(a.tags, b.tags) &&

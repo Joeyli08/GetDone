@@ -115,6 +115,15 @@ const GLYPHS = new Map(ICONS.map(([key, icon]) => [key, icon]));
 /** Whether `code` is an icon folders can have, of this version. */
 export const isFolderIcon = (code: string): code is FolderIcon => GLYPHS.has(code as FolderIcon);
 
+/** An icon as folders have, in a colour as theirs, or a dot of the colour alone: a plugin's item's in the sidebar. */
+export function LookGlyph({ icon, color, size = 18 }: { icon?: FolderIcon; color?: FolderColor; size?: number }) {
+  const palette = useFolderPalette();
+  const of = icon && GLYPHS.get(icon);
+  const hex = color ? hexOfColor(color, palette) : null;
+  if (of) return <span {...tint("folder-glyph", hex)}><Icon of={of} size={size} /></span>;
+  return hex ? <span className="look-dot-box"><span {...tint("look-dot", hex)} /></span> : null;
+}
+
 /** The colour of a task's marks (docs/ui.md#事项的颜色): its folder's, unless the settings say not, or
  * the theme's. */
 export function useTaskColor(): (t: Task) => Hex | null {

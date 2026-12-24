@@ -1,5 +1,6 @@
 // The plugins' panels (docs/ui/plugins.md#面板): in a task's details under its description, at the top of
-// “待办”, a folder's page and “已完成”, under the calendar's month, and in the desktop app's menu bar panel; one block
+// “待办”, a folder's page and “已完成”, under the calendar's month, in the sidebar, and in the desktop app's menu bar
+// panel; one block
 // each, as tall as what it shows, up to half the screen.
 // Each can be turned off on this device, and put in another order (docs/ui/settings.md#面板).
 
@@ -18,6 +19,7 @@ import { usePanelPlugins } from "../plugins/here";
 import { useView } from "../session";
 import { PluginBlock } from "../plugins/host";
 import { Switch } from "../ui/controls";
+import { said } from "./plugin-switches";
 
 const PREFIX = "getdone.pluginPanels:";
 /** The panels turned off here before each user had their own: for all users on this device at once. */
@@ -75,6 +77,16 @@ export function PluginPanels({ at, task, folder, view }: { at: PanelAt; task?: T
   ));
 }
 
+/** Panel `of` in the sidebar, among the pages (docs/ui/plugins.md#左栏里的内容): as tall as what it shows, up to
+ * half the screen. */
+export function SidebarPanel({ of: { plugin, panel } }: { of: PanelOf }) {
+  return (
+    <div className="plugin-panel in-sidebar">
+      <PluginBlock plugin={plugin} at={{ place: "panel", id: panel.id }} fit />
+    </div>
+  );
+}
+
 const LABELS: Record<PanelAt, () => string> = {
   detail: () => tr("在事项详情中显示"),
   next: () => tr("在“待办”顶部显示"),
@@ -82,6 +94,7 @@ const LABELS: Record<PanelAt, () => string> = {
   calendar: () => tr("在日历中显示"),
   done: () => tr("在“已完成”顶部显示"),
   tray: () => (desktopOs === "macOS" ? tr("在菜单栏小窗中显示") : tr("在托盘小窗中显示")),
+  sidebar: () => tr("在左栏中显示"),
 };
 
 const PLACES: Record<PanelAt, () => string> = {
@@ -91,6 +104,7 @@ const PLACES: Record<PanelAt, () => string> = {
   calendar: () => tr("日历"),
   done: () => tr("“已完成”顶部"),
   tray: () => (desktopOs === "macOS" ? tr("菜单栏小窗") : tr("托盘小窗")),
+  sidebar: () => tr("左栏"),
 };
 
 /** Where panels at `at` go, as the settings' “面板” say. */
@@ -112,6 +126,7 @@ export function PanelSwitches({ plugin }: { plugin: Plugin }) {
           <Switch
             key={panel.id}
             label={LABELS[panel.at]()}
+            sub={panel.description && said(panel.description)}
             on={!hidden.includes(keyOf(plugin, panel))}
             onChange={(on) => keep({ hidden: on ? hidden.filter((k) => k !== keyOf(plugin, panel)) : [...hidden, keyOf(plugin, panel)] })}
           />
