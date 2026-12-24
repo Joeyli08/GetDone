@@ -114,9 +114,12 @@ jobs:
         with:
           targets: aarch64-apple-ios, wasm32-unknown-unknown
       - name: Install LLVM and wasm-bindgen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
           brew install llvm
-          cargo install wasm-bindgen-cli --version 0.2.130 --locked
+          curl -fsSL https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/wasm-bindgen-0.2.130-x86_64-apple-darwin.tar.gz | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/wasm-bindgen-0.2.130-x86_64-apple-darwin" >> "$GITHUB_PATH"
           echo "LLVM=$(brew --prefix llvm)" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         with:
