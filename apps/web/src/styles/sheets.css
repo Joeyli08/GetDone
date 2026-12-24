@@ -20,7 +20,9 @@
 
 .detail { padding-bottom: 8px; }
 /* A task's details as a page of its own on a phone (views/Phone.tsx): under the page's back bar, no quick add below. */
-.screen.detail-page .scroll { padding-bottom: calc(28px + var(--safe-bottom)); scroll-padding-bottom: calc(28px + var(--safe-bottom) + 45px); }
+/* Start below the back bar so a long, wrapped title can never scroll up behind “＜ <list>”. */
+.screen.detail-page .scroll { margin-top: calc(var(--nav-h) + var(--safe-top)); padding-top: 0; padding-bottom: calc(28px + var(--safe-bottom)); scroll-padding-bottom: calc(28px + var(--safe-bottom) + 45px); }
+.screen.detail-page:not(.scrolled) .nav { background: var(--bar-bg); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 .5px 0 var(--outline-variant); }
 .detail.page { padding-bottom: 0; }
 .detail.page .d-head { padding-top: 6px; }
 .detail.page .d-crumb.page { min-height: 36px; margin-bottom: 4px; }
