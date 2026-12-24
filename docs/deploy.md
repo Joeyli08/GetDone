@@ -123,7 +123,7 @@ server {
   docker compose pull && docker compose up -d
   ```
 
-数据库在新版本启动时自动迁移。Android 和桌面 App 不用手动升级：它们从 GitHub 最新 Release 取安装包，Android 的网页部分另从登录的服务器热更新，下次打开时生效；桌面 App 在后台下载新版本，重启后生效。iOS 和鸿蒙的 App 也从 GitHub 最新 Release 查新版本，但要在 SideStore 里更新、用侧载工具重新安装，见 [iOS](ios.md#更新)、[鸿蒙](harmonyos.md#更新)。见[总体设计](design/updates.md)。
+数据库在新版本启动时自动迁移。Android 和桌面 App 不用手动升级：它们从登录的服务器取更新，服务端升级后，Android 的网页部分下次打开时生效，需要换安装包时会提示；桌面 App 在后台下载，重启后生效。iOS 和鸿蒙的 App 也从服务器查新版本，但要在 GitHub 下载最新的 IPA、用 SideStore 安装，或下载安装包后用侧载工具重新安装，见 [iOS](ios.md#更新)、[鸿蒙](harmonyos.md#更新)。见[总体设计](design/updates.md)。
 
 ### 在设置里升级
 

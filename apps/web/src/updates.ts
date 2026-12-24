@@ -1,22 +1,23 @@
-// The apps' updates: every app installer comes from the latest GitHub release, or its mirror
-// (`releases.ts`) when GitHub is slow (docs/design/updates.md): on Android, newer APKs offered to
-// install; on the desktop, newer versions downloaded for the next start; on iOS, told of to update
-// in SideStore (docs/ios.md#更新); on HarmonyOS the same, to install again with a sideloading tool
-// (docs/harmonyos.md#更新). The web part still comes from the server signed in to: Android's
-// hot updates and, in a browser, the service worker's new version which the page loads once downloaded.
+// The apps' updates, from the server they are signed in to (docs/design/updates.md), or in local mode
+// and connected to a desktop in it from the latest release (docs/local.md#更新), on GitHub or its
+// mirror (`releases.ts`): on Android, newer builds of the web app downloaded for the next start and
+// newer APKs offered to save; on the desktop, newer versions downloaded for the next start. On iOS and
+// HarmonyOS, newer versions told of, to install again with a sideloading tool (docs/ios.md#更新,
+// docs/harmonyos.md#更新). In a browser, the service worker's new version of the web app, which the page
+// loads once downloaded.
 
 import { getVersion } from "@tauri-apps/api/app";
 // Not `native.ts`'s: these commands fail with a kind (`Failure` there), which `failureText` puts in words.
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { useSyncExternalStore } from "react";
-import { app, phoneApp, serverUrl } from "./api/http";
+import { app, desktopOs, phoneApp, serverUrl } from "./api/http";
 import { CapacitorHttp } from "./capacitor";
 import { GetDone } from "./native";
 import { tr } from "./i18n";
-import { GITHUB, latestFile } from "./releases";
+import { GITHUB, keep, latestFile, mirrors, on, type Mirror } from "./releases";
 
 /** What waits for the user: an APK to install, a version downloaded that a restart runs, or one to
- * update to in SideStore, or to install again with a sideloading tool. */
+ * install again with a sideloading tool, on iOS (`sidestore`) or HarmonyOS (`sideload`). */
 export type Pending = { kind: "apk"; version: string; url: string } | { kind: "restart"; version: string } | { kind: "sidestore"; version: string } | { kind: "sideload"; version: string } | null;
 
 /** Why updates could not be had, as the apps say (`Failure` in apps/desktop/src-tauri/src/updates.rs,
@@ -24,9 +25,9 @@ export type Pending = { kind: "apk"; version: string; url: string } | { kind: "r
  * a version downloaded that would not install. */
 export type Failure = "offline" | "unavailable" | "install";
 
-/** When updates were last looked for, why that failed if it did, where it looked, and whether a newer
- * build of the web app has been downloaded for the next start. */
-type Checked = { at: number; failure: Failure | null; staged: boolean; from: string } | null;
+/** When and where updates were last looked for, and why that failed if it did; whether a newer build
+ * of the web app has been downloaded, for the next start. */
+type Checked = { at: number; failure: Failure | null; staged: boolean; server: boolean } | null;
 
 /** A new version downloading: how much of it has come, when its size is known. */
 type Progress = { version: string; percent: number | null } | null;
@@ -137,10 +138,15 @@ let local = false;
 /** The version of the server signed in to, as last heard (server-update.ts); null before. */
 let server: string | null = null;
 
-/** Where the web part comes from: the server signed in to, or the latest release (`GITHUB`) in local mode,
- * which carries the web app inside its installer. App installers always come from `GITHUB`. */
+/** The first version of the server to pass on the files of its release to the apps that don't find theirs in its image:
+ * iOS's, HarmonyOS's and Linux's (docs/design/updates.md#经服务器取-release-的文件). */
+const RELEASE_FILES = "1.1.1127";
+
+/** Where updates come from: the server signed in to, or the latest release (`GITHUB`) in local mode, and for the apps
+ * not in a server's image while it is older than `RELEASE_FILES` or not heard yet. */
 function source() {
-  return local ? GITHUB : serverUrl();
+  const elsewhere = app === "ios" || app === "harmony" || (app === "desktop" && desktopOs === "Linux");
+  return local || (elsewhere && (server === null || newer(RELEASE_FILES, server))) ? GITHUB : serverUrl();
 }
 
 /** The JSON at `url`, failing as `check` tells of it. */
@@ -191,17 +197,15 @@ export async function check({ local: signedInLocal, server: version, now = false
   told();
   // Each on its own: a web build that fails to download does not keep back an APK that fixes it. In
   // local mode the web app comes with the APK only.
-  const webJobs: Promise<unknown>[] = app === "android" && from !== GITHUB ? [GetDone.updateWeb({ server: from }).then((r) => (staged ||= !!r.staged))] : [];
-  const installer: Promise<unknown>[] =
-    app === "android" ? [checkApk()] : app === "ios" ? [checkSideStore()] : app === "harmony" ? [checkHarmony()] : app === "desktop" ? [checkDesktop()] : [checkWorker(worker!)];
-  const results = await Promise.allSettled([...webJobs, ...installer]);
-  const failed = results.filter((r) => r.status === "rejected");
-  const failedFrom = results.findIndex((r) => r.status === "rejected") < webJobs.length ? from : GITHUB;
+  const web = () => (from === GITHUB ? [] : [GetDone.updateWeb({ server: from }).then((r) => (staged ||= !!r.staged))]);
+  const jobs: Promise<unknown>[] =
+    app === "android" ? [...web(), checkApk(from)] : app === "ios" ? [checkSideStore(from)] : app === "harmony" ? [checkHarmony(from)] : app === "desktop" ? [checkDesktop(from)] : [checkWorker(worker!)];
+  const failed = (await Promise.allSettled(jobs)).filter((r) => r.status === "rejected");
   checking = false;
   for (const f of failed) console.warn("update check failed", f.reason);
   // Not when the server was upgraded meanwhile, which has another release to give.
   if (!failed.length && server === against) checked = Date.now();
-  lastChecked = { at: Date.now(), failure: failed.length ? failureOf(failed[0].reason) : null, staged, from: failed.length ? failedFrom : from };
+  lastChecked = { at: Date.now(), failure: failed.length ? failureOf(failed[0].reason) : null, staged, server: !!app && from !== GITHUB };
   told();
   if (again) {
     again = false;
@@ -209,34 +213,39 @@ export async function check({ local: signedInLocal, server: version, now = false
   }
 }
 
-/** Offers the APK of the latest release when it is newer: by its version, as the APK carries the web app
- * and the server too. */
-async function checkApk() {
-  type Apk = { versionName: string; url: string };
-  const apk = await latestFile("android.json", fetchJson<Apk>);
-  const offered = newer(apk.versionName, (await GetDone.appInfo()).version);
-  set(offered ? { kind: "apk", version: apk.versionName, url: apk.url } : null);
+/** Offers the APK `of` gives when it is newer: by its native version, the web app updating by itself;
+ * in local mode by its version, the APK carrying the web app and the server too. Nothing, should the
+ * app have moved elsewhere meanwhile. A server gives it relative to its address. */
+async function checkApk(of: string) {
+  type Apk = { native: number; versionName: string; url: string };
+  const apk = of === GITHUB ? await latestFile("android.json", fetchJson<Apk>) : await fetchJson<Apk>(`${of}/app/android.json`);
+  const installed = await GetDone.appInfo();
+  const offered = of === GITHUB ? newer(apk.versionName, installed.version) : apk.native > installed.native;
+  if (of !== source()) return;
+  set(offered ? { kind: "apk", version: apk.versionName, url: new URL(apk.url, `${of}/`).href } : null);
 }
 
-/** Tells of the version SideStore's source in the latest release when it is newer. */
-async function checkSideStore() {
+/** Tells of the version SideStore's source lists when it is newer: its only one, in the latest release's or the server's. */
+async function checkSideStore(of: string) {
   type Source = { apps: { versions: { version: string; buildVersion: string }[] }[] };
-  const listed = await latestFile("sidestore.json", fetchJson<Source>);
+  const listed = of === GITHUB ? await latestFile("sidestore.json", fetchJson<Source>) : await fetchJson<Source>(`${of}/app/github/sidestore.json`);
   const [{ version, buildVersion }] = listed.apps[0].versions;
   const offered = Number(buildVersion) > (await GetDone.appInfo()).native;
+  if (of !== source()) return;
   set(offered ? { kind: "sidestore", version } : null);
 }
 
-/** Tells of the HarmonyOS app's version in the latest release when it is newer. By native HTTP: the
- * releases' downloads allow no other origin, and no plugin takes the page's `fetch` over. */
-async function checkHarmony() {
+/** Tells of the HarmonyOS app's version in the latest release, or the server's, when it is newer. By native HTTP: the
+ * releases' downloads allow no other origin, nor a server's files, and there no plugin takes the page's `fetch` over. */
+async function checkHarmony(of: string) {
   const read = async (url: string): Promise<{ version: string; versionCode: number }> => {
     const res = await CapacitorHttp.request({ url, method: "GET" }).catch((e) => Promise.reject(new Failed("offline", tr("{{url}}：{{e}}", { url, e }))));
     if (res.status !== 200) throw new Failed("unavailable", tr("{{url}}：{{status}}", { url, status: res.status }));
     return JSON.parse(res.data);
   };
-  const { version, versionCode } = await latestFile("harmony.json", read);
+  const { version, versionCode } = of === GITHUB ? await latestFile("harmony.json", read) : await read(`${of}/app/github/harmony.json`);
   const offered = versionCode > (await GetDone.appInfo()).native;
+  if (of !== source()) return;
   set(offered ? { kind: "sideload", version } : null);
 }
 
@@ -248,11 +257,14 @@ async function checkWorker(r: ServiceWorkerRegistration) {
   if (next && !(await installed(next))) throw new Failed("unavailable", "the new service worker did not install");
 }
 
-/** Downloads the desktop version of the latest release when it is newer, from GitHub. */
-async function checkDesktop() {
+/** Downloads the desktop version `of` gives when it is newer: the latest release's from the place it
+ * comes from faster; a server's Linux one from its release, which it passes on. */
+async function checkDesktop(of: string) {
+  const from = of === GITHUB ? { releases: mirrors() } : { server: `${of}/app/${desktopOs === "Linux" ? "github/" : ""}desktop.json` };
   const downloading = new Channel(track);
   // Its messages may come after the answer.
-  const got = await invoke<{ version: string | null }>("update", { progress: downloading }).finally(() => ((downloading.onmessage = () => {}), track(null)));
+  const got = await invoke<{ version: string | null; mirror: Mirror | null }>("update", { from, progress: downloading }).finally(() => ((downloading.onmessage = () => {}), track(null)));
+  if (got.mirror) keep(got.mirror);
   if (got.version) set({ kind: "restart", version: got.version });
 }
 
@@ -273,11 +285,10 @@ function failureOf(e: unknown): Failure {
   return kind === "offline" || kind === "install" ? kind : "unavailable";
 }
 
-/** What the user is told of `f`, which made `doing` fail, where `from` is the place it looked (`GITHUB`
- * for an app installer, the server for the web part). */
-export function failureText(doing: string, f: Failure, from = source()) {
+/** What the user is told of `f`, which made `doing` fail. */
+export function failureText(doing: string, f: Failure) {
   const why = {
-    offline: from === GITHUB ? tr("GitHub 连接超时，请复制发行版地址，在浏览器中打开") : tr("无法连接服务器，请检查网络后重试"),
+    offline: source() === GITHUB ? tr("GitHub 连接超时，请复制发行版地址，在浏览器中打开") : tr("无法连接服务器，请检查网络后重试"),
     unavailable: tr("暂时无法获取新版本，请稍后重试"),
     install: tr("新版本无法安装，请从官网下载最新版本"),
   };
@@ -304,19 +315,22 @@ export function started() {
 }
 
 /** Downloads the APK `apk` offers and asks the user where to save it, following the download
- * (`useProgress`) and saying what goes wrong. */
+ * (`useProgress`) and saying what goes wrong. One of the latest release comes from the place it comes
+ * from faster. */
 export async function saveApk({ version, url }: { version: string; url: string }, snack: (s: string) => void) {
   if (progress) return;
+  const [first, then] = mirrors();
   const released = url.startsWith(GITHUB);
   const name = `GetDone-${version}-android.apk`;
   track({ version, percent: null });
   const following = await GetDone.addListener("installProgress", ({ percent }) => track({ version, percent: percent ?? null }));
   try {
-    const got = await GetDone.saveApk({ name, url });
+    const got = await GetDone.saveApk(released ? { name, url: on(url, first), elsewhere: on(url, then) } : { name, url });
+    if (released && got.elsewhere !== undefined) keep(got.elsewhere ? then : first);
     if (got.saved) snack(tr("安装包已保存为 {{name}}", { name: got.saved }));
   } catch (e) {
     console.warn("new version not downloaded", e);
-    snack(failureText(tr("下载新版本"), failureOf(e), released ? GITHUB : url));
+    snack(failureText(tr("下载新版本"), failureOf(e)));
   } finally {
     await following.remove();
     track(null);

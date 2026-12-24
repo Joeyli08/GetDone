@@ -11,7 +11,7 @@ import { useServerVersions } from "../server-update";
 import { builtInHere } from "../builtins";
 import { lockable, thisDevice } from "../devices";
 import { usePrivacyLock } from "../lock";
-import { useBuiltIn, useSession, useView } from "../session";
+import { useBuiltIn, usePrefs, useSession, useSetPrefs, useView } from "../session";
 import { Bell, Icon, Paperclip, Puzzle, Tag } from "../ui/icons";
 import { Switch } from "../ui/controls";
 import { Fold, FoldTitle } from "../ui/fold";
@@ -253,9 +253,12 @@ function SettingsHome() {
   );
 }
 
-/** 关系串联: off by default; on, the details and the new task page show 前置 and 后续 and how to add them. */
+/** 关系串联: off by default; on, the details and the new task page show 前置 and 后续 and how to add them.
+ * Kept in place until a chain ends, whether or not 关系串联 is on, as dependencies remain. */
 function ChainPage() {
   const [on, setOn] = useChainOn();
+  const prefs = usePrefs();
+  const setPrefs = useSetPrefs();
   return (
     <div className="group settings">
       <Switch
@@ -268,6 +271,12 @@ function ChainPage() {
         sub={tr("打开后，任务详情和新事项页显示前置、后续任务，可添加前置和后续")}
         on={on}
         onChange={setOn}
+      />
+      <Switch
+        label={tr("一串结束前保留在原处")}
+        sub={tr("有先后关系的一串事项全部结束前，已完成的不收起，列表和“待办”里都是")}
+        on={prefs.keep_chains === true}
+        onChange={(keep_chains) => setPrefs({ keep_chains })}
       />
     </div>
   );

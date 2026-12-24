@@ -15,7 +15,7 @@ import { forUser, useFeedback } from "../ui/feedback";
 import { REPOSITORY } from "../ui/help";
 import { Icon } from "../ui/icons";
 import { appVersion, check, failureText, newer, progressText, restart, saveApk, useChecked, useChecking, usePending, useProgress, useWorker } from "../updates";
-import { GITHUB, RELEASES_PAGE } from "../releases";
+import { RELEASES_PAGE, iosIpa } from "../releases";
 import { copyText } from "../ui/clipboard";
 import { Changelog } from "./Changelog";
 import { settingsUrl } from "./nav";
@@ -81,24 +81,12 @@ export function About() {
         ) : (
           <Info label={tr("网页版本")} value={version} />
         )}
-        {checked?.failure === "offline" && checked.from === GITHUB && (
+        {checked?.failure === "offline" && !checked.server && (
           <div className="row">
             <div className="row-inner">
               <span className="folder-main">
-                <span>{tr("GitHub 连接超时，请复制发行版地址，在浏览器中打开")}</span>
-                <a
-                  className="folder-sub full link-copy"
-                  href={RELEASES_PAGE}
-                  onClick={(e) =>
-                    void (e.preventDefault(),
-                    copyText(RELEASES_PAGE).then(
-                      () => snack(tr("复制成功，请打开浏览器粘贴访问")),
-                      () => snack(tr("复制失败，请手动复制地址")),
-                    ))
-                  }
-                >
-                  {RELEASES_PAGE}
-                </a>
+                <span className="full">{tr("GitHub 连接超时，请复制发行版地址，在浏览器中打开")}</span>
+                <CopyLink href={RELEASES_PAGE} />
               </span>
             </div>
           </div>
@@ -119,11 +107,12 @@ export function About() {
             <div className="row-inner">
               <span className="folder-main">
                 <span>{pending.kind === "restart" ? tr("新版本已准备好") : tr("有新版本")}</span>
-                <span className="folder-sub">
+                <span className="folder-sub full">
                   {progress && pending.kind === "apk"
                     ? progressText(progress)
-                    : tr("{{version}}，{{v1}}", { version: pending.version, v1: { apk: tr("下载后由系统安装"), restart: tr("重启后生效"), sidestore: tr("在 SideStore 中更新"), sideload: tr("用侧载工具重新安装") }[pending.kind] })}
+                    : tr("{{version}}，{{v1}}", { version: pending.version, v1: { apk: tr("下载后由系统安装"), restart: tr("重启后生效"), sidestore: tr("请前往 GitHub 下载最新 IPA"), sideload: tr("用侧载工具重新安装") }[pending.kind] })}
                 </span>
+                {pending.kind === "sidestore" && <CopyLink href={iosIpa(pending.version)} />}
               </span>
               {pending.kind === "apk" && !progress && (
                 <button className="text-btn" onClick={() => void saveApk(pending, snack)}>
@@ -191,6 +180,27 @@ export function OpenSource() {
 }
 
 
+/** A GitHub address shown in full and wrapped onto lines as it needs, to copy by tapping: the releases
+ * page when GitHub times out, or the iOS installer when there is a newer version to download. */
+function CopyLink({ href }: { href: string }) {
+  const { snack } = useFeedback();
+  return (
+    <a
+      className="folder-sub full link-copy"
+      href={href}
+      onClick={(e) =>
+        void (e.preventDefault(),
+        copyText(href).then(
+          () => snack(tr("复制成功，请打开浏览器粘贴访问")),
+          () => snack(tr("复制失败，请手动复制地址")),
+        ))
+      }
+    >
+      {href}
+    </a>
+  );
+}
+
 /** How the last check for updates went, under the app's version: why it failed, also with an update
  * waiting, which the row below shows. */
 function LastCheck() {
@@ -201,18 +211,20 @@ function LastCheck() {
   // The desktop app's download, under way while it checks.
   if (progress && !pending) return <span className="folder-sub full">{progressText(progress)}</span>;
   // A GitHub timeout is shown below, with the releases page to copy.
-  if (!checking && checked?.failure === "offline" && checked.from === GITHUB) return null;
+  if (!checking && checked?.failure === "offline" && !checked.server) return null;
   const text = checking
     ? tr("正在检查更新…")
     : !checked
       ? null
       : checked.failure
-        ? failureText(tr("检查更新"), checked.failure, checked.from)
+        ? failureText(tr("检查更新"), checked.failure)
         : pending
           ? null
           : checked.staged
             ? tr("新版本已下载，下次打开时生效")
-            : tr("已是最新版本，{{v1}}检查", { v1: ago(checked.at, new Date()) });
+            : checked.server
+              ? tr("已是服务器上的最新版本，{{v1}}检查", { v1: ago(checked.at, new Date()) })
+              : tr("已是最新版本，{{v1}}检查", { v1: ago(checked.at, new Date()) });
   return text && <span className="folder-sub full">{text}</span>;
 }
 

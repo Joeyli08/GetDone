@@ -221,8 +221,10 @@
 .desk .settings > div.row.opens:hover > .row-inner { background: color-mix(in srgb, var(--group-bg), var(--on-surface) 4%); }
 .row.pick:disabled { cursor: default; }
 /* A switch that does nothing while another is on. */
-label.row.off { cursor: default; }
-label.row.off > .row-inner { opacity: .5; }
+.row.off { cursor: default; }
+.row.off > .row-inner { opacity: .5; }
+/* Only the switch toggles a setting row; tapping the row itself does not. */
+.row.switch-row:active > .row-inner { background: var(--group-bg); }
 .row.pick:disabled > .row-inner { color: var(--outline); }
 .row.pick:disabled .row-value, .row.pick:disabled svg { color: var(--outline); opacity: .6; }
 

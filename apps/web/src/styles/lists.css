@@ -358,7 +358,6 @@
 .switch span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform calc(.2s * var(--pace)) var(--ease); }
 .switch span[data-state="checked"] { transform: translateX(18px); }
 :where([data-keys]) .switch:focus-visible { box-shadow: 0 0 0 2px var(--group-bg), 0 0 0 4px var(--primary); outline: none; }
-label.row { cursor: pointer; }
 .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: 10px; background: var(--surface-container); }
 /* The thumb under the one picked, of `--n`, slides to it from the one before. */
 .seg::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 8px; background: var(--seg-on); box-shadow: var(--shadow-1); transform: translateX(calc(var(--i) * 100%)); transition: transform calc(.25s * var(--pace)) var(--ease); }

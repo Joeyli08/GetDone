@@ -135,7 +135,7 @@ App 的图标是[产品图标](ui.md#产品图标)（白磁贴、蓝 G、青绿�
 
 ## 更新
 
-总体见[总体设计](design/updates.md)。APK 和版本清单随发布传到 GitHub 最新 Release，App 从那里取新 APK；网页部分另从登录的服务器热更新。
+总体见[总体设计](design/updates.md)。连服务器时，APK 和版本清单从登录的服务器镜像的 `/app/android.json` 取，网页部分另从登录的服务器热更新；本机模式从 GitHub 最新 Release 取（GitHub 慢或连不上时从 AtomGit 取，见[下载源](design/updates.md#下载源)）。
 
 **版本**：原生版本是改过原生部分的提交数（`apps/android`、`apps/web/capacitor.config.ts`）加 2，写进 APK（`BuildConfig`）。`versionCode` 仍是全部提交数，只增不减；`versionName` 默认直接读取 `<deploy/version>`，和同一次构建的桌面 App 一样；需要临时覆盖版本时，构建前设置环境变量 `GETDONE_VERSION_NAME`。
 

@@ -433,7 +433,7 @@ function Colors({ look, change }: { look: ColorLook; change(to: Partial<ColorLoo
       {colors("background", ["system", app === "desktop" ? tr("跟随主题") : tr("跟随系统")])}
       {/* HarmonyOS's home screen puts a ground of its own under a card: no wallpaper shows through. */}
       {app !== "harmony" && <div className="group settings">
-        <label className="row">
+        <div className="row">
           <div className="row-inner">
             <span className="row-name">{tr("不透明度")}</span>
             <input
@@ -443,12 +443,13 @@ function Colors({ look, change }: { look: ColorLook; change(to: Partial<ColorLoo
               max={100}
               step={5}
               value={look.opacity}
+              aria-label={tr("不透明度")}
               aria-valuetext={`${look.opacity}%`}
               onChange={(e) => change({ opacity: Number(e.target.value) })}
             />
             <span className="row-value range-value">{look.opacity}%</span>
           </div>
-        </label>
+        </div>
       </div>}
       <h2 className="group-title">{tr("文字颜色")}</h2>
       {colors("text", ["auto", tr("自动")])}

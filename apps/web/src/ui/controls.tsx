@@ -106,21 +106,21 @@ export function Box({ checked }: { checked: boolean | "mixed" }) {
   );
 }
 
-/** The whole row toggles it, as in the system's settings. */
+/** Only the switch itself toggles it: tapping the rest of the row leaves it as it is. */
 export function Switch({ label, sub, icon, on, disabled, onChange }: { label: string; sub?: string; icon?: ReactNode; on: boolean; disabled?: boolean; onChange(on: boolean): void }) {
   return (
-    <label className={`row${disabled ? " off" : ""}`}>
+    <div className={`row switch-row${disabled ? " off" : ""}`}>
       <div className="row-inner">
         {icon}
         <span className="folder-main">
           <span>{label}</span>
           {sub && <span className="folder-sub full">{sub}</span>}
         </span>
-        <Toggle.Root className="switch" checked={on} disabled={disabled} onCheckedChange={onChange}>
+        <Toggle.Root className="switch" aria-label={label} checked={on} disabled={disabled} onCheckedChange={onChange}>
           <Toggle.Thumb />
         </Toggle.Root>
       </div>
-    </label>
+    </div>
   );
 }
 

@@ -344,13 +344,13 @@ function GlassLook() {
     );
   };
   const range = (name: string, value: number, change: (v: number) => void) => (
-    <label className="row">
+    <div className="row">
       <div className="row-inner">
         <span className="row-name">{name}</span>
-        <input className="range" type="range" min={0} max={100} value={value} aria-valuetext={`${value}%`} onChange={(e) => change(Number(e.target.value))} />
+        <input className="range" type="range" min={0} max={100} value={value} aria-label={name} aria-valuetext={`${value}%`} onChange={(e) => change(Number(e.target.value))} />
         <span className="row-value range-value">{value}%</span>
       </div>
-    </label>
+    </div>
   );
   return (
     <>
