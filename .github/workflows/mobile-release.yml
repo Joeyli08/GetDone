@@ -233,6 +233,11 @@ jobs:
         if: inputs.platform != 'ios'
         with:
           path: assets
+      - uses: actions/download-artifact@v4
+        if: inputs.platform == 'ios'
+        with:
+          name: GetDone-ios
+          path: assets
       - uses: dawidd6/action-download-artifact@v11
         if: inputs.platform == 'ios'
         with:
