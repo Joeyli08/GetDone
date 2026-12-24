@@ -1078,7 +1078,7 @@ dependencies = [
 
 [[package]]
 name = "getdone-android"
-version = "2.1.1"
+version = "2.2.0"
 dependencies = [
  "android_logger",
  "anyhow",
@@ -1093,7 +1093,7 @@ dependencies = [
 
 [[package]]
 name = "getdone-cli"
-version = "2.1.1"
+version = "2.2.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -1114,7 +1114,7 @@ dependencies = [
 
 [[package]]
 name = "getdone-core"
-version = "2.1.1"
+version = "2.2.0"
 dependencies = [
  "icu_calendar",
  "icu_datetime",
@@ -1133,7 +1133,7 @@ dependencies = [
 
 [[package]]
 name = "getdone-harmony"
-version = "2.1.1"
+version = "2.2.0"
 dependencies = [
  "anyhow",
  "getdone-core",
@@ -1149,7 +1149,7 @@ dependencies = [
 
 [[package]]
 name = "getdone-ios"
-version = "2.1.1"
+version = "2.2.0"
 dependencies = [
  "anyhow",
  "getdone-core",
@@ -1163,7 +1163,7 @@ dependencies = [
 
 [[package]]
 name = "getdone-plugin-check"
-version = "2.1.1"
+version = "2.2.0"
 dependencies = [
  "flate2",
  "getdone-core",
@@ -1176,7 +1176,7 @@ dependencies = [
 
 [[package]]
 name = "getdone-server"
-version = "2.1.1"
+version = "2.2.0"
 dependencies = [
  "anyhow",
  "argon2",
@@ -1239,7 +1239,7 @@ dependencies = [
 
 [[package]]
 name = "getdone-web"
-version = "2.1.1"
+version = "2.2.0"
 dependencies = [
  "axum",
  "console_error_panic_hook",

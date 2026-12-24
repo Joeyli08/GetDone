@@ -2,6 +2,35 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.2.0 · 2026-12-24
+
+### New features
+
+#### Tasks
+
+- Added the recycle bin: deleted tasks move there for 30 days and are then permanently deleted; Settings › System › Recycle bin lets you restore, permanently delete or empty it.
+- Task details on phones now open in a bottom sheet that can be dragged down, dimming the page behind it.
+
+### Improvements
+
+#### Tasks
+
+- Rows in lists now swipe left for Delete and right for More by default; the action runs when its revealed label is tapped, not on the swipe itself.
+- Deleting a task always asks for confirmation first, and snackbars stay visible for 60% as long as before.
+- Remove from Today now appears only in task details, not under rows on the Today page.
+- Removed the Drop feature with its entries and tool commands; tasks dropped before the upgrade move into the recycle bin.
+
+#### Appearance
+
+- The new task page and task details sheet are now slightly translucent, letting the page behind show through; dialogs, menus and confirmations stay opaque.
+- Removed the Floating bottom bar setting from the Glass theme.
+
+#### Apps
+
+- Switches and sliders in Settings are changed only by the control itself; tapping the rest of the row no longer toggles them.
+- Returning from a settings subpage now restores the scroll position you left.
+- On iOS a newer version now says to download the IPA from GitHub; when connected to a server, Android, iOS, HarmonyOS and desktop apps take the matching installers and update manifests from the server, and say "Up to date with the server" when there is nothing newer.
+
 ## 2.1.1 · 2026-12-24
 
 ### New features
