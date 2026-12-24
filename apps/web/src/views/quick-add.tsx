@@ -662,17 +662,29 @@ export function QuickAdd({
   const quickDays = !ai && (
     <>
       <Tip label={tr("截止今天")}>
-        <button type="button" className={`qa-btn day${due?.date === today ? " set" : ""}`} onClick={() => quickDay(today)}>今</button>
+        <button
+          type="button"
+          className={`qa-btn day${due?.date === today ? " on" : ""}`}
+          aria-pressed={due?.date === today}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => quickDay(today)}
+        >今</button>
       </Tip>
       <Tip label={tr("截止明天")}>
-        <button type="button" className={`qa-btn day${due?.date === tomorrow ? " set" : ""}`} onClick={() => quickDay(tomorrow)}>明</button>
+        <button
+          type="button"
+          className={`qa-btn day${due?.date === tomorrow ? " on" : ""}`}
+          aria-pressed={due?.date === tomorrow}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => quickDay(tomorrow)}
+        >明</button>
       </Tip>
     </>
   );
   // Set, it has the fill of a chip.
   const dated = !ai && (
     <Tip label={tr("设置日期")}>
-      <button type="button" className={`qa-btn icon${due || set.due_after ? " set" : ""}`} onClick={() => setDating(true)}>
+      <button type="button" className={`qa-btn icon${due || set.due_after ? " on" : ""}`} aria-pressed={!!(due || set.due_after)} onClick={() => setDating(true)}>
         <Icon of={Clock} size={16} />
       </button>
     </Tip>

@@ -197,10 +197,10 @@ export function Detail({ id, now, closing, onClose }: { id: TaskId; now: Date; c
           onAttachment={attachments.open}
         />
       )}
+      <Subtasks task={t} actions={actions} viewing={viewing} />
+
       {attachments.section}
       <PluginPanels at="detail" task={t.id} />
-
-      <Subtasks task={t} actions={actions} viewing={viewing} />
 
       {chain && (
         <>

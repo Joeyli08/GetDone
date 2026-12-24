@@ -2,6 +2,15 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.2.3 · 2026-12-25
+
+### Improvements
+
+#### Tasks
+
+- Tapping Today / Tomorrow in the add bar now highlights the chosen button prominently while keeping the text field focused so the soft keyboard stays up; the date button highlights for any date set.
+- Subtasks in task details now sit below the description and above attachments.
+
 ## 2.2.1 · 2026-12-24
 
 ### Fixes

@@ -436,6 +436,8 @@
 .qa-btn.on { background: var(--primary); color: var(--on-primary); }
 .qa-btn.icon { width: 36px; padding: 0; justify-content: center; flex: none; }
 .qa-btn.day { min-width: 36px; padding: 0 8px; justify-content: center; }
+.qa-btn.day.on { font-weight: 700; --hover: transparent; }
+.qa-btn.icon.on { --hover: transparent; }
 .qa-btn.send { background: var(--primary); color: var(--on-primary); }
 .qa-btn.send:disabled { opacity: .4; }
 /* Narrow, and in the quick add card, two layers: the field the whole width, and the buttons in a row
