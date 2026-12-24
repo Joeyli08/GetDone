@@ -114,9 +114,13 @@ jobs:
         with:
           targets: aarch64-apple-ios, wasm32-unknown-unknown
       - name: Install LLVM and wasm-bindgen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
           brew install llvm
-          cargo install wasm-bindgen-cli --version 0.2.130 --locked
+          wb_arch=$([ "$(uname -m)" = "arm64" ] && echo aarch64 || echo x86_64)
+          curl -fsSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/wasm-bindgen-0.2.130-${wb_arch}-apple-darwin.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/wasm-bindgen-0.2.130-${wb_arch}-apple-darwin" >> "$GITHUB_PATH"
           echo "LLVM=$(brew --prefix llvm)" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         with:
@@ -257,14 +261,23 @@ jobs:
           PY
           (cd release && sha256sum GetDone* > SHA256SUMS)
           awk '/^## /{n++} n==1' CHANGELOG.md > release-notes.md
-      - name: Publish draft release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(cat deploy/version)
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release v$version already exists" >&2
-            exit 1
+            # Adding a platform to an existing release: keep the other installers' checksums.
+            mkdir -p existing
+            gh release download "v$version" --repo "$GITHUB_REPOSITORY" --pattern 'GetDone-*' --dir existing
+            for file in existing/GetDone-*; do
+              [ -e "$file" ] || continue
+              cp -n "$file" release/
+            done
+            (cd release && sha256sum GetDone* > SHA256SUMS)
+            gh release upload "v$version" release/GetDone-* release/SHA256SUMS release/android.json release/sidestore.json \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "v$version" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "GetDone $version" --notes-file release-notes.md --latest
           fi
-          gh release create "v$version" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "GetDone $version" --notes-file release-notes.md
