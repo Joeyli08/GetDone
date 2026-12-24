@@ -13,21 +13,22 @@ export function useSwipeAction(side: "left" | "right"): [SwipeAction | null, (a:
 
 let many = false;
 
-/** Keeps whether more than one finger has been on the screen since the first of those on it touched it: a
- * pinch, whose fingers each move as a swipe would, turns and swipes nothing. A browser zooming the page
- * takes them away first; Android's WebView doesn't. */
+/** Keeps whether more than one finger is on the screen: a pinch, whose fingers each move as a swipe would,
+ * turns and swipes nothing. A browser zooming the page takes them away first; Android's WebView doesn't.
+ * Heard on every touch's start and end, so lifting one finger of a pinch makes the other a single finger
+ * again instead of leaving swipes stuck for the rest of that press. */
 export function watchPinches() {
-  addEventListener(
-    "touchstart",
-    (e) => {
-      many = e.touches.length > 1;
-    },
-    { capture: true, passive: true },
-  );
+  const track = (e: Event) => void (many = (e as TouchEvent).touches.length > 1);
+  for (const name of ["touchstart", "touchend", "touchcancel"])
+    addEventListener(name, track, { capture: true, passive: true });
 }
 
 /** Whether `e` is of a finger of a pinch going on, or just ended (`watchPinches`); a pen's never is. */
 export const pinching = (e: { pointerType: string }) => e.pointerType === "touch" && many;
+
+/** Whether a row swiped `dx` px over `ms` ms does what its side is set to: far enough (90 px), or a quick
+ * flick past 40 px, so a short brisk swipe works too without having to drag the row all the way across. */
+export const swipeDone = (dx: number, ms: number) => Math.abs(dx) > 90 || (Math.abs(dx) > 40 && ms > 0 && Math.abs(dx) / ms > 0.35);
 
 /** Turning what the element given `el` shows, days of a month or a week, or months of a year, by
  * `turn`. `step(by, from)` turns it, the next ones coming in from the side they are on, from `from`

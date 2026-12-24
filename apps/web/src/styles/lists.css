@@ -39,8 +39,9 @@
 .swipe-bg span + span { flex-direction: row-reverse; }
 /* Only while swiped, as a clear row (the desktop widget's, the glass theme's) shows what is under it. */
 .row:not(.swiping) .swipe-bg { visibility: hidden; }
-/* Sideways is the row's own, to swipe it (docs/ui.md#交互细节); up and down scroll. */
-.row.task { touch-action: pan-y pinch-zoom; }
+/* Sideways is the row's own, to swipe it (docs/ui.md#交互细节); up and down scroll. No pinch-zoom:
+   the browser taking a two-finger gesture leaves the row with a pointercancel mid-swipe. */
+.row.task { touch-action: pan-y; }
 /* In the surface's colour, which a plugin's theme had each of these readable on. */
 .row.swiping .swipe-bg { color: var(--surface); }
 .row.swiping .swipe-bg .done { background: var(--primary); }

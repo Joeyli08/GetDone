@@ -39,7 +39,7 @@ import { FolderPicker } from "./pickers";
 import { useDays } from "./reschedule";
 import { useTaskColor } from "./folder-look";
 import { tint } from "../ui/tint";
-import { pinching, useSwipeAction } from "../ui/swipe";
+import { pinching, swipeDone, useSwipeAction } from "../ui/swipe";
 import { Avatars, FolderName } from "./share";
 import { EdgeBadges, TitleBadges, useRowBadges } from "./badges";
 import { usePluginMenu } from "./plugin-menus";
@@ -577,9 +577,11 @@ function SwipeLabel({ action, starred }: { action: SwipeAction; starred: boolean
 /** What a swipe does, told the row swiped. */
 type Swiped = (row: Element) => void;
 
-/** A swipe past 90px to the left or the right does what is given for that side; none on a side without.
- * One finger, or pen, at a time: once sideways, that one; a second finger down, none, a pinch, which takes
- * it back as if the browser had taken the touch.
+/** A swipe far enough to the left or the right (or a quick flick, `swipeDone`) does what is given for that
+ * side; none on a side without. One finger, or pen, at a time: once sideways, that one; a second finger
+ * down, none, a pinch, which takes it back as if the browser had taken the touch. Until a direction is
+ * clear the move is followed rather than given up on the first slanted pixel, and if it turns vertical it
+ * lets the page scroll again.
  * Returns whether a swipe just ended, which is then not also a tap. Taken, a swipe goes no further: not
  * also the calendar's page turning under it (`useSwipeTurn`), which goes by the same moves and so finds
  * it sideways at the same one, after the row. */
@@ -592,20 +594,21 @@ function useSwipe(inner: React.RefObject<HTMLDivElement | null>, sides: { left: 
   useEffect(() => {
     const el = inner.current!;
     const row = el.parentElement!;
-    let s: { id: number; x: number; y: number; dx: number; active: boolean } | null = null;
+    let s: { id: number; x: number; y: number; at: number; dx: number; active: boolean } | null = null;
     const start = (e: PointerEvent) => {
       if (s?.active) return;
-      if (e.pointerType !== "mouse" && e.isPrimary) s = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, active: false };
+      if (e.pointerType !== "mouse" && e.isPrimary && !pinching(e)) s = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, dx: 0, active: false };
     };
     const move = (e: PointerEvent) => {
       // A row picked up to be dragged elsewhere doesn't swipe.
       const sides = latest.current;
       if (s?.id !== e.pointerId || !sides || "lifted" in row.dataset) return;
       if (pinching(e)) return end(e);
-      let dx = e.clientX - s.x;
+      const dx = e.clientX - s.x;
+      const dy = e.clientY - s.y;
       if (!s.active) {
-        const dy = e.clientY - s.y;
-        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+        // Clearly scrolling up and down: leave the page's own scrolling alone.
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.3) {
           s = null;
           return;
         }
@@ -616,14 +619,18 @@ function useSwipe(inner: React.RefObject<HTMLDivElement | null>, sides: { left: 
           return;
         }
         s.active = true;
+        s.at = e.timeStamp;
         row.setPointerCapture(e.pointerId);
         row.classList.add("swiping");
+      } else if (Math.abs(dy) > Math.abs(dx) + 24 && Math.abs(dy) > 40) {
+        // Turned vertical mid-swipe: give the touch back rather than holding the row across the scroll.
+        return end(e);
       }
       e.stopPropagation();
       // Not over to the side that does nothing.
-      if (!(dx > 0 ? sides.right : sides.left)) dx = 0;
-      s.dx = dx;
-      el.style.transform = `translateX(${dx}px)`;
+      const shown = (dx > 0 ? sides.right : sides.left) ? dx : 0;
+      s.dx = shown;
+      el.style.transform = `translateX(${shown}px)`;
     };
     const end = (e: PointerEvent) => {
       const ended = s;
@@ -635,7 +642,9 @@ function useSwipe(inner: React.RefObject<HTMLDivElement | null>, sides: { left: 
       setTimeout(() => (swiped.current = false), 50);
       row.classList.remove("swiping");
       el.style.transform = "";
-      if (e.type === "pointerup" && !pinching(e) && Math.abs(ended.dx) > 90) (ended.dx > 0 ? latest.current?.right : latest.current?.left)?.(row);
+      if (row.hasPointerCapture?.(e.pointerId)) row.releasePointerCapture(e.pointerId);
+      if (e.type === "pointerup" && !pinching(e) && swipeDone(ended.dx, e.timeStamp - ended.at))
+        (ended.dx > 0 ? latest.current?.right : latest.current?.left)?.(row);
     };
     row.addEventListener("pointerdown", start);
     row.addEventListener("pointermove", move);

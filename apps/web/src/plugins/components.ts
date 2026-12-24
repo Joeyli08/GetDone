@@ -822,10 +822,13 @@ nt.on("data", () => {
   for (const row of shownTasks) void row.draw();
 });
 
-/** Whether more than one finger has been on the screen since the first of those on it touched it, anywhere in the frame:
- * a pinch, which swipes no task row (ui/swipe.ts `watchPinches`). */
+/** Whether more than one finger is on the screen anywhere in the frame: a pinch, which swipes no task row
+ * (ui/swipe.ts `watchPinches`). Updated on every touch's end too, so lifting one finger makes the other a
+ * single finger again instead of leaving swipes stuck. */
 let fingers = false;
-addEventListener("touchstart", (e) => void (fingers = e.touches.length > 1), { capture: true, passive: true });
+const trackFingers = (e: Event) => void (fingers = (e as TouchEvent).touches.length > 1);
+for (const name of ["touchstart", "touchend", "touchcancel"])
+  addEventListener(name, trackFingers, { capture: true, passive: true });
 const pinching = (e: PointerEvent) => e.pointerType === "touch" && fingers;
 
 // Drawn anew as the swipes set on this device change.
@@ -896,7 +899,7 @@ class NtTask extends HTMLElement {
       :host { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px var(--nt-space); cursor: pointer; }
       ${COMMON}
       :host(:active) { background: var(--nt-press); }
-      :host([swipe]) { overflow: hidden; touch-action: pan-y pinch-zoom; }
+      :host([swipe]) { overflow: hidden; touch-action: pan-y; }
       .check { flex: none; display: grid; place-items: center; place-content: center; }
       .paused ~ .title { color: var(--nt-text-variant); }
       .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
