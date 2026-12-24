@@ -10,10 +10,13 @@ class MainViewController: CAPBridgeViewController {
     /// The launch screen as the system shows it, over the page until the page has its own up, which goes on from it
     /// (docs/ui.md#启动画面): the system takes its own away as the app first draws, before the page has.
     private var launchCover: UIView?
+    /// The web view holding the page, to paint behind it too.
+    private weak var page: WKWebView?
 
     /// Before the page loads.
     override func capacitorDidLoad() {
         Self.shown = self
+        paint(UIColor(named: "LaunchBackground") ?? .systemBackground)
         bridge?.registerPluginInstance(GetDonePlugin())
         Opening.loaded()
         let cover = UIStoryboard(name: "LaunchScreen", bundle: nil).instantiateInitialViewController()!.view!
@@ -21,6 +24,15 @@ class MainViewController: CAPBridgeViewController {
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(cover)
         launchCover = cover
+    }
+
+    /// Paints the app behind the page `color`, so what shows through the keyboard's rounded corners
+    /// matches the page instead of black, and the window is never dark under a light theme or the
+    /// other way round (docs/ios.md#结构).
+    func paint(_ color: UIColor) {
+        view.window?.backgroundColor = color
+        view.backgroundColor = color
+        page?.backgroundColor = color
     }
 
     /// The page's launch screen is up: the system's fades into it.
@@ -34,6 +46,7 @@ class MainViewController: CAPBridgeViewController {
     /// (docs/design/plugins/runtime.md).
     override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
         let webView = super.webView(with: frame, configuration: configuration)
+        page = webView
         let messages = configuration.userContentController
         messages.removeScriptMessageHandler(forName: MainFrameOnly.name)
         messages.add(MainFrameOnly(webView), name: MainFrameOnly.name)

@@ -11,7 +11,7 @@ iOS App（iPhone 和 iPad）：和 [Android](android.md) 一样，Capacitor 外�
 | `crates/ios` | 本机模式的服务端，编译成静态库链接进 App，见[本机模式](#本机模式) |
 
 - 最低支持 iOS 16.4：页面跑在系统的 WKWebView 里，内核随 iOS 更新，16.4 正是网页端的[最低要求](web.md#浏览器)（Safari 16.4）。能装 iOS 16 的是 iPhone 8 及以后的机型。
-- 网页端用 `Capacitor.getPlatform()` 区分 Android 和 iOS（`api/http.ts` 的 `app`，两个都算的是 `phoneApp`）。两个 App 共用插件 `GetDone` 的接口（`apps/web/src/mobile.ts`），iOS 只实现用得上的方法：界面语言、提醒、原生发出的改动、本机模式、备份恢复、附件、版本、打开系统设置和查服务器的证书。小组件、写入系统日历、弹窗提醒、精确闹钟、网页热更新、安装 APK 和弹出键盘是 Android 专有的，网页端在 iOS 上不调用。
+- 网页端用 `Capacitor.getPlatform()` 区分 Android 和 iOS（`api/http.ts` 的 `app`，两个都算的是 `phoneApp`）。两个 App 共用插件 `GetDone` 的接口（`apps/web/src/mobile.ts`），iOS 只实现用得上的方法：界面语言、提醒、原生发出的改动、本机模式、备份恢复、附件、版本、打开系统设置、窗口背景色和查服务器的证书。小组件、写入系统日历、弹窗提醒、精确闹钟、网页热更新、安装 APK 和弹出键盘是 Android 专有的，网页端在 iOS 上不调用。
 
 ## 连接服务器
 
@@ -22,6 +22,7 @@ iOS App（iPhone 和 iPad）：和 [Android](android.md) 一样，Capacitor 外�
 - 设备名是“GetDone App · iOS”。
 - 没有返回键。对话框、弹窗和详情照常点“×”或“返回”关掉。
 - 键盘弹出时 WebView 随之变矮（`@capacitor/keyboard` 的 `resize: "native"`），和 Android 一样，顶栏不动，底部的快速添加栏留在键盘上面；不然 iOS 会把整个页面往上推，顶栏推出屏幕。插件还隐藏了键盘上方的表单辅助栏（↑ ↓ ✓），点输入框以外的地方收起键盘。这个插件只用在 iOS（`android.includePlugins` 里没有它），Android 的 WebView 自己会变矮。
+- 圆角键盘的两角外面露出的是 App 的窗口，窗口和 WebView 背后随页面的 `--surface` 一起着色（`GetDone.setSystemBars`，`theme.ts`），不留在默认的黑色上，免得键盘左右圆角出现黑三角。
 - 状态栏的文字颜色随 App 里选的主题变（Capacitor 的 `SystemBars`，`theme.ts`），否则 App 选了深色、系统是浅色时，状态栏会是深色底上的深色字。
 - [启动画面](ui.md#启动画面)是 `LaunchScreen.storyboard`：默认主题的底色（`LaunchBackground`，浅色、深色各一）和中间 152pt 的还没有对勾的图标（只有 G，`Splash`）。系统在 App 第一次画出时就撤掉它，那时页面还没画好，所以 `MainViewController` 先在 WebView 上盖一层同一个 storyboard 的画面，页面经 `getdoneLaunch` 消息（只认主 frame 的）说它的接上了，再在 0.15 秒里淡出。图标和启动画面的图标由 `apps/web/scripts/icons.js` 生成，见[界面](ui.md#产品图标)。
 

@@ -8,6 +8,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
+        // The keyboard's rounded corners show the window behind them: never black (docs/ios.md#结构).
+        window?.backgroundColor = UIColor(named: "LaunchBackground")
         window?.rootViewController = MainViewController()
         window?.makeKeyAndVisible()
 

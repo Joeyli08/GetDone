@@ -113,7 +113,8 @@ export interface GetDonePlugin {
   /** Asks for notifications where Android asks; whether they are allowed. */
   allowNotifications(): Promise<{ notify: boolean }>;
   openExactAlarmSettings(): Promise<void>;
-  /** Shows the system bars as over a page of `color`, `#rrggbb` (docs/android.md#结构). */
+  /** Paints the window behind the page `color`, `#rrggbb`, so the system bars and iOS's rounded
+   * keyboard corners never show another colour (docs/android.md#结构, docs/ios.md#结构). */
   setSystemBars(o: { color: string; dark: boolean }): Promise<void>;
   setLaunchLook(o: { theme: Theme; scheme: Scheme }): Promise<void>;
   /** The system settings choosing the sound and vibration of reminders (docs/android/reminders.md#通知). */

@@ -384,8 +384,9 @@ export function applyTheme() {
   // Left alone, the apps color the status bar's icons by the system's appearance, not the page's.
   if (app === "ios") void SystemBars.setStyle({ style: night ? SystemBarsStyle.Dark : SystemBarsStyle.Light });
   // The quick add card leaves the bars to the app it is over. As `#rrggbb`, the one form the apps read:
-  // the stylesheet, minified, has `#fff`.
-  else if ((app === "android" || app === "harmony") && !inCard)
+  // the stylesheet, minified, has `#fff`. On iOS this also paints the window behind the keyboard's
+  // rounded corners, so what shows through them is the page's colour, not black.
+  if ((app === "android" || app === "ios" || app === "harmony") && !inCard)
     void GetDone.setSystemBars({ color: surface.replace(/^#(\w)(\w)(\w)$/, "#$1$1$2$2$3$3"), dark: night });
   // The next start's launch screen in this look, as far as Android can (docs/ui.md#启动画面).
   if (app === "android" && !inCard) void GetDone.setLaunchLook({ theme: t, scheme: scheme() });

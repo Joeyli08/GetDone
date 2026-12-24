@@ -19,6 +19,12 @@ func forUser(_ what: String, _ e: Error, file: String = #fileID, line: Int = #li
     }
 }
 
+/// `#rrggbb` to a colour, for the window behind the page.
+private func uiColor(hex: String) -> UIColor? {
+    guard hex.hasPrefix("#"), hex.count == 7, let value = Int(hex.dropFirst(), radix: 16) else { return nil }
+    return UIColor(red: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255, blue: CGFloat(value & 0xFF) / 255, alpha: 1)
+}
+
 /// What the web app asks of iOS beyond the stock plugins: the methods of `apps/web/src/mobile.ts` that
 /// iOS has (docs/ios.md#结构).
 @objc(GetDonePlugin)
@@ -29,7 +35,7 @@ public class GetDonePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
         "setReminders", "clearReminders", "reminderSettings", "allowNotifications", "signIn", "takeChanges", "forgetChanges",
         "openAppSettings", "appInfo", "openLocal", "startLocal", "setLocalMode", "restart", "backupLocal", "prepareRestore",
         "commitRestore", "writeAttachment", "openAttachment", "saveAttachment", "saveExport", "scanQr", "findComputer", "certificateInvalid",
-        "setLanguage", "vibrate", "location",
+        "setLanguage", "setSystemBars", "vibrate", "location",
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)! }
 
     /// In the temporary directory, the attachments' files written to be opened or saved.
@@ -141,6 +147,19 @@ public class GetDonePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
             } catch {
                 call.reject(forUser(tr("opening_local"), error))
             }
+        }
+    }
+
+    /// Paints the app behind the page the colour of `color`, `#rrggbb`: where the keyboard's corners round,
+    /// what shows through is the window, not black (docs/ios.md#结构).
+    @objc func setSystemBars(_ call: CAPPluginCall) {
+        guard let hex = call.getString("color"), let color = uiColor(hex: hex) else {
+            call.reject("invalid color")
+            return
+        }
+        DispatchQueue.main.async {
+            (self.bridge?.viewController as? MainViewController)?.paint(color)
+            call.resolve()
         }
     }
 
