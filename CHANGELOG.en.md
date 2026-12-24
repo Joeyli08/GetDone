@@ -2,6 +2,22 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.1.1 · 2026-12-24
+
+### New features
+
+#### Plugins
+
+- Plugin API 1.6: a plugin's page can show a value and shortcuts in the sidebar and the phone's list drawer, and put a panel of its own there; plugin details can show the author's description under a panel's switch.
+- A plugin can say which sidebar item opened its page, and filters can be by due date and by the folder alone.
+- A plugin's card can be drawn with SVG and laid out by its width, and a card's HTML can be up to 16 KB, up from 4 KB.
+
+### Improvements
+
+#### Tasks
+
+- Swiping a task has a new action, copy title, which needs no write permission.
+
 ## 2.1.0 · 2026-12-24
 
 ### Improvements
