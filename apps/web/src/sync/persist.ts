@@ -48,8 +48,9 @@ import { type OlderAttachment, type OlderDevice, type OlderFolder, type OlderSha
  * reminder was handled (docs/design/dates.md) and plugins' marks on days (docs/design/plugins/runtime.md),
  * changes of kinds an earlier version let by. 6: a folder shared from within a plugin's view-only one is
  * as that one (docs/api.md#共享), which the server sent as an ordinary one before. 7: plugins' cards
- * (docs/design/plugins/runtime.md#卡片), changes of a kind an earlier version let by. */
-export const COPY_FORMAT = 7;
+ * (docs/design/plugins/runtime.md#卡片), changes of a kind an earlier version let by. 8: the recycle bin
+ * (docs/design.md#回收站), where an earlier version had tasks given up, which it kept as such. */
+export const COPY_FORMAT = 8;
 
 let opened: Promise<IDBPDatabase> | undefined;
 export const db = () =>
@@ -139,8 +140,13 @@ export async function unqueue(userId: string, id: MutationId) {
 const dueOf = ({ remind_before, ...due }: Due & { remind_before?: number }): Due =>
   remind_before === undefined ? due : { ...due, reminders: [{ before: remind_before }] };
 
-type SavedTask = Omit<Task, "dropped"> & Partial<Pick<Task, "dropped">>;
-const taskOf = (t: SavedTask): Task => ({ ...t, dropped: t.dropped ?? false, ...(t.due && { due: dueOf(t.due) }) });
+type SavedTask = Omit<Task, "deleted_at"> & Partial<Pick<Task, "deleted_at">> & { dropped?: boolean };
+const taskOf = (t: SavedTask): Task => {
+  const { dropped, ...rest } = t;
+  const gone = dropped === true;
+  const deleted_at = rest.deleted_at ?? (gone ? (rest.done_at ?? 0) : null);
+  return { ...rest, deleted_at, done_at: gone ? null : rest.done_at, ...(rest.due && { due: dueOf(rest.due) }) };
+};
 const wasOf = (w: Was): Was => (w.due ? { ...w, due: dueOf(w.due) } : w);
 
 function suggestionOf(s: Suggestion): Suggestion {

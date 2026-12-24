@@ -70,7 +70,7 @@ const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 /** The dialog setting a task's due date, how it repeats and its reminders together (docs/ui/dialogs.md).
  * `task` is the task as it is, or as it is being `adding`, from an add box: opened on a calendar's day and
  * time, the due starts there. With `prereqs` the due date may count from when they are done
- * (docs/design/dates.md#前置完成后的截止); a task `endedAs` “已完成” or “已放弃” doesn't repeat.
+ * (docs/design/dates.md#前置完成后的截止); a task `endedAs` “已完成” doesn't repeat.
  * `onSave` is given what changed; adding, the due always, for the draft to keep what the dialog showed. */
 export function DatesEditor(props: {
   task: Timing & Pick<Task, "unlocked_on">;

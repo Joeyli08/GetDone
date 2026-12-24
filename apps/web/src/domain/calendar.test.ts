@@ -9,7 +9,7 @@ import { completionDateOps, completionTimeOps, doneByDay, dueBetween, endedBetwe
 const ME = "019a4b2c-0000-7000-8000-0000000000ee";
 const id = (n: number) => `019a4b2c-0000-7000-8000-${String(n).padStart(12, "0")}`;
 const task = (n: number, title: string, extra: Partial<Task>): Task => ({
-  id: id(n), number: n, folder_id: null, title, description: "", done_at: null, dropped: false, start: null, due: null, sort_key: `a${n}`,
+  id: id(n), number: n, folder_id: null, title, description: "", done_at: null, deleted_at: null, start: null, due: null, sort_key: `a${n}`,
   created_at: 0, updated_at: 0, assignees: [], created_by: ME, updated_by: ME, created_via: null, updated_via: null, ...extra,
 });
 const board = (tasks: Task[], completions: Completion[] = []) =>
@@ -93,7 +93,6 @@ test("已完成 lists by day the tasks ended and the times repeating ones were d
       // Done for good the last time, offline on the 19th; the server took it on the 20th.
       task(3, "练卷子", { due: { date: "2026-11-20" }, done_at: new Date(2026, 10, 20, 9).getTime(), completions: { count: 2, last: "2026-11-19" } }),
       task(4, "买菜", { done_at: new Date(2026, 10, 20, 18).getTime() }),
-      task(5, "看展", { done_at: new Date(2026, 10, 20, 8).getTime(), dropped: true }),
     ],
     [
       { task_id: id(2), due: "2026-11-18", done: "2026-11-18", again: 0 },
@@ -105,7 +104,7 @@ test("已完成 lists by day the tasks ended and the times repeating ones were d
   );
   const listed = endedByDay(b, () => true).map(([day, list]) => [day, list.map((d) => (d.record ? `${d.task.title} ${b.nth(d.record)}` : d.task.title))]);
   expect(listed).toEqual([
-    ["2026-11-20", ["买菜", "看展", "浇花 4"]],
+    ["2026-11-20", ["买菜", "浇花 4"]],
     ["2026-11-19", ["练卷子"]],
     ["2026-11-18", ["浇花 3", "练卷子 1"]],
   ]);
@@ -162,13 +161,13 @@ test("a task reopened after its last repeat and done again another day keeps its
   expect(completionDateOps(b, t, record, "2026-11-23")).toEqual([{ op: "completion.update", task_id: t.id, due: "2026-11-24", again: 0, done: "2026-11-23" }]);
 });
 
-test("a day is marked with the first due of its tasks with a marked tag, open, coming again or done then, not given up", () => {
+test("a day is marked with the first due of its tasks with a marked tag, open, coming again or done then, not deleted", () => {
   const b = board(
     [
       task(1, "妈妈生日", { tags: ["纪念日", "家里"], due: { date: "2026-11-25", repeat: { every: 12, unit: "month", from: "due" } } }),
       task(2, "订蛋糕", { tags: ["家里"], due: { date: "2026-11-25", time: "09:00" } }),
       task(3, "结婚纪念", { tags: ["纪念日"], due: { date: "2026-11-25", time: "20:00" } }),
-      task(4, "看展", { tags: ["纪念日"], due: { date: "2026-11-21" }, done_at: 1, dropped: true }),
+      task(4, "看展", { tags: ["纪念日"], due: { date: "2026-11-21" }, done_at: 1, deleted_at: 1 }),
       task(5, "交房租", { tags: ["纪念日"], due: { date: "2026-12-19", repeat: { every: 1, unit: "month", from: "due" } } }),
       task(6, "写周记", { due: { date: "2026-11-21" } }),
       // Marked on the day it ends, not the others it covers, open or done.

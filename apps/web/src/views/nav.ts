@@ -40,7 +40,8 @@ export type SettingsSection =
   | "open-source"
   | "thanks"
   | "lock"
-  | "system";
+  | "system"
+  | "trash";
 
 export const settingsUrl = (section?: SettingsSection) => (section ? `/settings/${section}` : "/settings");
 

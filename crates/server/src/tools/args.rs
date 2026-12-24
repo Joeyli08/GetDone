@@ -76,7 +76,7 @@ pub struct AgendaArgs {
     #[schemars(description = "列出的天数，默认 7，上限 140", range(min = 1, max = 140))]
     pub days: Option<u32>,
     #[serde(default)]
-    #[schemars(description = "每天另列当天截止、已完成或已放弃的事项，以及重复事项当次的完成记录；默认 false")]
+    #[schemars(description = "每天另列当天截止、已完成的事项，以及重复事项当次的完成记录；默认 false")]
     pub done: bool,
     #[schemars(description = "仅列出这些文件夹（含子文件夹）中的事项，路径如 /工作、@alice/装修；/ 即全部")]
     pub folders: Option<Vec<String>>,
@@ -422,16 +422,6 @@ pub struct DoneArgs {
         description = "补记完成时间：当地时间 YYYY-MM-DD 或 YYYY-MM-DD HH:MM，不早于 1970-01-01，不晚于当前时间；仅提供日期时使用当前的时刻，重复事项按 at 的日期而非 today 计算；未同时提供 today 和 time 时按 UTC 换算"
     )]
     pub at: Option<DoneWhen>,
-}
-
-#[derive(Clone, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct DropArgs {
-    #[schemars(description = "事项编号", length(min = 1))]
-    pub tasks: Vec<TaskRef>,
-    #[schemars(description = "连同尚未结束的后续（含后续的后续）一并放弃；默认 false")]
-    #[serde(default)]
-    pub with_after: bool,
 }
 
 #[derive(Clone, Deserialize, JsonSchema)]

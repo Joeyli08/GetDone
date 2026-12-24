@@ -387,7 +387,7 @@ function op(w: World, d: Device): Op {
   const some = () => (chance(0.8) && has.folders.length ? pick(has.folders).id : pick(w.folders));
   const folder = () => (chance(0.8) ? some() : null);
   const kind = w.tasks.length
-    ? weighted({ "task.create": 4, "task.update": 8, "task.drop": 1, "task.delete": 1, "dep.add": 3, "dep.remove": 1, "folder.create": 1, "folder.update": 2, "folder.delete": 1, undo: 2 })
+    ? weighted({ "task.create": 4, "task.update": 8, "task.delete": 1, "task.purge": 1, "dep.add": 3, "dep.remove": 1, "folder.create": 1, "folder.update": 2, "folder.delete": 1, undo: 2 })
     : "task.create";
   switch (kind) {
     case "task.create": {
@@ -424,7 +424,7 @@ function op(w: World, d: Device): Op {
       }
       return o;
     }
-    case "task.drop":
+    case "task.purge":
     case "task.delete":
       return { op: kind, id: task() };
     case "dep.add":

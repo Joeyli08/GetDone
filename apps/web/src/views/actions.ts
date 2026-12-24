@@ -45,7 +45,7 @@ export function useTaskActions(): RowActions & {
   const commit = useCommit();
   const commitCopy = useCommitCopy();
   const undo = useUndo();
-  const { snack, confirm, choose } = useFeedback();
+  const { snack, confirm } = useFeedback();
   const todayPrompt = useTodayDatePrompt();
   const marking = useMarking();
   const { selected, select, close } = useSelection();
@@ -202,42 +202,6 @@ export function useTaskActions(): RowActions & {
     },
     undoLastDone,
 
-    /** Gives the task up, asking first whether those after it still open go too: one change
-     * (docs/design.md#放弃). */
-    async drop(task) {
-      const t = board().task(task.id);
-      if (!t || t.done_at !== null) return;
-      const after = board().openAfter(t);
-      let along = false;
-      if (after.length) {
-        const chosen = await choose({
-          title: tr("放弃“{{title}}”？", { title: t.title }),
-          body: tr("该事项尚有 {{count}} 项后续未结束。", { count: after.length }),
-          options: [tr("仅放弃此项"), tr("连同 {{count}} 项后续一并放弃", { count: after.length })],
-        });
-        if (chosen === null) return;
-        along = chosen === 1;
-      }
-      // As things are once answered: done meanwhile elsewhere, it or one after it is left as it is.
-      const now = board().task(t.id);
-      if (!now || now.done_at !== null) return;
-      const going = along ? [now, ...board().openAfter(now)] : [now];
-      const readyBefore = new Set(board().next().map((x) => x.id));
-      const by = board().dueBy().get(t.id);
-      const r = commit(going.map((x) => ({ op: "task.drop", id: x.id })));
-      if (!r) return;
-      const unlocked = board()
-        .next()
-        .filter((x) => !readyBefore.has(x.id));
-      marking.completed(
-        t.id,
-        unlocked.map((x) => x.id),
-        by,
-      );
-      const text = [going.length > 1 ? tr("已放弃 {{count}} 项", { count: going.length }) : tr("已放弃“{{title}}”", { title: t.title }), unlocking(unlocked)].filter(Boolean).join(tr("，"));
-      snack({ text, action: tr("撤销"), onAction: () => undo(r.id) });
-    },
-
     /** Moves `t`'s due date to `date`, at `time`, with none for `null` or as it is for none given
      * (docs/ui.md#事项菜单). */
     reschedule(task: Task, date: string, time?: string | null) {
@@ -329,13 +293,15 @@ export function useTaskActions(): RowActions & {
       snack({ text: tr("已交给 AI 重新添加"), action: tr("撤销"), onAction: () => undo(r.id) });
     },
 
-    remove(t) {
+    async remove(t) {
+      // Always ask first, whatever is on screen, including a snackbar already showing.
+      if (!(await confirm({ title: tr("删除“{{title}}”？", { title: t.title }), body: tr("将移入回收站，30 天后自动删除，可撤销。"), ok: tr("删除"), danger: true }))) return;
       // It folds away first, then goes, as one done does (docs/ui.md#交互细节).
       if (selected === t.id) close();
       marking.removing([t.id], () => {
         const r = commit([{ op: "task.delete", id: t.id }]);
         if (!r) return;
-        snack({ text: tr("已删除“{{title}}”", { title: t.title }), action: tr("撤销"), onAction: () => undo(r.id) });
+        snack({ text: tr("已移到回收站“{{title}}”", { title: t.title }), action: tr("撤销"), onAction: () => undo(r.id) });
       });
     },
 

@@ -77,11 +77,16 @@ impl Snapshot {
                 found.extend(self.folders.iter().filter(|f| f.parent_id == Some(id)).map(|f| f.id));
             }
         }
-        if hidden.is_empty() {
+        let gone: HashSet<TaskId> = self
+            .tasks
+            .iter()
+            .filter(|t| t.deleted_at.is_some() || t.folder_id.is_some_and(|f| hidden.contains(&f)))
+            .map(|t| t.id)
+            .collect();
+        if hidden.is_empty() && gone.is_empty() {
             return self;
         }
         self.folders.retain(|f| !hidden.contains(&f.id));
-        let gone: HashSet<TaskId> = self.tasks.iter().filter(|t| t.folder_id.is_some_and(|f| hidden.contains(&f))).map(|t| t.id).collect();
         self.tasks.retain(|t| !gone.contains(&t.id));
         self.dependencies.retain(|d| !gone.contains(&d.before) && !gone.contains(&d.after));
         self.completions.retain(|c| !gone.contains(&c.task_id));
@@ -105,8 +110,6 @@ pub enum Status {
     /// A repeating task left alone for a while (docs/design/repeat.md#暂停).
     Paused,
     Done,
-    /// Given up (docs/design.md#放弃): ended as done is.
-    Dropped,
 }
 
 /// When a board is as of: the user's today, and the time of day there when known. Without the time,
@@ -175,7 +178,7 @@ pub fn comes_round(t: &Task) -> bool {
 /// Whether the tasks after `t` wait for it as of `now`: it is not done nor paused, and if it repeats, it
 /// has not been done yet or its current occurrence has begun (docs/design/repeat.md#重复).
 pub fn holds_up(t: &Task, now: &Now) -> bool {
-    t.done_at.is_none() && !t.paused && again(t).is_none_or(|(date, time)| !now.before(date, time))
+    t.deleted_at.is_none() && t.done_at.is_none() && !t.paused && again(t).is_none_or(|(date, time)| !now.before(date, time))
 }
 
 /// A snapshot indexed for lookups, as of `now`, for the user `me`. `None` as a folder means the root,
@@ -213,6 +216,8 @@ pub struct Board<'a> {
     only_mine: &'a [FolderId],
     handles: HashMap<TaskId, &'a ReminderHandle>,
     next_order: HashMap<TaskId, &'a SortKey>,
+    /// The tasks in the recycle bin, most recently deleted first.
+    trash: Vec<&'a Task>,
 }
 
 impl<'a> Board<'a> {
@@ -264,18 +269,30 @@ impl<'a> Board<'a> {
             stack.extend(children.get(&f).into_iter().flatten().rev().map(|c| (Some(c.id), within, plugin, shown.clone())));
         }
         let mut contents: HashMap<Option<FolderId>, Vec<&Task>> = HashMap::new();
+        let mut active: HashMap<TaskId, &'a Task> = HashMap::new();
+        let mut trash = Vec::new();
         for t in &s.tasks {
-            contents.entry(t.folder_id).or_default().push(t);
+            if t.deleted_at.is_some() {
+                trash.push(t);
+            } else {
+                contents.entry(t.folder_id).or_default().push(t);
+                active.insert(t.id, t);
+            }
         }
+        trash.sort_by(|a, b| b.deleted_at.cmp(&a.deleted_at).then_with(|| b.id.cmp(&a.id)));
         let mut before: HashMap<TaskId, Vec<TaskId>> = HashMap::new();
         let mut after: HashMap<TaskId, Vec<TaskId>> = HashMap::new();
         for d in &s.dependencies {
-            before.entry(d.after).or_default().push(d.before);
-            after.entry(d.before).or_default().push(d.after);
+            if active.contains_key(&d.before) && active.contains_key(&d.after) {
+                before.entry(d.after).or_default().push(d.before);
+                after.entry(d.before).or_default().push(d.after);
+            }
         }
         let mut attached: HashMap<TaskId, Vec<&Attachment>> = HashMap::new();
         for a in &s.attachments {
-            if let Holder::Task(t) = a.holder {
+            if let Holder::Task(t) = a.holder
+                && active.contains_key(&t)
+            {
                 attached.entry(t).or_default().push(a);
             }
         }
@@ -283,12 +300,13 @@ impl<'a> Board<'a> {
         for list in attached.values_mut() {
             list.sort_by_key(|a| a.id);
         }
+        let live: HashSet<TaskId> = active.keys().copied().collect();
         let owner = |t: &Task| t.folder_id.and_then(|f| shared.get(&f)).map_or(me, |sh: &&Share| sh.owner.as_str());
-        let numbers = s.tasks.iter().map(|t| ((owner(t), t.number), t)).collect();
+        let numbers = s.tasks.iter().filter(|t| t.deleted_at.is_none()).map(|t| ((owner(t), t.number), t)).collect();
         Board {
             now,
             me,
-            tasks: s.tasks.iter().map(|t| (t.id, t)).collect(),
+            tasks: active,
             numbers,
             folders: folder,
             people,
@@ -306,9 +324,15 @@ impl<'a> Board<'a> {
             prefs: &s.prefs,
             plugins: &s.plugins,
             only_mine: s.prefs.calendar_only_mine.as_deref().unwrap_or_default(),
-            handles: s.reminder_handles.iter().map(|h| (h.task, h)).collect(),
-            next_order: s.next_order.iter().map(|p| (p.task, &p.sort_key)).collect(),
+            handles: s.reminder_handles.iter().filter(|h| live.contains(&h.task)).map(|h| (h.task, h)).collect(),
+            next_order: s.next_order.iter().filter(|p| live.contains(&p.task)).map(|p| (p.task, &p.sort_key)).collect(),
+            trash,
         }
+    }
+
+    /// The tasks in the recycle bin, most recently deleted first.
+    pub fn trash(&self) -> &[&'a Task] {
+        &self.trash
     }
 
     /// How the user last handled the reminder of `task` at `at`, elsewhere too.
@@ -468,7 +492,7 @@ impl<'a> Board<'a> {
 
     pub fn status(&self, t: &Task) -> Status {
         if t.done_at.is_some() {
-            return if t.dropped { Status::Dropped } else { Status::Done };
+            return Status::Done;
         }
         if t.paused {
             return Status::Paused;
@@ -500,8 +524,7 @@ impl<'a> Board<'a> {
     }
 
     /// Tasks that become ready once this one is done.
-    /// The tasks after `t` still open and theirs, not past one ended: those giving it up can give up
-    /// with it (docs/design.md#放弃).
+    /// The tasks after `t` still open and theirs, not past one ended.
     pub fn open_after(&self, t: &Task) -> Vec<&'a Task> {
         let mut found = Vec::new();
         let mut seen = HashSet::from([t.id]);

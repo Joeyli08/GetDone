@@ -16,13 +16,13 @@ import type { Title } from "./Title.js";
 
 export type Task = { id: TaskId, number: number, folder_id: FolderId | null, title: Title, description: Description, 
 /**
- * When it ended: done, or given up if `dropped`.
+ * When it was done; `None` while open.
  */
 done_at: number | null, 
 /**
- * Given up rather than done (docs/design.md#放弃); only once it has ended.
+ * When it was moved to the recycle bin (docs/design.md#回收站); `None` while it is not there.
  */
-dropped: boolean, 
+deleted_at: number | null, 
 /**
  * A repeating task left alone for a while (docs/design/repeat.md#暂停); only while it repeats and is
  * to do.

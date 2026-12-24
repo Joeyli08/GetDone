@@ -152,7 +152,7 @@ test("when a task can be done from becomes the start of its span only where that
   const me = "019a4b2c-0000-7000-8000-0000000000ee";
   const task = (extra: Partial<Task>): Task => ({
     id: "019a4b2c-0000-7000-8000-000000000001", number: 1, folder_id: null, title: "开会", description: "", start: null, due: null, sort_key: "a",
-    created_at: 0, done_at: null, dropped: false, updated_at: 0, assignees: [], created_by: me, updated_by: me, created_via: null, updated_via: null,
+    created_at: 0, done_at: null, deleted_at: null, updated_at: 0, assignees: [], created_by: me, updated_by: me, created_via: null, updated_via: null,
     ...extra,
   });
   const timed = { date: "2026-11-05", time: "15:00" };

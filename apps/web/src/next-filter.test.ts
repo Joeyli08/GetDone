@@ -11,7 +11,7 @@ const of = (n: number | null) => (n === null ? null : id(n));
 // Folders 10, 11 inside it, and 12 inside that.
 const folders = [10, 11, 12].map((n) => ({ id: id(n), parent_id: of(n === 10 ? null : n - 1), name: `f${n}`, sort_key: `a${n}`, color: null, icon: null, description: "", created_at: 0, updated_at: 0 }));
 const task = (n: number, title: string): Task => ({
-  id: id(n), number: n, folder_id: null, title, description: "", done_at: null, dropped: false, start: null, due: null, sort_key: `a${n}`,
+  id: id(n), number: n, folder_id: null, title, description: "", done_at: null, deleted_at: null, start: null, due: null, sort_key: `a${n}`,
   created_at: 0, updated_at: 0, assignees: [], created_by: ME, updated_by: ME, created_via: null, updated_via: null,
 });
 

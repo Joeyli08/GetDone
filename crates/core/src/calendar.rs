@@ -78,11 +78,10 @@ pub struct DoneOn<'a> {
 }
 
 /// The record of the time that ended `task`, done for good the last time it repeated: its due date stays
-/// that time's, and that time done more than once, the record is the latest. None for a task given up,
-/// which was not done; the times it was done before were. None too once that record is deleted: an
-/// earlier one of that day is its own time, not the end.
+/// that time's, and that time done more than once, the record is the latest. None once that record is
+/// deleted: an earlier one of that day is its own time, not the end.
 pub fn ending_record<'a>(b: &Board<'a>, task: &Task) -> Option<&'a Completion> {
-    if task.done_at.is_none() || task.dropped {
+    if task.done_at.is_none() {
         return None;
     }
     let due = &task.due.as_ref()?.date;

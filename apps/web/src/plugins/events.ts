@@ -60,7 +60,8 @@ export function madeByUser(store: Store, user: string, id: MutationId, effects: 
     if (e.kind !== "task") return [];
     if (!e.before) return [["task.created", e.after!]];
     if (!e.after) return [["task.deleted", e.before]];
-    const completed = done.has(e.after.id) || (e.before.done_at === null && e.after.done_at !== null && !e.after.dropped);
+    if (e.before.deleted_at === null && e.after.deleted_at !== null) return [["task.deleted", e.after]];
+    const completed = done.has(e.after.id) || (e.before.done_at === null && e.after.done_at !== null);
     return [[completed ? "task.completed" : "task.updated", e.after]];
   });
   if (!events.length) return;

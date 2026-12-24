@@ -33,7 +33,7 @@ pub fn recap<'a>(b: &Board<'a>, from: &Date, to: &Date, day_of: impl Fn(i64) -> 
         }
     }
     // Done for good: by its record when it repeated, which is there already.
-    for t in b.tasks().filter(|t| !t.dropped && kept(t)) {
+    for t in b.tasks().filter(|t| kept(t)) {
         if let Some(d) = t.done_at.map(&day_of).filter(within)
             && ending_record(b, t).is_none()
         {

@@ -35,20 +35,22 @@
 .muted { color: var(--outline); }
 /* Under a row swiped, the left half what a swipe to the right does, the right half the other. */
 .swipe-bg { position: absolute; inset: 0; display: flex; font-size: 14px; font-weight: 600; }
-.swipe-bg span { flex: 1; display: inline-flex; align-items: center; gap: 6px; padding: 0 20px; }
-.swipe-bg span + span { flex-direction: row-reverse; }
-/* Only while swiped, as a clear row (the desktop widget's, the glass theme's) shows what is under it. */
-.row:not(.swiping) .swipe-bg { visibility: hidden; }
+.swipe-bg > * { flex: 1; display: inline-flex; align-items: center; gap: 6px; padding: 0 20px; }
+.swipe-bg > * + * { flex-direction: row-reverse; }
+/* Only while swiped or open to its word, as a clear row (the desktop widget's, the glass theme's) shows what is under it. */
+.row:not(.swiping):not(.swipe-open) .swipe-bg { visibility: hidden; }
 /* Sideways is the row's own, to swipe it (docs/ui.md#交互细节); up and down scroll. No pinch-zoom:
    the browser taking a two-finger gesture leaves the row with a pointercancel mid-swipe. */
 .row.task { touch-action: pan-y; }
 /* In the surface's colour, which a plugin's theme had each of these readable on. */
-.row.swiping .swipe-bg { color: var(--surface); }
-.row.swiping .swipe-bg .done { background: var(--primary); }
-.row.swiping .swipe-bg .delete { background: var(--error); }
-.row.swiping .swipe-bg :is(.reschedule, .star) { background: var(--warn); }
-.row.swiping .swipe-bg :is(.move, .more) { background: var(--outline); }
+.row:is(.swiping, .swipe-open) .swipe-bg { color: var(--surface); }
+.row:is(.swiping, .swipe-open) .swipe-bg .done { background: var(--primary); }
+.row:is(.swiping, .swipe-open) .swipe-bg .delete { background: var(--error); }
+.row:is(.swiping, .swipe-open) .swipe-bg :is(.reschedule, .star) { background: var(--warn); }
+.row:is(.swiping, .swipe-open) .swipe-bg :is(.move, .more) { background: var(--outline); }
 .row.swiping .row-inner { transition: none; }
+/* The word under an open row is a button: it does the action when tapped, not when the row is swiped. */
+.row.swipe-open .swipe-bg button { cursor: pointer; }
 
 .check { position: relative; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--outline); display: grid; place-items: center; place-content: center; color: transparent; flex: none; background: var(--group-bg); overflow: visible; transition: background .2s, border-color .2s, color .15s; }
 .check::before { content: ""; position: absolute; inset: -10px; }
@@ -601,3 +603,16 @@
 .subtask-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .subtask-row.done .subtask-title { color: var(--outline); text-decoration: line-through; }
 
+
+/* The recycle bin, under the system settings (views/Trash.tsx). */
+.trash-note { margin: 12px 16px 10px; }
+.trash-list .trash-row .row-inner { gap: 8px; align-items: center; }
+.trash-title { font-weight: 500; }
+.trash-row .folder-sub { margin-top: 2px; line-height: 1.4; }
+.trash-actions { display: flex; flex: none; align-items: center; gap: 2px; }
+.trash-actions .text-btn { min-height: 36px; padding: 0 8px; font-size: 13px; white-space: nowrap; }
+.trash-all { margin-top: 12px; }
+@media (max-width: 420px) {
+  .trash-list .trash-row .row-inner { flex-wrap: wrap; row-gap: 4px; }
+  .trash-actions { width: 100%; justify-content: flex-end; }
+}

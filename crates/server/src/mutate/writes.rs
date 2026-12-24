@@ -101,19 +101,34 @@ impl Cx<'_> {
         }
     }
 
-    /// A task the user can see, and its owner.
-    pub(super) fn task(&self, id: TaskId) -> Result<(Task, String), ApiError> {
-        let found = store::load_task(self.c, id)?;
-        match found {
+    /// A task the user can see, in the recycle bin or not, and its owner.
+    pub(super) fn any_task(&self, id: TaskId) -> Result<(Task, String), ApiError> {
+        match store::load_task(self.c, id)? {
             Some((t, owner)) if self.space(&owner, t.folder_id)?.sees(self.user) => Ok((t, owner)),
             _ => Err(ApiError::not_found(tr!("事项不存在"))),
+        }
+    }
+
+    /// A task the user can see and that is not in the recycle bin, and its owner.
+    pub(super) fn task(&self, id: TaskId) -> Result<(Task, String), ApiError> {
+        match self.any_task(id)? {
+            (t, _) if t.deleted_at.is_some() => Err(ApiError::not_found(tr!("事项不存在"))),
+            found => Ok(found),
+        }
+    }
+
+    /// A task in the recycle bin the user can see, and its owner.
+    pub(super) fn trashed_task(&self, id: TaskId) -> Result<(Task, String), ApiError> {
+        match self.any_task(id)? {
+            (t, _) if t.deleted_at.is_none() => Err(ApiError::not_found(tr!("事项不存在"))),
+            found => Ok(found),
         }
     }
 
     /// A task the user sees, even where they can only view it.
     pub(super) fn seen_task(&self, id: TaskId) -> Result<Task, ApiError> {
         match store::load_task(self.c, id)? {
-            Some((t, owner)) if self.place(&owner, t.folder_id)?.sees(self.user) => Ok(t),
+            Some((t, owner)) if t.deleted_at.is_none() && self.place(&owner, t.folder_id)?.sees(self.user) => Ok(t),
             _ => Err(ApiError::not_found(tr!("事项不存在"))),
         }
     }
@@ -559,8 +574,39 @@ impl Cx<'_> {
         }
     }
 
+    /// Moves the task to the recycle bin, where it stays for thirty days unless restored. What shows on
+    /// it and when it last reminded goes with it in coming out of sight.
+    pub(super) fn trash_task(&mut self, id: TaskId) -> Result<(), ApiError> {
+        let (before, owner) = self.task(id)?;
+        let after = Task { deleted_at: Some(self.now), ..before.clone() };
+        self.update_task(before, &owner, after, None)?;
+        let space = self.space(&owner, store::load_task(self.c, id)?.map(|(t, _)| t.folder_id).unwrap_or(None))?;
+        for (owner, b) in store::task_badges(self.c, id)? {
+            store::delete_plugin_badge(self.c, &owner, &b)?;
+            self.push(Effect::PluginBadge(Change::Deleted(b)), space.side().only(&owner), Side::default(), false);
+        }
+        // A task no longer there is not seen in it either.
+        for (owner, h) in store::task_handles(self.c, id)? {
+            store::delete_reminder_handle(self.c, &owner, id)?;
+            self.push(Effect::ReminderHandle(Change::Deleted(h)), space.side().only(&owner), Side::default(), false);
+        }
+        Ok(())
+    }
+
+    /// Takes the task out of the recycle bin. One whose folder is gone comes back at the root.
+    pub(super) fn restore_task(&mut self, id: TaskId) -> Result<(), ApiError> {
+        let (before, owner) = self.trashed_task(id)?;
+        let folder_id = match before.folder_id {
+            Some(f) if store::load_folder(self.c, f)?.is_none() => None,
+            other => other,
+        };
+        let after = Task { deleted_at: None, folder_id, ..before.clone() };
+        self.update_task(before, &owner, after, None)
+    }
+
+    /// Deletes the task for good, cleaning up what depended on it (used by `task.purge` and undo).
     pub(super) fn delete_task(&mut self, id: TaskId) -> Result<(), ApiError> {
-        let (t, owner) = self.task(id)?;
+        let (t, owner) = self.any_task(id)?;
         let space = self.space(&owner, t.folder_id)?;
         for d in store::task_dependencies(self.c, id)? {
             self.push(Effect::Dependency(Link::Removed(d)), space.side(), Side::default(), false);

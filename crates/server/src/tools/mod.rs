@@ -142,8 +142,8 @@ tools! {
     Read "tree"(NoArgs) => read::tree, "文件夹树，以及每个文件夹中（含子文件夹）的待办数和可做数；共享的文件夹注明共享人和成员，他人共享给我的列在最后。";
     Read "list"(ListArgs) => read::list, "列出一个文件夹的子文件夹和事项，事项按先后顺序；默认不含已完成的，默认最多列出 50 项（limit 最多 500）。文件夹中有 AI 整理请求时在开头注明；位于共享的文件夹中时在开头写明共享人和成员。";
     Read "next"(NextArgs) => read::next, "待办：当前可做的事项（前置均已完成），按最紧的截止时间从早到晚排列（自己的截止时间，或后续更早的截止时间，此时带 due_by；后续设了时段的按时段的开始），没有截止时间的排在后面，默认最多列出 50 项（limit 最多 500）；共享的文件夹中仅列出交给我的和未指定负责人的。回答“现在该做什么”时使用。";
-    Read "agenda"(AgendaArgs) => read::agenda, "日程：从今天（或 from 指定的日期）起若干天（默认 7 天，最多 140 天）内每天截止的事项和时段经过那天的事项（时段经过的每一天都列），重复事项之后的每一次也列在当天并注明；开头另列在这段时间之前截止、已逾期的事项；done 时每天另列当天截止、已完成或已放弃的事项；同时列出这几天的节日、节气和国家规定的放假、补班。共享的文件夹中他人的事项也列出，set_prefs 的 calendar_only_mine 中的文件夹除外（仅列出我的事项）。回答“这周有什么要做”“哪天有什么截止”“哪天放假”时使用；做完了哪些用 recap。";
-    Read "recap"(RecapArgs) => read::recap, "回顾：一段时间（from 到 to，默认本周第一天到今天）里完成了什么、还有什么逾期，按文件夹分组。不重复的事项按完成时刻所在的当地日期算（同时提供 today 和 time 时按当地时间，否则按 UTC），重复事项按每次的完成记录合成一行、写次数；放弃的不算。已逾期是截止在这段时间里、已经过了、还没完成的。仅列出我的事项。回答“上周做完了哪些”、写日报周报和总结时使用。";
+    Read "agenda"(AgendaArgs) => read::agenda, "日程：从今天（或 from 指定的日期）起若干天（默认 7 天，最多 140 天）内每天截止的事项和时段经过那天的事项（时段经过的每一天都列），重复事项之后的每一次也列在当天并注明；开头另列在这段时间之前截止、已逾期的事项；done 时每天另列当天截止、已完成的事项；同时列出这几天的节日、节气和国家规定的放假、补班。共享的文件夹中他人的事项也列出，set_prefs 的 calendar_only_mine 中的文件夹除外（仅列出我的事项）。回答“这周有什么要做”“哪天有什么截止”“哪天放假”时使用；做完了哪些用 recap。";
+    Read "recap"(RecapArgs) => read::recap, "回顾：一段时间（from 到 to，默认本周第一天到今天）里完成了什么、还有什么逾期，按文件夹分组。不重复的事项按完成时刻所在的当地日期算（同时提供 today 和 time 时按当地时间，否则按 UTC），重复事项按每次的完成记录合成一行、写次数。已逾期是截止在这段时间里、已经过了、还没完成的。仅列出我的事项。回答“上周做完了哪些”、写日报周报和总结时使用。";
     Read "show"(ShowArgs) => read::show, "事项详情：状态、文件夹、负责人、截止时间和提醒、前置、后续、附件、来源和描述。";
     Read "search"(SearchArgs) => read::search, "按关键词搜索事项的标题、描述和附件的名称，不区分大小写，最多列出 50 项；附件的名称对上的，在事项下面列出这些附件。";
     Read "graph"(GraphArgs) => read::graph, "文件夹（含子文件夹）中的事项和依赖，按先后顺序列出，每项后面是它的前置；连到文件夹外的事项也一并列出。";
@@ -156,13 +156,12 @@ tools! {
     Read "jobs"(NoArgs) => read::jobs, "用户提交的 AI 整理请求：等待中、正在整理、失败的，以及建议待用户确认的；失败的附带原因。已整理并变成事项的不在此列出。";
     Read "ai_usage"(UsageArgs) => read::ai_usage, "AI 整理和插件调用模型的用量：近若干天（默认 30 天）的次数和 token 合计，以及每次调用的种类、模型、输入和输出 token、用时和输出速度，新的在前，每次 50 条。用户询问 AI 整理或插件用了多少 token、哪个模型更快时使用。";
     Read "attachment"(AttachmentArgs) => read::attachment, "读取一个附件（ID 见 show）：PNG、JPEG、WebP、GIF 图片（5 MB 以内）返回图片，text/* 或 application/json 类型的 UTF-8 文本文件（1 MB 以内）返回内容，其他文件仅返回名称、类型和大小。";
-    Read "attachments"(AttachmentsArgs) => read::attachments, "文件夹（含子文件夹，默认根目录 /，即看得到的全部）中事项的附件，已完成、已放弃的事项的也在，按添加时间从新到旧：ID、名称、类型、大小、添加时间和所在事项；给了 name 只列出名称中包含它的。找以前的文件时使用，读取内容用 attachment。默认最多列出 50 项（limit 最多 500）。";
+    Read "attachments"(AttachmentsArgs) => read::attachments, "文件夹（含子文件夹，默认根目录 /，即看得到的全部）中事项的附件，已完成的事项的也在，按添加时间从新到旧：ID、名称、类型、大小、添加时间和所在事项；给了 name 只列出名称中包含它的。找以前的文件时使用，读取内容用 attachment。默认最多列出 50 项（limit 最多 500）。";
     Sync "sync"(NoArgs) => sync, "本机模式借网盘同步时立即同步：读取网盘中其他设备的改动、写入这台设备的改动后再返回，最多等待 15 秒，届时仍未完成的返回“仍在同步”，之后读到的可能不是最新的。用户说刚在其他设备上修改过时，先调用它再读取。连接服务器时无需使用。";
     Write "add"(AddArgs) => write::add, "添加一个事项；文件夹不存在时一并新建。一次添加多个或带依赖的事项时用 apply。";
     Write "edit"(EditArgs) => write::edit, "修改事项的标题、描述、截止时间、提醒或负责人；仅修改提供的字段，due、remind 为 null 表示清除，assign、unassign 在现有的负责人基础上增减。用 done_at 修改已结束事项的完成时间，或重复事项最晚一条完成记录的日期；其他完成记录（结束了重复的也可以）再用 record 指定那一次的截止日期。修改描述中的一段用 replace，追加内容用 append，不要读出整段再整段写回，以免覆盖用户同时所做的修改。";
     Write "done"(DoneArgs) => write::done, "将事项标为完成，结果中会列出因此变为可做的事项。重复事项不会完成，而是将截止时间顺延到下一次（repeat_until 当天及之前的最后一次直接完成）：提供 at 时按它的日期，未提供 at 时须提供 today；用 at 补记实际完成的当地日期或时刻，未同时提供 today 和 time 时按 UTC 换算；打卡类的长期事项全部完成时用 end_repeat 结束重复并完成。";
-    Write "drop"(DropArgs) => write::drop_tasks, "放弃事项：不再做，与完成一样结束、不再阻挡后续，结果中会列出因此变为可做的事项；重复事项整体结束，仅本次不做时用 skip。with_after 连同尚未结束的后续一并放弃。";
-    Write "reopen"(TasksArgs) => write::reopen, "重新打开已完成或已放弃的事项；还在重复的事项撤销最近一次完成。";
+    Write "reopen"(TasksArgs) => write::reopen, "重新打开已完成的事项；还在重复的事项撤销最近一次完成。";
     Write "skip"(TasksArgs) => write::skip, "跳过重复事项的本次：截止时间顺延到下一次，但不算完成，须提供 today。已是最后一次的不能跳过，不再做时用 done 的 end_repeat。";
     Write "pause"(TasksArgs) => write::pause, "暂停重复事项：一段时间不做，期间不在 next 和日历中、不提醒、不阻挡后续，截止时间不变；以后用 resume 恢复。仅本次不做用 skip，不再做用 done 的 end_repeat。";
     Write "resume"(TasksArgs) => write::resume, "恢复暂停的重复事项，须提供 today：截止已过的从今天接着算下一次（按完成日算的改为今天）。";
@@ -175,7 +174,7 @@ tools! {
     Write "set_prefs"(SetPrefsArgs) => write::set_prefs, "修改用户跟着账号的设置，仅修改提供的项，每台设备随之改变；仅在用户明确要求修改设置时使用。不记入改动记录，不能撤销。";
     Write "tag"(TagArgs) => write::tag, "修改标签的名称（改为已有的即合并）、颜色、是否在月历上标出和倒数日，或删除标签；仅提供 name 时新建该标签（已存在则报错），即使尚无事项带有该标签，也列在我的标签中；改名和删除仅修改我能编辑的事项，可撤销。给事项添加、移除标签用 add 的 tags 和 edit 的 tag、untag。";
     Write "copy"(CopyArgs) => write::copy, "复制一个事项，或复制文件夹，连同其中的子文件夹、事项、附件和它们之间的依赖。副本中的事项均为待办，截止时间（连同时段）、可做时间、提醒和重复不变（due_after 的截止时间按副本的前置重新计算）；复制单个事项时附带附件，不带依赖。用于再记一件相似的事，或将一套流程当作模板反复使用。";
-    Destructive "delete"(DeleteArgs) => write::delete, "删除事项或文件夹；文件夹连同其中的子文件夹和事项一并删除。可用 undo 撤销。";
+    Destructive "delete"(DeleteArgs) => write::delete, "删除事项（移入回收站，30 天后自动删除，可用 undo 撤销）或文件夹（连同其中的子文件夹和事项一并删除，可用 undo 撤销）。";
     Write "dep_add"(DepArgs) => write::dep_add, "添加一条依赖：before 完成后才能做 after。只能连接私人的事项，或同一个共享的文件夹中的事项；会成环时拒绝，并列出环上的事项。";
     Write "dep_remove"(DepArgs) => write::dep_remove, "删除一条依赖。";
     Write "attach"(AttachArgs) => write::attach, "给事项添加一个附件，文件内容以 base64 提供，最多 20 MB，原样保存。";

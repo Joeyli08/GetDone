@@ -93,11 +93,11 @@ async fn each_time_a_repeating_task_is_done_is_recorded_until_undone_or_deleted(
     assert_eq!(records(t.snapshot(&s).await), [first, (json!("2026-11-10"), json!("2026-11-14"), json!(1)), today, early]);
     t.ok(&s, "undo", json!({ "batch": again["data"]["batch"] })).await;
     assert_eq!(records(t.snapshot(&s).await), before);
-    // Ending the repeat is no time done; deleted, the records go with the task, and come back with it.
+    // Ending the repeat is no time done; trashed, the records stay to come back with the task.
     t.ok(&s, "done", json!({ "tasks": [1], "end_repeat": true, "today": "2026-11-14" })).await;
     assert_eq!(records(t.snapshot(&s).await), before);
     let deleted = t.ok(&s, "delete", json!({ "tasks": [1] })).await;
-    assert!(records(t.snapshot(&s).await).is_empty());
+    assert_eq!(records(t.snapshot(&s).await), before);
     t.ok(&s, "undo", json!({ "batch": deleted["data"]["batch"] })).await;
     assert_eq!(records(t.snapshot(&s).await), before);
     // Counted from the day it is done, done early twice in a day, it is due the same day each time:
@@ -586,29 +586,36 @@ async fn a_repeating_task_moves_on_when_done() {
 }
 
 #[tokio::test]
-async fn records_come_back_with_their_task_not_onto_one_back_from_elsewhere() {
+async fn records_stay_with_their_task_in_the_recycle_bin_and_go_for_good_with_it() {
     let t = TestApp::new();
     let s = t.admin().await;
     let batch = |r: Value| r["data"]["batch"].clone();
     let records =
-        |snap: Value| snap["completions"].as_array().unwrap().iter().map(|r| (r["due"].clone(), r["again"].clone())).collect::<Vec<_>>();
+        |snap: &Value| snap["completions"].as_array().unwrap().iter().map(|r| (r["due"].clone(), r["again"].clone())).collect::<Vec<_>>();
     t.ok(&s, "add", json!({ "title": "喝水", "due": "2026-11-13", "repeat": "1d", "repeat_from": "done" })).await;
+    let task = t.snapshot(&s).await["tasks"][0]["id"].clone();
     let deleted = batch(t.ok(&s, "delete", json!({ "tasks": [1] })).await);
     t.ok(&s, "undo", json!({ "batch": deleted })).await;
     t.ok(&s, "done", json!({ "tasks": [1], "today": "2026-11-12" })).await;
     let again = batch(t.ok(&s, "delete", json!({ "tasks": [1] })).await);
-    // Back as it was before it was done, from the first deletion: undoing the second leaves it so.
-    t.ok(&s, "undo", json!({ "batch": deleted })).await;
+    // Trashed, its records stay with it; restored, it still has them.
+    let snap = t.snapshot(&s).await;
+    assert_eq!((records(&snap), &snap["tasks"][0]["completions"]["count"]), (vec![(json!("2026-11-13"), json!(0))], &json!(1)));
     t.ok(&s, "undo", json!({ "batch": again })).await;
     let snap = t.snapshot(&s).await;
-    assert_eq!((records(snap.clone()), &snap["tasks"][0]["completions"]), (vec![], &Value::Null));
-    t.ok(&s, "done", json!({ "tasks": [1], "today": "2026-11-12" })).await;
-    t.ok(&s, "done", json!({ "tasks": [1], "today": "2026-11-12" })).await;
-    assert_eq!(records(t.snapshot(&s).await), [(json!("2026-11-13"), json!(0)), (json!("2026-11-13"), json!(1))]);
+    assert_eq!((records(&snap), &snap["tasks"][0]["completions"]["count"]), (vec![(json!("2026-11-13"), json!(0))], &json!(1)));
+    // Purged, they go; one made again with the same ID has none of them.
+    assert_eq!(t.mutate(&s, json!([{ "op": "task.purge", "id": task }])).await.status, StatusCode::OK);
+    let snap = t.snapshot(&s).await;
+    assert!(snap["tasks"].as_array().unwrap().is_empty() && records(&snap).is_empty());
+    let r = t.mutate(&s, json!([{ "op": "task.create", "id": task, "title": "新的", "due": { "date": "2026-11-13", "repeat": { "every": 1, "unit": "day", "from": "done" } } }])).await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.body);
+    let snap = t.snapshot(&s).await;
+    assert!(records(&snap).is_empty() && snap["tasks"][0]["completions"].is_null());
 }
 
 #[tokio::test]
-async fn undoing_a_batch_that_deleted_a_task_and_brought_it_back_as_it_was_earlier_brings_its_records_back() {
+async fn undoing_a_batch_that_deleted_a_task_and_brought_it_back_keeps_its_records() {
     let t = TestApp::new();
     let s = t.admin().await;
     let send = |ops: Value| {
@@ -630,7 +637,7 @@ async fn undoing_a_batch_that_deleted_a_task_and_brought_it_back_as_it_was_earli
     send(json!([{ "op": "undo", "mutation": deleted }])).await;
     t.ok(&s, "done", json!({ "tasks": [1], "today": "2026-11-12" })).await;
     let both = send(json!([{ "op": "task.delete", "id": task }, { "op": "undo", "mutation": deleted }])).await;
-    assert_eq!(done(t.snapshot(&s).await), (vec![], Value::Null));
+    assert_eq!(done(t.snapshot(&s).await), (vec![(json!("2026-11-13"), json!(0))], json!(1)));
     send(json!([{ "op": "undo", "mutation": both }])).await;
     assert_eq!(done(t.snapshot(&s).await), (vec![(json!("2026-11-13"), json!(0))], json!(1)));
 }

@@ -496,8 +496,7 @@ function Overdue({ count, as, children }: { count: number; as?: "h3"; children: 
   );
 }
 
-/** What is due and done on `date`, and for today, what is `overdue`; given up, what was `dropped`
- * though due then. */
+/** What is due and done on `date`, and for today, what is `overdue`. */
 function DayList({ date, now, overdue, due, ended, done }: { date: string; now: Date; overdue: Task[]; due: DueOn[]; ended: DoneOn[]; done: DoneOn[] }) {
   const { board } = useView();
   const { selected } = useSelection();

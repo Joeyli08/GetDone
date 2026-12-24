@@ -166,11 +166,10 @@ function group(s: Suggestion, j: AiJob, board: Board, created: Map<TaskId, strin
   const place = wasIn ? board.place(wasIn.id) : undefined;
   if ("delete" in s) {
     if (!t) return null;
-    // Moved, done or given up since, it may be meant to stay.
+    // Moved or done since, it may be meant to stay.
     const changed =
       t.folder_id !== was ||
       t.done_at !== (s.was.done_at ?? null) ||
-      t.dropped !== !!s.was.dropped ||
       !sameTime(t, s.was.occurrence) ||
       t.title !== s.was.title ||
       t.description !== s.was.description ||
@@ -180,7 +179,7 @@ function group(s: Suggestion, j: AiJob, board: Board, created: Map<TaskId, strin
       !sameList(t.start_reminders, s.was.start_reminders) ||
       !sameList(t.remind_at, s.was.remind_at) ||
       !sameList(t.tags, s.was.tags);
-    const current = JSON.stringify([t.folder_id, t.done_at, t.dropped, t.completions, t.title, t.description, t.start, t.start_time, t.due, t.due_after, t.start_reminders, t.remind_at, t.tags]);
+    const current = JSON.stringify([t.folder_id, t.done_at, t.completions, t.title, t.description, t.start, t.start_time, t.due, t.due_after, t.start_reminders, t.remind_at, t.tags]);
     const part: Part = { key: "delete", label: tr("删除"), text: tr("删除该事项"), act: { remove: id }, ...(changed && { now: tr("整理后该事项已被修改"), current }) };
     return { key: id, heading: heading!, place, reason: s.reason, parts: [part] };
   }

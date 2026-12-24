@@ -8,7 +8,7 @@ import { showsAll } from "./calendar";
 const ME = "019a4b2c-0000-7000-8000-0000000000ee";
 const id = (n: number) => `019a4b2c-0000-7000-8000-${String(n).padStart(12, "0")}`;
 const task = (n: number, title: string, extra: Partial<Task>): Task => ({
-  id: id(n), number: n, folder_id: null, title, description: "", done_at: null, dropped: false, start: null, due: null, sort_key: `a${n}`,
+  id: id(n), number: n, folder_id: null, title, description: "", done_at: null, deleted_at: null, start: null, due: null, sort_key: `a${n}`,
   created_at: 0, updated_at: 0, assignees: [], created_by: ME, updated_by: ME, created_via: null, updated_via: null, ...extra,
 });
 const board = (tasks: Task[], deps: [number, number][] = [], completions: Completion[] = []) =>
@@ -39,7 +39,6 @@ test("a week's blocks: what is due each day at its time, done, given up, to come
       task(3, "改稿", { due: { date: "2026-11-26", time: "14:00" } }),
       task(4, "订票", { due: { date: "2026-11-27" } }),
       task(5, "买菜", { due: { date: "2026-11-23", time: "09:00" }, done_at: 1 }),
-      task(6, "退货", { due: { date: "2026-11-28" }, done_at: 1, dropped: true }),
       task(7, "开周会", { due: { date: "2026-11-25", time: "10:00", repeat: { every: 1, unit: "day", from: "due", until: "2026-11-27" } }, completions: { count: 1, last: "2026-11-24" } }),
       // Done for good the last time: there once, as the task.
       task(8, "喝药", { due: { date: "2026-11-24", time: "08:00" }, done_at: 1, completions: { count: 2, last: "2026-11-24" } }),
@@ -60,25 +59,22 @@ test("a week's blocks: what is due each day at its time, done, given up, to come
     "2026-11-25": ["开周会 10:00 overdue"],
     "2026-11-26": ["开周会 10:00 later", "改稿 14:00 waiting", "牙医复诊 14:15 ready"],
     "2026-11-27": ["订票 全天 ready", "开周会 10:00 later"],
-    "2026-11-28": ["退货 全天 dropped"],
   });
 });
 
-test("a time done twice before it ended the task is there for the first; given up, every time done is", () => {
+test("a time done twice before it ended the task is there for the first", () => {
   const b = board(
     [
       task(1, "跑步", { due: { date: "2026-11-26", time: "07:00" }, done_at: 1, completions: { count: 3, last: "2026-11-26" } }),
-      task(2, "背单词", { due: { date: "2026-11-26", time: "21:00" }, done_at: 1, dropped: true, completions: { count: 1, last: "2026-11-25" } }),
     ],
     [],
     [
       { task_id: id(1), due: "2026-11-26", done: "2026-11-25", again: 0 },
       { task_id: id(1), due: "2026-11-26", done: "2026-11-26", again: 1 },
-      { task_id: id(2), due: "2026-11-26", done: "2026-11-25", again: 0 },
     ],
   );
   const day = weekBlocks(b, WEEK, NOW).get("2026-11-26")!;
-  expect(day.map((x) => `${x.task.title} ${x.look} ${x.record ? x.record.again : "task"}`)).toEqual(["跑步 done task", "跑步 done 0", "背单词 dropped task", "背单词 done 0"]);
+  expect(day.map((x) => `${x.task.title} ${x.look} ${x.record ? x.record.again : "task"}`)).toEqual(["跑步 done task", "跑步 done 0"]);
 });
 
 test("one of several in a place goes with the rest; with room for one, all go together", () => {
@@ -90,7 +86,7 @@ test("one of several in a place goes with the rest; with room for one, all go to
   expect(count(fit(blocks(1), 1))).toEqual([1, 0]);
   const looks = (...l: Block["look"][]) => l.map((look) => ({ ...blocks(1)[0], look }));
   expect(firstLook(looks("done", "later", "waiting"))).toBe("waiting");
-  expect(firstLook(looks("dropped", "ready", "overdue"))).toBe("overdue");
+  expect(firstLook(looks("done", "ready", "overdue"))).toBe("overdue");
 });
 
 test("a span within a day goes from its start; one ending the next day in two pieces, none at midnight; of a day or more, or of dates, across the days", () => {

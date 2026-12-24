@@ -32,7 +32,6 @@ const STATUS: Record<Exclude<Status, "ready">, string> = {
   waiting: tr("等待中"),
   paused: tr("已暂停"),
   done: tr("已完成"),
-  dropped: tr("已放弃"),
 };
 
 /** How many found tasks are shown at once; the rest come on asking. */
@@ -227,7 +226,7 @@ function TaskIndexItem({ board, task: t, now }: { board: Board; task: Task; now:
         )}
         {done && (
           <div>
-            <dt>{t.dropped ? tr("放弃时间") : tr("完成时间")}</dt>
+            <dt>{tr("完成时间")}</dt>
             <dd>{done}</dd>
           </div>
         )}

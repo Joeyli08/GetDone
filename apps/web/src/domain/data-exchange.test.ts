@@ -112,7 +112,7 @@ function task(n: number, title: string, folder_id: string | null) {
     due: null,
     sort_key: "a0",
     done_at: null,
-    dropped: false,
+    deleted_at: null,
     paused: false,
     created_at: 0,
     updated_at: 0,

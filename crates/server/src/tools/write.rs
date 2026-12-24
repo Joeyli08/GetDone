@@ -23,7 +23,7 @@ use uuid::Uuid;
 
 use super::args::{
     AddArgs, ApplyArgs, AttachArgs, AutoUpdateArgs, CopyArgs, DeleteArgs, DepArgs, DescribeArgs, DetachArgs, DeviceArgs, DoneArgs,
-    DoneWhen, DropArgs, DueText, EditArgs, EnableArgs, FilterArg, LockArgs, MkdirArgs, Monthly, MoveArgs, OnArg, PeriodText, Plan, PlanRef,
+    DoneWhen, DueText, EditArgs, EnableArgs, FilterArg, LockArgs, MkdirArgs, Monthly, MoveArgs, OnArg, PeriodText, Plan, PlanRef,
     PlanTask, RemindText, RenameArgs, RepeatText, Replace, RollbackArgs, ScopeArgs, SetPrefsArgs, ShareArgs, SortArgs, StyleArgs, TagArgs,
     TaskRef, TasksArgs, UndoArgs, UninstallArgs, UnshareArgs, task_ref, utc_offset,
 };
@@ -943,33 +943,6 @@ pub fn done(w: &WriteCx, a: DoneArgs) -> Result<Write, ApiError> {
 
 pub fn reopen(w: &WriteCx, a: TasksArgs) -> Result<Write, ApiError> {
     set_done(w, a.tasks, false, false, None)
-}
-
-/// Gives up `tasks`, with `with_after` those after them not ended yet, theirs too (docs/design.md#放弃).
-pub fn drop_tasks(w: &WriteCx, a: DropArgs) -> Result<Write, ApiError> {
-    if a.tasks.is_empty() {
-        return Err(ApiError::invalid(tr!("至少需要指定一个事项"), Some("tasks".into())));
-    }
-    let b = w.board;
-    let mut seen = HashSet::new();
-    let mut ops = Vec::new();
-    for r in &a.tasks {
-        let t = find_task(b, r)?;
-        if t.done_at.is_some() {
-            return Err(ApiError::conflict(if t.dropped {
-                tr!("事项 {{task}} 已放弃", task = r)
-            } else {
-                tr!("事项 {{task}} 已完成", task = r)
-            }));
-        }
-        let after = if a.with_after { b.open_after(t) } else { Vec::new() };
-        for t in std::iter::once(t).chain(after) {
-            if seen.insert(t.id) {
-                ops.push(Op::TaskDrop { id: t.id });
-            }
-        }
-    }
-    Ok(ops.into())
 }
 
 /// Moves repeating tasks on to their next time without counting them done (docs/design/repeat.md#重复).

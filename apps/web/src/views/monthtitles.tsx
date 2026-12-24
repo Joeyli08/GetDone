@@ -24,7 +24,7 @@ const titleLine = () => 18 * textScale() + 2;
 export const dayUnder = (x: number, y: number) =>
   document.elementsFromPoint(x, y).find((e): e is HTMLElement => e instanceof HTMLElement && e.classList.contains("cal-titled"))?.dataset.day;
 
-const ended = (b: Block) => b.look === "done" || b.look === "dropped";
+const ended = (b: Block) => b.look === "done";
 
 /** `days`, whole weeks, `month` the one of them shown; `picked` outlined, which a tap on a day changes and
  * the arrow keys move from it (`onMove`). On a phone a day is all one tap, its titles too small to aim

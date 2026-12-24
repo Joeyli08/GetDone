@@ -1,4 +1,4 @@
-// A folder's attachments, of its tasks and those in the folders in it, done and given up too: where to find
+// A folder's attachments, of its tasks and those in the folders in it, done too: where to find
 // a file again (docs/ui/attachments.md#附件页). By month, the pictures as thumbnails, other files as rows.
 
 import { ArrowUpRight, ChevronRight, PanelRightOpen } from "lucide-react";
@@ -22,8 +22,8 @@ export type AttachmentKind = "all" | "pictures" | "files";
 
 type Listed = { attachment: Attachment; task: Task };
 
-/** What an attachment is of: its task's title, and whether it is done or was given up. */
-const taskLine = (t: Task) => t.title + (t.done_at === null ? "" : t.dropped ? tr(" · 已放弃") : tr(" · 已完成"));
+/** What an attachment is of: its task's title, and whether it is done. */
+const taskLine = (t: Task) => t.title + (t.done_at === null ? "" : tr(" · 已完成"));
 
 /** `listed`, the latest first, in groups by the month each was added. */
 function byMonth(listed: Listed[]) {

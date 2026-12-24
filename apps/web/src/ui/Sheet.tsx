@@ -130,6 +130,7 @@ export function Sheet({ label, full: opensFull = false, onClose, children }: { l
     el.addEventListener("touchstart", onTouchStart, { passive: true });
     el.addEventListener("touchmove", onTouchMove, { passive: false });
     el.addEventListener("touchend", onTouchEnd);
+    el.addEventListener("touchcancel", onTouchEnd);
     return () => {
       el.removeEventListener("pointerdown", onPointerDown);
       removeEventListener("pointermove", onPointerMove);
@@ -137,6 +138,7 @@ export function Sheet({ label, full: opensFull = false, onClose, children }: { l
       el.removeEventListener("touchstart", onTouchStart);
       el.removeEventListener("touchmove", onTouchMove);
       el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
     };
   }, [opensFull]);
 

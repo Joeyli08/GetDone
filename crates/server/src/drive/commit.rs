@@ -51,7 +51,8 @@ use crate::ai::settings::Synced;
 /// 30: a plugin may put up cards for other plugins to show, `plugin.card`.
 /// 31: a repeat may go by 单休, 休息日 or 大小周 (`days` and `big_week` with `legal`), be a shift, `cycle_from`, or
 /// skip the days off, `skip_holidays`.
-pub(crate) const FORMAT: i64 = 31;
+/// 32: a task moved to the recycle bin has `deleted_at` instead of being deleted or given up (docs/design.md#回收站).
+pub(crate) const FORMAT: i64 = 32;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub(crate) struct Commit {

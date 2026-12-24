@@ -3,12 +3,15 @@ import { flushSync } from "react-dom";
 import { useKept } from "../kept";
 import type { SwipeAction } from "../plugins/api";
 
-/** What swiping a task row each way does, as set on this device: nothing until set, as a row is easily
- * swiped by mistake (docs/ui.md#交互细节). */
+/** What swiping a task row each way shows, as set on this device: left reveals delete and right reveals more
+ * until set (docs/ui.md#交互细节). Nothing is done until the word that shows is tapped. */
 export const SWIPE_ACTIONS: readonly SwipeAction[] = ["done", "reschedule", "move", "star", "copy", "more", "delete"];
+/** What each side shows until the user sets another action, or none. */
+const SWIPE_DEFAULT: Record<"left" | "right", SwipeAction> = { left: "delete", right: "more" };
 export function useSwipeAction(side: "left" | "right"): [SwipeAction | null, (a: SwipeAction | null) => void] {
   const [kept, keep] = useKept(side === "left" ? "getdone.swipeLeft" : "getdone.swipeRight");
-  return [SWIPE_ACTIONS.find((a) => a === kept) ?? null, (a) => keep(a ?? "none")];
+  const wanted = kept ?? SWIPE_DEFAULT[side];
+  return [SWIPE_ACTIONS.find((a) => a === wanted) ?? null, (a) => keep(a ?? "none")];
 }
 
 let many = false;

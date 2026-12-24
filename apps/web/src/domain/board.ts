@@ -22,7 +22,7 @@ import { isoDate, isoTime } from "./dates";
 import { nextDue, nextStart, shifted } from "./repeat";
 import { tr } from "../i18n";
 
-export type Status = "ready" | "waiting" | "paused" | "done" | "dropped";
+export type Status = "ready" | "waiting" | "paused" | "done";
 
 /** Folder rank in the tree, manual order, id. */
 type Key = [number, string, string];
@@ -43,8 +43,9 @@ const compareLead = (a: Lead, b: Lead, desc = false) => {
   return one(a[0], b[0]) || one(a[1], b[1]) || one(a[2], b[2]);
 };
 
-/** What the user and their agents see of `s`: without plugins' hidden folders and all in them
- * (docs/design/plugins/folders.md). As `Snapshot::shown`. */
+/** What the user's board has of `s`: without plugins' hidden folders and all in them
+ * (docs/design/plugins/folders.md). As `Snapshot::shown`, but the recycle bin stays for the board, which
+ * leaves it out of what it shows. */
 export function shown<S extends Base>(s: S): S {
   const hidden = new Set(s.folders.filter((f) => f.plugin?.access === "hidden").map((f) => f.id));
   for (const id of hidden) for (const f of s.folders) if (f.parent_id === id) hidden.add(f.id);
@@ -103,7 +104,7 @@ export const comesRound = (t: Task) => again(t) !== null;
  * done yet or its current occurrence has begun (docs/design/repeat.md#重复). */
 export function holdsUp(t: Task, now: Now): boolean {
   const a = again(t);
-  return t.done_at === null && !t.paused && (!a || !before(now, a.date, a.time));
+  return t.deleted_at === null && t.done_at === null && !t.paused && (!a || !before(now, a.date, a.time));
 }
 
 /** A snapshot indexed for lookups, as of a moment, the user's `now`, for the user `me`. `null` as a
@@ -165,6 +166,10 @@ export class Board {
   private readonly badged = new Map<TaskId, PluginBadge[]>();
   private readonly handles: ReadonlyMap<TaskId, ReminderHandle>;
   private readonly nextOrder: ReadonlyMap<TaskId, string>;
+  /** The tasks in the recycle bin, most recently deleted first. */
+  private readonly trashTasks: Task[];
+  /** What the user's board has: the active tasks, without the recycle bin, and what goes with them. */
+  readonly snapshot: Base;
 
   private steps?: Map<TaskId, [number, number]>;
   private firstAfter?: Map<TaskId, Dated>;
@@ -173,10 +178,25 @@ export class Board {
   private times?: Map<Completion, number>;
 
   constructor(
-    readonly snapshot: Base,
+    snapshot: Base,
     readonly now: Now,
     readonly me: string,
   ) {
+    const active = snapshot.tasks.filter((t) => t.deleted_at === null);
+    const trash = snapshot.tasks.filter((t) => t.deleted_at !== null);
+    trash.sort((a, b) => b.deleted_at! - a.deleted_at! || cmp(b.id, a.id));
+    this.trashTasks = trash;
+    const ids = new Set(active.map((t) => t.id));
+    this.snapshot = {
+      ...snapshot,
+      tasks: active,
+      dependencies: snapshot.dependencies.filter((d) => ids.has(d.before) && ids.has(d.after)),
+      completions: snapshot.completions.filter((c) => ids.has(c.task_id)),
+      attachments: snapshot.attachments.filter((a) => a.task_id === null || ids.has(a.task_id)),
+      plugin_badges: snapshot.plugin_badges.filter((b) => ids.has(b.task)),
+      reminder_handles: snapshot.reminder_handles.filter((h) => ids.has(h.task)),
+      next_order: snapshot.next_order.filter((p) => ids.has(p.task)),
+    };
     for (const p of snapshot.people) this.people.set(p.id, p);
     const shares = new Map(snapshot.shares.map((sh) => [sh.folder_id, sh]));
     for (const f of snapshot.folders) {
@@ -203,25 +223,25 @@ export class Board {
       if (f && shown) this.places.set(f, shown);
       stack.push(...(this.children.get(f) ?? []).map((c): Walk => [c.id, within, plugin, shown]).reverse());
     }
-    for (const t of snapshot.tasks) {
+    for (const t of this.snapshot.tasks) {
       this.tasks.set(t.id, t);
       this.numbers.set(`${this.owner(t)}#${t.number}`, t);
       push(this.direct, t.folder_id, t);
     }
-    for (const d of snapshot.dependencies) {
+    for (const d of this.snapshot.dependencies) {
       push(this.prerequisites, d.after, d.before);
       push(this.dependents, d.before, d.after);
     }
-    for (const a of snapshot.attachments) if (a.task_id) push(this.attached, a.task_id, a);
+    for (const a of this.snapshot.attachments) if (a.task_id) push(this.attached, a.task_id, a);
     // Ids are UUIDv7: in the order they were made.
     for (const list of this.attached.values()) list.sort((a, b) => cmp(a.id, b.id));
-    for (const c of snapshot.completions) push(this.records, c.task_id, c);
+    for (const c of this.snapshot.completions) push(this.records, c.task_id, c);
     for (const list of this.records.values()) list.sort((a, b) => compareCompletion(b, a));
     // Only an installed plugin puts badges on.
     const installed = new Map(snapshot.plugins.flatMap((p) => (p.package ? [[p.id, p.package.installed_at]] : [])));
-    for (const b of snapshot.plugin_badges) push(this.badged, b.task, b);
-    this.handles = new Map(snapshot.reminder_handles.map((h) => [h.task, h]));
-    this.nextOrder = new Map(snapshot.next_order.map((p) => [p.task, p.sort_key]));
+    for (const b of this.snapshot.plugin_badges) push(this.badged, b.task, b);
+    this.handles = new Map(this.snapshot.reminder_handles.map((h) => [h.task, h]));
+    this.nextOrder = new Map(this.snapshot.next_order.map((p) => [p.task, p.sort_key]));
     for (const list of this.badged.values()) list.sort((a, b) => installed.get(a.plugin)! - installed.get(b.plugin)! || cmp(a.plugin, b.plugin));
   }
 
@@ -229,11 +249,16 @@ export class Board {
     return this.tasks.get(id);
   }
 
+  /** The tasks in the recycle bin, most recently deleted first. */
+  trash(): Task[] {
+    return this.trashTasks;
+  }
+
   attachments(t: TaskId): Attachment[] {
     return this.attached.get(t) ?? [];
   }
 
-  /** The attachments of the tasks in folder `f` and the folders in it, done and given up too, every one
+  /** The attachments of the tasks in folder `f` and the folders in it, done too, every one
    * seen for the root but those out of the folder tree; the latest added first (docs/ui/attachments.md#附件页). */
   attachmentsIn(f: FolderId | null): { attachment: Attachment; task: Task }[] {
     return this.snapshot.tasks
@@ -395,8 +420,7 @@ export class Board {
     return this.linked(this.dependents, t);
   }
 
-  /** The tasks after `t` still open and theirs, not past one ended, nor one `through` stops at: those giving
-   * it up can give up with it (docs/design.md#放弃). */
+  /** The tasks after `t` still open and theirs, not past one ended, nor one `through` stops at. */
   openAfter(t: Task, through: (a: Task) => boolean = () => true): Task[] {
     const found = new Map<TaskId, Task>();
     const todo = this.after(t);
@@ -432,7 +456,7 @@ export class Board {
   }
 
   status(t: Task): Status {
-    if (t.done_at !== null) return t.dropped ? "dropped" : "done";
+    if (t.done_at !== null) return "done";
     if (t.paused) return "paused";
     return this.waitingOn(t) === 0 && !this.notStarted(t) ? "ready" : "waiting";
   }

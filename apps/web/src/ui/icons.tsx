@@ -64,8 +64,6 @@ export const Paperclip = themed("attachment", lucide.Paperclip);
 export const Users = themed("people", lucide.Users);
 
 // Lucide's own, as other meanings of the same shapes.
-/** The mark of a task given up. */
-export const Dropped = lucide.X;
 /** A stepper's “more”, beside its minus. */
 export const Increment = lucide.Plus;
 /** The editor's bulleted list. */

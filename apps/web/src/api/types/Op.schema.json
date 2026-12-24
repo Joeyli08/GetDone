@@ -397,7 +397,7 @@
       ]
     },
     {
-      "description": "Ends the task given up, a repeating one for good (docs/design.md#放弃).",
+      "description": "Moves the task to the recycle bin (docs/design.md#回收站). Kept for reading old logs and sync\ncommits, where giving a task up was its own operation; now the same as `task.delete`.",
       "type": "object",
       "properties": {
         "id": {
@@ -415,6 +415,7 @@
       ]
     },
     {
+      "description": "Moves the task to the recycle bin; after thirty days the server deletes it for good.",
       "type": "object",
       "properties": {
         "id": {
@@ -423,6 +424,42 @@
         "op": {
           "type": "string",
           "const": "task.delete"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "id"
+      ]
+    },
+    {
+      "description": "Takes a task out of the recycle bin, back where it was.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/TaskId"
+        },
+        "op": {
+          "type": "string",
+          "const": "task.restore"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "id"
+      ]
+    },
+    {
+      "description": "Deletes a task (or one in the recycle bin) for good, with its dependencies, attachments and records.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/TaskId"
+        },
+        "op": {
+          "type": "string",
+          "const": "task.purge"
         }
       },
       "additionalProperties": false,

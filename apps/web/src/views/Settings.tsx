@@ -12,7 +12,7 @@ import { builtInHere } from "../builtins";
 import { lockable, thisDevice } from "../devices";
 import { usePrivacyLock } from "../lock";
 import { useBuiltIn, usePrefs, useSession, useSetPrefs, useView } from "../session";
-import { Bell, Icon, Paperclip, Puzzle, Tag } from "../ui/icons";
+import { Bell, Icon, Paperclip, Puzzle, Tag, Trash2 } from "../ui/icons";
 import { Switch } from "../ui/controls";
 import { Fold, FoldTitle } from "../ui/fold";
 import { useChainOn } from "../prefs";
@@ -43,6 +43,7 @@ import { Lists } from "./ListSettings";
 import { TagSettings } from "./TagSettings";
 import { Agent } from "./AgentSettings";
 import { type PluginAt, PluginPage, PluginsPage, usePluginAt } from "./PluginSettings";
+import { TrashEntry, TrashPage } from "./Trash";
 import { type SettingsGroup, setGroupClosed, useClosedGroups } from "./closed-groups";
 import { tr } from "../i18n";
 
@@ -69,6 +70,7 @@ const TITLES: Record<SettingsSection, string> = {
   thanks: tr("致谢"),
   lock: tr("隐私锁"),
   system: tr("系统"),
+  trash: tr("回收站"),
 };
 
 const ICONS: Record<Exclude<SettingsSection, "account">, LucideIcon> = {
@@ -93,6 +95,7 @@ const ICONS: Record<Exclude<SettingsSection, "account">, LucideIcon> = {
   thanks: Heart,
   lock: Lock,
   system: MonitorSmartphone,
+  trash: Trash2,
 };
 
 export const settingsTitle = (section: SettingsSection) => TITLES[section];
@@ -165,6 +168,8 @@ export function useSettingsAt(location: string): SettingsAt | undefined {
   if (channel) return pushed ? { section: "reminders", channel, plugin: null } : undefined;
   if (plugin) return { section: "plugins", channel: null, plugin };
   if (location === settingsUrl()) return { section: null, channel: null, plugin: null };
+  // The recycle bin is not on the home page: it opens from the system page.
+  if (location === settingsUrl("trash")) return { section: "trash", channel: null, plugin: null };
   // The agent's settings were a page of their own; links to it go to the AI page now.
   if (location === "/settings/agent") return { section: "ai", channel: null, plugin: null };
   const section = sections.find((s) => location === settingsUrl(s));
@@ -175,6 +180,7 @@ export function useSettingsAt(location: string): SettingsAt | undefined {
 export function settingsHead({ section, channel, plugin }: SettingsAt): { title: string; up: [string, string] | null } {
   if (channel) return { title: channelTitle(channel), up: [settingsUrl("reminders"), settingsTitle("reminders")] };
   if (plugin) return { title: plugin.title, up: "settingsOf" in plugin ? [pluginUrl(plugin.id), plugin.settingsOf] : [settingsUrl("plugins"), settingsTitle("plugins")] };
+  if (section === "trash") return { title: settingsTitle(section), up: [settingsUrl("system"), settingsTitle("system")] };
   return section ? { title: settingsTitle(section), up: [settingsUrl(), tr("设置")] } : { title: tr("设置"), up: null };
 }
 
@@ -298,6 +304,7 @@ function Entry({ onClick, children }: { onClick(): void; children: ReactNode }) 
 
 export function SettingsPage({ at: { section, channel, plugin }, onSignOut }: { at: SettingsAt; onSignOut(): void }) {
   const { board } = useView();
+  const [, navigate] = useLocation();
   if (plugin) {
     return (
       <div className="settings-page">
@@ -337,9 +344,11 @@ export function SettingsPage({ at: { section, channel, plugin }, onSignOut }: { 
       <>
         {builtInHere(board, "ical") && (local.inLocalMode() ? app === "desktop" && <LanCalendarLinks /> : <CalendarLinks />)}
         {app === "android" || app === "harmony" ? <SystemSettings /> : app === "desktop" && <DesktopSystem />}
+        <TrashEntry onOpen={() => navigate(settingsUrl("trash"))} />
         <ClearData />
       </>
     ),
+    trash: () => <TrashPage />,
     plugins: () => <PluginsPage />,
     ai: () => (
       <>

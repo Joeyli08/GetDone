@@ -226,8 +226,8 @@ fn invalid(w: &World, snap: &Value) -> Vec<String> {
 const KINDS: [(&str, u32); 17] = [
     ("task.create", 4),
     ("task.update", 8),
-    ("task.drop", 1),
     ("task.delete", 1),
+    ("task.purge", 1),
     ("dep.add", 3),
     ("dep.remove", 1),
     ("folder.create", 1),
@@ -348,7 +348,7 @@ fn case(rng: &mut ChaCha8Rng, i: usize) -> Value {
         batches.push(batch);
     }
     let last = batches.last().unwrap().clone();
-    if last["ops"].as_array().unwrap().iter().all(|op| op["op"] != "undo") {
+    if last["ops"].as_array().unwrap().iter().all(|op| op["op"] != "undo" && op["op"] != "task.purge") {
         let mut undo = json!({ "id": UNDO, "ops": [{ "op": "undo", "mutation": last["id"] }] });
         if let Some(today) = last.get("today") {
             undo["today"] = today.clone();
@@ -476,7 +476,7 @@ fn op(rng: &mut ChaCha8Rng, made: &mut Made) -> Value {
             }
             o
         }
-        "task.drop" | "task.delete" => json!({ "op": kind, "id": task(rng, made) }),
+        "task.delete" | "task.purge" => json!({ "op": kind, "id": task(rng, made) }),
         "dep.add" | "dep.remove" => {
             let (before, after) = match made.deps.choose(rng) {
                 Some(d) if kind == "dep.remove" && rng.random_bool(0.7) => d.clone(),
@@ -493,7 +493,7 @@ fn op(rng: &mut ChaCha8Rng, made: &mut Made) -> Value {
             made.folders.push(id);
             o
         }
-        "folder.update" | "folder.delete" if made.folders.is_empty() => json!({ "op": "task.drop", "id": task(rng, made) }),
+        "folder.update" | "folder.delete" if made.folders.is_empty() => json!({ "op": "task.delete", "id": task(rng, made) }),
         "folder.update" => {
             let mut o = json!({ "op": kind, "id": made.folders.choose(rng).unwrap() });
             if rng.random_bool(0.6) {

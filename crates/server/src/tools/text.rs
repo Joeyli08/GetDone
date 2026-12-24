@@ -15,8 +15,7 @@ use serde_json::{Value, json};
 /// How much of a title is shown where a task is only mentioned, not listed.
 pub(super) const SHORT: usize = 30;
 
-/// `[可做]`, `[等 2 项]`, `[2026-11-14 09:30 起可做]`, both `[等 2 项，2026-11-14 起可做]`, `[已暂停]`, `[已完成]` or
-/// `[已放弃]`.
+/// `[可做]`, `[等 2 项]`, `[2026-11-14 09:30 起可做]`, both `[等 2 项，2026-11-14 起可做]`, `[已暂停]` or `[已完成]`.
 pub fn status_tag(b: &Board, t: &Task) -> String {
     let start = || start(t).expect("a time to wait for");
     let tag = match b.status(t) {
@@ -26,7 +25,6 @@ pub fn status_tag(b: &Board, t: &Task) -> String {
         Status::Waiting { on, not_started: true } => tr!("等 {{count}} 项，{{when}} 起可做", count = on, when = start()),
         Status::Paused => tr!("已暂停"),
         Status::Done => tr!("已完成"),
-        Status::Dropped => tr!("已放弃"),
     };
     format!("[{}]", i18n::upper_first(&tag))
 }
@@ -548,7 +546,6 @@ fn status_value(s: &Status) -> &'static str {
         Status::Waiting { .. } => "waiting",
         Status::Paused => "paused",
         Status::Done => "done",
-        Status::Dropped => "dropped",
     }
 }
 

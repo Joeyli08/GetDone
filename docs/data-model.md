@@ -84,7 +84,7 @@
 | title | TEXT | 1–200 字，单行，不含控制字符 |
 | description | TEXT | Markdown，最长 20000 字；除换行和制表符外不含控制字符 |
 | done_at | INTEGER，可空 | 空表示待办，有值是结束的时间 |
-| dropped | INTEGER | [放弃](design.md#放弃)了为 1，否则为 0；为 1 时 `done_at` 有值，是放弃的时间 |
+| deleted_at | INTEGER，可空 | 不为空表示在[回收站](design.md#回收站)里，是删除的时间 |
 | start_date | TEXT，可空 | [可做时间](design/dates.md#可做时间)的日期，没到时事项等着；有 `due_date` 时不能晚于截止。它原来叫开始时间，列名和 API 的 `start` 沿用旧名：不是时段的开始（那是 `due_from_date`），改名会改掉已有字段的意思，见[可做时间](design/dates.md#可做时间) |
 | start_time | TEXT，可空 | 可做时间的几点几分，只能在有 `start_date` 时设置；没有时从那天 0 点起 |
 | start_reminders | TEXT，可空 | 按可做时间算的[提醒](design/dates.md#提醒)，JSON 列表，写法同 `reminders`；只能在有 `start_date` 时设置，提前多久的要有 `start_time`；没有时为空 |

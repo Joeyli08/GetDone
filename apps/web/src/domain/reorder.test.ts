@@ -25,7 +25,7 @@ function board(tasks: { key: string; done?: boolean; other?: boolean; due?: stri
       title: `t${i}`,
       description: "",
       done_at: t.done ? 1 : null,
-      dropped: false,
+      deleted_at: null,
       start: null,
       due: t.due ? { date: t.due } : null,
       sort_key: t.key,

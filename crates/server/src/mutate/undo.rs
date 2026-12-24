@@ -167,7 +167,7 @@ impl Cx<'_> {
     /// The change whose undoing takes back the last time task `task` was done, as `lastDone` in
     /// apps/web/src/domain/apply.ts finds it (docs/ui/dialogs.md).
     pub(super) fn completed_at(&self, task: &Task) -> Result<Option<MutationId>, ApiError> {
-        if if task.done_at.is_none() { task.due.as_ref().and_then(|d| d.repeat.as_ref()).is_none() } else { task.dropped } {
+        if task.done_at.is_none() && task.due.as_ref().and_then(|d| d.repeat.as_ref()).is_none() {
             return Ok(None);
         }
         let mut rows = self.c.prepare(
@@ -268,7 +268,11 @@ impl Cx<'_> {
         let unbarred = std::mem::replace(&mut self.unbarred, plugin.is_none() && self.plugin.is_none());
         // Settings changed as such are not undone (docs/ui/settings.md#跟着账号的设置); what renaming or
         // deleting a tag changed in them is, and so is that undone again.
-        let settings_only = serde_json::from_str::<Vec<serde_json::Value>>(&ops)?.iter().all(|o| o["op"] == "prefs.set");
+        let parsed: Vec<serde_json::Value> = serde_json::from_str(&ops)?;
+        if parsed.iter().any(|o| o["op"] == "task.purge") {
+            return Err(ApiError::conflict(tr!("永久删除的事项无法撤销")));
+        }
+        let settings_only = parsed.iter().all(|o| o["op"] == "prefs.set");
         let seen: Vec<Effect> = serde_json::from_str(own.as_ref().unwrap_or(&all))?;
         // Undone by others than the plugin that made it, what went on in hidden folders stays, as they see none
         // of it (docs/design/plugins/folders.md); so it does when a plugin undoes the user's change.
@@ -410,7 +414,7 @@ impl Cx<'_> {
                     }
                 }
                 Effect::Task(Change::Created(t)) => {
-                    if self.visible_task(t.id)?.is_some() {
+                    if self.visible_task_any(t.id)?.is_some() {
                         self.delete_task(t.id)?;
                     }
                 }
@@ -427,7 +431,9 @@ impl Cx<'_> {
                     }
                 }
                 Effect::Task(Change::Updated { before: b, after: a }) => {
-                    if let Some((cur, owner)) = self.visible_task(b.id)? {
+                    let found = self.visible_task_any(b.id)?;
+                    let touched_trash = b.deleted_at.is_some() || a.deleted_at.is_some();
+                    if let Some((cur, owner)) = found.filter(|(cur, _)| touched_trash || cur.deleted_at.is_none()) {
                         // A date correction may reschedule a repeat even when its summary stays the same.
                         let moved = edited.contains(&b.id) && (b.due != a.due || b.start != a.start || b.done_at != a.done_at);
                         if (moved || b.completions != a.completions)
@@ -447,7 +453,7 @@ impl Cx<'_> {
                             title,
                             description,
                             done_at,
-                            dropped,
+                            deleted_at,
                             paused,
                             start,
                             start_time,
@@ -458,16 +464,14 @@ impl Cx<'_> {
                             completions,
                             sort_key
                         );
-                        if b.done_at.is_some() && a.done_at.is_some() && b.dropped == a.dropped && cur.done_at != a.done_at {
+                        if b.done_at.is_some() && a.done_at.is_some() && cur.done_at != a.done_at {
                             restored.done_at = cur.done_at;
                         }
                         // A time without its date, which was cleared since, goes too; so does the day
-                        // prerequisites were done, without a due date counting from it, and giving up
-                        // one open since.
+                        // prerequisites were done, without a due date counting from it.
                         restored.start_time = restored.start_time.filter(|_| restored.start.is_some());
                         restored.fit_start_reminders();
                         restored.unlocked_on = restored.unlocked_on.filter(|_| restored.due_after.is_some());
-                        restored.dropped &= restored.done_at.is_some();
                         // A due date `due_after` gave is given again.
                         let set = |t: &Task| t.due.clone().filter(|_| t.due_after.is_none());
                         restored.due = restore_due(&set(&cur), &set(&b), &set(&a));
@@ -666,6 +670,14 @@ impl Cx<'_> {
 
     fn visible_task(&self, id: TaskId) -> Result<Option<(Task, String)>, ApiError> {
         match self.task(id) {
+            Ok(found) => Ok(Some(found)),
+            Err(e) if e.code() == "not_found" => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+
+    fn visible_task_any(&self, id: TaskId) -> Result<Option<(Task, String)>, ApiError> {
+        match self.any_task(id) {
             Ok(found) => Ok(Some(found)),
             Err(e) if e.code() == "not_found" => Ok(None),
             Err(e) => Err(e),

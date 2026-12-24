@@ -843,7 +843,11 @@ impl<'a> Cx<'a> {
         let mut met: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for s in &self.done.seen {
             let Effect::Task(Change::Created(t) | Change::Updated { after: t, .. }) = &s.effect else { continue };
-            let new = s.after.users.iter().filter(|u| !s.before.has(u));
+            let restored = match &s.effect {
+                Effect::Task(Change::Updated { before, after }) => before.deleted_at.is_some() && after.deleted_at.is_none(),
+                _ => false,
+            };
+            let new = s.after.users.iter().filter(|u| restored || !s.before.has(u));
             for author in [&t.created_by, &t.updated_by].into_iter().filter(|a| !s.after.has(a)) {
                 met.entry(author.clone()).or_default().extend(new.clone().cloned());
             }

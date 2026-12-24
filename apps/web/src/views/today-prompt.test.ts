@@ -11,7 +11,7 @@ const task = (extra: Partial<Task> = {}): Task => ({
   title: "交报告",
   description: "",
   done_at: null,
-  dropped: false,
+  deleted_at: null,
   start: null,
   due: null,
   sort_key: "a1",

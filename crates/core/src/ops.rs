@@ -296,11 +296,20 @@ pub enum Op {
         #[ts(optional)]
         subtasks: Option<Vec<Subtask>>,
     },
-    /// Ends the task given up, a repeating one for good (docs/design.md#放弃).
+    /// Moves the task to the recycle bin (docs/design.md#回收站). Kept for reading old logs and sync
+    /// commits, where giving a task up was its own operation; now the same as `task.delete`.
     #[serde(rename = "task.drop")]
+    #[ts(skip)]
     TaskDrop { id: TaskId },
+    /// Moves the task to the recycle bin; after thirty days the server deletes it for good.
     #[serde(rename = "task.delete")]
     TaskDelete { id: TaskId },
+    /// Takes a task out of the recycle bin, back where it was.
+    #[serde(rename = "task.restore")]
+    TaskRestore { id: TaskId },
+    /// Deletes a task (or one in the recycle bin) for good, with its dependencies, attachments and records.
+    #[serde(rename = "task.purge")]
+    TaskPurge { id: TaskId },
     /// Renames tag `from` on the tasks the user can change; to one there is already, merges them
     /// (docs/design/tags.md#颜色和日历标记).
     #[serde(rename = "tag.rename")]

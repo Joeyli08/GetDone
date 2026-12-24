@@ -61,7 +61,7 @@ fn calendar(b: &Board, now: i64) -> String {
         }
     }
     for (date, list) in ended_between(b, &from, &to) {
-        for d in list.into_iter().filter(|d| d.record.is_some() || !d.task.dropped) {
+        for d in list {
             let due = d.record.map_or_else(|| d.task.due.as_ref().map_or(&date, |due| &due.date), |r| &r.due).clone();
             if d.record.is_some() || seen.insert((d.task.id, due.clone(), true)) {
                 event(&mut out, b, d.task, &due, When::Ended(d.record), &stamp);
@@ -79,7 +79,7 @@ enum When<'a> {
     Now,
     /// A time a repeating one will be due after that.
     Later,
-    /// Ended, done or given up; or, with its record, a time a repeating one was done.
+    /// Ended; or, with its record, a time a repeating one was done.
     Ended(Option<&'a Completion>),
 }
 

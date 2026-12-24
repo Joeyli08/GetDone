@@ -198,7 +198,8 @@ export function clearDataOps(board: Board): Op[] {
   const s = board.snapshot;
   const ops: Op[] = [];
   for (const job of s.ai_jobs) ops.push({ op: "ai_job.delete", id: job.id });
-  for (const task of s.tasks) if (task.folder_id === null) ops.push({ op: "task.delete", id: task.id });
+  for (const task of s.tasks) if (task.folder_id === null) ops.push({ op: "task.purge", id: task.id });
+  for (const task of board.trash()) if (task.folder_id === null) ops.push({ op: "task.purge", id: task.id });
   for (const folder of s.folders) if (folder.parent_id === null && board.ownerOf(folder.id) === board.me) ops.push({ op: "folder.delete", id: folder.id });
   if (s.prefs) {
     ops.push({
@@ -224,7 +225,8 @@ export function importOps(data: ExchangeFile, board: Board, mode: ImportMode): O
 
   if (mode === "replace") {
     // Delete tasks first (a folder can't be deleted while it holds tasks), then the root folders.
-    for (const t of s.tasks) ops.push({ op: "task.delete", id: t.id });
+    for (const t of s.tasks) ops.push({ op: "task.purge", id: t.id });
+    for (const t of board.trash()) ops.push({ op: "task.purge", id: t.id });
     for (const f of s.folders) if (f.parent_id === null) ops.push({ op: "folder.delete", id: f.id });
   }
 

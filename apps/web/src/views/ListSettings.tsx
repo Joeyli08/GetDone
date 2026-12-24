@@ -205,7 +205,7 @@ function Swipes() {
         <SwipeRow side="left" name={tr("左滑")} />
         <SwipeRow side="right" name={tr("右滑")} />
       </div>
-      <p className="group-note">{tr("在列表中左右滑动事项时执行的操作，默认均不启用，以免误触。")}</p>
+      <p className="group-note">{tr("在列表中左右滑动事项时显示的操作，默认左滑删除、右滑更多；滑开后点显示的字样才执行，以免误触。")}</p>
     </>
   );
 }

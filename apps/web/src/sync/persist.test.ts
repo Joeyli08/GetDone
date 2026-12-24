@@ -153,7 +153,7 @@ test("a reminder saved before tasks could have several is the one of a list, whe
   expect(base.tasks[0].due).toEqual(now);
   expect(base.ai_jobs[0].suggestions).toEqual([{ ...edit, due: now, was: { ...edit.was, due: now } }, { ...create, due: now }]);
   // Undoing the change here brings the reminder back.
-  expect(log[0][1][0]).toEqual({ kind: "task", before: { ...task, dropped: false, due: now }, after: { ...task, dropped: false, due: { date: "2026-12-08" } } });
+  expect(log[0][1][0]).toEqual({ kind: "task", before: { ...task, deleted_at: null, due: now }, after: { ...task, deleted_at: null, due: { date: "2026-12-08" } } });
   expect(outbox[0].mutation.ops).toEqual([{ op: "task.update", id: "t", due: now }]);
 });
 
@@ -165,9 +165,9 @@ test("tasks saved before they could be given up were not, in the log too", async
   const saved = { ...copy(5), base: { ...Store.empty().base, tasks: [task] }, log: [[m, [{ kind: "task", before: { ...task, done_at: null }, after: task }]]] };
   await (await raw()).put("copies", saved, [u, "here"]);
   const { base, log } = (await load(someone(u), "here"))!;
-  expect(base.tasks).toEqual([{ ...task, dropped: false }]);
+  expect(base.tasks).toEqual([{ ...task, deleted_at: null }]);
   // Undoing it here reopens a task done, not given up.
-  expect(log).toEqual([[m, [{ kind: "task", before: { ...task, done_at: null, dropped: false }, after: { ...task, dropped: false } }], null, []]]);
+  expect(log).toEqual([[m, [{ kind: "task", before: { ...task, done_at: null, deleted_at: null }, after: { ...task, deleted_at: null } }], null, []]]);
 });
 
 test("a completion record saved while a time kept only its latest is that time's first, in the log too", async () => {

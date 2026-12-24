@@ -125,11 +125,11 @@ pub struct Task {
     pub folder_id: Option<FolderId>,
     pub title: Title,
     pub description: Description,
-    /// When it ended: done, or given up if `dropped`.
+    /// When it was done; `None` while open.
     pub done_at: Option<i64>,
-    /// Given up rather than done (docs/design.md#放弃); only once it has ended.
+    /// When it was moved to the recycle bin (docs/design.md#回收站); `None` while it is not there.
     #[serde(default)]
-    pub dropped: bool,
+    pub deleted_at: Option<i64>,
     /// A repeating task left alone for a while (docs/design/repeat.md#暂停); only while it repeats and is
     /// to do.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

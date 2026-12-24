@@ -81,9 +81,7 @@ pub enum Command {
     Edit(EditArgs),
     #[command(about = tr!("标为完成"))]
     Done(DoneArgs),
-    #[command(about = tr!("放弃：不再执行，与完成一样不再阻挡后续；重复的事项整体结束"))]
-    Drop(DropArgs),
-    #[command(about = tr!("重新打开已完成或放弃的事项"))]
+    #[command(about = tr!("重新打开已完成的事项"))]
     Reopen(TasksArgs),
     #[command(about = tr!("跳过重复事项的这一次：顺延到下一次，不算完成"))]
     Skip(TasksArgs),
@@ -207,7 +205,7 @@ pub struct AgendaArgs {
     pub from: Option<String>,
     #[arg(long, help = tr!("列出天数，默认 7，最多 140"))]
     pub days: Option<u32>,
-    #[arg(long, help = tr!("每天另外列出截止在当天、已完成或已放弃的"))]
+    #[arg(long, help = tr!("每天另外列出截止在当天、已完成的"))]
     pub done: bool,
     #[arg(long = "folder", num_args = 1.., value_name = tr!("路径"), help = tr!("仅列出这些文件夹（含子文件夹）中的事项"))]
     pub folders: Option<Vec<String>>,
@@ -508,14 +506,6 @@ pub struct DoneArgs {
     pub end_repeat: bool,
     #[arg(long, num_args = 1..=2, value_name = tr!("时间"), help = tr!("补记完成：YYYY-MM-DD 或 YYYY-MM-DD HH:MM"))]
     pub at: Vec<String>,
-}
-
-#[derive(Args)]
-pub struct DropArgs {
-    #[arg(required = true, value_parser = task, help = task_help())]
-    pub tasks: Vec<String>,
-    #[arg(long, help = tr!("连同尚未结束的后续（含后续的后续）一并放弃"))]
-    pub with_after: bool,
 }
 
 #[derive(Args)]

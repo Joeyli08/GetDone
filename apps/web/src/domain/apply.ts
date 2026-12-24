@@ -403,6 +403,11 @@ class Applier {
 
   op(op: Op) {
     const now = this.cx.now;
+    // Old clients and sync commits may still send `task.drop`; it moves the task to the recycle bin.
+    if ((op as { op: string }).op === "task.drop") {
+      this.trashTask((op as unknown as { id: TaskId }).id);
+      return;
+    }
     switch (op.op) {
       case "folder.create": {
         if (this.d.folders.has(op.id)) throw new Rejected("conflict", tr("列表 ID 已存在"));
@@ -474,7 +479,7 @@ class Applier {
         }
         const folder = op.folder_id ?? null;
         if (folder) this.folder(folder);
-        const keys = [...this.d.tasks.values()].filter((t) => t.folder_id === folder).map((t) => t.sort_key);
+        const keys = [...this.d.tasks.values()].filter((t) => t.deleted_at === null && t.folder_id === folder).map((t) => t.sort_key);
         const assignees = [...new Set(op.assignees)].sort();
         checkAssignees(this.space(folder), assignees);
         this.createTask({
@@ -484,7 +489,7 @@ class Applier {
           title: op.title,
           description: op.description ?? "",
           done_at: op.done ? (op.done_at ?? now) : null,
-          dropped: false,
+          deleted_at: null,
           start: op.start ?? null,
           start_time: op.start_time,
           start_reminders: byStart(op.start_time, op.start_reminders ?? []),
@@ -545,7 +550,7 @@ class Applier {
         if (op.sort_key !== undefined) t.sort_key = op.sort_key;
         // Moved in with no place given, it goes where a new task there would, as in mutate/ops.rs.
         else if (t.folder_id !== before.folder_id) {
-          t.sort_key = this.newTaskKey(t.folder_id, [...this.d.tasks.values()].filter((x) => x.folder_id === t.folder_id).map((x) => x.sort_key));
+          t.sort_key = this.newTaskKey(t.folder_id, [...this.d.tasks.values()].filter((x) => x.deleted_at === null && x.folder_id === t.folder_id).map((x) => x.sort_key));
         }
         if (op.assign?.length || op.unassign?.length) {
           if (t.folder_id !== before.folder_id && t.folder_id) this.folder(t.folder_id);
@@ -566,13 +571,7 @@ class Applier {
         const time = occurrence(before);
         const behind = !!op.occurrence && (!!t.paused || (!!time && (op.occurrence.due !== time.due || op.occurrence.completions !== time.completions)));
         if (op.done && t.paused && !op.occurrence) throw new Rejected("invalid", tr("“{{title}}”已暂停，请先恢复", { title: t.title }));
-        // Done once given up, it was done after all, ending when it did; not a time of a repeating one
-        // a list behind showed, which giving it up ended (docs/api.md#改动).
-        if (op.done && t.dropped) {
-          if (!op.occurrence) t.dropped = false;
-        }
-        else if (op.done !== undefined && op.done !== (t.done_at !== null) && !(op.done && behind)) {
-          t.dropped = false;
+        if (op.done !== undefined && op.done !== (t.done_at !== null) && !(op.done && behind)) {
           const repeat = t.due?.repeat;
           // Done, a repeating task stays open, due next time; done the last time, it is done
           // (docs/design/repeat.md#重复).
@@ -598,19 +597,13 @@ class Applier {
         if (record) this.recordCompletion(record);
         return;
       }
-      case "task.drop": {
-        const before = this.task(op.id);
-        // Done already, it ends given up as it did; for good, with no next time (docs/design.md#放弃).
-        const t = { ...before, done_at: before.done_at ?? now, dropped: true };
-        if (t.due?.repeat) {
-          const { repeat, ...rest } = t.due;
-          t.due = rest;
-        }
-        this.updateTask(before, t);
-        return;
-      }
       case "task.delete":
-        this.task(op.id);
+        this.trashTask(op.id);
+        return;
+      case "task.restore":
+        this.restoreTask(op.id);
+        return;
+      case "task.purge":
         this.deleteTask(op.id);
         return;
       case "completion.update": {
@@ -1186,7 +1179,12 @@ class Applier {
 
   /** The shared folder `f` is in, or is. */
   private root(f: FolderId | null): FolderId | null {
-    for (let cur = f; cur !== null; cur = this.d.folders.get(cur)!.parent_id) if (this.d.shares.has(cur)) return cur;
+    for (let cur = f; cur !== null; ) {
+      if (this.d.shares.has(cur)) return cur;
+      const folder = this.d.folders.get(cur);
+      if (!folder) break;
+      cur = folder.parent_id;
+    }
     return null;
   }
 
@@ -1264,10 +1262,25 @@ class Applier {
     return f;
   }
 
-  private task(id: TaskId): Task {
+  /** A task the user can see, in the recycle bin or not, as `Cx::any_task`. */
+  private anyTask(id: TaskId): Task {
     const t = this.d.tasks.get(id);
     if (!t || this.barred(t.folder_id) === "hidden") throw new Rejected("not_found", tr("事项不存在"));
     this.space(t.folder_id);
+    return t;
+  }
+
+  /** A task the user can see and that is not in the recycle bin, as `Cx::task`. */
+  private task(id: TaskId): Task {
+    const t = this.anyTask(id);
+    if (t.deleted_at !== null) throw new Rejected("not_found", tr("事项不存在"));
+    return t;
+  }
+
+  /** A task in the recycle bin the user can see, as `Cx::trashed_task`. */
+  private trashedTask(id: TaskId): Task {
+    const t = this.anyTask(id);
+    if (t.deleted_at === null) throw new Rejected("not_found", tr("事项不存在"));
     return t;
   }
 
@@ -1302,7 +1315,6 @@ class Applier {
   }
 
   private deleteAttachment(a: Attachment) {
-    this.holder(a);
     this.push({ kind: "attachment", before: a, after: null });
   }
 
@@ -1536,6 +1548,24 @@ class Applier {
     if (handled) this.push({ kind: "reminder_handle", before: handled, after: null });
   }
 
+  /** Moves the task to the recycle bin, where it stays for thirty days unless restored. What shows on it and when it
+   * last reminded goes with it in coming out of sight. */
+  private trashTask(id: TaskId) {
+    const before = this.task(id);
+    this.updateTask(before, { ...before, deleted_at: this.cx.now });
+    for (const b of [...this.d.badges.values()]) if (b.task === id) this.push({ kind: "plugin_badge", before: b, after: null });
+    const handled = this.d.handles.get(id);
+    if (handled) this.push({ kind: "reminder_handle", before: handled, after: null });
+  }
+
+  /** Takes the task out of the recycle bin. One whose folder is gone comes back at the root. */
+  private restoreTask(id: TaskId) {
+    const before = this.trashedTask(id);
+    const folder_id = before.folder_id !== null && !this.d.folders.has(before.folder_id) ? null : before.folder_id;
+    this.updateTask(before, { ...before, deleted_at: null, folder_id });
+  }
+
+  /** Deletes the task for good, cleaning up what depended on it (used by `task.purge` and undo). */
   private deleteTask(id: TaskId) {
     for (const dep of [...this.d.deps.values()].filter((dep) => dep.before === id || dep.after === id)) {
       this.push({ kind: "dependency", before: dep, after: null });
@@ -1547,7 +1577,7 @@ class Applier {
     if (handled) this.push({ kind: "reminder_handle", before: handled, after: null });
     const placed = this.d.nextOrder.get(id);
     if (placed) this.push({ kind: "next_order", before: placed, after: null });
-    this.push({ kind: "task", before: this.task(id), after: null });
+    this.push({ kind: "task", before: this.anyTask(id), after: null });
   }
 
   private createDependency(dep: Dependency) {
@@ -1577,7 +1607,6 @@ class Applier {
   }
 
   private deleteCompletion(c: Completion) {
-    this.task(c.task_id);
     this.push({ kind: "completion", before: c, after: null });
   }
 
@@ -1663,11 +1692,18 @@ class Applier {
 
   /** As `Cx::visible_task`: task `id`, unless it is gone or in a plugin's hidden folder this change doesn't see;
    * in one the user can only view, turned down. */
-  private seenTask(id: TaskId): Task | undefined {
+  private seenTaskAny(id: TaskId): Task | undefined {
     const t = this.d.tasks.get(id);
     if (!t || this.barred(t.folder_id) === "hidden") return;
     this.space(t.folder_id);
     return t;
+  }
+
+  /** As `Cx::visible_task`: task `id`, unless it is gone, in the recycle bin, or in a plugin's hidden folder this
+   * change doesn't see; in one the user can only view, turned down. */
+  private seenTask(id: TaskId): Task | undefined {
+    const t = this.seenTaskAny(id);
+    return t && t.deleted_at === null ? t : undefined;
   }
 
   /** As `Cx::visible_folder`: folder `id`, as `seenTask` has tasks. */
@@ -1687,6 +1723,10 @@ class Applier {
   private undo(id: MutationId) {
     const effects = this.cx.effectsOf(id);
     if (!effects) throw new Rejected("not_found", tr("待撤销的改动不存在或已过期"));
+    // A task purged for good leaves nothing to bring back; a folder deleted takes its tasks with it.
+    if (effects.some((e) => e.kind === "task" && e.before && !e.after && e.before.deleted_at !== null) && !effects.some((e) => e.kind === "folder")) {
+      throw new Rejected("conflict", tr("永久删除的事项无法撤销"));
+    }
     const now = this.cx.now;
     // A folder it made goes empty, in turn, freeing its name for one it deleted. Holding what was put
     // in it since, it waits for the end: what it made goes in turn before, what else stays, and the
@@ -1745,7 +1785,7 @@ class Applier {
         }
       } else if (e.kind === "task") {
         if (!e.before) {
-          if (this.seenTask(e.after!.id)) this.deleteTask(e.after!.id);
+          if (this.seenTaskAny(e.after!.id)) this.deleteTask(e.after!.id);
         } else if (!e.after) {
           const t = e.before;
           if (this.d.tasks.has(t.id)) continue;
@@ -1755,9 +1795,11 @@ class Applier {
           counted.add(t.id);
           this.createTask({ ...t, updated_at: now, updated_by: this.cx.me, updated_via: null });
         } else {
-          const cur = this.seenTask(e.before.id);
-          const fields = ["folder_id", "title", "description", "done_at", "dropped", "paused", "start", "start_time", "start_reminders", "remind_at", "due_after", "unlocked_on", "completions", "sort_key"] as const;
           const { before, after } = e;
+          const cur = this.seenTaskAny(before.id);
+          const touchedTrash = before.deleted_at !== null || after.deleted_at !== null;
+          if (!cur || (!touchedTrash && cur.deleted_at !== null)) continue;
+          const fields = ["folder_id", "title", "description", "done_at", "deleted_at", "paused", "start", "start_time", "start_reminders", "remind_at", "due_after", "unlocked_on", "completions", "sort_key"] as const;
           // A date correction may reschedule a repeat even when its summary stays the same.
           const moved = edited.has(before.id) && (!same(before.due, after.due) || before.start !== after.start || before.done_at !== after.done_at);
           if (
@@ -1770,7 +1812,7 @@ class Applier {
           }
           if (cur) {
             const restored = restore(cur, e.before, e.after, fields);
-            if (before.done_at !== null && after.done_at !== null && before.dropped === after.dropped && cur.done_at !== after.done_at) {
+            if (before.done_at !== null && after.done_at !== null && cur.done_at !== after.done_at) {
               restored.done_at = cur.done_at;
             }
             restored.start_time = restored.start ? restored.start_time : undefined;
@@ -1783,7 +1825,6 @@ class Applier {
               // counting from it, and giving up one open since.
               start_reminders: fitStart(restored),
               unlocked_on: restored.due_after ? restored.unlocked_on : undefined,
-              dropped: restored.dropped && restored.done_at !== null,
               due: restoreDue(set(cur), set(e.before), set(e.after)),
               assignees: restorePeople(cur.assignees, e.before.assignees, e.after.assignees),
               tags: listed(restoreTags(cur.tags ?? [], e.before.tags ?? [], e.after.tags ?? [])),
@@ -2001,7 +2042,7 @@ export function lastDone(
   unseen: (id: MutationId) => number[],
   record: (c: Completion) => Completion | undefined,
 ): MutationId | undefined {
-  if (t.done_at === null ? t.due?.repeat === undefined : t.dropped) return;
+  if (t.done_at === null && t.due?.repeat === undefined) return;
   const changes = log.flatMap(([id, effects]) => countChanges(effects, t.id).map((c) => ({ id, effects, c })));
   const last = stillCounting(changes.map(({ c }) => c)).at(-1);
   if (last === undefined) return;
@@ -2130,7 +2171,7 @@ const listed = <T>(l: T[]) => (l.length ? l : undefined);
 
 /** What the server rejects too, so that a change it would refuse isn't applied here meanwhile. */
 function checkTask(t: Task) {
-  if (t.done_at !== null && t.due?.repeat) throw new Rejected("invalid", (t.dropped ? tr("“{{title}}”已放弃，无法设置重复，请先重新打开", { title: t.title }) : tr("“{{title}}”已完成，无法设置重复，请先重新打开", { title: t.title })));
+  if (t.done_at !== null && t.due?.repeat) throw new Rejected("invalid", tr("“{{title}}”已完成，无法设置重复，请先重新打开", { title: t.title }));
   checkRepeat(t.title, t.due);
   if ((t.tags?.length ?? 0) > MAX_TAGS) throw new Rejected("invalid", tr("“{{title}}”的标签最多 {{MAX_TAGS}} 个", { title: t.title, MAX_TAGS }));
   const reminders =
@@ -2199,8 +2240,13 @@ function putBack<T>(now: T[] | undefined, before: T[] | undefined, after: T[] | 
  * (docs/design/plugins/folders.md). */
 function areaIn(d: Data, f: FolderId | null): PluginFolder | undefined {
   if (f === null) return undefined;
-  let root = d.folders.get(f)!;
-  while (root.parent_id !== null) root = d.folders.get(root.parent_id)!;
+  let root = d.folders.get(f);
+  if (!root) return undefined;
+  while (root.parent_id !== null) {
+    const parent = d.folders.get(root.parent_id);
+    if (!parent) break;
+    root = parent;
+  }
   return lockedArea(root);
 }
 

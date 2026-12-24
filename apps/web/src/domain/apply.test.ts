@@ -216,13 +216,17 @@ test("attachments go with their task, folder or AI job, and come back with undo"
     { op: "attachment.update", id: id(5), job_id: id(7) },
     { op: "task.delete", id: id(2) },
   ]);
-  expect([d.tasks.has(id(2)), d.attachments.get(id(5))!.task_id, d.attachments.get(id(5))!.job_id]).toEqual([false, null, id(7)]);
+  // In the recycle bin it is still there, with its other attachment; it takes its files only gone for good.
+  expect([!!d.tasks.get(id(2))?.deleted_at, d.attachments.get(id(3))?.task_id, d.attachments.get(id(5))!.task_id, d.attachments.get(id(5))!.job_id]).toEqual([true, id(2), null, id(7)]);
   run(d, 135, [{ op: "undo", mutation: id(134) }]);
-  expect([d.tasks.has(id(2)), d.jobs.has(id(7)), d.attachments.get(id(5))!.task_id, d.attachments.get(id(5))!.job_id]).toEqual([true, false, id(2), null]);
+  expect([d.tasks.get(id(2))?.deleted_at, d.jobs.has(id(7)), d.attachments.get(id(5))!.task_id, d.attachments.get(id(5))!.job_id]).toEqual([null, false, id(2), null]);
   // Not into one being organized, which has read what it is made of.
   run(d, 136, [{ op: "ai_job.create", id: id(8), text: "交发票", local_time: "2026-11-17 09:00 周二" }]);
   d.jobs.set(id(8), { ...d.jobs.get(id(8))!, state: "running" });
   expect(() => apply(d, [{ op: "attachment.update", id: id(5), job_id: id(8) }], cx)).toThrow(new Rejected("conflict", "正在整理，请稍后再修改"));
+  // Purged for good, its attachments go with it.
+  run(d, 137, [{ op: "task.purge", id: id(2) }]);
+  expect([d.tasks.has(id(2)), d.attachments.size]).toEqual([false, 0]);
 });
 
 test("undo puts back only the fields the change touched", () => {
@@ -378,7 +382,7 @@ test("done from a list behind, a repeating task's time done already is not done 
   expect(d.tasks.get(id(2))).toMatchObject({ completions: { count: 2 } });
 });
 
-test("each time a repeating task is done is recorded, the same time again too, until undone or deleted", () => {
+test("each time a repeating task is done is recorded, the same time again too, until undone or purged", () => {
   const d = empty();
   const daily = { every: 1, unit: "day", from: "due" } as const;
   const records = () => [...d.completions.values()].map((c) => [c.due, c.done, c.again]);
@@ -392,26 +396,26 @@ test("each time a repeating task is done is recorded, the same time again too, u
   ]);
   run(d, 164, [{ op: "undo", mutation: id(163) }]);
   expect(records()).toEqual([["2026-11-10", "2026-11-12", 0]]);
-  // Ending the repeat is no time done; deleted, the record goes with the task, and comes back with it.
+  // Ending the repeat is no time done; in the recycle bin the record stays, and goes for good with the task.
   run(d, 165, [{ op: "task.update", id: id(1), due: { date: "2026-11-10" }, done: true }]);
   run(d, 166, [{ op: "task.delete", id: id(1) }]);
-  expect(records()).toEqual([]);
-  run(d, 167, [{ op: "undo", mutation: id(166) }]);
   expect(records()).toEqual([["2026-11-10", "2026-11-12", 0]]);
+  run(d, 167, [{ op: "task.purge", id: id(1) }]);
+  expect(records()).toEqual([]);
   // Counted from the day it is done, done early twice in a day, it is due the same day each time.
   const fromDone = { every: 1, unit: "day", from: "done" } as const;
   run(d, 168, [{ op: "task.create", id: id(2), title: "喝水", due: { date: "2026-11-13", repeat: fromDone } }]);
   run(d, 169, [{ op: "task.update", id: id(2), done: true, today: "2026-11-12" }]);
   run(d, 170, [{ op: "task.update", id: id(2), done: true, today: "2026-11-12" }]);
-  expect(records().slice(1)).toEqual([
+  expect(records()).toEqual([
     ["2026-11-13", "2026-11-12", 0],
     ["2026-11-13", "2026-11-12", 1],
   ]);
   run(d, 171, [{ op: "undo", mutation: id(170) }]);
-  expect(records().slice(1)).toEqual([["2026-11-13", "2026-11-12", 0]]);
+  expect(records()).toEqual([["2026-11-13", "2026-11-12", 0]]);
 });
 
-test("records come back with their task, not onto one back from elsewhere", () => {
+test("records stay with their task in the recycle bin and go for good with it, not onto one made again", () => {
   const d = empty();
   const fromDone = { every: 1, unit: "day", from: "done" } as const;
   const records = () => [...d.completions.values()].map((c) => [c.due, c.again]);
@@ -420,19 +424,14 @@ test("records come back with their task, not onto one back from elsewhere", () =
   run(d, 432, [{ op: "undo", mutation: id(431) }]);
   run(d, 433, [{ op: "task.update", id: id(1), done: true, today: "2026-11-12" }]);
   run(d, 434, [{ op: "task.delete", id: id(1) }]);
-  // Back as it was before it was done, from the first deletion: undoing the second leaves it so.
-  run(d, 435, [{ op: "undo", mutation: id(431) }]);
-  run(d, 436, [{ op: "undo", mutation: id(434) }]);
+  expect([records(), d.tasks.get(id(1))!.completions]).toEqual([[["2026-11-13", 0]], { count: 1, last: "2026-11-12" }]);
+  run(d, 435, [{ op: "task.purge", id: id(1) }]);
+  expect(records()).toEqual([]);
+  run(d, 436, [{ op: "task.create", id: id(1), title: "喝水", due: { date: "2026-11-13", repeat: fromDone } }]);
   expect([records(), d.tasks.get(id(1))!.completions]).toEqual([[], undefined]);
-  run(d, 437, [{ op: "task.update", id: id(1), done: true, today: "2026-11-12" }]);
-  run(d, 438, [{ op: "task.update", id: id(1), done: true, today: "2026-11-12" }]);
-  expect(records()).toEqual([
-    ["2026-11-13", 0],
-    ["2026-11-13", 1],
-  ]);
 });
 
-test("undoing a batch that deleted a task and brought it back as it was earlier brings its records back", () => {
+test("undoing a batch that deleted a task and brought it back as it was earlier keeps its records", () => {
   const d = empty();
   const fromDone = { every: 1, unit: "day", from: "done" } as const;
   const records = () => [...d.completions.values()].map((c) => [c.due, c.again]);
@@ -444,7 +443,7 @@ test("undoing a batch that deleted a task and brought it back as it was earlier 
     { op: "task.delete", id: id(1) },
     { op: "undo", mutation: id(451) },
   ]);
-  expect([records(), d.tasks.get(id(1))!.completions]).toEqual([[], undefined]);
+  expect([records(), d.tasks.get(id(1))!.completions]).toEqual([[["2026-11-13", 0]], { count: 1, last: "2026-11-12" }]);
   run(d, 455, [{ op: "undo", mutation: id(454) }]);
   expect([records(), d.tasks.get(id(1))!.completions?.count]).toEqual([[["2026-11-13", 0]], 1]);
 });

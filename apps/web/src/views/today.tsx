@@ -11,7 +11,7 @@ import { dueKind, isoDate } from "../domain/dates";
 import { PIN } from "../domain/tags";
 import { useCommit, useView } from "../session";
 import { useTaskActions } from "./actions";
-import { useBatch, useListed } from "./batch";
+import { useListed } from "./batch";
 import { useSelection } from "./nav";
 import { TaskRow, TimeDoneRow } from "./rows";
 import { DoneFold, useDoneToday } from "./lists";
@@ -143,10 +143,6 @@ export function TodayBody({ now }: { now: Date }) {
   const tasks = useMemo(() => board.byDue([...open, ...done], (t) => t), [board, open, done]);
   const completed = useDoneToday(now, filter, false, new Set());
   useListed(open);
-  const batch = useBatch();
-  const commit = useCommit();
-
-  const remove = (t: Task) => commit([{ op: "task.update", id: t.id, untag: [PIN] }]);
 
   return (
     <>
@@ -155,9 +151,6 @@ export function TodayBody({ now }: { now: Date }) {
           {tasks.map((t) => (
             <div className="today-row" key={t.id}>
               <TaskRow task={t} board={board} now={now} path batchable={t.done_at === null} leaving={t.done_at !== null && leaving(t)} selected={selected === t.id} actions={actions} />
-              {!batch.on && t.done_at === null && t.tags?.includes(PIN) && t.due === null && (
-                <button type="button" className="text-btn today-remove" onClick={() => remove(t)}>{tr("移出今日待办")}</button>
-              )}
             </div>
           ))}
         </div>

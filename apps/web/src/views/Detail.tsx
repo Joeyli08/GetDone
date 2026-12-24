@@ -41,7 +41,7 @@ import { tr } from "../i18n";
 import { PluginPanels } from "./PluginPanels";
 import { PluginTaskMenu } from "./plugin-menus";
 
-const STATUS: Record<Exclude<Status, "ready">, string> = { waiting: tr("等待中"), paused: tr("已暂停"), done: tr("已完成"), dropped: tr("已放弃") };
+const STATUS: Record<Exclude<Status, "ready">, string> = { waiting: tr("等待中"), paused: tr("已暂停"), done: tr("已完成") };
 
 type Panel = "folder" | "tags" | "assignees" | "due" | "pred" | "succ" | "completions" | "doneAt" | null;
 
@@ -275,11 +275,6 @@ export function Detail({ id, now, closing, onClose }: { id: TaskId; now: Date; c
                   <div className="row-inner">{tr("结束重复并完成")}</div>
                 </button>
               )}
-              {t.done_at === null && (
-                <button className="row end-repeat" onClick={() => actions.drop(t)}>
-                  <div className="row-inner">{tr("放弃事项")}</div>
-                </button>
-              )}
               <button className="row danger" onClick={() => actions.remove(t)}>
                 <div className="row-inner">{tr("删除事项")}</div>
               </button>
@@ -309,7 +304,7 @@ export function Detail({ id, now, closing, onClose }: { id: TaskId; now: Date; c
         <DatesEditor
           task={t}
           prereqs={board.before(t).length > 0}
-          endedAs={status === "done" || status === "dropped" ? STATUS[status] : null}
+          endedAs={status === "done" ? STATUS.done : null}
           onSave={(f) => update(f)}
           onClose={() => setPanel(null)}
         />
@@ -322,10 +317,10 @@ export function Detail({ id, now, closing, onClose }: { id: TaskId; now: Date; c
         />
       )}
       {panel === "doneAt" && t.done_at !== null && (
-        <DoneAtEditor at={t.done_at} dropped={t.dropped} now={now} onClose={() => setPanel(null)} onSave={(done_at) => {
+        <DoneAtEditor at={t.done_at} now={now} onClose={() => setPanel(null)} onSave={(done_at) => {
           if (done_at === t.done_at) return;
           const r = commit(completionTimeOps(board, t, done_at));
-          if (r) snack({ text: t.dropped ? tr("已修改放弃时间") : tr("已修改完成时间"), action: tr("撤销"), onAction: () => undo(r.id) });
+          if (r) snack({ text: tr("已修改完成时间"), action: tr("撤销"), onAction: () => undo(r.id) });
         }} />
       )}
       {panel === "completions" && done && (
@@ -339,7 +334,7 @@ export function Detail({ id, now, closing, onClose }: { id: TaskId; now: Date; c
   );
 }
 
-function DoneAtEditor({ at, dropped, now, onSave, onClose }: { at: number; dropped: boolean; now: Date; onSave(at: number): void; onClose(): void }) {
+function DoneAtEditor({ at, now, onSave, onClose }: { at: number; now: Date; onSave(at: number): void; onClose(): void }) {
   const [date, setDate] = useState(() => isoDate(new Date(at)));
   const [time, setTime] = useState(() => isoTime(new Date(at)));
   const today = isoDate(now);
@@ -351,7 +346,7 @@ function DoneAtEditor({ at, dropped, now, onSave, onClose }: { at: number; dropp
     onClose();
   };
   return (
-    <Modal title={dropped ? tr("放弃时间") : tr("完成时间")} onClose={onClose} footer={
+    <Modal title={tr("完成时间")} onClose={onClose} footer={
       <>
         {error && <p className="form-error" role="alert">{tr("时间不能晚于当前时间")}</p>}
         <button className="filled-btn" onClick={save}>{tr("保存")}</button>

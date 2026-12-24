@@ -96,7 +96,7 @@ fn random_boards() {
         .flat_map(|s| s.as_str().unwrap().split(", "))
         .map(|s| s.split(' ').next().unwrap())
         .collect();
-    for s in ["ready", "waiting", "not", "paused", "done", "dropped"] {
+    for s in ["ready", "waiting", "not", "paused", "done"] {
         assert!(statuses.contains(s), "no random case has a task {s}");
     }
     let some = |what: &str, has: &dyn Fn(&Value) -> bool| assert!(results.iter().any(has), "no random case has {what}");
@@ -278,7 +278,6 @@ fn case(rng: &mut ChaCha8Rng, i: usize) -> Value {
             let ended = rng.random_range(0..100);
             if ended < 28 {
                 t["done_at"] = rng.random_range(1..=4u32).into();
-                t["dropped"] = (ended >= 20).into();
             }
         }
         c["tasks"].as_array_mut().unwrap().push(t);
@@ -403,7 +402,7 @@ fn rules(c: &str, snap: &Snapshot, board: &Board, names: &Names, folders: &[(Str
         // docs/design.md#派生状态: those still to do only where no prerequisite repeats.
         let before = board.before(t);
         let want = if t.done_at.is_some() {
-            Some(if t.dropped { Status::Dropped } else { Status::Done })
+            Some(Status::Done)
         } else if t.paused {
             Some(Status::Paused)
         } else if before.iter().all(|p| !p.repeats()) {

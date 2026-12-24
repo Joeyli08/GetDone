@@ -24,7 +24,7 @@ function task(n: number, title: string, extra: Partial<Task> = {}): Task {
     title,
     description: "",
     done_at: null,
-    dropped: false,
+    deleted_at: null,
     start: null,
     due: null,
     sort_key: `a${n}`,
@@ -397,7 +397,7 @@ test("a folder's colour and icon are taken or left each, and one changed since i
 test("taking AI completion dates shifts the job's timestamp, except for recurring occurrences", () => {
   const due = { date: "2026-11-06", repeat: { every: 1, unit: "day", from: "done" } } as const;
   const { after } = tidy(
-    [task(1, "开组会"), task(2, "打卡", { due }), task(3, "交报告", { done_at: 900, dropped: true })],
+    [task(1, "开组会"), task(2, "打卡", { due }), task(3, "交报告", { done_at: 900 })],
     [],
     [
       { task: id(1), done: "2026-11-08", after: [], reason: "", was: was("开组会") },
@@ -407,7 +407,6 @@ test("taking AI completion dates shifts the job's timestamp, except for recurrin
     ],
   );
   expect([1, 2, 3, 4].map((i) => after.task(id(i))!.done_at)).toEqual([Date.UTC(2026, 10, 8, 2), null, Date.UTC(2026, 10, 7, 2), askedAt]);
-  expect(after.task(id(3))!.dropped).toBe(true);
   expect(after.completions(id(2)).map((c) => c.done)).toEqual(["2026-11-08"]);
   expect(after.task(id(2))!.due?.date).toBe("2026-11-09");
 });
@@ -488,7 +487,7 @@ test("a task to delete moved, done, given up or done a time of its repeat since 
       task(1, "旧资料", { folder_id: id(61) }),
       task(2, "旧票据", { done_at: askedAt + 1 }),
       task(3, "旧收据", { done_at: ended + 5000 }),
-      task(4, "旧方案", { done_at: ended, dropped: true }),
+      task(4, "旧方案", { done_at: ended }),
       task(5, "打卡", { due, completions: { count: 1, last: "2026-11-07" } }),
       task(6, "旧草稿"),
     ],
@@ -504,8 +503,8 @@ test("a task to delete moved, done, given up or done a time of its repeat since 
     (_, p) => !p.now,
     [folder(60, "临时"), folder(61, "保留")],
   );
-  expect(shown.filter((g) => g.parts[0].now).map((g) => g.heading)).toEqual(["旧资料", "旧票据", "旧收据", "旧方案", "打卡"]);
-  expect([1, 2, 3, 4, 5, 6].map((n) => !!after.task(id(n)))).toEqual([true, true, true, true, true, false]);
+  expect(shown.filter((g) => g.parts[0].now).map((g) => g.heading)).toEqual(["旧资料", "旧票据", "旧收据", "打卡"]);
+  expect([1, 2, 3, 4, 5, 6].map((n) => !!after.task(id(n)))).toEqual([true, true, true, false, true, false]);
 });
 
 test("a repeating task done that time since is not done again", () => {

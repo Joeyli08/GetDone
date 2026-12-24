@@ -197,7 +197,7 @@
 .in-widget[data-w-tone="light"] :is(.panel-head, .panel-scroll, .quick-add, .status-note, .batch-bar, .panel-out) .fc { --fc-accent: var(--fc-light); --tc: var(--tc-l); --tc-on: var(--tc-on-l); --tc-text: var(--tc-text-l); --tc-faint: var(--tc-faint-l); }
 .in-widget[data-w-tone="dark"] :is(.panel-head, .panel-scroll, .quick-add, .status-note, .batch-bar, .panel-out) .fc { --fc-accent: var(--fc-dark); --tc: var(--tc-d); --tc-on: var(--tc-on-d); --tc-text: var(--tc-text-d); --tc-faint: var(--tc-faint-d); }
 /* Swiped, the row is opaque over its actions (styles/lists.css). */
-.in-widget .row.swiping > .row-inner { background: var(--surface); }
+.in-widget .row:is(.swiping, .swipe-open) > .row-inner { background: var(--surface); }
 /* The page's name starts where the groups do; pressed, the button around it reaches further out. */
 .panel-body { display: contents; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px 2px 4px; flex: none; }
@@ -234,7 +234,7 @@
 .panel-scroll .agenda-time.overdue { color: var(--error); }
 .panel-scroll .tip-card { margin-inline: 12px; }
 .panel .status-note { margin-inline: 12px; }
-.panel .row:hover:not(.swiping) > .row-inner { background: color-mix(in srgb, var(--group-bg), var(--on-surface) 4%); }
+.panel .row:hover:not(.swiping):not(.swipe-open) > .row-inner { background: color-mix(in srgb, var(--group-bg), var(--on-surface) 4%); }
 .panel .batch-bar { position: static; flex: none; }
 .panel .snackbar { bottom: 12px; }
 .panel-out { height: 100%; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: var(--on-surface-variant); }

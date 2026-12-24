@@ -173,46 +173,33 @@ async fn default_reminders_come_with_a_due_date_or_start_and_follow_its_time() {
 }
 
 #[tokio::test]
-async fn a_task_given_up_ends_and_lets_go_of_those_after_it_or_takes_them_along() {
+async fn a_task_deleted_goes_to_the_recycle_bin_and_undo_brings_it_back() {
     let t = TestApp::new();
     let s = t.admin().await;
     t.ok(&s, "add", json!({ "title": "办签证" })).await;
     t.ok(&s, "add", json!({ "title": "订机票", "after": [1] })).await;
     t.ok(&s, "add", json!({ "title": "订酒店", "after": [2] })).await;
     t.ok(&s, "add", json!({ "title": "打卡", "due": "2026-11-16", "repeat": "1d" })).await;
-    t.ok(&s, "add", json!({ "title": "写游记", "after": [3] })).await;
-    t.ok(&s, "done", json!({ "tasks": [5] })).await;
 
-    // Given up alone, it no longer holds up the next one, which says so.
-    let dropped = t.ok(&s, "drop", json!({ "tasks": [1] })).await;
-    assert!(text(&dropped).starts_with("放弃 #1 办签证") && text(&dropped).contains("解锁 #2 订机票"), "{}", text(&dropped));
-    let shown = t.ok(&s, "show", json!({ "task": 1 })).await;
-    assert_eq!(shown["data"]["status"], "dropped");
-    assert!(text(&shown).contains("[已放弃]") && text(&shown).contains("放弃："), "{}", text(&shown));
-    assert_eq!(t.tool(&s, "drop", json!({ "tasks": [1] })).await.status, StatusCode::CONFLICT);
-    assert_eq!(dropped["data"]["changes"][0]["kind"], "task_dropped", "{}", dropped["data"]);
-    t.ok(&s, "undo", json!({ "batch": dropped["data"]["batch"] })).await;
+    // Deleted, it is in the recycle bin: not shown, and no longer holding up the next one.
+    let deleted = t.ok(&s, "delete", json!({ "tasks": [1] })).await;
+    assert!(text(&deleted).starts_with("删除 #1 办签证"), "{}", text(&deleted));
+    assert_eq!(deleted["data"]["changes"][0]["kind"], "task_deleted", "{}", deleted["data"]);
+    assert_eq!(t.tool(&s, "show", json!({ "task": 1 })).await.status, StatusCode::NOT_FOUND);
+    assert_eq!(t.tool(&s, "delete", json!({ "tasks": [1] })).await.status, StatusCode::NOT_FOUND);
+    let listed = t.ok(&s, "list", json!({ "folder": "/", "all": true })).await;
+    assert!(!numbers(&listed["data"]["tasks"]).contains(&1), "{}", listed["data"]);
+    t.ok(&s, "undo", json!({ "batch": deleted["data"]["batch"] })).await;
+    assert_eq!(t.ok(&s, "show", json!({ "task": 1 })).await["data"]["status"], "ready");
     assert_eq!(t.ok(&s, "show", json!({ "task": 2 })).await["data"]["status"], "waiting");
 
-    // With those after it still open, theirs too, in one batch, which undoing takes back whole.
-    let all = t.ok(&s, "drop", json!({ "tasks": [1], "with_after": true })).await;
-    let statuses = |v: Value| {
-        v["data"]["tasks"].as_array().unwrap().iter().map(|t| (t["number"].as_i64().unwrap(), t["status"].clone())).collect::<Vec<_>>()
-    };
-    let listed = statuses(t.ok(&s, "list", json!({ "folder": "/", "all": true })).await);
-    for (n, want) in [(1, "dropped"), (2, "dropped"), (3, "dropped"), (5, "done")] {
-        assert!(listed.contains(&(n, json!(want))), "#{n}: {listed:?}");
-    }
-    t.ok(&s, "undo", json!({ "batch": all["data"]["batch"] })).await;
-    assert_eq!(t.ok(&s, "show", json!({ "task": 3 })).await["data"]["status"], "waiting");
-
-    // A repeating one ends for good, without counting as done; reopened, it is open, not repeating.
-    t.ok(&s, "drop", json!({ "tasks": [4] })).await;
+    // A repeating one is hidden too, and comes back as it was.
+    let repeating = t.ok(&s, "delete", json!({ "tasks": [4] })).await;
+    assert_eq!(t.tool(&s, "show", json!({ "task": 4 })).await.status, StatusCode::NOT_FOUND);
+    t.ok(&s, "undo", json!({ "batch": repeating["data"]["batch"] })).await;
     let shown = t.ok(&s, "show", json!({ "task": 4 })).await;
-    assert_eq!((shown["data"]["status"].as_str(), &shown["data"]["due"]), (Some("dropped"), &json!({ "date": "2026-11-16" })));
-    assert_eq!(shown["data"]["completions"], Value::Null);
-    t.ok(&s, "reopen", json!({ "tasks": [4] })).await;
-    assert_eq!(t.ok(&s, "show", json!({ "task": 4 })).await["data"]["status"], "ready");
+    assert_eq!(shown["data"]["status"], "ready");
+    assert_eq!(shown["data"]["due"]["date"], "2026-11-16");
 }
 
 #[tokio::test]
@@ -394,25 +381,22 @@ async fn a_task_due_some_days_after_its_prerequisites_reads_so_until_they_are_do
 }
 
 #[tokio::test]
-async fn a_task_done_says_how_long_it_took_from_being_added_unless_given_up_repeated_or_at_once() {
+async fn a_task_done_says_how_long_it_took_from_being_added_unless_repeated_or_at_once() {
     let t = TestApp::new();
     let s = t.admin().await;
     t.ok(&s, "add", json!({ "title": "写周报" })).await;
     t.ok(&s, "add", json!({ "title": "顺手记下" })).await;
-    t.ok(&s, "add", json!({ "title": "不做了" })).await;
     t.ok(&s, "add", json!({ "title": "打卡", "due": "2025-11-03", "repeat": "1d", "repeat_until": "2025-11-03" })).await;
     t.ok(&s, "done", json!({ "tasks": [2] })).await;
     t.advance((2 * 24 + 4) * 3_600_000 + 59 * 60_000);
-    t.ok(&s, "done", json!({ "tasks": [1, 4], "today": "2025-11-03" })).await;
-    t.ok(&s, "drop", json!({ "tasks": [3] })).await;
+    t.ok(&s, "done", json!({ "tasks": [1, 3], "today": "2025-11-03" })).await;
     let mut shown = Vec::new();
-    for n in 1..=4 {
+    for n in 1..=3 {
         shown.push(text(&t.ok(&s, "show", json!({ "task": n })).await).to_owned());
     }
     assert!(shown[0].contains("完成：刚刚") && !shown[0].contains("用时"), "{}", shown[0]);
     assert!(shown[1].contains("完成：2 天前") && !shown[1].contains("用时"), "{}", shown[1]);
-    assert!(shown[2].contains("放弃：刚刚") && !shown[2].contains("用时"), "{}", shown[2]);
-    assert!(shown[3].contains("完成：刚刚") && !shown[3].contains("用时"), "{}", shown[3]);
+    assert!(shown[2].contains("完成：刚刚") && !shown[2].contains("用时"), "{}", shown[2]);
 }
 
 #[tokio::test]

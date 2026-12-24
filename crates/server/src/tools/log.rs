@@ -204,7 +204,6 @@ enum Kind {
     FolderDeleted,
     TaskCreated,
     TaskDone,
-    TaskDropped,
     TaskReopened,
     TaskPaused,
     TaskResumed,
@@ -212,6 +211,7 @@ enum Kind {
     TaskMoved,
     TaskEdited,
     TaskDeleted,
+    TaskRestored,
     DepAdded,
     DepRemoved,
     AttachmentAdded,
@@ -248,7 +248,6 @@ impl Kind {
             Kind::FolderDeleted => tr!("删除文件夹", context = "log"),
             Kind::TaskCreated => tr!("添加", context = "log"),
             Kind::TaskDone => tr!("完成", context = "log"),
-            Kind::TaskDropped => tr!("放弃", context = "log"),
             Kind::TaskReopened => tr!("重新打开", context = "log"),
             Kind::TaskRepeated => tr!("顺延", context = "log"),
             Kind::TaskPaused => tr!("暂停", context = "log"),
@@ -256,6 +255,7 @@ impl Kind {
             Kind::TaskMoved => tr!("移动", context = "log"),
             Kind::TaskEdited => tr!("修改", context = "log"),
             Kind::TaskDeleted => tr!("删除", context = "log"),
+            Kind::TaskRestored => tr!("恢复", context = "log"),
             Kind::DepAdded => tr!("添加依赖", context = "log"),
             Kind::DepRemoved => tr!("删除依赖", context = "log"),
             Kind::AttachmentAdded => tr!("添加附件", context = "log"),
@@ -290,7 +290,6 @@ impl Kind {
             Kind::FolderDeleted => tr!("删除 {{count}} 个文件夹", count = count),
             Kind::TaskCreated => tr!("添加 {{count}} 项", count = count),
             Kind::TaskDone => tr!("完成 {{count}} 项", count = count),
-            Kind::TaskDropped => tr!("放弃 {{count}} 项", count = count),
             Kind::TaskReopened => tr!("重新打开 {{count}} 项", count = count),
             Kind::TaskRepeated => tr!("顺延 {{count}} 项", count = count),
             Kind::TaskPaused => tr!("暂停 {{count}} 项", count = count),
@@ -298,6 +297,7 @@ impl Kind {
             Kind::TaskMoved => tr!("移动 {{count}} 项", count = count),
             Kind::TaskEdited => tr!("修改 {{count}} 项", count = count),
             Kind::TaskDeleted => tr!("删除 {{count}} 项", count = count),
+            Kind::TaskRestored => tr!("恢复 {{count}} 项", count = count),
             Kind::DepAdded => tr!("添加 {{count}} 条依赖", count = count),
             Kind::DepRemoved => tr!("删除 {{count}} 条依赖", count = count),
             Kind::AttachmentAdded => tr!("添加 {{count}} 个附件", count = count),
@@ -338,13 +338,13 @@ impl Kind {
             | Kind::FolderDescribed
             | Kind::FolderShown
             | Kind::TaskDone
-            | Kind::TaskDropped
             | Kind::TaskReopened
             | Kind::TaskRepeated
             | Kind::TaskPaused
             | Kind::TaskResumed
             | Kind::TaskMoved
             | Kind::TaskEdited
+            | Kind::TaskRestored
             | Kind::AttachmentRenamed
             | Kind::AttachmentSaved
             | Kind::AttachmentMoved
@@ -371,7 +371,6 @@ impl Kind {
             Kind::FolderDeleted => "folder_deleted",
             Kind::TaskCreated => "task_created",
             Kind::TaskDone => "task_done",
-            Kind::TaskDropped => "task_dropped",
             Kind::TaskReopened => "task_reopened",
             Kind::TaskRepeated => "task_repeated",
             Kind::TaskPaused => "task_paused",
@@ -379,6 +378,7 @@ impl Kind {
             Kind::TaskMoved => "task_moved",
             Kind::TaskEdited => "task_edited",
             Kind::TaskDeleted => "task_deleted",
+            Kind::TaskRestored => "task_restored",
             Kind::DepAdded => "dep_added",
             Kind::DepRemoved => "dep_removed",
             Kind::AttachmentAdded => "attachment_added",
@@ -418,8 +418,7 @@ fn only_date(before: &Due, after: &Due) -> bool {
     *after == moved
 }
 
-/// Whether a repeating task was done or given up for good, the repeat ending with it: the last time,
-/// or ended.
+/// Whether a repeating task was done for good or its repeat ended: the last time done, or ended.
 fn ended(before: &Task, after: &Task) -> bool {
     match (&before.due, &after.due) {
         (Some(b), Some(a)) => after.done_at.is_some() && b.repeat.is_some() && *a == Due { repeat: None, ..b.clone() },
@@ -516,13 +515,16 @@ fn describe(e: &Effect, n: &Names) -> Vec<(Kind, String, Value)> {
                 v[key] = value;
                 v
             };
-            // Whether it has ended, and given up.
-            let end = |t: &Task| t.done_at.map(|_| t.dropped);
-            match (end(before), end(t)) {
-                (b, Some(dropped)) if b != Some(dropped) => {
-                    found.push((if dropped { Kind::TaskDropped } else { Kind::TaskDone }, n.item(t), n.task(t)))
-                }
-                (Some(_), None) => found.push((Kind::TaskReopened, n.item(t), n.task(t))),
+            // A task put in the recycle bin or taken out of it: nothing else of it is told.
+            if before.deleted_at.is_none() && t.deleted_at.is_some() {
+                return vec![(Kind::TaskDeleted, n.item(t), n.task(t))];
+            }
+            if before.deleted_at.is_some() && t.deleted_at.is_none() {
+                return vec![(Kind::TaskRestored, n.item(t), n.task(t))];
+            }
+            match (before.done_at.is_some(), t.done_at.is_some()) {
+                (false, true) => found.push((Kind::TaskDone, n.item(t), n.task(t))),
+                (true, false) => found.push((Kind::TaskReopened, n.item(t), n.task(t))),
                 _ => {}
             }
             // A pause cleared by ending the task or its repeat is not a resume.
@@ -1111,6 +1113,9 @@ fn fields(e: &Effect, n: &Names) -> Vec<LogField> {
     match e {
         Effect::Task(Change::Created(t)) => had(task_values(t, n), true),
         Effect::Task(Change::Deleted(t)) => had(task_values(t, n), false),
+        Effect::Task(Change::Updated { before, after }) if before.deleted_at.is_none() && after.deleted_at.is_some() => {
+            had(task_values(after, n), false)
+        }
         Effect::Task(Change::Updated { before, after }) => {
             let mut found = changed(task_values(before, n), task_values(after, n));
             if let Some((b, a)) = before.done_at.zip(after.done_at).filter(|(b, a)| b != a) {

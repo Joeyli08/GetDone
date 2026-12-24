@@ -509,7 +509,6 @@ fn run(cli: Cli) -> anyhow::Result<()> {
             }
             write("done", args, j)
         }
-        Command::Drop(DropArgs { tasks, with_after }) => write("drop", json!({ "tasks": tasks, "with_after": with_after }), j),
         Command::Reopen(TasksArgs { tasks }) => write("reopen", json!({ "tasks": tasks }), j),
         Command::Skip(TasksArgs { tasks }) => write("skip", json!({ "tasks": tasks }), j),
         Command::Pause(TasksArgs { tasks }) => write("pause", json!({ "tasks": tasks }), j),

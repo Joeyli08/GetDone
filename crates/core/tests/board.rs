@@ -165,7 +165,7 @@ fn snapshot(case: &Case, names: &mut Names) -> Snapshot {
             json!({
                 "id": names.id(t["id"].as_str().unwrap()), "number": i + 1,
                 "folder_id": s(&t["folder"]).map(|f| names.id(&f)),
-                "title": t["id"], "description": "", "done_at": t["done_at"], "dropped": t["dropped"].as_bool().unwrap_or(false), "paused": t["paused"].as_bool().unwrap_or(false), "start": t["start"], "start_time": t["start_time"], "due": t["due"], "completions": t["completions"], "sort_key": t["key"],
+                "title": t["id"], "description": "", "done_at": t["done_at"], "deleted_at": t.get("deleted_at"), "paused": t["paused"].as_bool().unwrap_or(false), "start": t["start"], "start_time": t["start_time"], "due": t["due"], "completions": t["completions"], "sort_key": t["key"],
                 "start_reminders": t.get("start_reminders").cloned().unwrap_or_else(|| json!([])),
                 "remind_at": t.get("remind_at").cloned().unwrap_or_else(|| json!([])),
                 "assignees": people(names, &t["assignees"]),
@@ -228,7 +228,6 @@ fn status_name(s: Status) -> String {
         Status::Waiting { on, not_started: true } => format!("waiting {on}, not started"),
         Status::Paused => "paused".to_owned(),
         Status::Done => "done".to_owned(),
-        Status::Dropped => "dropped".to_owned(),
     }
 }
 

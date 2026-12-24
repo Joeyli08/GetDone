@@ -221,7 +221,7 @@ export function FeedbackProvider({ outside, children }: { outside: boolean; chil
   return (
     <FeedbackContext value={feedback}>
       {children}
-      {snack && <Snackbar key={snack.key} text={snack.text} action={snack.action} actions={snack.actions} ms={snack.news ? 8000 : snack.action || snack.actions ? 5000 : 3000} onAction={act} onView={snack.view && view} onClose={close} onShown={snack.onShown} choose={choose} />}
+      {snack && <Snackbar key={snack.key} text={snack.text} action={snack.action} actions={snack.actions} ms={(snack.news ? 8000 : snack.action || snack.actions ? 5000 : 3000) * SNACK_TIME} onAction={act} onView={snack.view && view} onClose={close} onShown={snack.onShown} choose={choose} />}
       {open?.kind === "confirm" && <ConfirmDialog {...open} close={(ok) => (setOpen(null), open.resolve(ok))} />}
       {open?.kind === "choose" && <ChooseDialog {...open} close={(chosen) => (setOpen(null), open.resolve(chosen))} />}
       {open?.kind === "prompt" && <PromptDialog {...open} close={(values) => (setOpen(null), open.resolve(values))} />}
@@ -247,6 +247,8 @@ export function useFloor(ref: RefObject<HTMLElement | null>, on: boolean) {
   }, [ref, on]);
 }
 
+/** Snackbars show for 60% of the time they used to. */
+const SNACK_TIME = 0.6;
 /** A new one comes in over the one it replaces as that fades. It closes after `ms`, or before with
  * the ×, or swiped away sideways, as a notification is. */
 function Snackbar(p: {

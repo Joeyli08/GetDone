@@ -23,7 +23,7 @@ const DAY = 24 * 60;
 export const across = (from: number, to: number) => ({ top: `calc(${from} * var(--hour) / 2 + 1px)`, height: `calc(${to - from} * var(--hour) / 2 - 2px)` });
 
 /** Whether `t` may be dragged in the calendar. */
-export const movable = (board: Board, t: Task) => t.done_at === null && !t.dropped && !!t.due && board.editable(t.folder_id);
+export const movable = (board: Board, t: Task) => t.done_at === null && !!t.due && board.editable(t.folder_id);
 
 /** What a block on the time grid of `t` as it is now goes by, due at a time, the `part` of its span it is:
  * from the start of its span within a day. None for a span of a day or more, which is not in the half hours. */
@@ -212,7 +212,7 @@ export function useCalendarDrag(page: RefObject<HTMLElement | null>, drag: Calen
         if (s.on) delete s.on.dataset.drop;
         // Held and let go of still, a block on the time grid shows its handles, to make it longer or shorter.
         if (drop && s.held && s.row.querySelector(".tg-edge")) return hold(s.row);
-        // Done, given up or moved meanwhile, elsewhere: the time lifted is gone.
+        // Done or moved meanwhile, elsewhere: the time lifted is gone.
         const now = latest.current.can(s.task.id);
         if (!drop || !s.on || !now || moved(now, s.task)) return;
         const on = s.by && now.due ? shifted(now.due.date, s.by, s.on.dataset.day!) : s.on.dataset.day!;
@@ -294,7 +294,7 @@ export function useCalendarDrag(page: RefObject<HTMLElement | null>, drag: Calen
       cancelAnimationFrame(s.following);
       s.frame.remove();
       delete s.block.dataset.lifted;
-      // Done, given up or moved meanwhile, elsewhere: what was dragged is gone.
+      // Done or moved meanwhile, elsewhere: what was dragged is gone.
       const now = latest.current.can(s.task.id);
       if (done && s.to && now && !moved(now, s.task)) latest.current.resize(now, s.to.start, s.to.due);
     };

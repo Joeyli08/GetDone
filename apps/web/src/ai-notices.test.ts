@@ -31,7 +31,7 @@ const task = (id: string, title: string): Task => ({
   title,
   description: "",
   done_at: null,
-  dropped: false,
+  deleted_at: null,
   start: null,
   due: null,
   sort_key: "a0",

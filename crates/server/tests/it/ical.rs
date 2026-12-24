@@ -29,7 +29,7 @@ async fn a_link_reads_what_is_due_and_done_and_others_in_shared_folders_and_noth
     t.ok(&alice, "add", json!({ "title": "体检", "due": "2025-10-20" })).await;
     t.ok(&alice, "done", json!({ "tasks": [3], "today": "2025-10-20" })).await;
     t.ok(&alice, "add", json!({ "title": "不去了", "due": "2025-11-04" })).await;
-    t.ok(&alice, "drop", json!({ "tasks": [4] })).await;
+    t.ok(&alice, "delete", json!({ "tasks": [4] })).await;
     t.ok(&alice, "add", json!({ "title": "太早了", "due": "2025-07-01" })).await;
     t.ok(&alice, "mkdir", json!({ "path": "/装修" })).await;
     t.ok(&alice, "share", json!({ "folder": "/装修", "users": ["bob"] })).await;

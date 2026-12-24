@@ -848,8 +848,10 @@ const SWIPES: Record<SwipeAction, [string, string, string, string]> = {
   delete: ["trash-2", "删除", "Delete", "var(--nt-error)"],
 };
 
-/** How far a row is swiped for it to do what that side does. */
+/** How far a row is swiped for it to open with what that side does. */
 const SWIPED_PX = 90;
+/** How far an open row sits over to show the word of what that side does. */
+const SWIPE_OPEN = 96;
 
 /** A task's row, as GetDone's lists show it: its state, title and deadline; opened in GetDone when clicked. With
  * `swipe`, swiped as the lists' rows are, by a finger or a pen, as set on this device (`nt.context.swipe`): GetDone
@@ -860,14 +862,30 @@ class NtTask extends HTMLElement {
   /** Which ways it swipes now, as drawn. */
   #sides = { left: false, right: false };
   /** The finger or pen on it, on the row of `task`, once sideways `active`. */
-  #press: { id: number; task: string | null; x: number; y: number; dx: number; active: boolean } | null = null;
+  #press: { id: number; task: string | null; x: number; y: number; dx: number; pos: number; start: number; active: boolean } | null = null;
   /** Whether a swipe just ended, which is then not also a click. */
   #swiped = false;
+  /** Which side's word the row is open to, if any: what it does runs once that word is tapped. */
+  #open: "left" | "right" | null = null;
   connectedCallback() {
     shownTasks.add(this);
     if (!this.#root) {
       this.#root = shadow(this);
       this.addEventListener("click", () => this.#swiped || void nt.ui.open(this.getAttribute("task") ?? ""));
+      this.#root.addEventListener("click", (e) => {
+        const act = (e.target as Element).closest?.(".act") as HTMLElement | null;
+        if (act) {
+          e.stopPropagation();
+          if (this.#swiped || !this.#open || act.dataset.side !== this.#open) return;
+          const side = this.#open;
+          const task = this.getAttribute("task");
+          this.#closeOpen();
+          if (task) void nt.ui.swipe(task, side, { at: this });
+        } else if (this.#open) {
+          e.stopPropagation();
+          this.#closeOpen();
+        }
+      });
       this.#swipes();
     }
     // What changed while it was out of the page passed it by.
@@ -877,6 +895,7 @@ class NtTask extends HTMLElement {
     shownTasks.delete(this);
     // Its pointer's capture lost with it, what it was swiped to is not done: drawn as it was once back.
     this.#press = null;
+    this.#closeOpen();
   }
   attributeChangedCallback() {
     void this.draw();
@@ -891,10 +910,11 @@ class NtTask extends HTMLElement {
     const can = (a: SwipeAction | null) => !!t && this.hasAttribute("swipe") && !!a && !(a === "done" && paused) && !(a === "reschedule" && t.done_at !== null);
     const { left, right } = nt.context.swipe;
     this.#sides = { left: can(left), right: can(right) };
-    const under = (a: SwipeAction | null, on: boolean) => {
+    this.#open = null;
+    const under = (a: SwipeAction | null, on: boolean, side: "left" | "right") => {
       if (!a || !on) return "<span></span>";
       const [icon, zh, en, color] = a === "star" && t?.tags?.includes("⭐") ? ["star-off", "取消标星", "Unstar", SWIPES.star[3]] : SWIPES[a];
-      return `<span style="background: ${color}">${svg(icon, 18)}${text(nt.context.language === "en" ? en : zh)}</span>`;
+      return `<button type="button" class="act" data-side="${side}" style="background: ${color}">${svg(icon, 18)}${text(nt.context.language === "en" ? en : zh)}</button>`;
     };
     this.#root.innerHTML = `<style>
       :host { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px var(--nt-space); cursor: pointer; }
@@ -904,26 +924,28 @@ class NtTask extends HTMLElement {
       .check { flex: none; display: grid; place-items: center; place-content: center; }
       .paused ~ .title { color: var(--nt-text-variant); }
       .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .done ~ .title, .dropped ~ .title { color: var(--nt-text-variant); text-decoration: line-through; }
+      .done ~ .title { color: var(--nt-text-variant); text-decoration: line-through; }
       .due { font-size: 13px; color: var(--nt-text-variant); white-space: nowrap; }
       /* Under it while swiped, the left half what a swipe to the right does, the right half the other. */
       .under { position: absolute; inset: 0; display: none; font-size: 14px; font-weight: 600; color: var(--nt-surface); }
-      .under span { flex: 1; display: inline-flex; align-items: center; gap: 6px; padding: 0 20px; }
-      .under span + span { flex-direction: row-reverse; }
+      .under > * { flex: 1; display: inline-flex; align-items: center; gap: 6px; padding: 0 20px; }
+      .under > * + * { flex-direction: row-reverse; }
+      .under .act { border: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
       .moves { position: relative; transition: transform .25s cubic-bezier(.2, .9, .25, 1); }
       .face { position: absolute; inset: 0; display: none; background: linear-gradient(var(--nt-group), var(--nt-group)), var(--nt-surface); }
-      .swiping:is(.under, .face) { display: flex; }
+      .swiping:is(.under, .face), .open:is(.under, .face) { display: flex; }
       .moves.swiping { transition: none; }
       @media (prefers-reduced-motion: reduce) { .moves { transition: none; } }
     </style>${
       t
-        ? `<span class="under">${under(right, this.#sides.right)}${under(left, this.#sides.left)}</span><span class="face moves"></span>` +
-          `<span class="check moves ${t.status}">${paused ? svg("pause", 12, 2.6) : svg(t.status === "dropped" ? "x" : "check", 15, 2.6)}</span><span class="title moves">${text(t.title)}</span><span class="due moves">${text(due)}</span>`
+        ? `<span class="under">${under(right, this.#sides.right, "right")}${under(left, this.#sides.left, "left")}</span><span class="face moves"></span>` +
+          `<span class="check moves ${t.status}">${paused ? svg("pause", 12, 2.6) : svg("check", 15, 2.6)}</span><span class="title moves">${text(t.title)}</span><span class="due moves">${text(due)}</span>`
         : ""
     }`;
   }
   /** Follows one finger, or pen, sideways once it goes so, where there is something to do that way; a second finger
-   * anywhere, a pinch, takes it back. Up and down the page scrolls. */
+   * anywhere, a pinch, takes it back. Up and down the page scrolls. A swipe opens the row to the word of what that
+   * side does; that runs once the word is tapped. */
   #swipes() {
     /** Moves it `dx` sideways, what is under it showing; back in place with none. */
     const slide = (dx: number | null) => {
@@ -932,7 +954,7 @@ class NtTask extends HTMLElement {
         if (el.classList.contains("moves")) el.style.transform = dx ? `translateX(${dx}px)` : "";
       }
     };
-    /** Ends the swipe of `e`'s pointer, doing what it is swiped to if `done`. */
+    /** Ends the swipe of `e`'s pointer, opening the row to what that side does if `done`. */
     const end = (e: PointerEvent, done: boolean) => {
       const ended = this.#press;
       if (ended?.id !== e.pointerId) return;
@@ -940,35 +962,76 @@ class NtTask extends HTMLElement {
       if (!ended.active) return;
       this.#swiped = true;
       setTimeout(() => (this.#swiped = false), 50);
-      slide(null);
-      // Not on another task the row was given meanwhile.
-      if (done && !pinching(e) && Math.abs(ended.dx) > SWIPED_PX && ended.task === this.getAttribute("task"))
-        void nt.ui.swipe(ended.task ?? "", ended.dx > 0 ? "right" : "left", { at: this });
+      const was = ended.start === 0 ? null : ended.start < 0 ? "left" : "right";
+      let show: "left" | "right" | null = null;
+      if (done && !pinching(e)) {
+        if (was) {
+          if (Math.abs(ended.pos) >= SWIPE_OPEN / 2) show = was;
+        } else {
+          const side = ended.dx > 0 ? "right" : "left";
+          if (this.#sides[side] && Math.abs(ended.dx) > SWIPED_PX && ended.task === this.getAttribute("task")) show = side;
+        }
+      } else {
+        show = was;
+      }
+      if (show) this.#openTo(show);
+      else this.#closeOpen();
     };
     this.addEventListener("pointerdown", (e) => {
-      if (!this.#press?.active && e.pointerType !== "mouse" && e.isPrimary && this.hasAttribute("swipe")) this.#press = { id: e.pointerId, task: this.getAttribute("task"), x: e.clientX, y: e.clientY, dx: 0, active: false };
+      if (!this.#press?.active && e.pointerType !== "mouse" && e.isPrimary && this.hasAttribute("swipe"))
+        this.#press = { id: e.pointerId, task: this.getAttribute("task"), x: e.clientX, y: e.clientY, dx: 0, pos: 0, start: this.#open ? (this.#open === "left" ? -SWIPE_OPEN : SWIPE_OPEN) : 0, active: false };
     });
     this.addEventListener("pointermove", (e) => {
       const s = this.#press;
       if (s?.id !== e.pointerId) return;
       if (pinching(e)) return end(e, false);
-      let dx = e.clientX - s.x;
+      const dx = e.clientX - s.x;
+      const dy = e.clientY - s.y;
       if (!s.active) {
-        const dy = e.clientY - s.y;
-        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return void (this.#press = null);
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          this.#closeOpen();
+          this.#press = null;
+          return;
+        }
         if (Math.abs(dx) < 10 || Math.abs(dx) <= Math.abs(dy)) return;
-        // Nothing that way: a swipe there is no swipe.
-        if (!(dx > 0 ? this.#sides.right : this.#sides.left)) return void (this.#press = null);
+        const side = dx > 0 ? "right" : "left";
+        // An open row only goes back its way; nothing that way is no swipe.
+        if (this.#open ? side === this.#open : !this.#sides[side]) {
+          this.#press = null;
+          return;
+        }
         s.active = true;
         this.setPointerCapture(e.pointerId);
       }
-      // Not over to the side that does nothing.
-      if (!(dx > 0 ? this.#sides.right : this.#sides.left)) dx = 0;
+      let pos: number;
+      if (s.start === 0) pos = dx;
+      else if (s.start < 0) pos = Math.max(-SWIPE_OPEN, Math.min(0, s.start + dx));
+      else pos = Math.min(SWIPE_OPEN, Math.max(0, s.start + dx));
       s.dx = dx;
-      slide(dx);
+      s.pos = pos;
+      slide(pos);
     });
     this.addEventListener("pointerup", (e) => end(e, true));
     this.addEventListener("pointercancel", (e) => end(e, false));
+  }
+  /** Opens the row over to `side`'s word, which then shows under it. */
+  #openTo(side: "left" | "right") {
+    this.#open = side;
+    const offset = side === "left" ? -SWIPE_OPEN : SWIPE_OPEN;
+    for (const el of this.#root!.querySelectorAll<HTMLElement>(".under, .moves")) {
+      el.classList.remove("swiping");
+      el.classList.add("open");
+      if (el.classList.contains("moves")) el.style.transform = `translateX(${offset}px)`;
+    }
+  }
+  /** Puts the row back, hiding what was under it. */
+  #closeOpen() {
+    this.#open = null;
+    if (!this.#root) return;
+    for (const el of this.#root.querySelectorAll<HTMLElement>(".under, .moves")) {
+      el.classList.remove("open", "swiping");
+      if (el.classList.contains("moves")) el.style.transform = "";
+    }
   }
 }
 customElements.define("nt-task", NtTask);

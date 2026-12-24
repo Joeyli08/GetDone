@@ -79,7 +79,7 @@ function given(c: Given): Data {
       title: id,
       description: "",
       done_at: null,
-      dropped: false,
+      deleted_at: null,
       start: null,
       due: null,
       sort_key: keys[i],
@@ -130,34 +130,36 @@ type Seen = ReturnType<typeof seen>;
 /** Sorted as the server's side has them, by their JSON. */
 const byJson = <T,>(list: T[]) => list.toSorted((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
 
-/** What the case looks at of the data. */
-const seen = (d: Data) => ({
+/** What the case looks at of the data, as the user's views have it without the recycle bin. */
+const seen = (d: Data) => {
+  const active = [...d.tasks.values()].filter((t) => t.deleted_at === null);
+  return {
   folders: Object.fromEntries([...d.folders.values()].map((f) => [f.id, f.parent_id])),
   folder_names: Object.fromEntries([...d.folders.values()].map((f) => [f.id, f.name])),
   sorts: Object.fromEntries([...d.folders.values()].map((f) => [f.id, f.sort_by ?? null])),
   descriptions: Object.fromEntries([...d.folders.values()].flatMap((f) => (f.description ? [[f.id, f.description]] : []))),
-  tasks: Object.fromEntries([...d.tasks.values()].map((t) => [t.id, t.folder_id])),
-  titles: Object.fromEntries([...d.tasks.values()].map((t) => [t.id, t.title])),
-  dues: Object.fromEntries([...d.tasks.values()].map((t) => [t.id, t.due ?? null])),
+  tasks: Object.fromEntries(active.map((t) => [t.id, t.folder_id])),
+  titles: Object.fromEntries(active.map((t) => [t.id, t.title])),
+  dues: Object.fromEntries(active.map((t) => [t.id, t.due ?? null])),
   deps: byJson([...d.deps.values()].map((dep) => [dep.before, dep.after])),
-  assignees: Object.fromEntries([...d.tasks.values()].filter((t) => t.assignees.length).map((t) => [t.id, t.assignees.toSorted()])),
-  tags: Object.fromEntries([...d.tasks.values()].flatMap((t) => (t.tags ? [[t.id, t.tags]] : []))),
+  assignees: Object.fromEntries(active.filter((t) => t.assignees.length).map((t) => [t.id, t.assignees.toSorted()])),
+  tags: Object.fromEntries(active.flatMap((t) => (t.tags ? [[t.id, t.tags]] : []))),
   attachments: Object.fromEntries([...d.attachments.values()].map((a) => [a.id, a.task_id ?? a.job_id])),
   jobs: Object.fromEntries([...d.jobs.values()].map((j) => [j.id, j.state])),
   job_folders: Object.fromEntries([...d.jobs.values()].map((j) => [j.id, j.folder_id])),
   access: Object.fromEntries([...d.folders.values()].flatMap((f) => (f.plugin ? [[f.id, f.plugin.access]] : []))),
-  due: Object.fromEntries([...d.tasks.values()].flatMap((t) => (t.due ? [[t.id, t.due.date]] : []))),
-  start_reminders: Object.fromEntries([...d.tasks.values()].flatMap((t) => (t.start_reminders ? [[t.id, t.start_reminders]] : []))),
-  ended: Object.fromEntries([...d.tasks.values()].flatMap((t) => (t.done_at === null ? [] : [[t.id, t.dropped ? "dropped" : "done"]]))),
-  dropped: [...d.tasks.values()].filter((t) => t.dropped).map((t) => t.id).toSorted(),
-  done_at: Object.fromEntries([...d.tasks.values()].map((t) => [t.id, t.done_at])),
-  start: Object.fromEntries([...d.tasks.values()].map((t) => [t.id, t.start])),
-  completions: Object.fromEntries([...d.tasks.values()].map((t) => [t.id, t.completions ?? null])),
+  due: Object.fromEntries(active.flatMap((t) => (t.due ? [[t.id, t.due.date]] : []))),
+  start_reminders: Object.fromEntries(active.flatMap((t) => (t.start_reminders ? [[t.id, t.start_reminders]] : []))),
+  ended: Object.fromEntries(active.flatMap((t) => (t.done_at === null ? [] : [[t.id, "done"]]))),
+  trash: [...d.tasks.values()].filter((t) => t.deleted_at !== null).map((t) => t.id).toSorted(),
+  done_at: Object.fromEntries(active.map((t) => [t.id, t.done_at])),
+  start: Object.fromEntries(active.map((t) => [t.id, t.start])),
+  completions: Object.fromEntries(active.map((t) => [t.id, t.completions ?? null])),
   records: byJson([...d.completions.values()].map((c) => [c.task_id, c.due, c.again, c.done, ...(c.deleted ? ["deleted"] : [])])),
-  repeating: [...d.tasks.values()].filter((t) => t.due?.repeat).map((t) => t.id).toSorted(),
-  paused: [...d.tasks.values()].filter((t) => t.paused).map((t) => t.id).toSorted(),
-  order: [...d.tasks.values()].map((t) => [t.sort_key, t.id]).toSorted().map(([, id]) => id),
-  sort_keys: Object.fromEntries([...d.tasks.values()].map((t) => [t.id, t.sort_key])),
+  repeating: active.filter((t) => t.due?.repeat).map((t) => t.id).toSorted(),
+  paused: active.filter((t) => t.paused).map((t) => t.id).toSorted(),
+  order: active.map((t) => [t.sort_key, t.id]).toSorted().map(([, id]) => id),
+  sort_keys: Object.fromEntries(active.map((t) => [t.id, t.sort_key])),
   next_order: Object.fromEntries([...d.nextOrder.values()].map((p) => [p.task, p.sort_key])),
   prefs: { tag_styles: d.prefs?.tag_styles ?? [], filters: d.prefs?.filters ?? [] },
   theme: { theme: d.prefs?.theme ?? null, plugin_theme: d.prefs?.plugin_theme ?? null },
@@ -166,7 +168,8 @@ const seen = (d: Data) => ({
   ),
   plugins: Object.fromEntries([...d.plugins.values()].map((p) => [p.id, Array.isArray(p.on) ? p.on.toSorted() : p.on])),
   shares: Object.fromEntries([...d.shares.values()].map((sh) => [sh.folder_id, { owner: sh.owner, members: sh.members.toSorted(), viewers: sh.viewers.toSorted() }])),
-});
+  };
+};
 
 /** The server's clock in its tests (crates/server/tests/it/common). */
 const NOW = 1_762_000_000_000;

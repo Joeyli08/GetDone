@@ -136,8 +136,11 @@ async fn attachments_go_and_come_back_with_their_task_and_renames_undo() {
     let deleted = id();
     let r = mutate_as(&t, &s, &deleted, json!([{ "op": "task.delete", "id": task }])).await;
     let kinds: Vec<&str> = r.body["effects"].as_array().unwrap().iter().map(|e| e["kind"].as_str().unwrap()).collect();
-    assert_eq!(kinds, ["attachment", "task"]);
-    assert!(names(&t.snapshot(&s).await).is_empty());
+    assert_eq!(kinds, ["task"]);
+    // In the recycle bin, its attachment stays to come back with it.
+    let snap = t.snapshot(&s).await;
+    assert!(!snap["tasks"][0]["deleted_at"].is_null());
+    assert_eq!(names(&snap), ["报价单.txt"]);
 
     assert_eq!(undo(&t, &s, &deleted).await.status, StatusCode::OK);
     assert_eq!(names(&t.snapshot(&s).await), ["报价单.txt"]);

@@ -41,7 +41,6 @@ import { ColorPicker } from "../ui/color-picker";
 import { REGIONS, regionName } from "../domain/holidays";
 import { Select, Seg, Swatch, Switch } from "../ui/controls";
 import { forUser, useFeedback } from "../ui/feedback";
-import { useWide } from "../ui/hooks";
 import { LANGUAGES, type LanguageSetting, tr } from "../i18n";
 
 const LANGUAGE_SETTINGS: [LanguageSetting, string][] = [["system", tr("跟随系统")], ...LANGUAGES];
@@ -317,12 +316,11 @@ function usePicture(from: From, path: string | undefined) {
   return url;
 }
 
-/** The glass theme's look on this device (docs/ui/themes.md#玻璃): what is behind it, how much it blurs, how
- * opaque its cards are, and, where there is a tab bar the plugin's theme leaves it to, whether it floats. */
+/** The glass theme's look on this device (docs/ui/themes.md#玻璃): what is behind it, how much it blurs
+ * and how opaque its cards are. */
 function GlassLook() {
   const look = useGlass();
   const theirs = usePluginLook();
-  const wide = useWide();
   const { snack } = useFeedback();
   const file = useRef<HTMLInputElement>(null);
   const kinds: [Backdrop, string][] = [
@@ -382,7 +380,6 @@ function GlassLook() {
         />
         {range(tr("模糊"), look.blur, (blur) => setGlass({ blur }))}
         {range(tr("卡片不透明度"), look.opacity, (opacity) => setGlass({ opacity }))}
-        {!wide && !theirs?.style?.bar?.look && <Switch label={tr("悬浮底部栏")} on={look.floating} onChange={(floating) => setGlass({ floating })} />}
       </div>
       <p className="group-note">{tr("渐变由主题色生成，也可选择一张图片，电脑上还可透出桌面。图片仅保存在这台设备上。")}</p>
     </>

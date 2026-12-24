@@ -170,7 +170,7 @@ impl Cx<'_> {
                     title: title.clone(),
                     description: description.clone(),
                     done_at: done.then_some(done_at.unwrap_or(self.now)),
-                    dropped: false,
+                    deleted_at: None,
                     paused: false,
                     start: start.clone(),
                     start_time: start_time.clone(),
@@ -306,15 +306,10 @@ impl Cx<'_> {
                 if *done == Some(true) && t.paused && occurrence.is_none() {
                     return Err(ApiError::invalid(tr!("“{{title}}”已暂停，请先恢复", title = t.title.as_str()), Some("done".into())));
                 }
-                // Done once given up, it was done after all, ending when it did; not a time of a
-                // repeating one a list behind showed, which giving it up ended (docs/api.md#改动).
-                if *done == Some(true) && t.dropped && occurrence.is_none() {
-                    t.dropped = false;
-                } else if let Some(done) = done
+                if let Some(done) = done
                     && *done != t.done_at.is_some()
                     && !(*done && behind)
                 {
-                    t.dropped = false;
                     match t.due.as_mut().map(|d| (d.repeat.clone(), d)) {
                         // Done, a repeating task stays open, due next time; done the last time, it is
                         // done (docs/design/repeat.md#重复).
@@ -351,22 +346,10 @@ impl Cx<'_> {
                     None => Ok(()),
                 }
             }
-            Op::TaskDrop { id } => {
-                let (before, owner) = self.task(*id)?;
-                let mut t = before.clone();
-                // Done already, it ends given up as it did.
-                t.done_at = t.done_at.or(Some(self.now));
-                t.dropped = true;
-                // Given up for good, it has no next time (docs/design.md#放弃).
-                if let Some(d) = &mut t.due {
-                    d.repeat = None;
-                }
-                self.update_task(before, &owner, t, None)
-            }
-            Op::TaskDelete { id } => {
-                self.task(*id)?;
-                self.delete_task(*id)
-            }
+            // Old clients and sync commits may still send `task.drop`; it moves the task to the recycle bin.
+            Op::TaskDelete { id } | Op::TaskDrop { id } => self.trash_task(*id),
+            Op::TaskRestore { id } => self.restore_task(*id),
+            Op::TaskPurge { id } => self.delete_task(*id),
             Op::CompletionUpdate { task_id, due, again, done } => {
                 let (before, owner) = self.task(*task_id)?;
                 let old = store::load_completion(self.c, *task_id, due, *again)?

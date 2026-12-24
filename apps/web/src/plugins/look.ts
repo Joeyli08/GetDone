@@ -23,7 +23,7 @@ const chartTone = (hex: string, dark: boolean) => {
   return hexOfArgb(TonalPalette.fromHueAndChroma(hct.hue, Math.max(hct.chroma, 48)).tone(dark ? 75 : 50));
 };
 
-const STATUSES: Status[] = ["ready", "waiting", "paused", "done", "dropped"];
+const STATUSES: Status[] = ["ready", "waiting", "paused", "done"];
 /** The colours of `nt-badge`, as those of plugins' badges on tasks. */
 const BADGES = ["primary", "error", "warn", "neutral"];
 
@@ -89,7 +89,7 @@ const PARTS: Part[] = [
   ]),
   ["[role=combobox]", ".select", FIELD],
   [":host(nt-task)", ".row.task > .row-inner", ["min-height", "padding-top", "padding-bottom"]],
-  [".done ~ .title, .dropped ~ .title", ".task.done .task-title", ["color", "text-decoration-line", "text-decoration-color"]],
+  [".done ~ .title", ".task.done .task-title", ["color", "text-decoration-line", "text-decoration-color"]],
   [".badge", ".m-tag", ["min-height", "padding-left", "padding-right", "border-radius", "font-size", "font-weight"]],
   [".editor .box", ".md-edit", ["font-family", "font-size", "font-weight", "line-height", "letter-spacing", "color", "padding-top", "padding-right", "padding-bottom", "padding-left", "min-height"]],
   [".editor .tool", ".md-tools .icon-btn", ["border-radius", "color", ...MOTION]],

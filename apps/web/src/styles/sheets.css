@@ -1,5 +1,5 @@
-.scrim { position: absolute; z-index: 20; inset: 0; background: rgba(0, 0, 0, .36); transition: opacity calc(.3s * var(--pace)); }
-.scrim.half { opacity: 0; }
+.scrim { position: absolute; z-index: 20; inset: 0; background: rgba(0, 0, 0, .45); transition: opacity calc(.3s * var(--pace)); }
+.scrim.half { opacity: .8; }
 .scrim.enter { animation: fade calc(.3s * var(--pace)); }
 .scrim.leave { animation: fade-out calc(.2s * var(--pace)) var(--ease-exit) forwards; }
 @keyframes fade { from { opacity: 0; } }
@@ -12,6 +12,8 @@
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes sheet-out { to { transform: translateY(100%); } }
 .sheet.dragging { transition: none; }
+/* While the sheet itself is being dragged, its content stays put: it must not scroll under the finger. */
+.sheet.dragging .sheet-scroll { overflow: hidden; }
 .sheet-grab { flex: none; height: 26px; display: grid; place-items: center; touch-action: none; cursor: grab; }
 .handle { width: 36px; height: 5px; border-radius: 3px; background: var(--outline-variant); }
 .sheet-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(24px + var(--safe-bottom)); scroll-padding-bottom: calc(24px + var(--safe-bottom) + 45px); }
@@ -232,7 +234,7 @@
 .qr { display: block; width: 200px; height: 200px; margin: 4px auto 16px; border-radius: 8px; }
 .dialog-scrim { position: absolute; z-index: 40; inset: 0; background: rgba(0, 0, 0, .4); display: grid; place-items: center; padding: 24px; }
 .dialog-scrim.enter { animation: fade calc(.2s * var(--pace)); }
-.dialog { width: min(320px, 100%); background: var(--surface-high); border-radius: 28px; padding: 24px 24px 16px; }
+.dialog { width: min(320px, 100%); background: var(--overlay-bg); border-radius: 28px; padding: 24px 24px 16px; }
 .dialog-scrim.enter .dialog { animation: dialog-in calc(.25s * var(--pace)) var(--ease); }
 .dialog-scrim.leave { animation: fade-out calc(.16s * var(--pace)) var(--ease-exit) forwards; }
 .dialog-scrim.leave .dialog { animation: dialog-out calc(.16s * var(--pace)) var(--ease-exit) forwards; }
@@ -289,7 +291,6 @@ a.link-copy:active { opacity: .7; }
 @keyframes bulb-glow { 0%, 100% { opacity: .55; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .today-suggest-btn .bulb-glow::before { animation: none; opacity: .85; } }
 .today-page .today-row { position: relative; }
-.today-page .today-remove { display: block; margin: 0 16px 4px 60px; font-size: 13px; }
 
 /* The suggestions drawer, opening from the right over the whole app. */
 .suggest-layer { position: absolute; inset: 0; z-index: 58; display: flex; justify-content: flex-end; }

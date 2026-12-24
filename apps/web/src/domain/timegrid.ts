@@ -11,7 +11,7 @@ import { dueKind, minutesOf, timeAt } from "./dates";
 import { daysBefore, moveTo, movedOn, nextDue, plus } from "./repeat";
 
 /** How a block looks, by what it is: also how much it matters, the first most. */
-const LOOKS = ["overdue", "ready", "waiting", "later", "done", "dropped"] as const;
+const LOOKS = ["overdue", "ready", "waiting", "later", "done"] as const;
 export type Look = (typeof LOOKS)[number];
 
 /** A task on a day: as it is now, a time a repeating one will be due (`later`), or one it was done
@@ -66,8 +66,8 @@ function pieceOf(due: Due, day: string): Pick<Block, "start" | "part" | "across"
 export const slotTime = (slot: number) => `${String(Math.floor(slot / 2)).padStart(2, "0")}:${slot % 2 ? "30" : "00"}`;
 
 /** The blocks of each of `days` (`YYYY-MM-DD`, in order), by the time they start or are due and then as the
- * lists have them, of what the calendar `shows`: the tasks due that day, or whose span covers it, open, done
- * or given up; the times repeating ones will be; and those they were done, on the day that time was due, at
+ * lists have them, of what the calendar `shows`: the tasks due that day, or whose span covers it, open or
+ * done; the times repeating ones will be; and those they were done, on the day that time was due, at
  * the task's time. A task done for good the last time it repeated is there once, as the task, as in `doneByDay`. */
 export function weekBlocks(board: Board, days: string[], now: Date, shows = showsAll(board)): Map<string, Block[]> {
   const week = new Map(days.map((d) => [d, [] as Block[]]));
@@ -76,7 +76,7 @@ export function weekBlocks(board: Board, days: string[], now: Date, shows = show
   for (const [day, list] of dueBetween(board, from, to, shows)) for (const { task, later, due } of list) put(day, blockOf(board, task, day, due, now, later));
   for (const [day, list] of endedBetween(board, from, to, shows)) {
     for (const { task, record } of list) {
-      const look = task.dropped && !record ? "dropped" : "done";
+      const look = "done";
       // A record on the day its time was due alone, at its time of day; within it, from its start.
       const due = task.due && (record ? moveTo(task.due, record.due) : task.due);
       const piece = !due ? {} : record ? (due.from?.date === due.date && due.from.time ? { start: due.from.time } : {}) : pieceOf(due, day);
@@ -94,7 +94,7 @@ function blockOf(board: Board, task: Task, day: string, on: string, now: Date, l
   const piece = pieceOf(moveTo(task.due!, on), day);
   if (!piece) return null;
   const look: Look =
-    task.done_at !== null ? (task.dropped ? "dropped" : "done") : later ? "later" : dueKind(task.due!, now) === "overdue" ? "overdue" : board.status(task) === "ready" ? "ready" : "waiting";
+    task.done_at !== null ? "done" : later ? "later" : dueKind(task.due!, now) === "overdue" ? "overdue" : board.status(task) === "ready" ? "ready" : "waiting";
   return { task, look, time: task.due!.time ?? null, ...piece, ...(later && { later }), ...(!board.mine(task) && { theirs: true }) };
 }
 

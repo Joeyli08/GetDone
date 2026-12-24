@@ -143,7 +143,7 @@ export function seenBy<S extends Base>(s: S, plugin: PluginId, read: boolean, sc
   const given = scope && below(s.folders, scope);
   const kept = (f: FolderId | null) =>
     f === null ? read && !given : !theirs.has(f) && (own.has(f) || (read && (!given || given.has(f))));
-  const tasks = new Set(s.tasks.filter((t) => kept(t.folder_id)).map((t) => t.id));
+  const tasks = new Set(s.tasks.filter((t) => t.deleted_at === null && kept(t.folder_id)).map((t) => t.id));
   const shares = s.shares.filter((sh) => kept(sh.folder_id));
   return {
     ...s,
@@ -236,8 +236,9 @@ export function within(ops: readonly Op[], s: Base, plugin: PluginId, also: read
         return ownFolder(op.folder_id);
       case "task.update":
         return ownTask(op.id) && (op.folder_id === undefined || ownFolder(op.folder_id));
-      case "task.drop":
       case "task.delete":
+      case "task.restore":
+      case "task.purge":
         return ownTask(op.id);
       case "completion.update":
       case "completion.delete":

@@ -44,12 +44,7 @@ pub(super) fn due_after(t: &Task) -> Option<Option<Due>> {
 pub(super) fn check_task(t: &Task) -> Result<(), ApiError> {
     if t.done_at.is_some() && t.due.as_ref().is_some_and(|d| d.repeat.is_some()) {
         let title = t.title.as_str();
-        let message = if t.dropped {
-            tr!("“{{title}}”已放弃，无法设置重复，请先重新打开", title = title)
-        } else {
-            tr!("“{{title}}”已完成，无法设置重复，请先重新打开", title = title)
-        };
-        return Err(ApiError::invalid(message, Some("due".into())));
+        return Err(ApiError::invalid(tr!("“{{title}}”已完成，无法设置重复，请先重新打开", title = title), Some("due".into())));
     }
     if let Some(d) = &t.due
         && let Some(m) = d.repeat.as_ref().and_then(|r| r.misfit(&d.date))

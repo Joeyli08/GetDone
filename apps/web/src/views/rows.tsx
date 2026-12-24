@@ -1,6 +1,6 @@
 // Rows in lists: tasks, folders, and the folder view's tasks with the dependency rail on the left.
 
-import { ArrowUpRight, Ban, CalendarArrowRight, CheckCheck, ChevronDown, ChevronRight, Copy, FolderInput, Check as CheckIcon, type LucideIcon, PanelRightOpen, Pause, Play, RotateCcw, SkipForward, Sparkles, Star, StarOff } from "lucide-react";
+import { ArrowUpRight, CalendarArrowRight, CheckCheck, ChevronDown, ChevronRight, Copy, FolderInput, Check as CheckIcon, type LucideIcon, PanelRightOpen, Pause, Play, RotateCcw, SkipForward, Sparkles, Star, StarOff } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { copyText } from "../ui/clipboard";
@@ -67,8 +67,6 @@ export interface RowActions {
   /** Pauses a repeating task, or takes it up again (docs/design/repeat.md#暂停). */
   pause(t: Task): void;
   resume(t: Task): void;
-  /** Gives it up (docs/design.md#放弃). */
-  drop(t: Task): void;
   /** Puts the star on it, or takes it off (docs/design/tags.md#星标). */
   star(t: Task): void;
   move(t: Task, folder: FolderId | null): void;
@@ -150,7 +148,6 @@ export function TaskRow({
   const paths = useFolderPaths();
   const unlocks = status === "ready" ? board.unlocks(t).length : 0;
   const meta: ReactNode[] = [];
-  if (status === "dropped") meta.push(<span key="dropped">{tr("已放弃")}</span>);
   if (status === "paused") meta.push(<span key="paused">{tr("已暂停")}</span>);
   // Its time, should it have been, is no time to do it in while it is paused.
   const dated = !dueTimeOnly && status !== "paused";
@@ -281,12 +278,22 @@ export function TaskRow({
     return null;
   };
   const rightClick = useRightClick((at) => open("more", at), choosing);
-  const swiped = useSwipe(inner, choosing || viewing ? null : { left: act(left), right: act(right) });
+  const { ended: swiped, isOpen: swipeIsOpen, close: closeSwipe } = useSwipe(inner, choosing || viewing ? null : { left: act(left), right: act(right) });
+  // A swipe that opened shows its word under the row: it does what it says only once tapped.
+  const runSwipe = (side: "left" | "right") => {
+    if (swiped.current) return;
+    const r = row.current;
+    const fn = act(side === "left" ? left : right);
+    if (!r || !fn) return;
+    closeSwipe();
+    fn(r);
+  };
   // Held still, a row on a page that can choose tasks enters choosing with it (docs/ui/batch.md).
   const holdRef = useLongPress(() => choice.start(t.id), !!batchable && !viewing && !choice.on);
   const cls = ["row", "task", status, note && "noted", doneToday && "done-today", theirs && "theirs", marks.flash.has(t.id) && "unlocked", leaving && "leaving", removing && "removing", arriving && "arriving", returning && (t.done_at !== null ? "returned" : "reopened"), fresh && "fresh", selected && "selected", chosen && "chosen", chain?.open && "chain-open"].filter(Boolean).join(" ");
   const tap = (e: React.MouseEvent) => {
     if (swiped.current) return;
+    if (swipeIsOpen()) return closeSwipe();
     if (choosing) choice.tap(t.id, e.shiftKey);
     // Ctrl, or ⌘ on a Mac, where Control with a click is a right click.
     else if (batchable && !viewing && (e.ctrlKey || e.metaKey)) choice.start(t.id);
@@ -314,8 +321,20 @@ export function TaskRow({
     <>
       <div ref={(el) => { row.current = el; holdRef.current = el; }} className={cls} data-task={t.id} onClick={tap} {...rightClick}>
         <div className="swipe-bg">
-          <span className={right ?? undefined}>{right && <SwipeLabel action={right} starred={starred} />}</span>
-          <span className={left ?? undefined}>{left && <SwipeLabel action={left} starred={starred} />}</span>
+          {right ? (
+            <button type="button" className={right} onClick={(e) => (e.stopPropagation(), runSwipe("right"))}>
+              <SwipeLabel action={right} starred={starred} />
+            </button>
+          ) : (
+            <span />
+          )}
+          {left ? (
+            <button type="button" className={left} onClick={(e) => (e.stopPropagation(), runSwipe("left"))}>
+              <SwipeLabel action={left} starred={starred} />
+            </button>
+          ) : (
+            <span />
+          )}
         </div>
         <div className="row-inner" ref={inner}>
           <Check
@@ -491,7 +510,6 @@ export function useTaskMenu(t: Task, now: Date, actions: RowActions, { selected,
     ...(!t.paused && skippable(t, isoDate(now)) ? [{ icon: SkipForward, label: tr("跳过这一次"), onSelect: () => actions.skip(t) }] : []),
     ...(open && t.due?.repeat && !t.paused ? [{ icon: Pause, label: tr("暂停"), onSelect: () => actions.pause(t) }] : []),
     ...(t.due?.repeat ? [{ icon: CheckCheck, label: tr("结束重复并完成"), onSelect: () => actions.endRepeat(t) }] : []),
-    ...(open ? [{ icon: Ban, label: tr("放弃"), onSelect: () => actions.drop(t) }] : []),
     ...(ai && readdable(board, t) ? [{ icon: Sparkles, label: tr("AI 重新添加"), onSelect: () => actions.readd(t) }] : []),
     { icon: Copy, label: tr("复制一份"), onSelect: () => actions.copy(t) },
     ...plugins.items,
@@ -580,27 +598,70 @@ function SwipeLabel({ action, starred }: { action: SwipeAction; starred: boolean
 /** What a swipe does, told the row swiped. */
 type Swiped = (row: Element) => void;
 
-/** A swipe far enough to the left or the right (or a quick flick, `swipeDone`) does what is given for that
- * side; none on a side without. One finger, or pen, at a time: once sideways, that one; a second finger
- * down, none, a pinch, which takes it back as if the browser had taken the touch. Until a direction is
- * clear the move is followed rather than given up on the first slanted pixel, and if it turns vertical it
- * lets the page scroll again.
- * Returns whether a swipe just ended, which is then not also a tap. Taken, a swipe goes no further: not
- * also the calendar's page turning under it (`useSwipeTurn`), which goes by the same moves and so finds
- * it sideways at the same one, after the row. */
+/** How far a row slides open to show the action its swipe reveals. */
+const SWIPE_OPEN = 96;
+/** The row whose swipe is open, closed when another opens or it goes away. */
+let revealed: (() => void) | null = null;
+
+/** A swipe far enough to the left or the right (or a quick flick, `swipeDone`) slides the row open with that
+ * side's word showing; it does nothing more until the word is tapped (`runSwipe`). A tap on the row, a scroll,
+ * a tap elsewhere or a swipe back closes it. None on a side without. One finger, or pen, at a time: once
+ * sideways, that one; a second finger down, none, a pinch, which takes it back as if the browser had taken
+ * the touch. Until a direction is clear the move is followed rather than given up on the first slanted
+ * pixel, and if it turns vertical it lets the page scroll again.
+ * Returns whether a swipe just ended, which is then not also a tap; whether a row is open; and how to close
+ * it. Taken, a swipe goes no further: not also the calendar's page turning under it (`useSwipeTurn`), which
+ * goes by the same moves and so finds it sideways at the same one, after the row. */
 function useSwipe(inner: React.RefObject<HTMLDivElement | null>, sides: { left: Swiped | null; right: Swiped | null } | null) {
   const swiped = useRef(false);
+  const shown = useRef(false);
+  const closeRef = useRef<() => void>(() => {});
   const latest = useRef(sides);
   useEffect(() => {
     latest.current = sides;
   });
+  const canSwipe = !!sides;
+  useEffect(() => {
+    if (!canSwipe) closeRef.current();
+  }, [canSwipe]);
   useEffect(() => {
     const el = inner.current!;
     const row = el.parentElement!;
-    let s: { id: number; x: number; y: number; at: number; dx: number; active: boolean } | null = null;
+    let open: "left" | "right" | null = null;
+    let s: { id: number; x: number; y: number; at: number; dx: number; pos: number; start: number; active: boolean } | null = null;
+    const offset = (side: "left" | "right") => (side === "left" ? -SWIPE_OPEN : SWIPE_OPEN);
+    const onScroll = () => close();
+    const outside = (e: PointerEvent) => {
+      if (!row.contains(e.target as Node)) close();
+    };
+    function unlisten() {
+      document.removeEventListener("pointerdown", outside, true);
+      removeEventListener("scroll", onScroll, true);
+    }
+    function close() {
+      open = null;
+      shown.current = false;
+      row.classList.remove("swipe-open");
+      el.style.transform = "";
+      if (revealed === close) revealed = null;
+      unlisten();
+    }
+    function reveal(side: "left" | "right") {
+      if (revealed && revealed !== close) revealed();
+      if (revealed !== close) {
+        document.addEventListener("pointerdown", outside, true);
+        addEventListener("scroll", onScroll, true);
+      }
+      open = side;
+      shown.current = true;
+      row.classList.add("swipe-open");
+      el.style.transform = `translateX(${offset(side)}px)`;
+      revealed = close;
+    }
+    closeRef.current = close;
     const start = (e: PointerEvent) => {
       if (s?.active) return;
-      if (e.pointerType !== "mouse" && e.isPrimary && !pinching(e)) s = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, dx: 0, active: false };
+      if (e.pointerType !== "mouse" && e.isPrimary && !pinching(e)) s = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, dx: 0, pos: 0, start: 0, active: false };
     };
     const move = (e: PointerEvent) => {
       // A row picked up to be dragged elsewhere doesn't swipe.
@@ -610,19 +671,22 @@ function useSwipe(inner: React.RefObject<HTMLDivElement | null>, sides: { left: 
       const dx = e.clientX - s.x;
       const dy = e.clientY - s.y;
       if (!s.active) {
-        // Clearly scrolling up and down: leave the page's own scrolling alone.
+        // Clearly scrolling up and down: leave the page's own scrolling alone, closing an open row.
         if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+          close();
           s = null;
           return;
         }
         if (Math.abs(dx) < 10 || Math.abs(dx) <= Math.abs(dy)) return;
-        // Nothing that way: a swipe there is no swipe.
-        if (!(dx > 0 ? sides.right : sides.left)) {
+        const side = dx > 0 ? "right" : "left";
+        // An open row only goes back its way; nothing that way is no swipe.
+        if (open ? side === open : !sides[side]) {
           s = null;
           return;
         }
         s.active = true;
         s.at = e.timeStamp;
+        s.start = open ? offset(open) : 0;
         row.setPointerCapture(e.pointerId);
         row.classList.add("swiping");
       } else if (Math.abs(dy) > Math.abs(dx) + 24 && Math.abs(dy) > 40) {
@@ -630,10 +694,13 @@ function useSwipe(inner: React.RefObject<HTMLDivElement | null>, sides: { left: 
         return end(e);
       }
       e.stopPropagation();
-      // Not over to the side that does nothing.
-      const shown = (dx > 0 ? sides.right : sides.left) ? dx : 0;
-      s.dx = shown;
-      el.style.transform = `translateX(${shown}px)`;
+      let pos: number;
+      if (s.start === 0) pos = dx;
+      else if (s.start < 0) pos = Math.max(-SWIPE_OPEN, Math.min(0, s.start + dx));
+      else pos = Math.min(SWIPE_OPEN, Math.max(0, s.start + dx));
+      s.dx = dx;
+      s.pos = pos;
+      el.style.transform = `translateX(${pos}px)`;
     };
     const end = (e: PointerEvent) => {
       const ended = s;
@@ -644,23 +711,41 @@ function useSwipe(inner: React.RefObject<HTMLDivElement | null>, sides: { left: 
       swiped.current = true;
       setTimeout(() => (swiped.current = false), 50);
       row.classList.remove("swiping");
-      el.style.transform = "";
       if (row.hasPointerCapture?.(e.pointerId)) row.releasePointerCapture(e.pointerId);
-      if (e.type === "pointerup" && !pinching(e) && swipeDone(ended.dx, e.timeStamp - ended.at))
-        (ended.dx > 0 ? latest.current?.right : latest.current?.left)?.(row);
+      const was = ended.start === 0 ? null : ended.start < 0 ? "left" : "right";
+      let show: "left" | "right" | null = null;
+      if (e.type === "pointerup" && !pinching(e)) {
+        const ms = Math.max(1, e.timeStamp - ended.at);
+        if (was) {
+          const back = Math.sign(ended.dx) === -Math.sign(ended.start);
+          const flickedBack = back && Math.abs(ended.dx) > 40 && Math.abs(ended.dx) / ms > 0.35;
+          if (Math.abs(ended.pos) >= SWIPE_OPEN / 2 && !flickedBack) show = was;
+        } else {
+          const side = ended.dx > 0 ? "right" : "left";
+          if (latest.current?.[side] && swipeDone(ended.dx, ms)) show = side;
+        }
+      } else {
+        show = was;
+      }
+      if (show) reveal(show);
+      else close();
     };
     row.addEventListener("pointerdown", start);
     row.addEventListener("pointermove", move);
     row.addEventListener("pointerup", end);
     row.addEventListener("pointercancel", end);
     return () => {
+      if (revealed === close) revealed = null;
+      unlisten();
+      row.classList.remove("swiping", "swipe-open");
+      el.style.transform = "";
       row.removeEventListener("pointerdown", start);
       row.removeEventListener("pointermove", move);
       row.removeEventListener("pointerup", end);
       row.removeEventListener("pointercancel", end);
     };
   }, [inner]);
-  return swiped;
+  return { ended: swiped, isOpen: () => shown.current, close: () => closeRef.current() };
 }
 
 /** How long a press is held still before a row enters choosing (docs/ui/batch.md). */

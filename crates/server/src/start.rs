@@ -18,11 +18,16 @@ use tokio::net::TcpListener;
 use crate::ai;
 #[cfg(not(target_family = "wasm"))]
 use crate::ai::Ai;
-use crate::drive::Route;
+use getdone_core::board::Now;
+use getdone_core::model::MutationId;
+use getdone_core::ops::Op;
+use uuid::Uuid;
+
+use crate::drive::{Maker, Route, StepFn};
 use crate::error::ApiError;
 #[cfg(not(target_family = "wasm"))]
 use crate::files::{self, Files};
-use crate::{AppState, MUTATION_RETENTION_MS, attachments, auth, db};
+use crate::{AppState, MUTATION_RETENTION_MS, attachments, auth, db, mutate, store};
 #[cfg(not(target_family = "wasm"))]
 use crate::{Clock, Db, snapshots::Daily};
 
@@ -95,9 +100,15 @@ pub fn background(state: AppState) {
     crate::spawn(ai::run_queue(state));
 }
 
-/// Once at start and then every day: clears the old part of the mutation log and the files no longer
-/// used, signs out the sessions not used for long, snapshots the database where the state says, and
-/// checks plugins from GitHub for updates. A failure is logged and tried again the next day.
+/// How long a task stays in the recycle bin before it is deleted for good.
+pub const TRASH_RETENTION_MS: i64 = 30 * 24 * 3600 * 1000;
+/// What changes made by the daily clearing are from (docs/design.md#回收站).
+pub const TRASH_ACTOR: &str = "自动清理";
+
+/// Once at start and then every day: clears the old part of the mutation log, the files no longer
+/// used and what has been in the recycle bin for thirty days, signs out the sessions not used for
+/// long, snapshots the database where the state says, and checks plugins from GitHub for updates. A
+/// failure is logged and tried again the next day.
 async fn daily(state: AppState) {
     let mut tick = crate::rt::interval(Duration::from_secs(24 * 3600));
     loop {
@@ -129,6 +140,9 @@ async fn daily(state: AppState) {
                 }
             }
         }
+        if let Err(e) = purge_expired_trash(&state).await {
+            tracing::warn!(error = %e.describe(), "clearing the recycle bin failed");
+        }
         #[cfg(not(target_family = "wasm"))]
         if let Some(daily) = &state.snapshots {
             crate::snapshots::take(&state, daily).await;
@@ -144,4 +158,46 @@ async fn daily(state: AppState) {
             }
         });
     }
+}
+
+/// Deletes for good the tasks that have been in the recycle bin for thirty days (docs/design.md#回收站),
+/// in batches, through the drive when syncing through one.
+async fn purge_expired_trash(state: &AppState) -> Result<(), ApiError> {
+    let cutoff = state.clock.now() - TRASH_RETENTION_MS;
+    let owners = state.db.call(move |c| Ok(store::expired_trash_owners(c, cutoff)?)).await?;
+    for user in owners {
+        while purge_trash_batch(state, &user).await? {}
+    }
+    Ok(())
+}
+
+/// Deletes one batch of `user`'s expired trash; false when none is left.
+async fn purge_trash_batch(st: &AppState, user: &str) -> Result<bool, ApiError> {
+    let maker = Maker { user: user.to_owned(), token_id: String::new(), via: Some(TRASH_ACTOR.to_owned()) };
+    let id = MutationId(Uuid::now_v7());
+    let step: StepFn = Box::new(|c, actor, now| {
+        let ids = store::expired_trash(c, actor.user, now - TRASH_RETENTION_MS)?;
+        let ops: Vec<Op> = ids.into_iter().take(900).map(|id| Op::TaskPurge { id }).collect();
+        if ops.is_empty() {
+            return Ok(None);
+        }
+        let done = mutate::run(c, actor, &ops, now, &Now::utc(now))?;
+        Ok(Some((ops, done)))
+    });
+    let _direct = match st.drive.route().await {
+        Route::Drive(drive) => return drive.step(maker, id, step).await,
+        Route::Direct(held) => held,
+    };
+    let (now, hub) = (st.clock.now(), st.hub.clone());
+    st.db
+        .call(move |c| {
+            let tx = c.transaction()?;
+            let actor = maker.actor();
+            let Some((ops, done)) = step(&tx, &actor, now)? else { return Ok(false) };
+            let recorded = mutate::record(&tx, &actor, id, &ops, &done, now)?;
+            tx.commit()?;
+            hub.notify(&recorded.to);
+            Ok(true)
+        })
+        .await
 }

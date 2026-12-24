@@ -74,7 +74,7 @@
   |---|---|---|
   | `rows` | `{look, density, done}`：`look` 是 `list` 连成一张卡片、行间分隔线（现在的）或 `cards` 每项一张小卡片；`density` 是 `compact`、`standard`、`relaxed`；`done` 是 `strike` 划掉、`fade` 变淡或 `both` | 事项行，插件里只放 `<nt-task>` 的 `<nt-card>` 也是；紧凑的也不矮于手指点得准的 44 |
   | `checkbox` | `{shape, stroke, mark}`：`circle`、`rounded`、`square`；线粗 1–3；勾上是 `check` 勾、`fill` 填满或 `dot` 实心点 | 勾选框；没给的跟着 `controls` |
-  | `bar` | `{look, marker}`：`solid` 贴底或 `floating` 悬浮的胶囊；选中的一页是 `pill` 图标下一块底色（同默认）、`underline` 下面一条短横线（同纸张）或 `icon` 图标和名字换成主色（同简洁），没给 `marker` 的同 `controls` 那套 | 手机的底部栏；给了 `look` 的，玻璃的“悬浮底部栏”开关不再显示 |
+  | `bar` | `{look, marker}`：`solid` 贴底或 `floating` 悬浮的胶囊；选中的一页是 `pill` 图标下一块底色（同默认）、`underline` 下面一条短横线（同纸张）或 `icon` 图标和名字换成主色（同简洁），没给 `marker` 的同 `controls` 那套 | 手机的底部栏 |
   | `panels` | `solid` 贴着窗口边或 `floating` 浮着的板 | 电脑的左栏和详情栏 |
   | `buttons` | `filled`、`tonal`、`outlined` | 主要的按钮（确认框的确定、添加） |
   | `inputs` | `filled`、`outlined`、`underlined` | 输入框、下拉框和搜索框 |

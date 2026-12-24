@@ -23,7 +23,7 @@ const ATTACHMENTS: &str =
     "SELECT a.id, a.task_id, a.job_id, a.name, f.type, f.size, a.created_at, a.file_id FROM attachments a JOIN files f ON f.id = a.file_id";
 macro_rules! task_columns {
     () => {
-        "id, number, folder_id, title, description, done_at, due_date, due_time, reminders, sort_key, created_at, updated_at, created_via, updated_via, repeat_every, repeat_unit, repeat_from, repeat_days, completion_count, last_completed, repeat_monthdays, start_date, created_by, updated_by, start_time, repeat_until, repeat_lunar, due_after, unlocked_on, dropped, repeat_legal, start_reminders, remind_at, repeat_moved_from, tags, repeat_region, paused, due_from_date, due_from_time, due_from_reminders, repeat_big_week, repeat_cycle_from, repeat_skip_holidays, subtasks"
+        "id, number, folder_id, title, description, done_at, due_date, due_time, reminders, sort_key, created_at, updated_at, created_via, updated_via, repeat_every, repeat_unit, repeat_from, repeat_days, completion_count, last_completed, repeat_monthdays, start_date, created_by, updated_by, start_time, repeat_until, repeat_lunar, due_after, unlocked_on, deleted_at, repeat_legal, start_reminders, remind_at, repeat_moved_from, tags, repeat_region, paused, due_from_date, due_from_time, due_from_reminders, repeat_big_week, repeat_cycle_from, repeat_skip_holidays, subtasks"
     };
 }
 const TASK_COLUMNS: &str = task_columns!();
@@ -119,7 +119,7 @@ fn task_row(r: &Row) -> rusqlite::Result<Task> {
         title: r.get(3)?,
         description: r.get(4)?,
         done_at: r.get(5)?,
-        dropped: r.get(29)?,
+        deleted_at: r.get(29)?,
         paused: r.get(36)?,
         start: r.get(21)?,
         start_time: r.get(24)?,
@@ -565,7 +565,7 @@ pub fn insert_task(c: &Connection, owner: &str, t: &Task) -> rusqlite::Result<()
             lunar,
             due_after(t),
             t.unlocked_on,
-            t.dropped,
+            t.deleted_at,
             legal,
             json_column(&t.start_reminders),
             json_column(&t.remind_at),
@@ -610,7 +610,7 @@ pub fn update_task(c: &Connection, owner: &str, t: &Task) -> rusqlite::Result<()
          reminders = ?8, sort_key = ?9, updated_at = ?10, updated_via = ?11, repeat_every = ?12, repeat_unit = ?13,
          repeat_from = ?14, repeat_days = ?15, completion_count = ?16, last_completed = ?17, repeat_monthdays = ?18,
          start_date = ?19, updated_by = ?20, owner_id = ?21, number = ?22, start_time = ?23, repeat_until = ?24, repeat_lunar = ?25,
-         due_after = ?26, unlocked_on = ?27, dropped = ?28, repeat_legal = ?29, start_reminders = ?30, remind_at = ?31,
+         due_after = ?26, unlocked_on = ?27, deleted_at = ?28, repeat_legal = ?29, start_reminders = ?30, remind_at = ?31,
          repeat_moved_from = ?32, tags = ?33, repeat_region = ?34, paused = ?35, due_from_date = ?36, due_from_time = ?37,
          due_from_reminders = ?38, repeat_big_week = ?39, repeat_cycle_from = ?40, repeat_skip_holidays = ?41,
          subtasks = ?42 WHERE id = ?1",
@@ -642,7 +642,7 @@ pub fn update_task(c: &Connection, owner: &str, t: &Task) -> rusqlite::Result<()
             lunar,
             due_after(t),
             t.unlocked_on,
-            t.dropped,
+            t.deleted_at,
             legal,
             json_column(&t.start_reminders),
             json_column(&t.remind_at),
@@ -694,11 +694,35 @@ pub fn delete_task(c: &Connection, id: TaskId) -> rusqlite::Result<()> {
 }
 
 pub fn first_task_key(c: &Connection, owner: &str, folder: Option<FolderId>) -> rusqlite::Result<Option<SortKey>> {
-    c.query_row("SELECT min(sort_key) FROM tasks WHERE owner_id = ?1 AND folder_id IS ?2", params![owner, folder], |r| r.get(0))
+    c.query_row(
+        "SELECT min(sort_key) FROM tasks WHERE owner_id = ?1 AND folder_id IS ?2 AND deleted_at IS NULL",
+        params![owner, folder],
+        |r| r.get(0),
+    )
 }
 
 pub fn last_task_key(c: &Connection, owner: &str, folder: Option<FolderId>) -> rusqlite::Result<Option<SortKey>> {
-    c.query_row("SELECT max(sort_key) FROM tasks WHERE owner_id = ?1 AND folder_id IS ?2", params![owner, folder], |r| r.get(0))
+    c.query_row(
+        "SELECT max(sort_key) FROM tasks WHERE owner_id = ?1 AND folder_id IS ?2 AND deleted_at IS NULL",
+        params![owner, folder],
+        |r| r.get(0),
+    )
+}
+
+/// The users with tasks `cutoff` or more ago put in the recycle bin.
+pub fn expired_trash_owners(c: &Connection, cutoff: i64) -> rusqlite::Result<Vec<String>> {
+    c.prepare_cached("SELECT DISTINCT owner_id FROM tasks WHERE deleted_at IS NOT NULL AND deleted_at <= ?1 ORDER BY owner_id")?
+        .query_map([cutoff], |r| r.get(0))?
+        .collect()
+}
+
+/// The tasks of `owner`'s `cutoff` or more ago put in the recycle bin, in the order they were.
+pub fn expired_trash(c: &Connection, owner: &str, cutoff: i64) -> rusqlite::Result<Vec<TaskId>> {
+    c.prepare_cached(
+        "SELECT id FROM tasks WHERE owner_id = ?1 AND deleted_at IS NOT NULL AND deleted_at <= ?2 ORDER BY deleted_at, id",
+    )?
+    .query_map(params![owner, cutoff], |r| r.get(0))?
+    .collect()
 }
 
 pub fn take_task_number(c: &Connection, owner: &str) -> rusqlite::Result<i64> {
@@ -721,9 +745,13 @@ pub fn task_dependencies(c: &Connection, id: TaskId) -> rusqlite::Result<Vec<Dep
 }
 
 pub fn dependency_edges(c: &Connection, owner: &str) -> rusqlite::Result<Vec<(TaskId, TaskId)>> {
-    c.prepare_cached("SELECT before_id, after_id FROM dependencies WHERE owner_id = ?1")?
-        .query_map([owner], |r| Ok((r.get(0)?, r.get(1)?)))?
-        .collect()
+    c.prepare_cached(
+        "SELECT before_id, after_id FROM dependencies WHERE owner_id = ?1
+         AND before_id IN (SELECT id FROM tasks WHERE deleted_at IS NULL)
+         AND after_id IN (SELECT id FROM tasks WHERE deleted_at IS NULL)",
+    )?
+    .query_map([owner], |r| Ok((r.get(0)?, r.get(1)?)))?
+    .collect()
 }
 
 pub fn insert_dependency(c: &Connection, owner: &str, d: &Dependency) -> rusqlite::Result<()> {
@@ -1732,7 +1760,7 @@ pub fn snapshot(c: &Connection, user: &str) -> rusqlite::Result<Snapshot> {
     let mut ids: Vec<&str> = shares
         .iter()
         .flat_map(|s| std::iter::once(&s.owner).chain(&s.members))
-        .chain(tasks.iter().flat_map(|t| [&t.created_by, &t.updated_by]))
+        .chain(tasks.iter().filter(|t| t.deleted_at.is_none()).flat_map(|t| [&t.created_by, &t.updated_by]))
         .map(String::as_str)
         .collect();
     ids.push(user);

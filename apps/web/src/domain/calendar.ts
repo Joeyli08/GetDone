@@ -107,7 +107,7 @@ export function timesBetween(due: Due, from: string, to: string): string[] {
 }
 
 /** What was due from `from` to `to` (both in) and has ended, by the day it was due, as the month with
- * titles shows it: the tasks the calendar `shows` done or given up, also on the days their span was over, and the
+ * titles shows it: the tasks the calendar `shows` done, also on the days their span was over, and the
  * times repeating ones were done, but for the one that ended a task, which is there as the task. In the order of
  * the calendar's list of the day (`inDay`), then the tasks in folder order and manual order, then the times. None
  * when `shows` leaves out what has `ended`. As `ended_between` in Rust. */
@@ -131,7 +131,7 @@ export function endedBetween(board: Board, from: string, to: string, shows = sho
 
 /** The task each day from `from` to `to` that has one is marked for (docs/design/tags.md#颜色和日历标记),
  * with the tag written under the day: of the tasks the calendar `shows` with one of the tags `marks`, in
- * order, those due that day, open, coming again then or done that time, not given up; of those, one with
+ * order, those due that day, open, coming again then or done that time; of those, one with
  * the first of these tags, the first due, of those due at once the first as `dueBetween` and
  * `endedBetween` list them. */
 export function markedBetween(board: Board, from: string, to: string, marks: readonly Tag[], shows: Shows): Map<string, { task: Task; tag: Tag }> {
@@ -142,7 +142,7 @@ export function markedBetween(board: Board, from: string, to: string, marks: rea
   // On the day each time is due, not the others its span covers.
   for (const [day, list] of dueBetween(board, from, to, marked)) for (const { task, due } of list) if (due === day) add(day, task);
   for (const [day, list] of endedBetween(board, from, to, marked)) {
-    for (const { task, record } of list) if ((record || !task.dropped) && (record?.due ?? task.due?.date) === day) add(day, task);
+    for (const { task, record } of list) if ((record?.due ?? task.due?.date) === day) add(day, task);
   }
   const time = (t: Task) => t.due?.time ?? "24:00";
   // Due first; of those due as early, the first in the order of what to do next.
@@ -173,11 +173,10 @@ export function agenda(board: Board, from: string, days: number, shows = showsAl
 }
 
 /** The record of the time that ended `task`, done for good the last time it repeated: its due date
- * stays that time's, and that time done more than once, the record is the latest. None for a task
- * given up, which was not done; the times it was done before were. None too once that record is
+ * stays that time's, and that time done more than once, the record is the latest. None once that record is
  * deleted: an earlier one of that day is its own time, not the end. */
 export function endingRecord(board: Board, task: Task): Completion | undefined {
-  if (task.done_at === null || task.dropped) return;
+  if (task.done_at === null) return;
   const record = board.completions(task.id).reduce<Completion | undefined>((l, r) => (r.due === task.due?.date && (!l || r.again > l.again) ? r : l), undefined);
   return record?.deleted ? undefined : record;
 }
@@ -212,15 +211,15 @@ function editCompletion({ task_id, due, again }: Completion, done: string): Op {
 }
 
 /** What was done, by day, as the heat map counts it, whatever the calendar leaves out: the tasks `shown`
- * on the calendar done, on the day they were here, and the times repeating tasks were done, those given
- * up since too. A task done for good the last time it repeated is there once,
+ * on the calendar done, on the day they were here, and the times repeating tasks were done. A task done for
+ * good the last time it repeated is there once,
  * as the task, on the day of its `endingRecord`: `done_at` is when the server took it, which may be a
  * day later for one done offline. */
 export function doneByDay(board: Board, shown = (t: Task) => board.onCalendar(t)): Map<string, DoneOn[]> {
   const days = new Map<string, DoneOn[]>();
   const last = new Set<Completion>();
   for (const task of board.snapshot.tasks) {
-    if (task.done_at === null || task.dropped || !shown(task)) continue;
+    if (task.done_at === null || !shown(task)) continue;
     const record = endingRecord(board, task);
     if (record) last.add(record);
     add(days, record?.done ?? isoDate(new Date(task.done_at)), { task });
@@ -233,10 +232,9 @@ export function doneByDay(board: Board, shown = (t: Task) => board.onCalendar(t)
 }
 
 /** What 已完成 lists (docs/design.md#已完成), by day, the latest first: what `doneByDay` has of the tasks `keep`
- * lets through, and those of them given up, on the day they were; each day as `doneInOrder` has it. */
+ * lets through; each day as `doneInOrder` has it. */
 export function endedByDay(board: Board, keep: (t: Task) => boolean): [string, DoneOn[]][] {
   const days = doneByDay(board, keep);
-  for (const task of board.snapshot.tasks) if (task.dropped && task.done_at !== null && keep(task)) add(days, isoDate(new Date(task.done_at)), { task });
   return [...days].sort(([a], [b]) => cmp(b, a)).map(([day, list]) => [day, doneInOrder(board, list)]);
 }
 

@@ -6,14 +6,14 @@ import type { Hex } from "../domain/color";
 import { useBack } from "./back";
 import { useCopy } from "./clipboard";
 import { RootContext, SafeAreaContext, Tip } from "./feedback";
-import { Dropped, Icon, Increment } from "./icons";
+import { Icon, Increment } from "./icons";
 import { lens } from "./lens";
 import { useTapOpens } from "./menu";
 import { tint } from "./tint";
 import { tr } from "../i18n";
 
 /** The round check box of a task, in `color`, its folder's, or the theme's: solid ring when ready, dashed
- * while waiting, filled when done, and crossed when given up. */
+ * while waiting, filled when done. */
 export function Check({
   status,
   color,
@@ -38,7 +38,7 @@ export function Check({
     <button
       className={look.className}
       style={left === undefined ? look.style : { ...look.style, left }}
-      aria-label={label ?? (status === "done" || status === "dropped" ? tr("标为待办") : status === "paused" ? tr("恢复", { context: "pause" }) : tr("标为完成"))}
+      aria-label={label ?? (status === "done" ? tr("标为待办") : status === "paused" ? tr("恢复", { context: "pause" }) : tr("标为完成"))}
       disabled={!onToggle}
       onClick={(e) => {
         e.stopPropagation();
@@ -47,8 +47,6 @@ export function Check({
     >
       {status === "paused" ? (
         <Icon of={Pause} size={large ? 14 : 12} width={2.6} />
-      ) : status === "dropped" ? (
-        <Icon of={Dropped} size={large ? 18 : 15} width={2.6} />
       ) : (
         // Drawn as a path so that ticking can draw it in (styles/lists.css).
         <svg className="check-mark" viewBox="0 0 24 24" width={large ? 18 : 15} height={large ? 18 : 15} aria-hidden>

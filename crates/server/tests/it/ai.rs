@@ -351,7 +351,11 @@ async fn a_task_goes_back_to_ai_add_with_its_attachments_and_undo_brings_it_back
     let readd = json!([create(&job, "报销 周五前交", None), moved, { "op": "task.delete", "id": task }]);
     assert_eq!(t.mutate(&s, readd).await.status, StatusCode::OK);
     let snap = until(&t, &s, |s| s["ai_jobs"].as_array().unwrap().is_empty()).await;
-    let organized = &snap["tasks"][0];
+    let live = |snap: &Value| -> Vec<Value> {
+        snap["tasks"].as_array().unwrap().iter().filter(|t| t["deleted_at"].is_null()).cloned().collect()
+    };
+    let tasks = live(&snap);
+    let organized = &tasks[0];
     assert_eq!((&organized["title"], &snap["attachments"][0]["task_id"]), (&json!("交报销"), &organized["id"]));
     let shown: Value = serde_json::from_str(&fake.asked().pop().unwrap().1).unwrap();
     assert_eq!(shown["attachments"][0]["name"], "发票.png");
@@ -366,7 +370,8 @@ async fn a_task_goes_back_to_ai_add_with_its_attachments_and_undo_brings_it_back
         assert_eq!(t.mutate(&s, json!([{ "op": "undo", "mutation": change }])).await.status, StatusCode::OK);
     }
     let snap = t.snapshot(&s).await;
-    assert_eq!((&snap["tasks"][0]["title"], snap["tasks"].as_array().unwrap().len()), (&json!("报销 周五前交"), 1));
+    let tasks = live(&snap);
+    assert_eq!((&tasks[0]["title"], tasks.len()), (&json!("报销 周五前交"), 1));
     assert_eq!((&snap["attachments"][0]["task_id"], &snap["attachments"][0]["job_id"]), (&json!(task), &Value::Null));
     assert!(snap["ai_jobs"].as_array().unwrap().is_empty());
 }

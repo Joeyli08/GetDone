@@ -190,7 +190,12 @@ impl World {
         };
         let mut deps: Vec<Value> = all("dependencies").iter().map(|d| json!([self.name(&d["before"]), self.name(&d["after"])])).collect();
         deps.sort_by_key(Value::to_string);
-        let assignees: Map<String, Value> = all("tasks")
+        // What is not in the recycle bin, as the user's views have them.
+        let active = || -> Vec<Value> { all("tasks").into_iter().filter(|t| t["deleted_at"].is_null()).collect() };
+        let by_active = |of: &dyn Fn(&Value) -> Value| -> Value {
+            active().iter().map(|v| (self.names[v["id"].as_str().unwrap()].clone(), of(v))).collect::<Map<_, _>>().into()
+        };
+        let assignees: Map<String, Value> = active()
             .iter()
             .filter(|t| !t["assignees"].as_array().unwrap().is_empty())
             .map(|t| {
@@ -209,12 +214,12 @@ impl World {
             .map(|f| (self.names[f["id"].as_str().unwrap()].clone(), f["description"].clone()))
             .collect();
         seen.insert("descriptions".into(), descriptions.into());
-        seen.insert("tasks".into(), by("tasks", &|t| self.name(&t["folder_id"])));
-        seen.insert("titles".into(), by("tasks", &|t| t["title"].clone()));
-        seen.insert("dues".into(), by("tasks", &|t| t["due"].clone()));
+        seen.insert("tasks".into(), by_active(&|t| self.name(&t["folder_id"])));
+        seen.insert("titles".into(), by_active(&|t| t["title"].clone()));
+        seen.insert("dues".into(), by_active(&|t| t["due"].clone()));
         seen.insert("deps".into(), deps.into());
         seen.insert("assignees".into(), assignees.into());
-        let tags: Map<String, Value> = all("tasks")
+        let tags: Map<String, Value> = active()
             .iter()
             .filter(|t| !t["tags"].is_null())
             .map(|t| (self.names[t["id"].as_str().unwrap()].clone(), t["tags"].clone()))
@@ -232,31 +237,34 @@ impl World {
             .map(|f| (self.names[f["id"].as_str().unwrap()].clone(), f["plugin"]["access"].clone()))
             .collect();
         seen.insert("access".into(), access.into());
-        let due: Map<String, Value> = all("tasks")
+        let due: Map<String, Value> = active()
             .iter()
             .filter(|t| !t["due"].is_null())
             .map(|t| (self.names[t["id"].as_str().unwrap()].clone(), t["due"]["date"].clone()))
             .collect();
         seen.insert("due".into(), due.into());
-        let start_reminders: Map<String, Value> = all("tasks")
+        let start_reminders: Map<String, Value> = active()
             .iter()
             .filter(|t| !t["start_reminders"].is_null())
             .map(|t| (self.names[t["id"].as_str().unwrap()].clone(), t["start_reminders"].clone()))
             .collect();
         seen.insert("start_reminders".into(), start_reminders.into());
-        let ended: Map<String, Value> = all("tasks")
+        let ended: Map<String, Value> = active()
             .iter()
             .filter(|t| !t["done_at"].is_null())
-            .map(|t| (self.names[t["id"].as_str().unwrap()].clone(), json!(if t["dropped"] == true { "dropped" } else { "done" })))
+            .map(|t| (self.names[t["id"].as_str().unwrap()].clone(), json!("done")))
             .collect();
         seen.insert("ended".into(), ended.into());
-        let mut dropped: Vec<String> =
-            all("tasks").iter().filter(|t| t["dropped"] == true).map(|t| self.names[t["id"].as_str().unwrap()].clone()).collect();
-        dropped.sort();
-        seen.insert("dropped".into(), dropped.into());
-        seen.insert("done_at".into(), by("tasks", &|t| t["done_at"].clone()));
-        seen.insert("start".into(), by("tasks", &|t| t["start"].clone()));
-        seen.insert("completions".into(), by("tasks", &|t| t["completions"].clone()));
+        let mut trash: Vec<String> = all("tasks")
+            .iter()
+            .filter(|t| !t["deleted_at"].is_null())
+            .map(|t| self.names[t["id"].as_str().unwrap()].clone())
+            .collect();
+        trash.sort();
+        seen.insert("trash".into(), trash.into());
+        seen.insert("done_at".into(), by_active(&|t| t["done_at"].clone()));
+        seen.insert("start".into(), by_active(&|t| t["start"].clone()));
+        seen.insert("completions".into(), by_active(&|t| t["completions"].clone()));
         let mut records: Vec<Value> = all("completions")
             .iter()
             .map(|r| {
@@ -270,20 +278,20 @@ impl World {
         records.sort_by_key(Value::to_string);
         seen.insert("records".into(), records.into());
         let mut repeating: Vec<String> =
-            all("tasks").iter().filter(|t| !t["due"]["repeat"].is_null()).map(|t| self.names[t["id"].as_str().unwrap()].clone()).collect();
+            active().iter().filter(|t| !t["due"]["repeat"].is_null()).map(|t| self.names[t["id"].as_str().unwrap()].clone()).collect();
         repeating.sort();
         seen.insert("repeating".into(), repeating.into());
         let mut paused: Vec<String> =
-            all("tasks").iter().filter(|t| t["paused"] == true).map(|t| self.names[t["id"].as_str().unwrap()].clone()).collect();
+            active().iter().filter(|t| t["paused"] == true).map(|t| self.names[t["id"].as_str().unwrap()].clone()).collect();
         paused.sort();
         seen.insert("paused".into(), paused.into());
-        let mut order: Vec<(String, String)> = all("tasks")
+        let mut order: Vec<(String, String)> = active()
             .iter()
             .map(|t| (t["sort_key"].as_str().unwrap().to_owned(), self.names[t["id"].as_str().unwrap()].clone()))
             .collect();
         order.sort();
         seen.insert("order".into(), order.into_iter().map(|(_, name)| name).collect::<Vec<_>>().into());
-        seen.insert("sort_keys".into(), by("tasks", &|t| t["sort_key"].clone()));
+        seen.insert("sort_keys".into(), by_active(&|t| t["sort_key"].clone()));
         let next_order: Map<String, Value> =
             all("next_order").iter().map(|p| (self.names[p["task"].as_str().unwrap()].clone(), p["sort_key"].clone())).collect();
         seen.insert("next_order".into(), next_order.into());

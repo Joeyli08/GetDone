@@ -93,10 +93,10 @@ export const isDark = () => shownDark;
 
 /** The glass theme's look on this device (docs/ui/themes.md#玻璃): what is behind it, and when the picture
  * was `picked`, for each window to read it anew; how much its cards blur what is behind them and how
- * opaque they are, in percent; and whether the tab bar floats. */
-export type Glass = { backdrop: Backdrop; picked?: number; blur: number; opacity: number; floating: boolean };
+ * opaque they are, in percent. */
+export type Glass = { backdrop: Backdrop; picked?: number; blur: number; opacity: number };
 const GLASS = "getdone.glass";
-const GLASS_DEFAULT: Glass = { backdrop: "gradient", blur: 60, opacity: 56, floating: true };
+const GLASS_DEFAULT: Glass = { backdrop: "gradient", blur: 60, opacity: 56 };
 let glassKept: [string | null, Glass] = [null, GLASS_DEFAULT];
 export const glass = (): Glass => {
   const kept = localStorage.getItem(GLASS);
@@ -360,9 +360,9 @@ export function applyTheme() {
   const g = t === "glass" ? glass() : undefined;
   if (g?.backdrop === "picture" && (!picture || picture.picked !== g.picked)) showPicture(g.picked);
   applied = dress(root, a, t, night, g, applied);
-  // The tab bar as the plugin's theme has it, or glass's as set.
+  // The tab bar as the plugin's theme has it.
   const bar = pluginLook()?.style?.bar?.look;
-  root.toggleAttribute("data-floating", bar ? bar === "floating" : g?.floating === true);
+  root.toggleAttribute("data-floating", bar === "floating");
   if (app === "desktop" && !inPanel && !inReminderCard) logLook(t, night, g);
   const through = g && kindHere(g) === "desktop" ? scheme() : undefined;
   if (through !== showing) {

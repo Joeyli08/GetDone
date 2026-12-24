@@ -87,6 +87,7 @@ export function ownOf(values: Record<string, string>, dark: boolean, font: strin
       "--surface-low": alpha("surface-low", dark ? 0.45 : 0.4),
       "--surface-container": alpha("surface-container", 0.5),
       "--surface-high": alpha("surface-high", 0.82),
+      "--overlay-bg": v("surface-high"),
       "--secondary-container": alpha(selection, 0.8),
       "--seg-on": dark ? alpha("surface-high", 0.9) : alpha("group", 0.95),
       "--bar-bg": alpha("surface", dark ? 0.7 : 0.74),

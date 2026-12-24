@@ -56,7 +56,7 @@ test.each([
       title: "交周报",
       description: "",
       done_at: null,
-      dropped: false,
+      deleted_at: null,
       start: null,
       due: { date: "2026-12-21", repeat: { every: 1, unit: "week", from: "due", ...repeat } },
       sort_key: "a1",

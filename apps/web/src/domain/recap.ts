@@ -22,8 +22,8 @@ export interface Recap {
 }
 
 /** What the user did of the tasks `keep` lets through from `from` to `to`, both in: those not repeating by
- * the day `dayOf` puts the time they were done on, those repeating by the times done; not those given up. And
- * what of them is overdue `now`. */
+ * the day `dayOf` puts the time they were done on, those repeating by the times done. And what of them is
+ * overdue `now`. */
 export function recap(board: Board, from: string, to: string, dayOf: (ms: number) => string, keep: (t: Task) => boolean, now: Now = board.now): Recap {
   const within = (d: string) => d >= from && d <= to;
   const kept = (t: Task) => board.mine(t) && board.shows(t.folder_id, "tree") && keep(t);
@@ -35,7 +35,7 @@ export function recap(board: Board, from: string, to: string, dayOf: (ms: number
   }
   // Done for good: by its record when it repeated, which is there already.
   for (const t of board.snapshot.tasks) {
-    if (t.done_at === null || t.dropped || !kept(t)) continue;
+    if (t.done_at === null || !kept(t)) continue;
     const d = dayOf(t.done_at);
     if (within(d) && !endingRecord(board, t)) add(t, d);
   }

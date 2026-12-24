@@ -11,11 +11,7 @@ import type { Tag } from "./Tag.js";
 import type { Time } from "./Time.js";
 import type { Title } from "./Title.js";
 
-export type Was = { title: Title, description: Description, start?: Date, start_time?: Time, due: Due | null, done_at?: number, 
-/**
- * Given up rather than done; suggestions from before it was kept lack it, as if not.
- */
-dropped?: boolean, occurrence?: Occurrence, due_after?: DueAfter, start_reminders?: Array<Remind>, remind_at?: Array<RemindAt>, tags?: Array<Tag>, 
+export type Was = { title: Title, description: Description, start?: Date, start_time?: Time, due: Due | null, done_at?: number, occurrence?: Occurrence, due_after?: DueAfter, start_reminders?: Array<Remind>, remind_at?: Array<RemindAt>, tags?: Array<Tag>, 
 /**
  * Absent, the folder tidied: the root, or in suggestions made before the tasks in its folders were
  * shown, where every task was.

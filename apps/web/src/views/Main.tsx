@@ -318,8 +318,7 @@ function concerning(entry: LogEntry, board: Board): { text: string; open: TaskId
   );
   const unlocked = [...ready.values()];
   if (!unlocked.length) return null;
-  const said = { who, tasks: which(done), unlocked: which(unlocked) };
-  const text = done.every((t) => t.dropped) ? tr("{{who}} 放弃了{{tasks}}，解锁了{{unlocked}}", said) : tr("{{who}} 完成了{{tasks}}，解锁了{{unlocked}}", said);
+  const text = tr("{{who}} 完成了{{tasks}}，解锁了{{unlocked}}", { who, tasks: which(done), unlocked: which(unlocked) });
   return { text, open: open(unlocked) };
 }
 
@@ -405,10 +404,8 @@ function describe(entry: LogEntry, through: string, board: Board): string {
   }
   if (created.length && created.length === tasks.length) return tr("{{actor}} {{where}}添加了 {{count}} 项", { actor, where: addedIn(board, folders), count: created.length });
   const ended = tasks.filter((e) => e.before && e.after && e.before.done_at === null && e.after.done_at !== null);
-  const [dropped, done] = [ended.filter((e) => e.after!.dropped), ended.filter((e) => !e.after!.dropped)];
-  if (done.length && done.length === tasks.length) return tr("{{actor}} 完成了 {{count}} 项", { actor, count: done.length });
-  if (dropped.length && dropped.length === tasks.length) return tr("{{actor}} 放弃了 {{count}} 项", { actor, count: dropped.length });
-  const deleted = tasks.filter((e) => !e.after);
+  if (ended.length && ended.length === tasks.length) return tr("{{actor}} 完成了 {{count}} 项", { actor, count: ended.length });
+  const deleted = tasks.filter((e) => !e.after || (e.before && e.after && e.before.deleted_at === null && e.after.deleted_at !== null));
   if (deleted.length && deleted.length === tasks.length) return tr("{{actor}} 删除了 {{count}} 项", { actor, count: deleted.length });
   return tr("{{actor}} 进行了 {{count}} 处改动", { actor, count: entry.effects.length });
 }

@@ -38,7 +38,7 @@ export const AUTH_REDIRECT = "https://joeyli08.github.io/GetDone/oauth/";
 export type Place = "page" | "view" | "panel" | "menu" | "dialog" | "settings" | "background";
 
 /** What a task is, as the lists show it (docs/design.md#派生状态). */
-export type Status = "ready" | "waiting" | "paused" | "done" | "dropped";
+export type Status = "ready" | "waiting" | "paused" | "done";
 
 export interface Context {
   /** This plugin's id: `owner/repo` installed from GitHub; from a file, `file/` and its English name in lowercase

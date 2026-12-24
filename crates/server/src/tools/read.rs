@@ -570,8 +570,7 @@ pub fn show(c: &Connection, cx: &Cx, a: ShowArgs) -> Result<Output, ApiError> {
         lines.push(tr!("提醒：{{reminders}}", reminders = reminders.join(&tr!("、"))));
     }
     if let Some(done_at) = t.done_at {
-        let when = ago(cx.now, done_at);
-        lines.push(if t.dropped { tr!("放弃：{{when}}", when = when) } else { tr!("完成：{{when}}", when = when) });
+        lines.push(tr!("完成：{{when}}", when = ago(cx.now, done_at)));
     }
     let mut records: Vec<&Completion> = snap.completions.iter().filter(|r| r.task_id == t.id && !r.deleted).collect();
     records.sort_by(|a, b| (&b.done, &b.due).cmp(&(&a.done, &a.due)));
@@ -809,7 +808,7 @@ fn mermaid(b: &Board, nodes: &[&Task], edges: &[(&Task, &Task)], scope: Option<F
             Status::Ready => "ready",
             // Grey as the app draws it.
             Status::Waiting { .. } | Status::Paused => "waiting",
-            Status::Done | Status::Dropped => "done",
+            Status::Done => "done",
         };
         let mut label = format!("{} {}", b.label(t), escape(t.title.as_str()));
         if t.folder_id != scope {
@@ -1128,8 +1127,12 @@ pub fn log(c: &Connection, cx: &Cx, a: LogArgs) -> Result<Output, ApiError> {
            AND (json_array_length(m.ops) = 0 AND EXISTS (SELECT 1 FROM json_each(m.effects) e WHERE json_extract(e.value, '$.kind') NOT IN ('plugin', 'plugin_data', 'plugin_badge', 'plugin_mark', 'plugin_card'))
              OR EXISTS (SELECT 1 FROM json_each(m.ops) o WHERE json_extract(o.value, '$.op') NOT IN ('prefs.set', 'device.set', 'device.request', 'device.alias', 'device.note', 'device.remove', 'plugin.enable', 'plugin.scope', 'plugin.auto_update', 'plugin.install', 'plugin.remove', 'plugin.set', 'plugin.badge', 'plugin.mark', 'plugin.card', 'reminder.handle', 'next.order')))
            AND (NOT ?4 OR EXISTS (SELECT 1 FROM json_each(coalesce(d.effects, m.effects)) e
-             WHERE json_extract(e.value, '$.kind') IN ('task', 'folder', 'attachment')
-               AND json_type(e.value, '$.before') = 'object' AND json_type(e.value, '$.after') = 'null' AND NOT ({HIDDEN})))
+             WHERE NOT ({HIDDEN}) AND (
+               (json_extract(e.value, '$.kind') IN ('task', 'folder', 'attachment')
+                 AND json_type(e.value, '$.before') = 'object' AND json_type(e.value, '$.after') = 'null')
+               OR (json_extract(e.value, '$.kind') = 'task'
+                 AND json_extract(e.value, '$.before.deleted_at') IS NULL AND json_extract(e.value, '$.after.deleted_at') IS NOT NULL)
+             )))
          ORDER BY d.seq DESC LIMIT ?2"
     ))?;
     struct Row {
@@ -1403,6 +1406,7 @@ fn actor(via: &str) -> String {
     match via {
         crate::ai::ACTOR => tr!("AI 整理"),
         crate::plugins::UPDATE_ACTOR => tr!("自动更新"),
+        crate::start::TRASH_ACTOR => tr!("自动清理"),
         _ => via.to_owned(),
     }
 }

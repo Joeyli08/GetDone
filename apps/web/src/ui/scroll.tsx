@@ -26,11 +26,11 @@ export function useKeptScroll(el: React.RefObject<HTMLElement | null>, key: stri
       return () => {
         cancelAnimationFrame(frame);
         clearTimeout(timer);
-        positions.set(key, topOf(node));
+        if (node.isConnected) positions.set(key, topOf(node));
       };
     }
     return () => {
-      positions.set(key, topOf(node));
+      if (node.isConnected) positions.set(key, topOf(node));
     };
   }, [el, key]);
   useEffect(() => {
@@ -39,8 +39,8 @@ export function useKeptScroll(el: React.RefObject<HTMLElement | null>, key: stri
     const save = () => positions.set(key, topOf(node));
     node.addEventListener("scroll", save, { passive: true });
     return () => {
-      save();
       node.removeEventListener("scroll", save);
+      if (node.isConnected) save();
     };
   }, [el, key]);
 }
