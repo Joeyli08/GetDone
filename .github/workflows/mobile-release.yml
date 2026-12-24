@@ -99,7 +99,7 @@ jobs:
 
   ios:
     if: inputs.platform != 'android' && !inputs.publish_android
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:
