@@ -99,7 +99,7 @@ jobs:
 
   ios:
     if: inputs.platform != 'android' && !inputs.publish_android
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -118,8 +118,9 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
           brew install llvm
-          curl -fsSL https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/wasm-bindgen-0.2.130-x86_64-apple-darwin.tar.gz | tar xz -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/wasm-bindgen-0.2.130-x86_64-apple-darwin" >> "$GITHUB_PATH"
+          wb_arch=$([ "$(uname -m)" = "arm64" ] && echo aarch64 || echo x86_64)
+          curl -fsSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/wasm-bindgen-0.2.130-${wb_arch}-apple-darwin.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/wasm-bindgen-0.2.130-${wb_arch}-apple-darwin" >> "$GITHUB_PATH"
           echo "LLVM=$(brew --prefix llvm)" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         with:
