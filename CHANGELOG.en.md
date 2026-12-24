@@ -2,6 +2,14 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.2.1 · 2026-12-24
+
+### Fixes
+
+#### Appearance
+
+- Task details on phones open in a bottom sheet that now stays as bright as the list page behind it instead of looking grey.
+
 ## 2.2.0 · 2026-12-24
 
 ### New features
