@@ -2,7 +2,7 @@
 // waits for and what waits for it.
 
 import { AppWindow, CalendarCheck, Check as CheckIcon, ChevronRight, ListTree, type LucideIcon, Star } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { Attachment } from "../api/types/Attachment";
 import type { Completion } from "../api/types/Completion";
@@ -46,9 +46,8 @@ const STATUS: Record<Exclude<Status, "ready">, string> = { waiting: tr("等待�
 type Panel = "folder" | "tags" | "assignees" | "due" | "pred" | "succ" | "completions" | "doneAt" | null;
 
 /** `closing`: the desktop pane is sliding away with this task still in it. Its panels close at once,
- * so their focus trap does not hold on to focus that has moved on, such as to a quick add. `page`: shown as
- * a page of its own on a phone, with the list's back button in the top bar rather than a close button. */
-export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: Date; closing?: boolean; page?: boolean; onClose?: () => void }) {
+ * so their focus trap does not hold on to focus that has moved on, such as to a quick add. */
+export function Detail({ id, now, closing, onClose }: { id: TaskId; now: Date; closing?: boolean; onClose?: () => void }) {
   const { board } = useView();
   const t = board.task(id);
   const { pop, was, leaving } = useMarks();
@@ -98,6 +97,10 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
     linkDropped(folders, link);
   };
   const dropping = useFileDrop(id, viewing ? null : take);
+  const top = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    top.current!.closest(".sheet-scroll, .pane-inner")!.scrollTop = 0;
+  }, []);
   if (!t) return <div className="detail-empty">{tr("该事项已删除")}</div>;
   const status = board.status(t);
   // A repeating task's time just done stays done a moment in the check, which takes it back (docs/ui.md#交互细节).
@@ -122,7 +125,7 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
   );
 
   const crumb = (
-    <div className={`d-crumb${page ? " page" : ""}`} data-drag>
+    <div className="d-crumb" data-drag>
       <FolderPath
         board={board}
         folder={t.folder_id}
@@ -131,6 +134,11 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
         // On a phone, not while the folder is the page under the details.
         onReveal={listed && (wide || location !== folderUrl(t.folder_id)) ? () => actions.reveal(t) : undefined}
       />
+      <Tip label={starred ? tr("取消标星") : tr("标星")}>
+        <button type="button" className={`icon-btn d-star${starred ? " on" : ""}`} aria-pressed={starred} disabled={viewing} onClick={() => actions.star(t)}>
+          <Icon of={Star} />
+        </button>
+      </Tip>
       <PluginTaskMenu task={t.id} />
       {inPanel && (
         <Tip label={tr("在主窗口打开")}>
@@ -139,7 +147,7 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
           </button>
         </Tip>
       )}
-      {!page && onClose && (
+      {onClose && (
         <Tip label={tr("关闭")}>
           <button className="icon-btn" onClick={onClose}>
             <Icon of={X} />
@@ -150,9 +158,9 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
   );
 
   return (
-    <div className={`detail${page ? " page" : ""}`} {...dropping.handlers}>
+    <div ref={top} className="detail" {...dropping.handlers}>
       {dropping.on && <div className="drop-cover">{tr("松开添加附件")}</div>}
-      {!page && crumb}
+      {crumb}
       <div className="d-head" data-drag>
         <Check
           status={shown}
@@ -174,23 +182,7 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
           {/* Anew for another task, as on a phone: its reminders' menu and dialog are this one's. */}
           <PropChips key={`${t.id} chips`} board={board} task={t} now={now} shared={!!shared} onOpen={viewing ? undefined : setPanel} update={update} />
         </div>
-        {page && !viewing && (
-          <button
-            type="button"
-            className={`row-star d-star${starred ? " on" : ""}`}
-            aria-label={starred ? tr("取消标星") : tr("标星")}
-            aria-pressed={starred}
-            onClick={(e) => {
-              e.stopPropagation();
-              actions.star(t);
-            }}
-          >
-            <Star size={21} strokeWidth={1.8} fill={starred ? "currentColor" : "none"} aria-hidden />
-          </button>
-        )}
       </div>
-      {page && crumb}
-      {page && <Subtasks page task={t} actions={actions} viewing={viewing} />}
 
       {viewing ? (
         <DescriptionView text={t.description} attachments={board.attachments(t.id)} onAttachment={attachments.open} />
@@ -208,7 +200,7 @@ export function Detail({ id, now, closing, page, onClose }: { id: TaskId; now: D
       {attachments.section}
       <PluginPanels at="detail" task={t.id} />
 
-      {!page && <Subtasks task={t} actions={actions} viewing={viewing} />}
+      <Subtasks task={t} actions={actions} viewing={viewing} />
 
       {chain && (
         <>
@@ -549,9 +541,8 @@ export function Links({
   );
 }
 
-/** One level of subtasks under the task: ticked, renamed, added and removed here; none counted as a task.
- * On a task's own page (`page`) they sit right under its title, as steps to add, with none of the section heading. */
-function Subtasks({ task, actions, viewing, page }: { task: Task; actions: ReturnType<typeof useTaskActions>; viewing: boolean; page?: boolean }) {
+/** One level of subtasks under the task: ticked, renamed, added and removed here; none counted as a task. */
+function Subtasks({ task, actions, viewing }: { task: Task; actions: ReturnType<typeof useTaskActions>; viewing: boolean }) {
   const [text, setText] = useState("");
   const subs = task.subtasks ?? [];
   if (viewing && !subs.length) return null;
@@ -593,7 +584,7 @@ function Subtasks({ task, actions, viewing, page }: { task: Task; actions: Retur
         <Icon of={Plus} />
         <input
           className="subtask-input"
-          placeholder={page ? tr("添加步骤") : tr("添加子任务")}
+          placeholder={tr("添加子任务")}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -607,14 +598,6 @@ function Subtasks({ task, actions, viewing, page }: { task: Task; actions: Retur
       </div>
     </div>
   );
-  if (page) {
-    return (
-      <div className="group subtask-group">
-        {rows}
-        {adding}
-      </div>
-    );
-  }
   return (
     <>
       <div className="d-sec">

@@ -2061,7 +2061,6 @@
   "添加描述，支持 Markdown": "Add description; Markdown works",
   "添加插件": "Add plugin",
   "添加桌面小组件": "Add desktop widget",
-  "添加步骤": "Add step",
   "添加设备": "Add a device",
   "添加该依赖将形成循环": "Adding this dependency would make a loop",
   "添加该依赖将形成循环：{{titles}}": "This dependency would make a loop: {{titles}}",

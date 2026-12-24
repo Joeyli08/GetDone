@@ -1,12 +1,12 @@
-// The phone layout: one page at a time, a task's details a page of their own pushed over the list.
+// The phone layout: one page at a time, the lists sliding in from the left, a task's details in a bottom sheet.
 
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Redirect, useLocation, useSearchParams } from "wouter";
 import type { FolderId } from "../api/types/FolderId";
-import type { TaskId } from "../api/types/TaskId";
 import { formatToday } from "../domain/dates";
 import { useBuiltIn, useConnection, useView } from "../session";
 import { useBack } from "../ui/back";
+import { Sheet } from "../ui/Sheet";
 import { useKeptScroll } from "../ui/scroll";
 import { useKeyboardUp } from "../ui/keyboard";
 import { RootContext, Tip } from "../ui/feedback";
@@ -73,17 +73,6 @@ export function Phone({ onSignOut }: { onSignOut(): void }) {
   }, [root, keyboard]);
   const names = levelNames(pluginPage ? said(pluginPage.page.title) : "", levels);
   const added = addedAt(location);
-  // What the list page under a task's own page is called, for its back button.
-  const listName =
-    location === "/today" ? tr("今日待办")
-    : location === "/starred" ? tr("星标")
-    : location === "/planned" ? tr("计划内")
-    : location === "/calendar" ? tr("日历视图")
-    : location === "/done" ? tr("已完成")
-    : location === "/search" ? tr("搜索")
-    : location.startsWith("/settings") ? tr("设置")
-    : added !== undefined ? tr("新添加的事项")
-    : board.folderName(folder);
   const key = keyAt(location, { calendar });
   const tab = ["today", "starred", "planned", "calendar", "folders", "settings"].includes(key) ? key : "plugins";
   // Going deeper in a tab (into a folder, to what is done, to a section of the settings) slides the
@@ -147,37 +136,17 @@ export function Phone({ onSignOut }: { onSignOut(): void }) {
   else if (folder && !board.inTree(folder)) screen = <Redirect to="/folders" replace />;
   else screen = <FolderScreen key={folder ?? "root"} anim={anim} folder={folder} now={now} onSearching={setSearching} />;
 
-  // A task opened is a page of its own, pushed over the list, with the back button to the list it came from.
-  if (selected && board.task(selected)) screen = <TaskScreen key={selected} id={selected} now={now} source={listName} onClose={close} />;
-
   return (
     <ListsContext value={() => setListsOpen(true)}>
       {screen}
       {batch.on && <BatchBar />}
+      {selected && board.task(selected) && (
+        <Sheet label={tr("事项详情")} onClose={close}>
+          <Detail key={selected} id={selected} now={now} onClose={close} />
+        </Sheet>
+      )}
       <ListDrawer open={listsOpen} onClose={() => setListsOpen(false)} />
     </ListsContext>
-  );
-}
-
-/** A task's page on a phone: a full screen of its own, its way back written with the list it came from. */
-function TaskScreen({ id, now, source, onClose }: { id: TaskId; now: Date; source: string; onClose(): void }) {
-  const { board } = useView();
-  const title = board.task(id)?.title ?? "";
-  return (
-    <Screen title={title} anim=" anim-push" nav={<DetailBack label={source} onGo={onClose} />} detail>
-      <Detail key={id} id={id} now={now} onClose={onClose} page />
-    </Screen>
-  );
-}
-
-/** The top-left “＜ 今日待办” of a task's page: back to the list it came from. */
-function DetailBack({ label, onGo }: { label: string; onGo(): void }) {
-  useBack("page", onGo);
-  return (
-    <button type="button" className="back-btn" onClick={onGo} aria-label={tr("返回")}>
-      <Icon of={BackIcon} size={22} />
-      <span>{label}</span>
-    </button>
   );
 }
 
@@ -188,11 +157,8 @@ function DetailBack({ label, onGo }: { label: string; onGo(): void }) {
  * keeps it when one comes, as a plugin's levels on its page, which mustn't move the page down and back up. */
 function Screen(p: {
   title: string;
-  nav?: ReactNode;
   /** A list page: its top-left button opens the lists drawer (“＜ 列表”). */
   lists?: boolean;
-  /** A task's page of its own: no quick add bar's room under it and a lower bar, with its way back to the list. */
-  detail?: boolean;
   /** Where “＜” at the top-left goes back to: a parent address, or a callback. Only list pages show “＜ 列表”;
    * other pages show a plain back arrow. */
   back?: string | (() => void);
@@ -204,7 +170,7 @@ function Screen(p: {
   children: ReactNode;
   after?: ReactNode;
 }) {
-  const { title, nav, lists: isList = false, detail = false, back, top = false, anim = "", fill, pinned, choosing, children, after } = p;
+  const { title, lists: isList = false, back, top = false, anim = "", fill, pinned, choosing, children, after } = p;
   const lists = useContext(ListsContext);
   const [scrolled, setScrolled] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
@@ -229,13 +195,13 @@ function Screen(p: {
     [measure],
   );
   return (
-    <section className={`screen${top ? " top" : ""}${scrolled && !pinned ? " scrolled" : ""}${pinned ? " pinned" : ""}${choosing ? " choosing" : ""}${detail ? " detail-page" : ""}${anim}`}>
+    <section className={`screen${top ? " top" : ""}${scrolled && !pinned ? " scrolled" : ""}${pinned ? " pinned" : ""}${choosing ? " choosing" : ""}${anim}`}>
       <header className="nav" data-tauri-drag-region="deep">
         {choosing ? (
           <BatchHead />
         ) : (
           <>
-            {nav ?? (isList ? <ListsButton onClick={lists} /> : back !== undefined ? <BackButton to={back} /> : <span />)}
+            {isList ? <ListsButton onClick={lists} /> : back !== undefined ? <BackButton to={back} /> : <span />}
             <span className="nav-title">{title}</span>
             <span />
           </>
