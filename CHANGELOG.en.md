@@ -2,6 +2,14 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.1.0 · 2026-12-24
+
+### Improvements
+
+#### Tasks
+
+- Rows on the Today page are now separated by the same divider as other lists; list dividers are now symmetric, no longer extending under the icons on the right.
+
 ## 2.0.2 · 2026-12-24
 
 ### Fixes
