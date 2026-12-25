@@ -136,6 +136,7 @@ export function NextBody({ now }: { now: Date }) {
   const empty = !groups.some(([, , , tasks]) => tasks.length > 0);
   // Drawn so far: the groups, with their rows, up to `shown` of them in all.
   const [shown, setShown] = useState(ROWS_AT_ONCE);
+  const [todayShown, setTodayShown] = useState(ROWS_AT_ONCE);
   const drawn: [(typeof groups)[number], Task[]][] = [];
   let left = shown;
   for (const group of groups) {
@@ -226,13 +227,14 @@ export function NextBody({ now }: { now: Date }) {
               </NextGroup>
               {g === "today" && rows.length === tasks.length && doneToday.done.length > 0 && (
                 <DoneFold label={tr("今天已完成 {{count}} 项", { count: doneToday.done.length })} open={doneToday.open} onToggle={() => doneToday.setOpen(!doneToday.open)}>
-                  {doneToday.done.map((d) =>
+                  {doneToday.done.slice(0, todayShown).map((d) =>
                     d.record ? (
                       <TimeDoneRow key={`record ${completionKey(d.record)}`} task={d.task} record={d.record} actions={actions} />
                     ) : (
                       <TaskRow key={d.task.id} task={d.task} board={board} now={now} path selected={selected === d.task.id} actions={actions} />
                     ),
                   )}
+                  {doneToday.done.length > todayShown && <More key={todayShown} onNear={() => setTodayShown(todayShown + ROWS_AT_ONCE)} />}
                 </DoneFold>
               )}
             </Fold>
@@ -380,6 +382,8 @@ export function FolderBody({ folder, now }: { folder: FolderId | null; now: Date
   const { selected } = useSelection();
   const actions = useTaskActions();
   const [doneOpen, setDoneOpen] = useState(false);
+  const [openShown, setOpenShown] = useState(ROWS_AT_ONCE);
+  const [doneShown, setDoneShown] = useState(ROWS_AT_ONCE);
   const subs = folder === null ? [] : board.subfolders(folder);
   const held = useHeld();
   const { open, folding, done } = held(folder);
@@ -443,14 +447,16 @@ export function FolderBody({ folder, now }: { folder: FolderId | null; now: Date
           {(jobs.length > 0 || open.length > 0) && (
             <div className="group tasks">
               {jobs.length > 0 && <JobRows jobs={jobs} board={board} />}
-              {open.length > 0 && <RailList tasks={open} folding={folding} board={board} now={now} selected={selected} actions={actions} />}
+              {open.length > 0 && <RailList tasks={open.slice(0, openShown)} folding={folding} board={board} now={now} selected={selected} actions={actions} />}
+              {open.length > openShown && <More key={openShown} onNear={() => setOpenShown(openShown + ROWS_AT_ONCE)} />}
             </div>
           )}
           {ended.length > 0 && (
             <DoneFold label={tr("已完成 {{count}} 项", { count: done.length })} open={doneOpen} instant={showing !== null} onToggle={() => setDoneOpen(!doneOpen)}>
-              {ended.map((t) => (
+              {ended.slice(0, doneShown).map((t) => (
                 <TaskRow key={t.id} task={t} board={board} now={now} batchable selected={selected === t.id} actions={actions} />
               ))}
+              {ended.length > doneShown && <More key={doneShown} onNear={() => setDoneShown(doneShown + ROWS_AT_ONCE)} />}
             </DoneFold>
           )}
         </>
@@ -618,12 +624,9 @@ function NextGroup({ listed, tasks, by, children }: { listed: Task[]; tasks: Tas
   );
 }
 
-/** How many days 已完成 shows at first, and more each time its end comes near: years of them take a while to
- * show. */
-const DAYS_AT_ONCE = 30;
-/** How many rows “待办” and a search's results draw at first, and more each time their end comes near: thousands at
- * once took seconds on a phone (docs/web.md#长列表). */
-const ROWS_AT_ONCE = 100;
+/** How many rows a list draws at first, and more each time its end comes near: thousands at once took
+ * seconds on a phone (docs/web.md#长列表). */
+export const ROWS_AT_ONCE = 50;
 
 /** The user's ended tasks from every folder and the times repeating ones were done, by the day, the latest
  * first: on each, the tasks, the latest ended first, then the times. */
@@ -632,11 +635,22 @@ export function DoneBody({ now }: { now: Date }) {
   const { selected } = useSelection();
   const actions = useTaskActions();
   const closed = useClosedGroups(board.me);
-  const [shown, setShown] = useState(DAYS_AT_ONCE);
+  const [shown, setShown] = useState(ROWS_AT_ONCE);
   // Just reopened, still on the day it was done a moment, folding away.
   const back = useReturning((t) => board.mine(t) && board.shows(t.folder_id, "tree"));
   const days = withReturned(board, endedByDay(board, (t) => board.mine(t) && board.shows(t.folder_id, "tree")), back);
-  const drawn = days.slice(0, shown);
+  // Drawn up to `shown` rows in all, even when one day holds more than a batch.
+  const drawn: [string, DoneOn[]][] = [];
+  let left = shown;
+  for (const [date, items] of days) {
+    if (left <= 0) break;
+    const take = items.slice(0, left);
+    left -= take.length;
+    drawn.push([date, take]);
+  }
+  const total = new Map(days);
+  const drawnCount = drawn.reduce((n, [, items]) => n + items.length, 0);
+  const allCount = days.reduce((n, [, items]) => n + items.length, 0);
   const months = new Map<string, [string, DoneOn[]][]>();
   for (const [date, items] of drawn) {
     const [year, month] = date.split("-");
@@ -669,7 +683,7 @@ export function DoneBody({ now }: { now: Date }) {
         const [year, month] = key.split("-");
         const monthKey = `done-month:${key}` as const;
         const monthOpen = !closed.has(monthKey);
-        const monthCount = dates.reduce((n, [, items]) => n + items.length, 0);
+        const monthCount = dates.reduce((n, [date]) => n + (total.get(date)?.length ?? 0), 0);
         return (
           <section key={key}>
             <FoldTitle as="h3" label={monthTitle(Number(year), Number(month) - 1)} open={monthOpen} count={tr("{{count}} 项", { count: monthCount })} onToggle={() => setGroupClosed(board.me, monthKey, monthOpen)} />
@@ -679,7 +693,7 @@ export function DoneBody({ now }: { now: Date }) {
                 const dayOpen = !closed.has(dayKey);
                 return (
                   <section key={date}>
-                    <FoldTitle as="h4" label={upperFirst(formatDay(day(date).getTime(), now))} open={dayOpen} count={tr("{{count}} 项", { count: items.length })} onToggle={() => setGroupClosed(board.me, dayKey, dayOpen)} />
+                    <FoldTitle as="h4" label={upperFirst(formatDay(day(date).getTime(), now))} open={dayOpen} count={tr("{{count}} 项", { count: total.get(date)?.length ?? items.length })} onToggle={() => setGroupClosed(board.me, dayKey, dayOpen)} />
                     <Fold open={dayOpen}>{rows(items)}</Fold>
                   </section>
                 );
@@ -688,7 +702,7 @@ export function DoneBody({ now }: { now: Date }) {
           </section>
         );
       })}
-      {days.length > shown && <More key={shown} onNear={() => setShown(shown + DAYS_AT_ONCE)} />}
+      {drawnCount < allCount && <More key={shown} onNear={() => setShown(shown + ROWS_AT_ONCE)} />}
     </>
   );
 }
@@ -705,12 +719,25 @@ function withReturned(board: Board, days: [string, DoneOn[]][], back: Task[]): [
   return [...merged].sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0));
 }
 
-/** The end of a list showing only some of what it holds: `onNear` as it comes near the screen. */
-function More({ onNear }: { onNear(): void }) {
+/** The end of a list showing only some of what it holds: `onNear` as it comes near the screen.
+ * Watches only after a fold's unfolding animation has settled, and checks the row's real position,
+ * so opening a fold loads just its first batch instead of pulling in the rest at once. */
+export function More({ onNear }: { onNear(): void }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setArmed(true), 400);
+    return () => clearTimeout(timer);
+  }, []);
+  return armed ? <MoreAt onNear={onNear} /> : <div />;
+}
+
+function MoreAt({ onNear }: { onNear(): void }) {
   const end = useRef<HTMLDivElement>(null);
   const near = useNear(end);
   useEffect(() => {
-    if (near) onNear();
+    if (!near) return;
+    const rect = end.current?.getBoundingClientRect();
+    if (rect && rect.top < window.innerHeight + 300) onNear();
   }, [near, onNear]);
   return <div ref={end} />;
 }

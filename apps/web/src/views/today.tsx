@@ -14,7 +14,7 @@ import { useTaskActions } from "./actions";
 import { useListed } from "./batch";
 import { useSelection } from "./nav";
 import { TaskRow, TimeDoneRow } from "./rows";
-import { DoneFold, useDoneToday } from "./lists";
+import { DoneFold, More, ROWS_AT_ONCE, useDoneToday } from "./lists";
 import { useLingering } from "./marks";
 import { useFilter, listedIn, readyIn } from "../next-filter";
 import { tr } from "../i18n";
@@ -142,30 +142,34 @@ export function TodayBody({ now }: { now: Date }) {
   const { tasks: done, leaving } = useLingering(belongs);
   const tasks = useMemo(() => board.byDue([...open, ...done], (t) => t), [board, open, done]);
   const completed = useDoneToday(now, filter, false, new Set());
+  const [shown, setShown] = useState(ROWS_AT_ONCE);
+  const [doneShown, setDoneShown] = useState(ROWS_AT_ONCE);
   useListed(open);
 
   return (
     <>
       {tasks.length ? (
         <div className="group tasks today-page">
-          {tasks.map((t) => (
+          {tasks.slice(0, shown).map((t) => (
             <div className="today-row" key={t.id}>
               <TaskRow task={t} board={board} now={now} path batchable={t.done_at === null} leaving={t.done_at !== null && leaving(t)} selected={selected === t.id} actions={actions} />
             </div>
           ))}
+          {tasks.length > shown && <More key={shown} onNear={() => setShown(shown + ROWS_AT_ONCE)} />}
         </div>
       ) : !completed.done.length ? (
         <p className="empty">{tr("今天没有待办事项")}</p>
       ) : null}
       {completed.done.length > 0 && (
         <DoneFold label={tr("今天已完成 {{count}} 项", { count: completed.done.length })} open={completed.open} onToggle={() => completed.setOpen(!completed.open)}>
-          {completed.done.map((d) =>
+          {completed.done.slice(0, doneShown).map((d) =>
             d.record ? (
               <TimeDoneRow key={`record ${completionKey(d.record)}`} task={d.task} record={d.record} actions={actions} />
             ) : (
               <TaskRow key={d.task.id} task={d.task} board={board} now={now} path selected={selected === d.task.id} actions={actions} />
             ),
           )}
+          {completed.done.length > doneShown && <More key={doneShown} onNear={() => setDoneShown(doneShown + ROWS_AT_ONCE)} />}
         </DoneFold>
       )}
     </>

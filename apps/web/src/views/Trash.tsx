@@ -1,6 +1,7 @@
 // The recycle bin, under the settings' system page (docs/design.md#回收站): the tasks deleted, kept for
 // thirty days, to bring back or delete for good.
 
+import { useState } from "react";
 import type { Task } from "../api/types/Task";
 import { formatEnded } from "../domain/dates";
 import { useCommit, useUndo, useView } from "../session";
@@ -9,8 +10,10 @@ import { useFeedback } from "../ui/feedback";
 import { useNow } from "../ui/hooks";
 import { Icon, Trash2 } from "../ui/icons";
 import { tr } from "../i18n";
+import { More } from "./lists";
 
 const DAY = 24 * 60 * 60 * 1000;
+const ROWS_AT_ONCE = 50;
 /** How long a task stays in the recycle bin before it is deleted for good. */
 const KEEP_DAYS = 30;
 /** The most operations in one change, as the server takes. */
@@ -50,6 +53,7 @@ export function TrashPage() {
   const { snack, confirm } = useFeedback();
   const now = useNow().getTime();
   const trash = board.trash();
+  const [shown, setShown] = useState(ROWS_AT_ONCE);
 
   const restore = (t: Task) => {
     const r = commit([{ op: "task.restore", id: t.id }]);
@@ -96,7 +100,7 @@ export function TrashPage() {
       ) : (
         <>
           <div className="group trash-list">
-            {trash.map((t) => {
+            {trash.slice(0, shown).map((t) => {
               const left = daysLeft(t, now);
               const canEdit = board.editable(t.folder_id);
               const when = t.deleted_at === null ? "" : formatEnded(t.deleted_at, new Date(now));
@@ -122,6 +126,7 @@ export function TrashPage() {
                 </div>
               );
             })}
+            {trash.length > shown && <More key={shown} onNear={() => setShown(shown + ROWS_AT_ONCE)} />}
           </div>
           <div className="group trash-all">
             <Action
