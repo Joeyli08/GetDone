@@ -10,6 +10,13 @@ A section for each release, the latest first, the same as [CHANGELOG.md](CHANGEL
 
 - Long lists now render 50 items at a time and load the next batch as you scroll near the end, across Today, To Do, folder / reading lists, Completed, search results, and Trash. Expanding, collapsing, and adding tasks stay responsive with thousands of completed items.
 
+### Fixes
+
+#### Appearance
+
+- Windows 11 desktop shortcuts and installer icons now use a transparent rounded-square icon instead of showing a white square behind it.
+- On macOS, the window's traffic light buttons no longer cover the profile avatar in the sidebar; the profile row sits below them.
+
 ## 2.2.3 · 2026-12-25
 
 ### Improvements

@@ -100,6 +100,8 @@
    it. The bars around them move the window (data-tauri-drag-region). */
 .macos { --zoom: 1; }
 .macos .brand { visibility: hidden; }
+/* The profile row starts below the window buttons instead of under them (src-tauri/src/window_buttons.rs). */
+.macos .sb-head { padding-top: calc(44px / var(--zoom)); }
 .macos .desk .main-tools { padding-top: 8px; transition: padding-left .32s var(--ease); }
 /* The window's buttons don't zoom with the page (docs/desktop.md#界面大小): what lines up with them is
    placed in the window's points, a pixel being `--zoom` of one. */
