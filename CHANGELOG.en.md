@@ -2,6 +2,14 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.2.4 · 2026-12-25
+
+### Improvements
+
+#### Performance
+
+- Long lists now render 50 items at a time and load the next batch as you scroll near the end, across Today, To Do, folder / reading lists, Completed, search results, and Trash. Expanding, collapsing, and adding tasks stay responsive with thousands of completed items.
+
 ## 2.2.3 · 2026-12-25
 
 ### Improvements
