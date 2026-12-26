@@ -209,7 +209,8 @@
 .panel-menu { max-width: 300px; max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; }
 .menu-sep { height: .5px; margin: 6px 8px; background: var(--outline-variant); }
 .menu-label { padding: 10px 12px 4px; font-size: 12px; font-weight: 600; color: var(--on-surface-variant); }
-.panel .quick-add { position: relative; inset: auto; flex: none; margin: 6px 12px 10px; box-shadow: none; border: 2px solid var(--outline); }
+/* The phone layout's floating quick add offsets (`left/right/bottom`) would shift this one off its place. */
+.app.phone.panel .quick-add { position: relative; inset: auto; flex: none; margin: 6px 12px 10px; box-shadow: none; border: 2px solid var(--outline); }
 /* Plugins' panels over the list, half the panel together at most, which scroll then; none, no room. */
 .tray-panels { flex: none; max-height: 50vh; overflow-y: auto; }
 .tray-panels:empty { display: none; }
@@ -239,7 +240,8 @@
 .panel .status-note { margin-inline: 12px; }
 .panel .row:hover:not(.swiping):not(.swipe-open) > .row-inner { background: color-mix(in srgb, var(--group-bg), var(--on-surface) 4%); }
 .panel .batch-bar { position: static; flex: none; }
-.panel .snackbar { bottom: 12px; }
+/* Above the quick add at the bottom, as on a phone, not over it. */
+.panel .snackbar { bottom: 112px; }
 .panel-out { height: 100%; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: var(--on-surface-variant); }
 
 /* Dragging the sidebar's smart lists into another order (docs/ui/drag.md). */
