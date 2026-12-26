@@ -36,6 +36,15 @@ cp -R "$dist/." "$root/GetDone/"
 cp deploy/pages-index.html "$root/index.html"
 # Served as it is, not through Jekyll.
 touch "$root/.nojekyll"
+# Files at the repository's root other than index.html (README.md, say) belong to the repository, not to a build:
+# carry them over, so a publish replaces only what it builds.
+if [[ -n $parent ]]; then
+  while IFS= read -r entry; do
+    [[ $entry == index.html || $entry == GetDone ]] && continue
+    [[ $(git cat-file -t "$parent:$entry" 2>/dev/null) == blob ]] || continue
+    git show "$parent:$entry" > "$root/$entry"
+  done < <(git ls-tree --name-only "$parent")
+fi
 index=$tmp/index
 GIT_INDEX_FILE=$index GIT_WORK_TREE=$root git add --all
 # The app page of the last publish stays when not built anew.
