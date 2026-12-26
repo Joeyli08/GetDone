@@ -50,6 +50,7 @@ import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.cert.CertificateException
@@ -98,8 +99,8 @@ class GetDonePlugin : Plugin() {
      * the page asks where it goes. */
     @Volatile private var apkToSave: Pair<File, Boolean>? = null
 
-    /** The exported data written to the cache, while the page asks where it goes. */
-    @Volatile private var exportToSave: File? = null
+    /** The exported data written to the cache, with the name offered to the picker, while the page asks where it goes. */
+    @Volatile private var exportToSave: Pair<File, String>? = null
 
     /** Calendar access as the calendars can be read: granted, the system's app ops may still turn it down
      * (`DeviceCalendar.allowed`), and then the user is to allow it in the system's settings. */
@@ -663,8 +664,8 @@ class GetDonePlugin : Plugin() {
         }
         work(call, R.string.saving_update) {
             try {
-                context.contentResolver.openOutputStream(uri, "wt")!!.use { out -> saved.first.inputStream().use { it.copyTo(out) } }
-                JSObject().put("saved", name(uri)).put("elsewhere", saved.second)
+                openWrite(uri).use { out -> saved.first.inputStream().use { it.copyTo(out) } }
+                JSObject().put("saved", name(uri) ?: call.getString("name") ?: "GetDone.apk").put("elsewhere", saved.second)
             } finally {
                 saved.first.delete()
             }
@@ -760,7 +761,7 @@ class GetDonePlugin : Plugin() {
     @PluginMethod
     fun backupLocal(call: PluginCall) {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("application/x-tar")
+            .setType("*/*")
             .putExtra(Intent.EXTRA_TITLE, call.getString("name"))
         startActivityForResult(call, intent, "backupTo")
     }
@@ -775,11 +776,11 @@ class GetDonePlugin : Plugin() {
             val file = File.createTempFile("backup-", ".tar", context.cacheDir)
             try {
                 Local.backup(context, file)
-                context.contentResolver.openOutputStream(uri, "wt")!!.use { out -> file.inputStream().use { it.copyTo(out) } }
+                openWrite(uri).use { out -> file.inputStream().use { it.copyTo(out) } }
             } finally {
                 file.delete()
             }
-            JSObject().put("saved", name(uri))
+            JSObject().put("saved", name(uri) ?: call.getString("name") ?: "backup.tar")
         }
     }
 
@@ -793,7 +794,6 @@ class GetDonePlugin : Plugin() {
                 if (name.isEmpty() || name.contains('/') || name.contains('\\') || name.any { it.code < 0x20 || it.code in 0x7f..0x9f }) {
                     throw IllegalArgumentException("invalid name")
                 }
-                val type = call.getString("type") ?: "application/octet-stream"
                 val bytes = Base64.decode(call.getString("data") ?: throw IllegalArgumentException("missing data"), Base64.DEFAULT)
                 val dir = File(context.cacheDir, "export").apply { mkdirs() }
                 val file = File.createTempFile("GetDone-", ".tar", dir)
@@ -804,14 +804,21 @@ class GetDonePlugin : Plugin() {
                         call.reject(Language.speaking(context).getString(R.string.sheet_open), "busy")
                         return@post
                     }
-                    exportToSave = file
+                    exportToSave = file to name
+                    // A generic type keeps every system's picker able to create the file; EXTRA_TITLE
+                    // still gives it the .tar name (application/x-tar is refused by some providers).
                     val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType(type)
+                        .setType("*/*")
                         .putExtra(Intent.EXTRA_TITLE, name)
-                    // The system's picker opens on Downloads where it can; ignored where there is none.
-                    runCatching { DocumentsContract.buildDocumentUri("com.android.providers.downloads.documents", "downloads") }
-                        .getOrNull()
-                        ?.let { intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, it) }
+                    // Open on Downloads through the standard external-storage document id. The
+                    // downloads provider's root id ("downloads") is not a document id and made some
+                    // pickers crash when the user confirmed the save.
+                    runCatching {
+                        intent.putExtra(
+                            DocumentsContract.EXTRA_INITIAL_URI,
+                            DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download"),
+                        )
+                    }
                     try {
                         startActivityForResult(call, intent, "exportTo")
                     } catch (e: Exception) {
@@ -831,21 +838,22 @@ class GetDonePlugin : Plugin() {
     @ActivityCallback
     private fun exportTo(call: PluginCall?, result: ActivityResult) {
         waiting = false
-        val file = exportToSave
+        val pending = exportToSave
         exportToSave = null
         if (call == null) {
-            file?.delete()
+            pending?.first?.delete()
             return
         }
         val uri = result.data?.data
-        if (uri == null || file == null) {
-            file?.delete()
+        if (uri == null || pending == null) {
+            pending?.first?.delete()
             return call.resolve(JSObject())
         }
+        val (file, wanted) = pending
         work(call, R.string.saving_export) {
             try {
-                context.contentResolver.openOutputStream(uri, "wt")!!.use { out -> file.inputStream().use { it.copyTo(out) } }
-                JSObject().put("saved", name(uri))
+                openWrite(uri).use { out -> file.inputStream().use { it.copyTo(out) } }
+                JSObject().put("saved", name(uri) ?: wanted)
             } finally {
                 file.delete()
             }
@@ -989,17 +997,24 @@ class GetDonePlugin : Plugin() {
         val uri = result.data?.data ?: return call.resolve()
         work(call, R.string.saving_attachment) {
             val file = attachment(call.getString("id")!!, call.getString("name")!!)
-            context.contentResolver.openOutputStream(uri, "wt")!!.use { out -> file.inputStream().use { it.copyTo(out) } }
-            JSObject().put("saved", name(uri))
+            openWrite(uri).use { out -> file.inputStream().use { it.copyTo(out) } }
+            JSObject().put("saved", name(uri) ?: call.getString("name") ?: uri.lastPathSegment.orEmpty())
         }
     }
 
-    /** What the user sees a document called. */
-    private fun name(uri: Uri): String =
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)!!.use {
-            it.moveToFirst()
-            it.getString(0)
+    /** What the user sees a document called, or null when the provider cannot say. */
+    private fun name(uri: Uri): String? =
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
         }
+
+    /** Opens a document returned by the system's picker for writing, trying the modes providers
+     * support in turn: some Downloads providers reject "wt", and returning null is not an exception. */
+    private fun openWrite(uri: Uri): OutputStream =
+        context.contentResolver.openOutputStream(uri, "wt")
+            ?: context.contentResolver.openOutputStream(uri, "w")
+            ?: context.contentResolver.openOutputStream(uri)
+            ?: throw IOException("cannot open $uri for writing")
 
     /** Offers what a plugin shares (docs/design/plugins/runtime.md#这台设备), its `title`, `text` and the files written (`files`,
      * each `{id, name, type}`), to the apps that take them, in the system's sheet: WebView has no Web Share. Answers as
