@@ -66,8 +66,10 @@ export function useSyncNow(): { text: string; warn: boolean; busy: boolean; stop
     }
   };
   if (!state.status) return { text: tr("同步已停止"), warn: true, busy, stopped: true, sync };
-  const { enabling, problem, synced_at } = state.status;
-  const text = busy
+  const { enabling, reading, problem, synced_at } = state.status;
+  // Reading in the commits after the snapshot of a device just joined counts as syncing too.
+  const syncing = busy || reading;
+  const text = syncing
     ? tr("正在同步…")
     : problem
       ? tr("同步受阻：{{problem}}", { problem })
@@ -76,7 +78,7 @@ export function useSyncNow(): { text: string; warn: boolean; busy: boolean; stop
         : synced_at === null
           ? tr("尚未同步")
           : tr("{{v1}}同步", { v1: ago(synced_at, new Date()) });
-  return { text, warn: !busy && !!problem, busy, stopped: false, sync };
+  return { text, warn: !syncing && !!problem, busy: syncing, stopped: false, sync };
 }
 
 /** The sync status and button by the nickname and avatar on the settings page (docs/ui.md#同步状态). */
@@ -104,9 +106,10 @@ const where = (d: DriveConfigView) => `${driveHost(d)}/${d.folder}`;
 /** How syncing goes, in a line: on the settings' card, and over the dialog's buttons. */
 export function syncLine(sync: DriveSync, now: Date): string {
   if (!sync.drive || !sync.status) return sync.stopped ? tr("同步已停止：{{stopped}}", { stopped: sync.stopped }) : tr("数据仅保存在这台设备上，不同步");
-  const { enabling, problem, synced_at } = sync.status;
+  const { enabling, reading, problem, synced_at } = sync.status;
   if (problem) return tr("同步受阻：{{problem}}", { problem });
   if (enabling) return tr("正在上传数据到网盘 {{v1}}", { v1: where(sync.drive) });
+  if (reading) return tr("正在同步…");
   return tr("借网盘同步到 {{v1}}，{{v2}}", { v1: where(sync.drive), v2: synced_at === null ? tr("尚未同步") : tr("{{v1}}同步", { v1: ago(synced_at, now) }) });
 }
 

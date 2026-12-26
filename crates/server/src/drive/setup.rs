@@ -1,7 +1,6 @@
 //! Turning syncing through a drive on and off in the settings (docs/local/drive.md#开启, #停止), and
 //! resuming it as the app starts.
 
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -13,16 +12,15 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
-use super::commit;
 use super::remote::{Created, Failed, Remote};
 #[cfg(not(target_family = "wasm"))]
 use super::s3::S3;
 #[cfg(not(target_family = "wasm"))]
 use super::webdav::WebDav;
-use super::worker::{self, read_in, snapshots};
+use super::worker::{self, snapshots};
 use super::{Drive, Status, Trouble, WAIT, snapshot};
 use crate::auth::Auth;
-use crate::error::{ApiError, Json, Said};
+use crate::error::{ApiError, Json};
 use crate::{AppState, Db, backup, store};
 use getdone_core::tr;
 
@@ -413,34 +411,30 @@ pub(super) fn probe(r: &dyn Remote) -> Result<Option<Pointer>, ApiError> {
     Pointer::read(&bytes).map(Some).map_err(|t| ApiError::invalid(t.message(), None))
 }
 
-/// Prepares the drive's data to replace this device's, as a restore does: its latest snapshot, with
-/// the commits after it read in, made the local user's with a new epoch. The app starts again with
-/// it, and syncs.
+/// Prepares the drive's data to replace this device's, as a restore does: its latest snapshot, made
+/// the local user's with a new epoch, with this device's place in the generation set to the snapshot
+/// (docs/local/drive.md#开启). The commits after it are read in as the sync task runs. The app starts
+/// again with it, and syncs.
 async fn join(dir: &Path, remote: Arc<dyn Remote>, pointer: Pointer, config: Config) -> Result<(), ApiError> {
     let generation = pointer.id;
     let g = generation.clone();
-    let (number, snapshot, commits) = crate::spawn_blocking(move || -> Result<_, ApiError> {
+    let (number, snapshot) = crate::spawn_blocking(move || -> Result<_, ApiError> {
         let incomplete = || ApiError::invalid(tr!("网盘中的数据不完整：缺少快照"), None);
         let listed = remote.list(&format!("{g}/snapshots")).map_err(failed)?;
         let number = *snapshots(&listed).last().ok_or_else(incomplete)?;
         let snapshot = remote.get(&format!("{g}/snapshots/{number}.db.gz")).map_err(failed)?.ok_or_else(incomplete)?;
-        let mut commits = Vec::new();
-        while let Some(body) = remote.get(&commit::path(&g, number + 1 + i64::try_from(commits.len()).expect("few"))).map_err(failed)? {
-            commits.push(body);
-        }
-        Ok((number, snapshot, commits))
+        Ok((number, snapshot))
     })
     .await
     .expect("downloading panicked")?;
-    let (to, read) = (dir.to_owned(), commits.len());
+    let to = dir.to_owned();
     crate::spawn_blocking(move || {
         backup::prepared(&to, |part| {
             let copy = part.join(backup::DB_FILE);
             snapshot::unpack(&snapshot, &copy)?;
             backup::convert(&copy, None)?;
-            let mut c = Connection::open(&copy)?;
+            let c = Connection::open(&copy)?;
             c.pragma_update(None, "foreign_keys", true)?;
-            let user: String = c.query_row("SELECT id FROM users", [], |r| r.get(0))?;
             // As each change was read in here, for the local user, and the log cleared up to where it
             // was: the snapshot has neither.
             c.execute_batch(
@@ -448,10 +442,6 @@ async fn join(dir: &Path, remote: Arc<dyn Remote>, pointer: Pointer, config: Con
                  UPDATE users SET pruned_seq = (SELECT coalesce(max(seq), 0) FROM mutations WHERE effects IS NULL);",
             )?;
             c.execute("INSERT INTO sync_state (id, generation, applied) VALUES (1, ?1, ?2)", params![generation, number])?;
-            for (n, body) in (number + 1..).zip(&commits) {
-                let commit = worker::parse(body).map_err(|t| Said::new(t.message()))?;
-                read_in(&mut c, &user, commit, n, &HashMap::new(), &HashMap::new())?;
-            }
             Ok(())
         })?;
         config.save(&to)?;
@@ -460,6 +450,6 @@ async fn join(dir: &Path, remote: Arc<dyn Remote>, pointer: Pointer, config: Con
     .await
     .expect("joining panicked")
     .map_err(|e| ApiError::invalid(crate::error::for_user(&tr!("加入同步"), e.as_ref()), None))?;
-    tracing::info!(snapshot = number, commits = read, "joined a drive");
+    tracing::info!(snapshot = number, "joined a drive; the commits after the snapshot are read in as it syncs");
     Ok(())
 }

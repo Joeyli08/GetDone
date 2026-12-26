@@ -123,7 +123,10 @@ impl Worker {
                 Err(trouble) => {
                     tracing::warn!(?trouble, "sync with the drive held up");
                     let problem = trouble.message();
-                    self.report(|s| s.problem = Some(problem.clone()));
+                    self.report(|s| {
+                        s.problem = Some(problem.clone());
+                        s.reading = false;
+                    });
                     let wait = if matches!(trouble, Trouble::Unreadable(_)) { POLL } else { backoff };
                     backoff = (backoff * 2).min(BACKOFF_MAX);
                     (wait, Some(problem))
@@ -224,6 +227,7 @@ impl Worker {
             self.contested = false;
             // Up to the first not there or not read, which is read again next. The pages are told
             // once, of all read in.
+            self.report(|s| s.reading = true);
             let mut written = Ok(());
             for body in std::iter::once(body).chain(read.map_while(|r| r.ok().flatten())) {
                 written = self.write_in(&body, &[]).await.map(drop);
@@ -242,6 +246,8 @@ impl Worker {
             // Asked for before another device wrote it, and one after it once that was: read alone next.
             return Ok(true);
         }
+        // Nothing was read this time: all there was has come in.
+        self.report(|s| s.reading = false);
         if std::mem::take(&mut self.contested) {
             // Written by another device, and not there: a folder deleted, say. Held off for a while,
             // rather than asked again at once.

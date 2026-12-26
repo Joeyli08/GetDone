@@ -272,6 +272,7 @@ export async function syncThrough(config: DriveConfig, confirm: (body: string) =
   }
   const body = sentences([
     tr("该文件夹中已有先开启同步的设备上传的数据，将以其为准：开启后这台设备上的数据将全部替换为该数据，不合并。"),
+    tr("换上后先显示网盘里已有的数据，其余改动在后台继续同步。"),
     tr("当前的数据将保留在数据目录的旧数据文件夹中。"),
     app === "desktop" ? tr("agent 使用的令牌须重新生成。") : "",
     tr("GetDone 将重新启动。"),

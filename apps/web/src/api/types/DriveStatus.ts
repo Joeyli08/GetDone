@@ -9,6 +9,11 @@ export type DriveStatus = {
  */
 enabling: boolean, 
 /**
+ * Commits from the drive are being read in now: a device that just joined reads those after the
+ * snapshot, and one back from long offline reads what piled up.
+ */
+reading: boolean, 
+/**
  * When it last read in all there was in the drive and wrote what waited, in milliseconds.
  */
 synced_at: number | null, 

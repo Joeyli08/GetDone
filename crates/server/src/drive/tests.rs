@@ -1311,6 +1311,31 @@ async fn a_device_turning_syncing_on_puts_its_data_in_the_drive_and_one_joining_
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_device_joining_begins_with_the_latest_snapshot_and_reads_the_commits_after_it_as_it_syncs() {
+    let store = Arc::new(Store::default());
+    let a = device(own(), &store, model(1), data_dir());
+    a.made(task("快照里的")).await.unwrap();
+    setup::turn_on(&a.st, &a.dir, config(), a.view.clone(), false).await.unwrap();
+    until(|| !a.drive().status().enabling).await;
+    a.made(task("快照之后的")).await.unwrap();
+    assert_eq!(log(&store).len(), 1);
+
+    // Joining takes the snapshot alone: the data is there at once, the commit after it read in as it syncs.
+    let b = device(own(), &store, model(2), data_dir());
+    b.made(task("这台设备原来的")).await.unwrap();
+    setup::turn_on(&b.st, &b.dir, config(), b.view.clone(), true).await.unwrap();
+    let b = b.reopened(&store);
+    assert_eq!(b.applied(), 0);
+    assert_eq!(b.titles(), [[Value::Text("快照里的".into())]]);
+    b.start().await;
+
+    let devices = [a, b];
+    caught_up(&store, &devices).await;
+    assert_same(&devices);
+    assert_eq!(devices[1].titles(), [[Value::Text("快照之后的".into())], [Value::Text("快照里的".into())]]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn of_two_devices_turning_syncing_on_in_one_empty_folder_at_once_one_does_and_the_other_says_so() {
     let store = Arc::new(Store::default());
     let (a, b) = (device(own(), &store, model(1), data_dir()), device(own(), &store, model(2), data_dir()));

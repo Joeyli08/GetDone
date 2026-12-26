@@ -168,6 +168,9 @@ pub struct Drive {
 pub struct Status {
     /// The drive's first generation is still being made.
     pub enabling: bool,
+    /// Commits from the drive are being read in now: a device that just joined reads those after the
+    /// snapshot, and one back from long offline reads what piled up.
+    pub reading: bool,
     /// When it last read in all there was in the drive and wrote what waited, in milliseconds.
     pub synced_at: Option<i64>,
     /// Why syncing is held up, while it is.
