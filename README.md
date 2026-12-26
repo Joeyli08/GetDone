@@ -1,4 +1,3 @@
-
 # GetDone
 
 <p align="center">
@@ -8,14 +7,30 @@
 </p>
 
 <p align="center">
-  <a href="#简体中文">简体中文</a> · <a href="#english">English</a>
+  <a href="https://joeyli08.github.io/GetDone/">官网</a> ·
+  <a href="https://joeyli08.github.io/GetDone/guide/">使用教程</a> ·
+  <a href="https://joeyli08.github.io/GetDone/app/">在线体验</a> ·
+  <a href="https://github.com/Joeyli08/GetDone/releases/latest">下载</a> ·
+  <a href="README.en.md">English</a>
 </p>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop-dark.webp">
+    <img src="docs/images/desktop-light.webp" alt="GetDone 桌面端：左侧导航和列表，中间待办事项，右侧事项详情" width="880">
+  </picture>
+</p>
 
-## 简体中文
+## 🌐 官网
 
-### 📖 关于 GetDone
+官网是了解和使用 GetDone 的入口：**<https://joeyli08.github.io/GetDone/>**
+
+- **产品介绍**：功能特点、界面截图和视频演示，一眼看清 GetDone 能做什么。
+- **使用教程**：从第一条事项到列表、日历、提醒、任务关系串联、AI 整理、共享、插件、agent 接入和数据设置，[中文版](https://joeyli08.github.io/GetDone/guide/)与[英文版](https://joeyli08.github.io/GetDone/en/guide/)持续更新；App 里“设置 → 应用信息 → 教程”也会直接打开官网教程，看到的始终是最新内容。
+- **在线体验**：[直接在浏览器里试用](https://joeyli08.github.io/GetDone/app/)，无需安装。
+- **下载安装**：各平台安装包都在 [GitHub Releases](https://github.com/Joeyli08/GetDone/releases/latest)，官网也提供下载入口和安装说明。
+
+## 📖 关于 GetDone
 
 **GetDone** 是一款注重简洁、直观与使用体验的待办事项管理应用。
 
@@ -23,91 +38,40 @@
 
 通过清晰的界面、自然的交互和灵活的任务管理方式，帮助你减少遗忘，更好地管理日常事务。
 
-### ✨ 功能特点
+## ✨ 功能特点
 
-- **任务管理** — 创建、编辑、整理和完成任务。
+- **任务管理** — 创建、编辑、整理和完成任务，支持子任务、附件和批量操作。
 - **今日待办** — 集中查看当天需要处理的任务，保持专注。
-- **任务建议** — 帮助你从待办事项中找到下一件值得完成的事情。
-- **日期与提醒** — 灵活设置截止日期、重复规则和提醒。
-- **任务关系** — 通过列表和关系图查看任务之间的关联。
-- **AI 助手** — 借助 AI 整理内容、创建和管理任务。
-- **多端支持** — 支持 Web、Android、iOS、HarmonyOS、Windows、macOS 和 Linux。
-- **插件扩展** — 通过插件扩展应用功能。
+- **任务关系串联** — 把有先后关系的事项串联起来：“待办”只列出现在能做的，完成一项就解锁后续；列表轨道和关系图一眼看清整条链路。
+- **日期与提醒** — 灵活设置截止时间、重复规则和提醒，支持农历、节假日与日历视图。
+- **AI 整理** — 借助自己配置的大模型，把随手记下的一大段内容整理成带任务关系串联的事项，也可以整理文件夹里已有的事项。
+- **多端支持** — Web、Android、iOS、HarmonyOS、Windows、macOS 和 Linux 使用同一套界面，离线可用，联网后自动同步。
+- **共享协作** — 自行部署服务器后，可以和他人共享列表、分配负责人。
+- **插件与 agent** — 通过插件扩展功能；命令行和 MCP 可以管理全部待办，方便接入 agent。
 
-### 💾 数据模式
+## 💾 数据模式
 
 GetDone 提供三种数据模式：
 
-- **纯本地模式** — 数据保存在当前设备，无需账号和服务器。
+- **纯本地模式** — 数据保存在当前设备，无需账号和服务器；几台设备之间也可以借网盘同步。
 - **WebDAV 模式** — 使用自己的 WebDAV 服务存储和同步数据。
-- **服务器模式** — 连接用户自行部署的服务器，实现多设备数据同步及共享协作。
+- **服务器模式** — 连接用户自行部署的服务器，实现多设备实时同步及共享协作。
 
-### 🚧 开发状态
+## 🚧 开发状态
 
-GetDone 目前仍在积极开发中。
+GetDone 目前仍在积极开发中，持续完善应用功能、界面设计与交互体验。更新内容见 [CHANGELOG.md](CHANGELOG.md)。
 
-正在持续完善应用功能、界面设计与交互体验。
-
-### 🙏 致谢
+## 🙏 致谢
 
 GetDone 基于开源项目 [NextTodo](https://github.com/JunieXD/NextTodo) 进行二次开发。
 
 特别感谢 [JunieXD](https://github.com/JunieXD) 开发并开源 NextTodo，为 GetDone 提供了良好的基础。感谢原作者的开源贡献与付出。
 
-### 📄 开源协议
+## 📄 开源协议
 
 本项目保留原项目的 MIT License 及相关版权声明。
 
-完整协议内容请参阅项目根目录下的 LICENSE 文件。
-
----
-
-## English
-
-### 📖 About GetDone
-
-**GetDone** is a task management application focused on simplicity, clarity, and user experience.
-
-Our goal is to make task management simple: write down what needs to be done, organize your plans, and focus on getting things done.
-
-With a clean interface, intuitive interactions, and flexible task management, GetDone helps you stay organized and keep track of what matters.
-
-### ✨ Features
-
-- **Task Management** — Create, edit, organize, and complete tasks.
-- **Today** — Keep track of tasks that need your attention today.
-- **Task Suggestions** — Find what to work on next.
-- **Dates & Reminders** — Set due dates, recurring tasks, and reminders.
-- **Task Relationships** — Explore task connections through lists and visual graphs.
-- **AI Assistant** — Use AI to organize content, create, and manage tasks.
-- **Cross-platform Support** — Available on Web, Android, iOS, HarmonyOS, Windows, macOS, and Linux.
-- **Plugins** — Extend the app with plugins.
-
-### 💾 Data Modes
-
-GetDone offers three data modes:
-
-- **Local Mode** — Store data on your device without an account or server.
-- **WebDAV Mode** — Store and synchronize data using your own WebDAV service.
-- **Server Mode** — Connect to a self-hosted server for cross-device synchronization and shared collaboration.
-
-### 🚧 Development Status
-
-GetDone is currently under active development.
-
-Features, interface design, and interactions are continuously being refined.
-
-### 🙏 Acknowledgements
-
-GetDone is based on the open-source project [NextTodo](https://github.com/JunieXD/NextTodo).
-
-Special thanks to [JunieXD](https://github.com/JunieXD) for creating and open-sourcing NextTodo, which provided a solid foundation for GetDone. We sincerely appreciate the original author's contributions to the open-source community.
-
-### 📄 License
-
-This project retains the original MIT License and relevant copyright notices.
-
-Please refer to the LICENSE file in the repository root for the complete license terms.
+完整协议内容请参阅项目根目录下的 [LICENSE](LICENSE) 文件。
 
 ---
 
