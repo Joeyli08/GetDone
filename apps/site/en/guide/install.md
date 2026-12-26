@@ -8,7 +8,7 @@ Requires Android 8.0 or later.
 
 1. Open [GetDone-&lt;version&gt;-android.apk](https://github.com/Joeyli08/GetDone/releases/latest) in the phone's browser to download the installer.
 2. Open it when it's downloaded. The first time you install an app downloaded by the browser, the system says it isn't allowed to install unknown apps: tap "Settings", turn on "Allow from this source", go back and install. The wording differs a little between brands.
-3. Open GetDone and [choose how to use it](./#modes).
+3. Open GetDone and [choose how to use it](/en/guide/#modes).
 
 ### Reminders {#android-reminders}
 
@@ -24,11 +24,11 @@ You can also adjust:
 - **Pop-up reminders**: with it on in "Settings → Reminders", a card pops up at the bottom of the screen on time; it needs "Display over other apps" (on HyperOS, floating windows).
 - **Keep ringing**: with it on, a reminder keeps ringing and vibrating until you look at it or deal with it, for when the phone is in a pocket and one ring is easy to miss; the sound and vibration still follow the system settings, and it stays silent when the phone is muted.
 - **Persistent notifications**: with it on, clearing all notifications keeps reminders; they go away when completed, snoozed or opened; from Android 14, one can still be swiped away while unlocked.
-- **Alarm mode**: turn it on when reminders come late or not at all (on Android 12, after allowing "Exact reminders"); reminders are then set as system alarms, see the [FAQ](./faq#background).
+- **Alarm mode**: turn it on when reminders come late or not at all (on Android 12, after allowing "Exact reminders"); reminders are then set as system alarms, see [Reminders](/en/guide/#reminders).
 
 <img src="../../../../docs/images/en/guide-reminders.webp" width="270" alt="Settings → Reminders, with Open settings on the right of the Sound and vibration row">
 
-If notifications come without sound or a banner, the phone most likely made a newly installed app's notifications silent; see the [FAQ](./faq#silent).
+If notifications come without sound or a banner, the phone most likely made a newly installed app's notifications silent; see [Reminders](/en/guide/#reminders).
 
 ### Home screen widgets {#android-widgets}
 
@@ -90,7 +90,7 @@ GetDone isn't on the App Store; install it with [SideStore](https://sidestore.io
    If the phone can't reach GitHub but your server can, add `<server address>/app/github/sidestore.json` instead (such as `https://todo.example.com/app/github/sidestore.json`), to install and update through the server.
 
 3. Find GetDone in this source and install it.
-4. Open GetDone and [choose how to use it](./#modes).
+4. Open GetDone and [choose how to use it](/en/guide/#modes).
 
 ::: warning Refresh every 7 days
 Apps signed with a free Apple ID expire after 7 days: they won't open until refreshed, but their data stays. SideStore refreshes them in the background; to be safe, open LocalDevVPN and SideStore every few days and tap "Refresh All" on "My Apps".
@@ -113,7 +113,7 @@ GetDone isn't on Huawei's AppGallery: install it with a sideloading tool, which 
 1. Install a sideloading tool (such as Xiaobai Debug Assistant or Qingqi Installer) and sign in to your Huawei account as it explains.
 2. As the tool explains, turn on developer mode and wireless debugging on the phone, and connect the tool to it.
 3. Download [GetDone-&lt;version&gt;-harmony.hap](https://github.com/Joeyli08/GetDone/releases/latest) and install it with the tool.
-4. Open GetDone and [choose how to use it](./#modes).
+4. Open GetDone and [choose how to use it](/en/guide/#modes).
 
 ::: warning Reinstall before the signature expires
 Apps the tool signs expire: after 14 days with a Huawei account not verified with your real name, after 180 days with one that is. Before then, install it again with the same account in the tool; your data stays.
@@ -121,7 +121,7 @@ Apps the tool signs expire: after 14 days with a Huawei account not verified wit
 
 ### Reminders {#harmonyos-reminders}
 
-HarmonyOS doesn't let sideloaded apps send reminders themselves, so GetDone writes them into the system calendar. The first time you set a reminder, the app asks to read and write calendars: tap "Allow". Reminders go into a calendar named "GetDone reminders", and the calendar notifies you on time, without the app running; tapping the notification opens the event in the calendar, and the notification has no "Done". If they're easy to miss, see the [FAQ](./faq#harmonyos-alerts).
+HarmonyOS doesn't let sideloaded apps send reminders themselves, so GetDone writes them into the system calendar. The first time you set a reminder, the app asks to read and write calendars: tap "Allow". Reminders go into a calendar named "GetDone reminders", and the calendar notifies you on time, without the app running; tapping the notification opens the event in the calendar, and the notification has no "Done". If they're easy to miss, see the [FAQ](/en/guide/#faq).
 
 ### Home screen cards {#harmonyos-widgets}
 
@@ -144,7 +144,7 @@ Requires macOS 14 or later.
 
    The message appears because GetDone isn't notarized by Apple, which costs money; it doesn't mean anything is wrong with it.
 
-4. [Choose how to use it](./#modes).
+4. [Choose how to use it](/en/guide/#modes).
 
 ### Menu bar and mini window {#mac-menu-bar}
 
@@ -180,7 +180,7 @@ Requires Windows 10 or 11, x64.
    - A double-click installs for the current user only, without administrator rights.
    - To install for every user of the computer, right-click the installer and choose "Run as administrator"; updates will ask for administrator rights too.
    - An app installed already keeps updating the way it was installed; to switch, first uninstall it in Windows Settings.
-4. [Choose how to use it](./#modes).
+4. [Choose how to use it](/en/guide/#modes).
 
 ### Tray and mini window {#windows-tray}
 
@@ -193,7 +193,7 @@ With the window closed, GetDone stays in the tray at the bottom right of the tas
 
 ## Linux
 
-For x86_64 computers there are three kinds of installer; pick one by distribution, and once it's installed, [choose how to use it](./#modes):
+For x86_64 computers there are three kinds of installer; pick one by distribution, and once it's installed, [choose how to use it](/en/guide/#modes):
 
 | Installer | Distributions |
 | --- | --- |

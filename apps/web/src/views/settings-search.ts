@@ -71,7 +71,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { section: "lists", label: "发送键", keys: ["AI 整理", "Enter", "快捷键", "send"] },
 
   // 特色功能
-  { section: "chain", label: "关系串联", keys: ["前置", "后续", "依赖", "chain"] },
+  { section: "chain", label: "任务关系串联", keys: ["关系串联", "先后关系", "先后", "前置", "后续", "依赖", "chain"] },
   { section: "chain", label: "一串结束前保留在原处", keys: ["依赖", "完成", "chain"] },
   { section: "tags", label: "标签", target: null, keys: ["tags", "分组", "颜色", "倒数日"] },
   { section: "reminders", label: "有时间的事项", keys: ["默认提醒", "提醒", "截止"] },

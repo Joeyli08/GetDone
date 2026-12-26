@@ -60,7 +60,7 @@ const TITLES: Record<SettingsSection, string> = {
   index: tr("任务索引"),
   appearance: tr("外观"),
   lists: tr("列表"),
-  chain: tr("关系串联"),
+  chain: tr("任务关系串联"),
   tags: tr("标签"),
   reminders: tr("提醒"),
   widget: tr("小组件"),
@@ -422,8 +422,8 @@ function useFindSetting(root: RefObject<HTMLDivElement | null>, find: string | n
   }, [root, find, where]);
 }
 
-/** 关系串联: off by default; on, the details and the new task page show 前置 and 后续 and how to add them.
- * Kept in place until a chain ends, whether or not 关系串联 is on, as dependencies remain. */
+/** 任务关系串联: off by default; on, the details and the new task page show 前置 and 后续 and how to add them.
+ * Kept in place until a chain ends, whether or not 任务关系串联 is on, as dependencies remain. */
 function ChainPage() {
   const [on, setOn] = useChainOn();
   const prefs = usePrefs();
@@ -436,14 +436,14 @@ function ChainPage() {
             <Icon of={GitMerge} size={18} />
           </span>
         }
-        label={tr("关系串联")}
+        label={tr("任务关系串联")}
         sub={tr("打开后，任务详情和新事项页显示前置、后续任务，可添加前置和后续")}
         on={on}
         onChange={setOn}
       />
       <Switch
         label={tr("一串结束前保留在原处")}
-        sub={tr("有先后关系的一串事项全部结束前，已完成的不收起，列表和“待办”里都是")}
+        sub={tr("任务关系串联的一串事项全部结束前，已完成的不收起，列表和“待办”里都是")}
         on={prefs.keep_chains === true}
         onChange={(keep_chains) => setPrefs({ keep_chains })}
       />

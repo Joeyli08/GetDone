@@ -225,12 +225,12 @@
   - 从浏览器下载的 App 带隔离属性，安装时不去掉它。打开过的 App 受系统的“App 管理”保护，只有用户在“隐私与安全性 → App 管理”里允许过的程序才能修改；App 自己不在其中，用管理员身份运行也不行（macOS 27 上实测，`xattr` 被内核拒绝）。
   - 从终端运行带隔离属性的 App 里的命令行时，Gatekeeper 按整个 App 检查（日志里是 App 的 bundle ID）：没打开过的 App 会弹出无法验证开发者的对话框并拦下它。用户点过“仍要打开”的 App，命令行随它一起放行：macOS 27 上用带浏览器下载隔离属性的副本实测，直接运行和经符号链接运行都不弹窗。
   - 直接从下载的磁盘映像或“下载”文件夹打开时，系统把 App 放在随机的只读路径里运行（App Translocation），链接会失效。这时提示“请先把 GetDone 移到“应用程序”文件夹”。
-  - shell 的 PATH 由用户自己的配置决定，别的目录里的 `getdone`（比如 `cargo install` 装的）可能排在前面。App 管不到这一点，[教程](https://joeyli08.github.io/GetDone/guide/agent#cli)里教用户用 `which -a getdone` 检查。
+  - shell 的 PATH 由用户自己的配置决定，别的目录里的 `getdone`（比如 `cargo install` 装的）可能排在前面。App 管不到这一点，[教程](https://joeyli08.github.io/GetDone/guide/#agent)里教用户用 `which -a getdone` 检查。
   - `/usr/local/bin/getdone` 已经是别的文件，或指向别处的链接（比如自己装的命令行，或移动位置前的这个 App）时，显示“已有另一个 getdone”，按钮是“替换”，确认后才覆盖。
 - Windows：
   - PATH 由 PowerShell 写入：读出注册表里的原值（不展开 `%变量%`），把目录加在最前面，排在用户以别的方式装的命令行之前，再按 `REG_EXPAND_SZ` 写回，再像系统设置那样向所有窗口广播 `WM_SETTINGCHANGE`，之后新打开的终端就能用。外壳禁止 `unsafe`，所以由 PowerShell 调用这个 Win32 API。脚本用 `-EncodedCommand` 传入，不受命令行引号转义的影响；出错即停，报告失败。
   - 运行中的 `getdone mcp` 会占住命令行文件，安装程序不能覆盖它，但可以改名。安装程序的钩子（`src-tauri/windows/hooks.nsh`）在写入前先删旧文件，删不掉（正被占用）就改成临时文件名，并删掉以前留下的、已经没有程序占用的旧文件。
-  - 系统的 PATH 排在用户的前面，那里有别的 `getdone` 时仍会先用它。往系统 PATH 里放命令行要管理员手动操作，很少见，App 不去解析完整的 PATH，[教程](https://joeyli08.github.io/GetDone/guide/agent#cli)里教用户用 `where.exe getdone` 检查。
+  - 系统的 PATH 排在用户的前面，那里有别的 `getdone` 时仍会先用它。往系统 PATH 里放命令行要管理员手动操作，很少见，App 不去解析完整的 PATH，[教程](https://joeyli08.github.io/GetDone/guide/#agent)里教用户用 `where.exe getdone` 检查。
   - 卸载 App 时不改 PATH，留下的目录已不存在，不影响使用。
 - Linux（AppImage）：
   - Ubuntu、Debian 的 `~/.profile` 只在登录时、`~/.local/bin` 已经存在时把它加进 PATH。这个目录是 App 新建的，要重新登录一次才能在终端里直接运行，提示条会说。

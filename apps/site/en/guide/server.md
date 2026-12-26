@@ -2,7 +2,7 @@
 
 To sync several devices in real time, the web version in a browser included, or share folders with others, you need a server of your own; to use it in one browser only, no server is needed, see [Web](./install#web). The server and the web version come in one Docker image: deploy it once, and the web, Android, iOS, HarmonyOS, macOS, Windows and Linux apps can all connect.
 
-If you'd rather not deploy a server, the apps can work on their own device, syncing between devices through a cloud drive; see [Use on this device](./local).
+If you'd rather not deploy a server, the apps can work on their own device, syncing between devices through a cloud drive; see [Use on this device](/en/guide/#sync).
 
 ## What you need
 
@@ -312,7 +312,7 @@ When someone forgets their password (the admin included), see [Manage accounts](
 
 ## 4. Invite others {#invite}
 
-Each person has an account, with data of their own; to work on things together, [share folders](./share). The admin clicks "Create invite code" in the "Invites" group of "Settings → Server", and the invite link is copied: send it to them. They open the link, or choose "Invite code" on the sign-in page and enter the code, to register. Each invite code registers one account only.
+Each person has an account, with data of their own; to work on things together, [share folders](/en/guide/#share). The admin clicks "Create invite code" in the "Invites" group of "Settings → Server", and the invite link is copied: send it to them. They open the link, or choose "Invite code" on the sign-in page and enter the code, to register. Each invite code registers one account only.
 
 ## 5. Manage accounts {#accounts}
 
@@ -340,7 +340,7 @@ If these commands aren't recognized, the image is still the old one (upgraded in
 
 ## 6. Let the server run AI {#ai}
 
-[AI](./ai) setups are kept only on each device by default, which must be online while AI works. For the server to run AI itself, letting devices go offline once they've sent requests, give the server an encryption key:
+[AI](/en/guide/#ai) setups are kept only on each device by default, which must be online while AI works. For the server to run AI itself, letting devices go offline once they've sent requests, give the server an encryption key:
 
 1. In the `getdone` folder, run the command below to make a key and write it into the `.env` file:
 
@@ -361,7 +361,7 @@ The server encrypts everyone's API keys with this key. Keep the `.env` file safe
 
 ### Models on the internal network {#lan-model}
 
-By default the server only reaches model APIs over HTTPS on the internet, so no one can use it to reach your internal network. For it to use [a model like Ollama](./ai#ollama) on the same machine or local network:
+By default the server only reaches model APIs over HTTPS on the internet, so no one can use it to reach your internal network. For it to use [a model like Ollama](/en/guide/#ai) on the same machine or local network:
 
 Open "Settings → Server" with an administrator's account and turn on "Allow private network addresses" in the "Network" group. It takes effect at once.
 
@@ -374,7 +374,7 @@ GetDone is in a container, where `127.0.0.1` is the container itself. For Ollama
 
 ## 7. Send email reminders {#mail}
 
-With a sending mailbox set up, everyone can turn on [email reminders](./basics#email) in "Settings → Reminders → Email": an email goes out too when a reminder is due, for people who use only the web version or don't get notifications. Without it, that option isn't there.
+With a sending mailbox set up, everyone can turn on [email reminders](/en/guide/#reminders) in "Settings → Reminders → Email": an email goes out too when a reminder is due, for people who use only the web version or don't get notifications. Without it, that option isn't there.
 
 Mailboxes like QQ Mail and 163 Mail can send: turn on the SMTP service in the webmail's settings and note the authorization code it gives.
 
@@ -390,7 +390,7 @@ Once set up, verify an email address yourself in "Settings → Reminders" to try
 
 ## 8. Send QQ reminders {#qq}
 
-With a QQ bot set up, everyone can link their QQ in "Settings → Reminders → QQ" and get [QQ reminders](./basics#qq). The server needs no public address, but its outgoing IP must be fixed and added to the bot's IP allowlist.
+With a QQ bot set up, everyone can link their QQ in "Settings → Reminders → QQ" and get [QQ reminders](/en/guide/#reminders). The server needs no public address, but its outgoing IP must be fixed and added to the bot's IP allowlist.
 
 1. Sign up on the [QQ Open Platform](https://q.qq.com) and create a bot. In its development settings, note the AppID and AppSecret and add the server's public IP to the IP allowlist; allow private chats in its usage scope, and copy its share link if it has one.
    - A personal developer's bot stays in its sandbox and has no share link: add the people who will use it under its sandbox settings, and they add the bot by scanning its QR code in QQ.
@@ -441,12 +441,12 @@ If `GETDONE_IMAGE` in `.env` pins a version, change its version number to the ne
 
 They're on the same disk as the server; to make a real backup, keep them somewhere else:
 
-- **Upload to a cloud drive**: in "Settings → Server → Backup → Upload to a cloud drive", fill in a WebDAV or S3 drive as for [syncing through a cloud drive](./local#drive), with an empty or new folder. From then on, after each daily snapshot, the snapshot and new attachments go up; "Keep" sets how many snapshots the drive keeps (7, 30 or 90), and "Upload now" sends one of the data as it is now.
+- **Upload to a cloud drive**: in "Settings → Server → Backup → Upload to a cloud drive", fill in a WebDAV or S3 drive as for [syncing through a cloud drive](/en/guide/#sync), with an empty or new folder. From then on, after each daily snapshot, the snapshot and new attachments go up; "Keep" sets how many snapshots the drive keeps (7, 30 or 90), and "Upload now" sends one of the data as it is now.
 - **Copy them yourself**: copy `data/snapshots/` and `data/files/` elsewhere regularly.
 
 How to restore from a snapshot is in the [deployment docs](https://github.com/Joeyli08/GetDone/blob/main/docs/deploy.md#备份和恢复) (in Chinese); to restore from the drive, first download the snapshot you want into `data/snapshots/`, and the drive's `files/` into `data/files/`.
 
-Each user can also export their own data in the settings, to move it to a device or another server; see [Moving to a server and back](./local#move). It's no substitute for backing up the whole server.
+Each user can also export their own data in the settings, to move it to a device or another server; see [Moving to a server and back](/en/guide/#sync). It's no substitute for backing up the whole server.
 
 ## Troubleshooting {#troubleshooting}
 

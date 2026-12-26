@@ -66,7 +66,7 @@ function useCopyFolder() {
       title: tr("复制“{{name}}”", { name: f.name }),
       label: tr("名称"),
       value: copyName(f.name, taken),
-      hint: tr("连同子列表、事项、附件和先后关系一并复制，事项均恢复为待办"),
+      hint: tr("连同子列表、事项、附件和任务关系串联一并复制，事项均恢复为待办"),
       ok: tr("复制"),
       check: checkFolderName,
     });

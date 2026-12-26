@@ -3,7 +3,7 @@ layout: false
 sidebar: false
 aside: false
 title: 使用教程
-description: GetDone 官方使用教程：从数据模式、今日待办、事项与列表、时间和提醒，到先后关系、AI 整理、共享列表、插件、agent 接入与数据设置。截图来自玻璃主题（浅色与深色）。
+description: GetDone 官方使用教程：从数据模式、今日待办、事项与列表、时间和提醒，到任务关系串联、AI 整理、共享列表、插件、agent 接入与数据设置。截图来自玻璃主题（浅色与深色）。
 ---
 
 <iframe class="gd-guide-frame" src="/GetDone/guide/app.html" title="GetDone 使用教程"></iframe>

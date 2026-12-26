@@ -8,7 +8,7 @@ GetDone 有 Android、iOS、鸿蒙、macOS、Windows 和 Linux App，也可以�
 
 1. 用手机浏览器打开 [GetDone-&lt;版本号&gt;-android.apk](https://github.com/Joeyli08/GetDone/releases/latest)，下载安装包。
 2. 下载完成后点开它。第一次安装从浏览器下载的应用时，系统会提示不允许安装未知来源的应用：点击“设置”，打开“允许来自此来源的应用”，返回后继续安装。各品牌手机的叫法略有不同。
-3. 打开 GetDone，[选择用法](./#modes)。
+3. 打开 GetDone，[选择用法](/guide/#modes)。
 
 ### 提醒 {#android-reminders}
 
@@ -24,11 +24,11 @@ GetDone 有 Android、iOS、鸿蒙、macOS、Windows 和 Linux App，也可以�
 - **弹窗提醒**：在“设置 → 提醒”里打开后，到点在屏幕底部弹出卡片；需要允许“显示在其他应用上层”（澎湃 OS 叫“悬浮窗”）。
 - **持续响铃**：打开后提醒一直响铃和振动，直到查看或处理，适合手机放在兜里、响一下容易错过的；铃声和振动仍按系统的设置，静音时不响。
 - **常驻通知**：打开后一键清除通知时保留提醒，完成、稍后提醒或点开后才收起；Android 14 起解锁时仍能单条划掉。
-- **闹钟模式**：提醒晚到或不响时打开（Android 12 要先允许“准时提醒”），提醒按系统闹钟排定，见[常见问题](./faq#background)。
+- **闹钟模式**：提醒晚到或不响时打开（Android 12 要先允许“准时提醒”），提醒按系统闹钟排定，见[提醒](/guide/#reminders)。
 
 <img src="../../../docs/images/guide-reminders.webp" width="270" alt="设置 → 提醒，“铃声和振动”一行右边是“打开设置”">
 
-有通知、但没有声音或不弹出横幅的，多半是手机默认把新装 App 的通知设成了静音，见[常见问题](./faq#silent)。
+有通知、但没有声音或不弹出横幅的，多半是手机默认把新装 App 的通知设成了静音，见[提醒](/guide/#reminders)。
 
 ### 桌面小组件 {#android-widgets}
 
@@ -90,7 +90,7 @@ GetDone 不上架 App Store，用 [SideStore](https://sidestore.io) 安装：它
    手机连不上 GitHub、你用的服务器能连上的，改填 `<服务器地址>/app/github/sidestore.json`（如 `https://todo.example.com/app/github/sidestore.json`），安装和更新都经服务器下载。
 
 3. 在这个软件源里找到 GetDone，点击安装。
-4. 打开 GetDone，[选择用法](./#modes)。
+4. 打开 GetDone，[选择用法](/guide/#modes)。
 
 ::: warning 每 7 天续签一次
 用免费 Apple ID 签名的 App 7 天后过期，过期后打不开，但数据还在。SideStore 会在后台自动续签；隔几天打开一次 LocalDevVPN 和 SideStore，在“My Apps”页点“Refresh All”最稳妥。
@@ -113,7 +113,7 @@ GetDone 不上架华为应用市场，用侧载工具安装：工具用你自己
 1. 装一个侧载工具（如小白调试助手、轻启安装器），按它的说明登录自己的华为账号。
 2. 按工具的说明，在手机上打开开发者模式和无线调试，让工具连上手机。
 3. 下载 [GetDone-&lt;版本号&gt;-harmony.hap](https://github.com/Joeyli08/GetDone/releases/latest)，在工具里选它安装。
-4. 打开 GetDone，[选择用法](./#modes)。
+4. 打开 GetDone，[选择用法](/guide/#modes)。
 
 ::: warning 签名到期前重新安装
 侧载工具签的 App 有期限：华为账号没实名认证的 14 天，实名认证后 180 天。到期前用同一个账号在工具里再装一次，数据还在。
@@ -121,7 +121,7 @@ GetDone 不上架华为应用市场，用侧载工具安装：工具用你自己
 
 ### 提醒 {#harmonyos-reminders}
 
-鸿蒙不让侧载的 App 自己发提醒，GetDone 把提醒写进系统日历。第一次设了提醒后，App 会请求读写日历，点“允许”。提醒写在一个叫“GetDone 提醒”的日历里，到点由日历弹出通知，App 不用开着；点通知打开的是日历里的这一项，通知上不能直接完成。提醒不够醒目的，见[常见问题](./faq#harmonyos-alerts)。
+鸿蒙不让侧载的 App 自己发提醒，GetDone 把提醒写进系统日历。第一次设了提醒后，App 会请求读写日历，点“允许”。提醒写在一个叫“GetDone 提醒”的日历里，到点由日历弹出通知，App 不用开着；点通知打开的是日历里的这一项，通知上不能直接完成。提醒不够醒目的，见[常见问题](/guide/#faq)。
 
 ### 桌面卡片 {#harmonyos-widgets}
 
@@ -144,7 +144,7 @@ GetDone 不上架华为应用市场，用侧载工具安装：工具用你自己
 
    出现提示是因为 GetDone 没有向苹果付费做签名公证，不代表它有问题。
 
-4. [选择用法](./#modes)。
+4. [选择用法](/guide/#modes)。
 
 ### 菜单栏和小窗 {#mac-menu-bar}
 
@@ -180,7 +180,7 @@ GetDone 不上架华为应用市场，用侧载工具安装：工具用你自己
    - 双击运行只装给当前用户，不需要管理员权限。
    - 要装给这台电脑的所有用户，右键安装程序选“以管理员身份运行”，以后更新时会请求管理员权限。
    - 已经装过的仍按原来的方式更新；要换一种装法，先在 Windows 设置里卸载原来的。
-4. [选择用法](./#modes)。
+4. [选择用法](/guide/#modes)。
 
 ### 托盘和小窗 {#windows-tray}
 
@@ -193,7 +193,7 @@ GetDone 不上架华为应用市场，用侧载工具安装：工具用你自己
 
 ## Linux
 
-x86_64 的电脑有三种安装包，按发行版选一种，装好后[选择用法](./#modes)：
+x86_64 的电脑有三种安装包，按发行版选一种，装好后[选择用法](/guide/#modes)：
 
 | 安装包 | 适用的发行版 |
 | --- | --- |

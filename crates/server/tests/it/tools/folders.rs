@@ -288,7 +288,7 @@ async fn an_agent_reads_and_changes_the_settings_that_go_with_the_account() {
     assert_eq!((&data["remind_timed"], &data["remind_dated"], &data["add_to"]), (&json!([30, 0]), &json!([]), &Value::Null));
 
     // Quick instructions: the one the app comes with until the user has their own; [] leaves none.
-    let built_in = json!([{ "name": "整理标题和描述", "text": "把标题改清楚，描述改成简洁的书面语，补上漏掉的先后关系。" }]);
+    let built_in = json!([{ "name": "整理标题和描述", "text": "把标题改清楚，描述改成简洁的书面语，补上漏掉的任务关系串联。" }]);
     assert_eq!(data["tidy_prompts"], built_in);
     let mine = json!([{ "name": "合并重复", "text": "合并重复的事项" }, { "name": "推迟", "text": "没到期的都推迟一周" }]);
     let set = t.ok(&s, "set_prefs", json!({ "tidy_prompts": mine })).await;

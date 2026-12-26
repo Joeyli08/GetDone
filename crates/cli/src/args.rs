@@ -99,7 +99,7 @@ pub enum Command {
     Style(StyleArgs),
     #[command(about = tr!("设置文件夹的描述：存放的内容、项目背景等，Markdown，整段替换"))]
     Describe(DescribeArgs),
-    #[command(about = tr!("设置文件夹里事项的排序方式；有先后关系的一串照样排在一起"))]
+    #[command(about = tr!("设置文件夹里事项的排序方式；有任务关系串联的一串照样排在一起"))]
     Sort(SortArgs),
     #[command(about = tr!("我的标签：各有几项待办，颜色、是否在月历上标出和倒数日"))]
     Tags,
@@ -319,7 +319,7 @@ pub struct PrefsArgs {
     pub countdown_all: Option<bool>,
     #[arg(long, value_name = "0–20", help = tr!("文件夹中最近完成的几项保留在原处"))]
     pub keep_done: Option<u8>,
-    #[arg(long, value_name = "true|false", help = tr!("有先后关系的一串事项全部结束前，文件夹和“待办”中已完成的保留在原处"))]
+    #[arg(long, value_name = "true|false", help = tr!("有任务关系串联的一串事项全部结束前，文件夹和“待办”中已完成的保留在原处"))]
     pub keep_chains: Option<bool>,
     #[arg(long, value_name = tr!("路径"), conflicts_with = "no_add_to", help = tr!("快速添加固定放入的文件夹，/ 表示根目录"))]
     pub add_to: Option<String>,

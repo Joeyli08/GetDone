@@ -85,7 +85,7 @@ const ROW_NOTES = "getdone.lookRowNotes";
 export function useRowNotes(): [boolean, (on: boolean) => void] {
   return useKeptOn(ROW_NOTES);
 }
-/** Whether the prerequisites and successors of tasks ("关系串联") show on the details and the new task page,
+/** Whether the prerequisites and successors of tasks ("任务关系串联") show on the details and the new task page,
  * off until turned on in the settings on this device (docs/ui/settings.md). */
 export const useChainOn = () => useKeptOn("getdone.chainOn");
 /** Whether a click on the blank of the middle column closes the details in a column beside it, on this device

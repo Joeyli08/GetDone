@@ -101,7 +101,7 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: "GetDone",
           short_name: "GetDone",
-          description: "按先后关系安排的待办",
+          description: "按任务关系串联安排的待办",
           lang: "zh-CN",
           start_url: base,
           scope: base,

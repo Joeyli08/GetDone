@@ -2,7 +2,7 @@
 
 Plugins add pages, folder views, panels, menu items, task badges, a settings page, a background and themes to GetDone, on the web and in every app. A plugin is web code: each of its pages runs in a sandboxed iframe and reaches GetDone only through the global `nt`, to read and write data and to use GetDone's interface.
 
-A plugin is a public GitHub repository, and each version is a release whose `plugin.zip` holds `plugin.json` with the pages, icon, screenshots and description it names. People install it by entering the repository in Add plugin, and it updates by itself every day: see [Use plugins](./using-plugins).
+A plugin is a public GitHub repository, and each version is a release whose `plugin.zip` holds `plugin.json` with the pages, icon, screenshots and description it names. People install it by entering the repository in Add plugin, and it updates by itself every day: see [Use plugins](/en/guide/#plugins).
 
 ## Write a plugin with AI
 
@@ -13,7 +13,7 @@ You can make a plugin without writing code, with an AI tool that edits files on 
 3. Have it run `npm run dev` and leave it running, then turn on [developer mode](#dev-mode). From then on, tell it what to change if you want something different: a few seconds after it changes the code, GetDone shows the change, with nothing to build or install each time. Phones have no developer mode: see [Trying it on a phone](#on-a-phone).
 4. To share it, have it publish the plugin on GitHub as in [Publishing](#publishing), then open a pull request to the community list: a request for the list's repository to take the entry you added. Once it is merged, others find your plugin under Add plugin.
 
-The template's `AGENTS.md` has it read this page first and, where the GetDone command line is installed, run `getdone skill install` once: that gives it the skill for writing plugins, so later sessions know where all this is. [Connect agents](./agent) installs the command line.
+The template's `AGENTS.md` has it read this page first and, where the GetDone command line is installed, run `getdone skill install` once: that gives it the skill for writing plugins, so later sessions know where all this is. [Connect agents](/en/guide/#agent) installs the command line.
 
 ## Five minutes to your first plugin
 
@@ -801,4 +801,4 @@ The repository needs to be public for others to install from GitHub; a plugin ke
 2. Change `version` in `plugin.json` and commit, `package-lock.json` included, as publishing installs from it; tag with a message and push: `git tag -a v1.0.1 -m "What changed"`, `git push origin v1.0.1`. The template's GitHub Actions check it and publish the release, the tag's message being the release notes.
 3. To be in the community list under Add plugin, check first: `npx --yes --allow-git=root github:Joeyli08/getdone-plugins check your-name/repository` prints the file to add and says whether it would pass and be merged automatically, and if not, how to fix it. Then open a pull request to [getdone-plugins](https://github.com/Joeyli08/getdone-plugins) adding that file (`plugins/<owner>/<repository>.json`). The rest is automatic: a bot replies on the pull request within minutes; if it fails, the reply says why and how to fix it, and pushing the fix checks it again; if it meets the conditions in the list's README, it is merged. The list checks the format and the rules; it doesn't review plugins.
 
-For what people can do when a plugin goes wrong, see [Use plugins](./using-plugins#when-something-goes-wrong).
+For what people can do when a plugin goes wrong, see [Use plugins](/en/guide/#plugins).

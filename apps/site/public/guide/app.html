@@ -4,8 +4,8 @@
 <html data-theme="light" lang="zh-CN"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>使用教程 · GetDone</title><meta content="https://joeyli08.github.io/GetDone/guide/" property="og:url"/><meta content="GetDone 官方使用教程：从今日待办、列表、时间与先后关系，到 AI 整理、共享列表、插件、agent 接入和数据设置。" property="og:description"/><meta content="使用教程 · GetDone" property="og:title"/><meta content="GetDone" property="og:site_name"/><meta content="article" property="og:type"/><link href="https://joeyli08.github.io/GetDone/guide/" rel="canonical"/><link href="/GetDone/icon.svg" rel="icon" type="image/svg+xml"/>
-<meta content="GetDone 官方使用教程：从数据模式、今日待办、事项与列表、时间和提醒，到先后关系、AI 整理、共享列表、插件、agent 接入与数据设置。" name="description"/>
+<title>使用教程 · GetDone</title><meta content="https://joeyli08.github.io/GetDone/guide/" property="og:url"/><meta content="GetDone 官方使用教程：从今日待办、列表、时间与任务关系串联，到 AI 整理、共享列表、插件、agent 接入和数据设置。" property="og:description"/><meta content="使用教程 · GetDone" property="og:title"/><meta content="GetDone" property="og:site_name"/><meta content="article" property="og:type"/><link href="https://joeyli08.github.io/GetDone/guide/" rel="canonical"/><link href="/GetDone/icon.svg" rel="icon" type="image/svg+xml"/>
+<meta content="GetDone 官方使用教程：从数据模式、今日待办、事项与列表、时间和提醒，到任务关系串联、AI 整理、共享列表、插件、agent 接入与数据设置。" name="description"/>
 <meta content="#ecf2ed" name="theme-color"/>
 <style>
 /* ========== 基础变量：App 玻璃主题（默认浅色、翡翠绿主题色） ========== */
@@ -577,7 +577,7 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <a class="toc-link" href="#recap">已完成与回顾</a>
 </div>
 <div class="toc-group">
-<a class="toc-chapter" href="#graph-chapter"><span>05</span>先后关系</a>
+<a class="toc-chapter" href="#graph-chapter"><span>05</span>任务关系串联</a>
 <a class="toc-link" href="#deps">前置与后续</a>
 <a class="toc-link" href="#progress">关联进度</a>
 <a class="toc-link" href="#graph-view">关系图</a>
@@ -614,7 +614,7 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <div class="hero-copy">
 <div class="eyebrow">GetDone 官方教程 · 玻璃主题</div>
 <h1>把要做的事情写下来，<br/>然后完成它。</h1>
-<p class="hero-lead">从今天的第一条事项，到列表、先后关系、日历、AI 整理、共享列表和自建服务器。按界面和设置分组，目录与标题都可以点击跳转。</p>
+<p class="hero-lead">从今天的第一条事项，到列表、任务关系串联、日历、AI 整理、共享列表和自建服务器。按界面和设置分组，目录与标题都可以点击跳转。</p>
 <div class="hero-meta">
 
 <span>更新于 2026-12-26</span>
@@ -823,7 +823,7 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 </table>
 </div>
 <p>写到 <code>#</code> 或 <code>@</code> 时会弹出补全，点一下就能填上。时间、标签和列表在输入框里会标成浅主色底，点一下标色的时间就当普通文字，不再识别。输入框里没有提交的文字会留成草稿，切换页面或关掉 App 也不会丢。</p>
-<p>点输入框里的“✦”可以切换到 <a href="#ai">AI 添加</a>，把一段自然语言交给 AI 整理成一条或多条事项，时间、标签和先后关系都由 AI 读取。</p>
+<p>点输入框里的“✦”可以切换到 <a href="#ai">AI 添加</a>，把一段自然语言交给 AI 整理成一条或多条事项，时间、标签和任务关系串联都由 AI 读取。</p>
 <div class="setting-link"><span>相关设置</span><a href="#prefs">设置 → 列表 → 快速添加</a><span class="dot">·</span><a href="#due">时间写法</a><span class="dot">·</span><a href="#extras">标签</a></div>
 <h3 id="search">2.5 搜索<a aria-label="本节链接" class="anchor" href="#search">#</a></h3>
 <p>搜索会查找所有你看得到的事项，包括共享给你的列表。搜索范围包括标题、描述和附件名称，结果显示所在列表；如果匹配的是附件名称，会直接显示那个附件。点一下就能打开。</p>
@@ -853,9 +853,9 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <li><strong>新建：</strong>列表抽屉底部“新建列表”，或列表菜单里的“新建子列表”。删除列表会连同子列表和事项一起删除，删除后能撤销。</li>
 <li><strong>展开：</strong>列表页里子列表可以就地展开，像访达的列表视图，不用进去就能看到里面的待办。</li>
 <li><strong>计数：</strong>抽屉和列表行右边的数字是里面的待办数，含子列表里的。</li>
-<li><strong>轨道：</strong>列表列表左侧画出事项之间的先后关系，像地铁线路图；可做的事项从主色线出发，等待中的是灰色。<a href="#graph-view">关系图</a>是同一份数据的另一种看法。</li>
+<li><strong>轨道：</strong>列表左侧画出事项之间的任务关系串联，像地铁线路图；可做的事项从主色线出发，等待中的是灰色。<a href="#graph-view">关系图</a>是同一份数据的另一种看法。</li>
 <li><strong>共享给我：</strong>别人共享给你的列表单独一组，和你的列表分开。</li>
-<li><strong>模板：</strong>“复制…”会连同子列表、事项、附件和它们之间的先后关系一起复制一份，适合把一套流程当模板反复用。</li>
+<li><strong>模板：</strong>“复制…”会连同子列表、事项、附件和任务关系串联一起复制一份，适合把一套流程当模板反复用。</li>
 </ul>
 <div class="note"><b>列表描述：</b>列表可以写一段 Markdown 描述，显示在列表页大标题下面，平时只占一行；它也会作为 AI 添加和 AI 整理时参考资料。根目录没有描述。</div>
 <h3 id="detail">3.2 事项详情<a aria-label="本节链接" class="anchor" href="#detail">#</a></h3>
@@ -866,18 +866,18 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <li><strong>小标签：</strong>任务时间、开始时间、完成时间、提醒、可做时间、标签、负责人；没设的收在“＋”里。</li>
 <li><strong>描述：</strong>点文字就地编辑，支持 Markdown 和清单；可以引用附件。</li>
 <li><strong>子任务：</strong>在描述下方，只支持一层。</li>
-<li><strong>附件、前置和后续：</strong>前置和后续需要先在设置里打开“关系串联”。</li>
+<li><strong>附件、前置和后续：</strong>前置和后续需要先在设置里打开“任务关系串联”。</li>
 <li><strong>来源和底部操作：</strong>谁、通过哪个设备或令牌改的；复制一份、删除事项、跳过这一次、结束重复并完成等。</li>
 </ul>
 <div class="figure">
 <div class="frame shot">
-<div class="shot-single"><img alt="手机端事项详情面板：写周报及标签、描述、子任务和先后关系（浅色）" class="shot-img light-only" height="1558" loading="lazy" src="./shots/phone-detail-light.webp" width="720"/>
-<img alt="手机端事项详情面板：写周报及标签、描述、子任务和先后关系（深色）" class="shot-img dark-only" height="1558" loading="lazy" src="./shots/phone-detail-dark.webp" width="720"/></div>
+<div class="shot-single"><img alt="手机端事项详情面板：写周报及标签、描述、子任务和任务关系串联（浅色）" class="shot-img light-only" height="1558" loading="lazy" src="./shots/phone-detail-light.webp" width="720"/>
+<img alt="手机端事项详情面板：写周报及标签、描述、子任务和任务关系串联（深色）" class="shot-img dark-only" height="1558" loading="lazy" src="./shots/phone-detail-dark.webp" width="720"/></div>
 </div>
-<figcaption>截图 · 手机详情面板：路径、勾选与标题、标签、描述、子任务和先后关系都在这一面板里。</figcaption>
+<figcaption>截图 · 手机详情面板：路径、勾选与标题、标签、描述、子任务和任务关系串联都在这一面板里。</figcaption>
 </div>
-<div class="note"><b>关系串联默认关闭：</b>看不到“前置 / 后续”时，到<strong>设置 → 特色功能 → 关系串联</strong>打开开关。已有关系数据不会丢。</div>
-<div class="setting-link"><span>相关设置</span><a href="#deps">设置 → 特色功能 → 关系串联</a><span class="dot">·</span><a href="#graph-view">关系图</a></div>
+<div class="note"><b>任务关系串联默认关闭：</b>看不到“前置 / 后续”时，到<strong>设置 → 特色功能 → 任务关系串联</strong>打开开关。已有关系数据不会丢。</div>
+<div class="setting-link"><span>相关设置</span><a href="#deps">设置 → 特色功能 → 任务关系串联</a><span class="dot">·</span><a href="#graph-view">关系图</a></div>
 <h3 id="status">3.3 四种状态<a aria-label="本节链接" class="anchor" href="#status">#</a></h3>
 <div class="grid-4">
 <div class="card green"><h4>可做</h4><p>待办、没有暂停，所有前置都已完成或暂停，并且到了可做时间。主色实线圈。</p></div>
@@ -903,11 +903,11 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 </div>
 <p>附件可以“在描述中引用”，描述里出现一个小标签，点开就是附件；列表的“…”菜单里有“附件”，按月列出其中所有事项的附件。搜索也查附件名称，匹配时直接显示附件。电脑端 App 里打开的 Word、Excel 等附件，改完保存后会自动存回 GetDone。</p>
 <h3 id="batch">3.5 排序与批量操作<a aria-label="本节链接" class="anchor" href="#batch">#</a></h3>
-<p>列表页的排序方式有“自定义”“到期日”“创建时间”。默认“自定义”，即手动顺序；有先后关系的一串照样不拆开，只是同一层改按选的排。事项小标题右端的箭头在本机切换升序、降序，不改列表的排序方式。</p>
+<p>列表页的排序方式有“自定义”“到期日”“创建时间”。默认“自定义”，即手动顺序；有任务关系串联的一串事项照样不拆开，只是同一层改按选的排。事项小标题右端的箭头在本机切换升序、降序，不改列表的排序方式。</p>
 <ul>
 <li><strong>拖动：</strong>电脑上直接拖，手机上长按拖动；只能在同一层里换顺序，拖到列表行上就移进去。</li>
 <li><strong>批量选择：</strong>长按事项约半秒进入批量操作，之后点其他事项多选。可以一次完成、改期、移动、串起来或删除，一步就能撤销。</li>
-<li><strong>批量串联：</strong>先打开“关系串联”，批量操作里才有“串联”，按列出的顺序连成一串。</li>
+<li><strong>批量串联：</strong>先打开“任务关系串联”，批量操作里才有“串联”，按列出的顺序连成一串。</li>
 </ul>
 <h3 id="trash">3.6 删除与找回<a aria-label="本节链接" class="anchor" href="#trash">#</a></h3>
 <p>删除的事项不会立刻消失，而是进入回收站，保留 30 天。在<strong>设置 → 系统 → 回收站</strong>里可以恢复、永久删除或清空回收站。回收站里的事项不会出现在列表、今日待办、日历、已完成、小组件、提醒和插件里，也不挡着后续任务。</p>
@@ -980,11 +980,11 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <div class="setting-link"><span>相关设置</span><a href="#plugins">设置 → 插件 → 回顾</a></div>
 <div class="chapter-nav">
 <a href="#tasks">← 上一章：事项与列表</a>
-<a class="next" href="#graph-chapter">下一章：先后关系 →</a>
+<a class="next" href="#graph-chapter">下一章：任务关系串联 →</a>
 </div>
 </section>
 <section class="panel chapter" id="graph-chapter">
-<div class="chapter-head"><span class="chapter-num">05</span><span class="chapter-tag">先后关系</span></div>
+<div class="chapter-head"><span class="chapter-num">05</span><span class="chapter-tag">任务关系串联</span></div>
 <h2>先做 A，才能做 B<a aria-label="本节链接" class="anchor" href="#graph-chapter">#</a></h2>
 <p class="lead">把一件事拆成几步、步骤之间有先后时，把每一步写成一个事项，再用前置连起来。今日待办只出现当前该做的那一步。</p>
 <h3 id="deps">5.1 前置与后续<a aria-label="本节链接" class="anchor" href="#deps">#</a></h3>
@@ -992,10 +992,10 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <ul>
 <li><strong>跨列表：</strong>关系可以跨列表，但只能连在同一处：私人的事项之间，或同一个共享列表里的事项之间。</li>
 <li><strong>不能成环：</strong>A 等 B、B 又等 A 这种会形成循环的不能选，服务端在每次加依赖时检查。</li>
-<li><strong>默认关闭：</strong>“关系串联”默认关闭，打开后详情、新事项页和批量操作里才显示前置、后续和“串联”。已有关系数据不会丢。</li>
+<li><strong>默认关闭：</strong>“任务关系串联”默认关闭，打开后详情、新事项页和批量操作里才显示前置、后续和“串联”。已有关系数据不会丢。</li>
 <li><strong>移动：</strong>在同一处移动事项时依赖不变；移进、移出共享列表时，连到外部的依赖会被调整。</li>
 </ul>
-<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置 → 特色功能 → 关系串联</a><span class="dot">·</span><a href="#prefs">设置 → 列表 → 一串结束前保留在原处</a></div>
+<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置 → 特色功能 → 任务关系串联</a><span class="dot">·</span><a href="#prefs">设置 → 列表 → 一串结束前保留在原处</a></div>
 <h3 id="progress">5.2 关联进度与解锁<a aria-label="本节链接" class="anchor" href="#progress">#</a></h3>
 <p>经前置、后续连在一起的事项，可做时在今日待办、小组件和 agent 的 <code>next</code> 里标出它是第几步、共几步，如“2/5”。第几步是它前面最长的一串前置有几项再加一；共几步是经过它、从头到尾最长的一串有几项。已完成的也算一步，所以跳着做时数字不变。</p>
 <p>完成一项后，因它而解锁的后续会立刻出现在今日待办：如果还有别的前置没完成，就继续等待；全部完成时，行上会写“解锁 N 项”，提示条也会告诉你解锁了什么。</p>
@@ -1025,7 +1025,7 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <div class="card accent">
 <span class="tagline">AI 添加</span>
 <h4>把一段话变成一条或多条事项</h4>
-<p>在快速添加栏点“✦”切换模式，输入一段自然语言，例如“下周三之前把合同发给王律师，另外提醒我周五交报销单”。提交后由你自己的模型整理成事项，可以带标题、描述、任务时间和先后关系。</p>
+<p>在快速添加栏点“✦”切换模式，输入一段自然语言，例如“下周三之前把合同发给王律师，另外提醒我周五交报销单”。提交后由你自己的模型整理成事项，可以带标题、描述、任务时间和任务关系串联。</p>
 </div>
 <div class="card accent">
 <span class="tagline">AI 整理事项</span>
@@ -1060,7 +1060,7 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <li><strong>依赖：</strong>依赖只能连在同一个范围内；把事项移进、移出共享列表时，连到外部的依赖和看不到的负责人会被调整。</li>
 <li><strong>归属：</strong>共享列表里的事项归属共享人，编号也用共享人的编号。列表本身只有共享人能改名、改颜色、移动、删除和管理成员；描述和排序方式可以由可编辑成员修改。</li>
 </ul>
-<div class="setting-link"><span>相关设置</span><a href="#sync">设置 → 数据管理 → 自建服务器</a><span class="dot">·</span><a href="#deps">设置 → 特色功能 → 关系串联</a></div>
+<div class="setting-link"><span>相关设置</span><a href="#sync">设置 → 数据管理 → 自建服务器</a><span class="dot">·</span><a href="#deps">设置 → 特色功能 → 任务关系串联</a></div>
 <h3 id="plugins">6.3 插件<a aria-label="本节链接" class="anchor" href="#plugins">#</a></h3>
 <p>GetDone 把很多扩展功能做成了插件。内置插件可以在<strong>设置 → 插件</strong>里按设备开启或关闭，常见的有：</p>
 <div class="table-wrap">
@@ -1108,7 +1108,7 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <p>锁定后所有窗口和标签页只显示锁屏，输入 PIN 才能解锁；连续输错 5 次后需要用恢复码或账号密码解锁。还可以在另一台设备上远程锁定或解锁这台电脑。</p>
 <div class="warn"><b>注意：</b>隐私锁是防止别人看到内容，不是加密数据。手机端使用系统锁屏，不提供这个插件。网页经 HTTP 打开时无法使用隐私锁，请改用 HTTPS。</div>
 <div class="chapter-nav">
-<a href="#graph-chapter">← 上一章：先后关系</a>
+<a href="#graph-chapter">← 上一章：任务关系串联</a>
 <a class="next" href="#data">下一章：数据与设置 →</a>
 </div>
 </section>
@@ -1140,7 +1140,7 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <a class="set-item" href="#history"><span class="ico"><svg><use href="#i-clock"></use></svg></span><span><b>溯源</b><span class="d">改动记录、任务索引。查看谁改了什么并撤销。</span></span></a>
 <a class="set-item" href="#appearance"><span class="ico"><svg><use href="#i-sun"></use></svg></span><span><b>外观</b><span class="d">语言、主题、明暗、主题色、玻璃、事项与日历。</span></span></a>
 <a class="set-item" href="#prefs"><span class="ico"><svg><use href="#i-list"></use></svg></span><span><b>列表</b><span class="d">保留最近完成、完成音效、快速添加目标、新事项位置、滑动操作、AI 发送键。</span></span></a>
-<a class="set-item" href="#deps"><span class="ico"><svg><use href="#i-graph"></use></svg></span><span><b>关系串联</b><span class="d">前置和后续、一串结束前保留在原处。</span></span></a>
+<a class="set-item" href="#deps"><span class="ico"><svg><use href="#i-graph"></use></svg></span><span><b>任务关系串联</b><span class="d">前置和后续、一串结束前保留在原处。</span></span></a>
 <a class="set-item" href="#extras"><span class="ico"><svg><use href="#i-star"></use></svg></span><span><b>标签</b><span class="d">颜色、分组、月历标记、倒数日、改名和删除。</span></span></a>
 <a class="set-item" href="#reminders"><span class="ico"><svg><use href="#i-bell"></use></svg></span><span><b>提醒</b><span class="d">默认提醒、隐藏通知内容、再次提醒、每日汇总、邮件和推送。</span></span></a>
 <a class="set-item" href="#ai"><span class="ico"><svg><use href="#i-sparkles"></use></svg></span><span><b>AI 整理</b><span class="d">模型配置、识别过的图片、用量、说明、列表页按钮、接入 agent。</span></span></a>
@@ -1228,7 +1228,7 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 </details>
 <details>
 <summary>为什么看不到“前置 / 后续”？</summary>
-<p>“关系串联”默认关闭。到<b>设置 → 特色功能 → 关系串联</b>打开开关，详情里才会显示前置、后续和添加按钮，批量操作里才会出现“串联”。已有关系数据不会丢。</p>
+<p>“任务关系串联”默认关闭。到<b>设置 → 特色功能 → 任务关系串联</b>打开开关，详情里才会显示前置、后续和添加按钮，批量操作里才会出现“串联”。已有关系数据不会丢。</p>
 </details>
 <details>
 <summary>为什么列表页右上角没有 AI 魔杖？</summary>
@@ -1263,20 +1263,13 @@ html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg
 <p>连服务器时，App 和服务器版本相差太多可能用不了新功能；App 比服务器新时，“关于”里会显示“服务器版本”。升级服务器前建议先备份，具体步骤见官方文档的“部署服务器”。</p>
 </details>
 </div>
-<div class="setting-link"><a class="doc-link" href="https://joeyli08.github.io/GetDone/guide/faq" rel="noopener" target="_blank">官方文档：常见问题 ↗</a></div>
 <h3 id="docs">官方文档与下载<a aria-label="本节链接" class="anchor" href="#docs">#</a></h3>
-<p class="lead">下面这些链接会打开 GetDone 的在线文档和 GitHub 仓库，适合继续深入查看安装、部署、插件开发和常见问题。</p>
+<p class="lead">下面这些链接会打开 GetDone 的在线文档和 GitHub 仓库；其余用法都在前面的章节里，也可以打开左侧目录直接跳转。</p>
 <div class="docs-grid">
 <a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/install" rel="noopener" target="_blank"><span class="di">→</span><span><b>下载和安装</b><span class="d">各平台安装包、系统要求和安装步骤。</span></span></a>
-<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/basics" rel="noopener" target="_blank"><span class="di">▤</span><span><b>基本用法</b><span class="d">事项、附件、先后、完成、批量操作等。</span></span></a>
-<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/faq" rel="noopener" target="_blank"><span class="di">?</span><span><b>常见问题</b><span class="d">数据模式、同步、提醒和日常问题。</span></span></a>
-<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/share" rel="noopener" target="_blank"><span class="di">◉</span><span><b>共享列表</b><span class="d">成员、权限、负责人和共享协作。</span></span></a>
-<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/ai" rel="noopener" target="_blank"><span class="di">✦</span><span><b>AI 整理</b><span class="d">AI 添加、整理列表和模型配置。</span></span></a>
-<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/agent" rel="noopener" target="_blank"><span class="di">⌘</span><span><b>接入 agent</b><span class="d">命令行、MCP 和工具接口。</span></span></a>
-<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/using-plugins" rel="noopener" target="_blank"><span class="di">▦</span><span><b>使用插件</b><span class="d">安装、权限、内置插件和第三方插件。</span></span></a>
-<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/local" rel="noopener" target="_blank"><span class="di">⌂</span><span><b>在本机使用</b><span class="d">纯本地、借网盘、局域网连接和备份。</span></span></a>
 <a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/server" rel="noopener" target="_blank"><span class="di">▥</span><span><b>部署服务器</b><span class="d">自建服务器、账号、共享和备份。</span></span></a>
 <a class="doc-card" href="https://github.com/Joeyli08/GetDone/releases/latest" rel="noopener" target="_blank"><span class="di">↓</span><span><b>下载最新版本</b><span class="d">GitHub Releases，各平台安装包。</span></span></a>
+<a class="doc-card" href="https://github.com/Joeyli08/GetDone" rel="noopener" target="_blank"><span class="di">⌂</span><span><b>GitHub 仓库</b><span class="d">源代码、问题反馈和更新日志。</span></span></a>
 </div>
 <div class="setting-link"><a class="doc-link" href="https://github.com/Joeyli08/GetDone" rel="noopener" target="_blank">GitHub 开源仓库 ↗</a><span class="dot">·</span><a href="#top">回到页面顶部 ↑</a></div>
 <div class="chapter-nav">

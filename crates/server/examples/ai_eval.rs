@@ -524,7 +524,7 @@ fn accepted(snap: &Snapshot, ops: &[Op]) -> Result<(), String> {
     for op in ops {
         if let Op::DepAdd { before, after } = op {
             if before == after || find_path(&edges, *after, *before).is_some() {
-                return Err("先后关系成环".into());
+                return Err("任务关系串联成环".into());
             }
             edges.push((*before, *after));
         }
