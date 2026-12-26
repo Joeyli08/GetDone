@@ -298,7 +298,7 @@ export function Brand() {
     <div className="login-brand">
       <img className="brand-mark" src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
       <h1>GetDone</h1>
-      <p>{tr("记下来，做完它")}</p>
+      <p>{tr("记下来，完成它")}</p>
     </div>
   );
 }

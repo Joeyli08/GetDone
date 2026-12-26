@@ -316,8 +316,9 @@ a.link-copy:active { opacity: .7; }
 .subtask-row.add .subtask-input { color: var(--on-surface); }
 .subtask-row.add .subtask-input::placeholder { color: var(--outline); }
 
-/* The first page after an install or upgrade (views/VersionNotice.tsx): the version, and the tutorial. */
+/* The first page after an install or upgrade (views/VersionNotice.tsx): the version, with Start on the left and the tutorial on the right. */
 .version-notice { display: flex; flex-direction: column; align-items: center; padding: 4px 0 6px; text-align: center; }
 .version-notice-number { font-size: 44px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; color: var(--on-surface); font-variant-numeric: tabular-nums; }
 .version-notice-label { margin-top: 6px; font-size: 13px; color: var(--on-surface-variant); }
-.version-notice-text { max-width: 26em; margin: 16px 0 0; font-size: 14px; line-height: 1.6; color: var(--on-surface-variant); }
+.version-notice-actions { display: flex; flex: 1; gap: 10px; width: 100%; }
+.version-notice-actions :is(.filled-btn, .tonal-btn) { flex: 1; height: 44px; border-radius: 22px; font-size: 15px; }

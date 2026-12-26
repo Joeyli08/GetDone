@@ -75,7 +75,7 @@
         const kept = localStorage.getItem("getdone.language");
         const zh = (kept ?? new Intl.Locale(navigator.languages[0] ?? navigator.language).language) === "zh";
         const [motto, text, again] = zh
-          ? ["记下来，做完它", "无法加载 GetDone，请检查网络后重试", "重试"]
+          ? ["记下来，完成它", "无法加载 GetDone，请检查网络后重试", "重试"]
           : ["Write it down, get it done", "Couldn't load GetDone. Check your network and try again.", "Retry"];
         document.documentElement.lang = zh ? "zh-CN" : "en";
         const icon = document.querySelector('link[rel="icon"]').href;

@@ -225,7 +225,7 @@ jq -n --arg version "$version" --arg build "${version##*.}" --arg date "$(date -
     sourceURL: "https://github.com/Joeyli08/GetDone/releases/latest/download/sidestore.json",
     website: "https://joeyli08.github.io/GetDone/", tintColor: "#2E8E6C",
     apps: [{name: "GetDone", bundleIdentifier: "com.getdone.app", developerName: "Joeyli08",
-      subtitle: "记下来，做完它", localizedDescription: "以完成为目标的待办事项记录应用：记下要做的事，一项项完成。",
+      subtitle: "记下来，完成它", localizedDescription: "以完成为目标的待办事项记录应用：记下要做的事，一项项完成。",
       iconURL: "https://raw.githubusercontent.com/Joeyli08/GetDone/main/apps/web/public/icon-maskable-512.png",
       tintColor: "#2E8E6C", category: "utilities",
       versions: [{version: $version, buildVersion: $build, date: $date, downloadURL: $url, size: $size, minOSVersion: "16.4"}],

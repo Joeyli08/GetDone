@@ -1,7 +1,7 @@
 {
   "bundle": {
     "shortDescription": "以完成为目标的待办事项记录应用",
-    "longDescription": "记下来，做完它：GetDone 记下要做的事，一项项完成。可在本机使用，也可自行部署、多端同步。",
+    "longDescription": "记下来，完成它：GetDone 记下要做的事，一项项完成。可在本机使用，也可自行部署、多端同步。",
     "externalBin": ["binaries/getdone"],
     "linux": {
       "rpm": {
