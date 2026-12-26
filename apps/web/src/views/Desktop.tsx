@@ -439,8 +439,8 @@ function Page(p: {
         {actions}
       </header>
       {description}
-      {add}
       {scroll ? <div ref={scroller} className="main-scroll">{children}</div> : children}
+      {add}
     </>
   );
 }

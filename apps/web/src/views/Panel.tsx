@@ -208,6 +208,27 @@ export function Panel() {
           )}
         </header>
         <ConnectionNote connection={connection} />
+        {(next || agenda || view) && (
+          <div className="tray-panels">
+            <PluginPanels at="tray" />
+          </div>
+        )}
+        {/* Keyed apart from the quick add beside it, which is keyed by the page too. */}
+        <KeptScroll key={`page:${path}`} scrollKey={`panel:${path}`} className="panel-scroll">
+          {next ? (
+            <NextBody now={now} />
+          ) : today ? (
+            <TodayBody now={now} />
+          ) : agenda ? (
+            <AgendaBody now={now} />
+          ) : view ? (
+            <CalendarBody now={now} view={view} onView={setView} pick={pick} compact />
+          ) : cards ? (
+            <PluginCardsBody />
+          ) : (
+            <FolderBody folder={folder} now={now} />
+          )}
+        </KeptScroll>
         {!batch.on && (view ? (
           <QuickAdd
             key="calendar"
@@ -230,27 +251,6 @@ export function Panel() {
             />
           )
         ))}
-        {(next || agenda || view) && (
-          <div className="tray-panels">
-            <PluginPanels at="tray" />
-          </div>
-        )}
-        {/* Keyed apart from the quick add beside it, which is keyed by the page too. */}
-        <KeptScroll key={`page:${path}`} scrollKey={`panel:${path}`} className="panel-scroll">
-          {next ? (
-            <NextBody now={now} />
-          ) : today ? (
-            <TodayBody now={now} />
-          ) : agenda ? (
-            <AgendaBody now={now} />
-          ) : view ? (
-            <CalendarBody now={now} view={view} onView={setView} pick={pick} compact />
-          ) : cards ? (
-            <PluginCardsBody />
-          ) : (
-            <FolderBody folder={folder} now={now} />
-          )}
-        </KeptScroll>
         {batch.on && <BatchBar />}
       </div>
       {/* At the root's end, as the day's list over the month is: the later over the earlier. */}

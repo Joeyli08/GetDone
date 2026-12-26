@@ -261,7 +261,6 @@ function Canvas({ folder, across, now }: { folder: FolderId | null; across: bool
   return (
     <>
       <div className="graph-area">
-        {across && add}
         <div className="graph-tools">
           {chip(done, (on) => (setDone(on), keepDone(on)), tr("显示已完成"))}
           {board.subfolders(folder).length > 0 && chip(sub, setSub, tr("包含子列表"))}
@@ -332,6 +331,7 @@ function Canvas({ folder, across, now }: { folder: FolderId | null; across: bool
           </ReactFlow>
           )}
         </div>
+        {across && add}
       </div>
       {!across && !viewing && (
         // On phones, above the bar, out of each other's way.
