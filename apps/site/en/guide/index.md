@@ -45,12 +45,12 @@ onUnmounted(() => {
 <style>
 html:has(.gd-guide-frame),
 body:has(.gd-guide-frame) {
-  background: #ecf2ed;
+  background: #edf4ff;
   overflow: hidden;
 }
 html.dark:has(.gd-guide-frame),
 html.dark body:has(.gd-guide-frame) {
-  background: #0a0f0d;
+  background: #070d1a;
 }
 .gd-guide-frame {
   position: fixed;
@@ -59,6 +59,6 @@ html.dark body:has(.gd-guide-frame) {
   width: 100%;
   height: 100%;
   border: 0;
-  background: #ecf2ed;
+  background: #edf4ff;
 }
 </style>
