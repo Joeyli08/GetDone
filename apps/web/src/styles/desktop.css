@@ -83,6 +83,7 @@
 .detail-empty { height: 100%; display: grid; place-items: center; color: var(--outline); font-size: 14px; text-align: center; padding: 32px; }
 .desk .modal { left: 0; right: 0; margin: 0 auto; bottom: auto; top: calc(12vh + var(--safe-top)); width: 440px; border-radius: 28px; max-height: calc(88vh - 24px - var(--safe-top) - var(--safe-bottom)); padding-bottom: 12px; }
 .desk .modal.wide { width: clamp(440px, 56%, 640px); }
+.desk .modal.centered { inset: 0; margin: auto; width: min(320px, calc(100vw - 40px)); }
 .desk .modal.enter { animation: dialog-in calc(.25s * var(--pace)) var(--ease); }
 .desk .modal-scrim.leave { animation-duration: calc(.16s * var(--pace)); }
 .desk .modal.leave, .desk .editor.leave { animation: dialog-out calc(.16s * var(--pace)) var(--ease-exit) forwards; }

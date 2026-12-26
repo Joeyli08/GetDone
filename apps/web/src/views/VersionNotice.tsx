@@ -40,22 +40,26 @@ export function VersionNotice() {
   };
   return (
     <Modal
-      title="GetDone"
+      title={tr("欢迎使用 GetDone")}
+      centered
       onClose={close}
       footer={
         <div className="version-notice-actions">
           <button className="filled-btn" type="button" onClick={close}>
             {tr("开始")}
           </button>
-          <button className="tonal-btn" type="button" onClick={openGuide}>
+          <button className="filled-btn" type="button" onClick={openGuide}>
             {tr("教程")}
           </button>
         </div>
       }
     >
       <div className="version-notice">
-        <div className="version-notice-number">{version}</div>
-        <div className="version-notice-label">{tr("当前版本")}</div>
+        <img className="version-notice-icon" src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
+        <div className="version-notice-meta">
+          <span className="version-notice-label">{tr("当前版本")}</span>
+          <span className="version-notice-number">{version}</span>
+        </div>
       </div>
     </Modal>
   );

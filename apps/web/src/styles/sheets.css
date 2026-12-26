@@ -316,9 +316,21 @@ a.link-copy:active { opacity: .7; }
 .subtask-row.add .subtask-input { color: var(--on-surface); }
 .subtask-row.add .subtask-input::placeholder { color: var(--outline); }
 
-/* The first page after an install or upgrade (views/VersionNotice.tsx): the version, with Start on the left and the tutorial on the right. */
-.version-notice { display: flex; flex-direction: column; align-items: center; padding: 4px 0 6px; text-align: center; }
-.version-notice-number { font-size: 44px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; color: var(--on-surface); font-variant-numeric: tabular-nums; }
-.version-notice-label { margin-top: 6px; font-size: 13px; color: var(--on-surface-variant); }
-.version-notice-actions { display: flex; flex: 1; gap: 10px; width: 100%; }
-.version-notice-actions :is(.filled-btn, .tonal-btn) { flex: 1; height: 44px; border-radius: 22px; font-size: 15px; }
+/* A centred dialog rather than a bottom sheet (views/VersionNotice.tsx): inset + auto margins centre it
+   without a transform, so the scale-in animation doesn't shift it. */
+.modal.centered { inset: 0; margin: auto; width: min(320px, calc(100vw - 40px)); height: fit-content; max-height: calc(100dvh - 40px); border-radius: 24px; padding-bottom: 16px; box-shadow: var(--shadow-3); }
+.modal.centered.enter { animation: dialog-in calc(.25s * var(--pace)) var(--ease); }
+.modal.centered.leave { animation: dialog-out calc(.16s * var(--pace)) var(--ease-exit) forwards; }
+.modal.centered .modal-head { justify-content: center; padding: 20px 16px 4px; }
+.modal.centered .modal-head h3 { font-size: 18px; font-weight: 650; }
+.modal.centered .modal-head .icon-btn { display: none; }
+.modal.centered .actions.modal-foot { border-top: none; padding: 8px 16px 0; }
+
+/* The first page after an install or upgrade: the G icon and the version in ordinary text, with two
+   matching buttons in the icon's blue. */
+.version-notice { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 12px; text-align: center; }
+.version-notice-icon { width: 48px; height: 48px; }
+.version-notice-meta { display: flex; align-items: baseline; justify-content: center; gap: 6px; font-size: 14px; color: var(--on-surface-variant); }
+.version-notice-number { font-weight: 500; font-variant-numeric: tabular-nums; }
+.version-notice-actions { display: flex; gap: 10px; width: 100%; }
+.version-notice-actions :is(.filled-btn, .tonal-btn) { flex: 1; height: 40px; border-radius: 20px; font-size: 14px; font-weight: 600; background: linear-gradient(135deg, #23B2FF 0%, #0E86FE 42%, #0A60F4 78%, #0A4EE6 100%); color: #FFFFFF; }

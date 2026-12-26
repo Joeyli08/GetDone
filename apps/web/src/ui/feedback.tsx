@@ -518,17 +518,18 @@ export function useCloseModals() {
   return () => [...within].reverse().forEach((close) => close());
 }
 
-/** A panel for choosing or settings: a bottom sheet on phones, a centred card on desktops. Back goes
- * to `onBack` when given, such as the page the panel came from, otherwise closes it. `focus` is what
- * takes the focus as it opens, rather than its first button: also when a menu opened the panel, where
- * a field's `autoFocus` loses it. `wide` for reading, wider on desktops; `footer`, its buttons, stays
- * below the content as it scrolls. */
+/** A panel for choosing or settings: a bottom sheet on phones, a centred card on desktops. `centered`
+ * makes it a centred dialog on every screen. Back goes to `onBack` when given, such as the page the
+ * panel came from, otherwise closes it. `focus` is what takes the focus as it opens, rather than its
+ * first button: also when a menu opened the panel, where a field's `autoFocus` loses it. `wide` for
+ * reading, wider on desktops; `footer`, its buttons, stays below the content as it scrolls. */
 export function Modal({
   title,
   onClose,
   onBack,
   focus,
   wide,
+  centered,
   footer,
   children,
 }: {
@@ -537,6 +538,7 @@ export function Modal({
   onBack?: () => void;
   focus?: RefObject<HTMLElement | null>;
   wide?: boolean;
+  centered?: boolean;
   footer?: ReactNode;
   children: ReactNode;
 }) {
@@ -568,7 +570,7 @@ export function Modal({
             panel.current = el;
             own(el);
           }}
-          className={`modal${wide ? " wide" : ""} ${replacing ? (onBack ? "forth" : "back") : "enter"}`}
+          className={`modal${wide ? " wide" : ""}${centered ? " centered" : ""} ${replacing ? (onBack ? "forth" : "back") : "enter"}`}
           aria-describedby={undefined}
           // Without scrolling: the panel is still sliding in, and the app would scroll to where it is now.
           onOpenAutoFocus={focus && ((e) => (e.preventDefault(), focus.current!.focus({ preventScroll: true })))}
