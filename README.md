@@ -1,7 +1,7 @@
 # GetDone
 
 <p align="center">
-  <strong>把要做的事情写下来，然后完成它。</strong>
+  <strong>记下来，完成它。</strong>
   <br />
   Write it down. Get it done.
 </p>
@@ -25,7 +25,7 @@
 
 官网是了解和使用 GetDone 的入口：**<https://joeyli08.github.io/GetDone/>**
 
-- **产品介绍**：功能特点、界面截图和视频演示，一眼看清 GetDone 能做什么。
+- **产品介绍**：产品定位和宣传语，以及使用教程、在线体验、下载和 GitHub 入口。
 - **使用教程**：从第一条事项到列表、日历、提醒、任务关系串联、AI 整理、共享、插件、agent 接入和数据设置，[中文版](https://joeyli08.github.io/GetDone/guide/)与[英文版](https://joeyli08.github.io/GetDone/en/guide/)持续更新；App 里“设置 → 应用信息 → 教程”也会直接打开官网教程，看到的始终是最新内容。
 - **在线体验**：[直接在浏览器里试用](https://joeyli08.github.io/GetDone/app/)，无需安装。
 - **下载安装**：各平台安装包都在 [GitHub Releases](https://github.com/Joeyli08/GetDone/releases/latest)，官网也提供下载入口和安装说明。
@@ -76,7 +76,7 @@ GetDone 基于开源项目 [NextTodo](https://github.com/JunieXD/NextTodo) 进�
 ---
 
 <p align="center">
-  <strong>GetDone — 把要做的事情写下来，然后完成它。</strong>
+  <strong>GetDone — 记下来，完成它。</strong>
   <br />
   Write it down. Get it done.
 </p>

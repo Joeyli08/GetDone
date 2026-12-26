@@ -3,7 +3,7 @@
 <p align="center">
   <strong>Write it down, get it done.</strong>
   <br />
-  把要做的事情写下来，然后完成它。
+  记下来，完成它。
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 
 The website is the place to learn about and start using GetDone: **<https://joeyli08.github.io/GetDone/en/>**
 
-- **Overview**: features, screenshots and a video tour — what GetDone can do at a glance.
+- **Overview**: what GetDone is, with links to the tutorial, online demo, downloads and GitHub.
 - **Tutorial**: from your first task to lists, calendar, reminders, task chaining, AI organize, sharing, plugins, connecting an agent and data settings, kept up to date in [Chinese](https://joeyli08.github.io/GetDone/guide/) and [English](https://joeyli08.github.io/GetDone/en/guide/). “Settings → App info → Tutorial” inside the app opens this website page, so you always see the latest version.
 - **Try online**: [use it right in the browser](https://joeyli08.github.io/GetDone/app/), no installation needed.
 - **Download**: installers for every platform are on [GitHub Releases](https://github.com/Joeyli08/GetDone/releases/latest); the website also links to them with installation notes.
@@ -78,5 +78,5 @@ Please refer to the [LICENSE](LICENSE) file in the repository root for the compl
 <p align="center">
   <strong>GetDone — Write it down, get it done.</strong>
   <br />
-  把要做的事情写下来，然后完成它。
+  记下来，完成它。
 </p>

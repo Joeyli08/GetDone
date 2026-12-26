@@ -22,7 +22,7 @@ export default defineConfig({
       label: "简体中文",
       lang: "zh-CN",
       title: "GetDone",
-      description: "以完成为目标的待办事项记录应用，可在本机使用，也可自行部署、多端同步",
+      description: "以完成为目标的待办事项记录应用，数据保存方式由你做主",
       themeConfig: {
         nav: [
           { text: "使用教程", link: "/guide/" },
@@ -55,7 +55,7 @@ export default defineConfig({
       lang: "en-US",
       link: "/en/",
       title: "GetDone",
-      description: "A task app built for finishing what you write down. Use it on one device, or run your own server and sync everywhere",
+      description: "A task app built for finishing what you write down. Your data, stored your way.",
       themeConfig: {
         nav: [
           { text: "Tutorial", link: "/en/guide/" },

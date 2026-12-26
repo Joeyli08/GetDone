@@ -1,4 +1,8 @@
 import DefaultTheme from "vitepress/theme-without-fonts";
+import Layout from "./Layout.vue";
 import "./style.css";
 
-export default DefaultTheme;
+export default {
+  ...DefaultTheme,
+  Layout,
+};
