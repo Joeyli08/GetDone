@@ -361,7 +361,7 @@ Android 的返回键（含侧滑返回）一次退一步：
 - 图形是 Fluent 风格的纯白磁贴：白色圆角方块（四周留 64、圆角 216，带一圈浅色边和柔和投影），中间是蓝色到青色渐变的 G（开口的圆环、右上角一小段圆头收口，圆头横条向右伸到 752.64），里面是青绿到薄荷绿的渐变对勾。
 - 颜色：G 从右上到左下是 `#23B2FF` → `#0E86FE` → `#0A60F4` → `#0A4EE6`；对勾从 `#0BC9DA` → `#10D6CD` → `#22E3B5`；G 描边 104（横条 90）、对勾 86，都带圆头，图形带 `#0A4FC4` 的投影，磁贴投影为 `#0B3E86`。
 - 单色的场合（macOS 菜单栏的模板图，Android 的通知小图标和主题图标）整个图形只用一种颜色，对勾 85% 不透明。
-- 图标文件都由 `apps/web/scripts/icons.js` 生成：网页的 `icon.svg`（也是浏览器标签页图标和官网的品牌标）与各尺寸 PNG（`icon-192`、`icon-512` 为全幅方图，`icon-maskable-512`、`apple-touch-icon` 也是全幅方图，`favicon.ico` 与 16/32/48 的 favicon）；Android 自适应图标的背景、前景、单色三层和通知小图标，iOS 的 1024 方形图标，各端[启动画面](#启动画面)的图标和页面里那段动画的图形，macOS 的 `icon.icns` 和菜单栏图标，桌面 App 的各尺寸 PNG（也是 Linux 的托盘图标），Windows 的 `icon.ico`（也是托盘图标）。改图形只改这个脚本，然后在 `apps/web` 下运行 `node scripts/icons.js`；脚本用 `rsvg-convert`（librsvg）出 PNG，自己写 `.icns` 和 `.ico`。
+- 图标文件都由 `apps/web/scripts/icons.js` 生成：网页的 `icon.svg`（也是浏览器标签页图标和官网的品牌标）、版本提示弹窗里不带阴影的 `icon-notice.svg` 与各尺寸 PNG（`icon-192`、`icon-512` 为全幅方图，`icon-maskable-512`、`apple-touch-icon` 也是全幅方图，`favicon.ico` 与 16/32/48 的 favicon）；Android 自适应图标的背景、前景、单色三层和通知小图标，iOS 的 1024 方形图标，各端[启动画面](#启动画面)的图标和页面里那段动画的图形，macOS 的 `icon.icns` 和菜单栏图标，桌面 App 的各尺寸 PNG（也是 Linux 的托盘图标），Windows 的 `icon.ico`（也是托盘图标）。改图形只改这个脚本，然后在 `apps/web` 下运行 `node scripts/icons.js`；脚本用 `rsvg-convert`（librsvg）出 PNG，自己写 `.icns` 和 `.ico`。
 
 ### 启动画面
 

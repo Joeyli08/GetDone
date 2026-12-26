@@ -55,7 +55,7 @@ export function VersionNotice() {
       }
     >
       <div className="version-notice">
-        <img className="version-notice-icon" src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
+        <img className="version-notice-icon" src={`${import.meta.env.BASE_URL}icon-notice.svg`} alt="" />
         <div className="version-notice-meta">
           <span className="version-notice-label">{tr("当前版本")}</span>
           <span className="version-notice-number">{version}</span>

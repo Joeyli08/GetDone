@@ -14,11 +14,17 @@ import { app, desktopOs, phoneApp, serverUrl } from "./api/http";
 import { CapacitorHttp } from "./capacitor";
 import { GetDone } from "./native";
 import { tr } from "./i18n";
-import { GITHUB, keep, latestFile, mirrors, on, type Mirror } from "./releases";
+import { GITHUB, keep, latestFile, mirrors, on, releasePage, type Mirror } from "./releases";
 
 /** What waits for the user: an APK to install, a version downloaded that a restart runs, or one to
- * install again with a sideloading tool, on iOS (`sidestore`) or HarmonyOS (`sideload`). */
-export type Pending = { kind: "apk"; version: string; url: string } | { kind: "restart"; version: string } | { kind: "sidestore"; version: string } | { kind: "sideload"; version: string } | null;
+ * install again with a sideloading tool, on iOS (`sidestore`) or HarmonyOS (`sideload`); with the
+ * address the new version can be downloaded from. */
+export type Pending =
+  | { kind: "apk"; version: string; url: string }
+  | { kind: "restart"; version: string; url: string }
+  | { kind: "sidestore"; version: string }
+  | { kind: "sideload"; version: string }
+  | null;
 
 /** Why updates could not be had, as the apps say (`Failure` in apps/desktop/src-tauri/src/updates.rs,
  * `kind` in apps/android): the place they come from out of reach, nothing to be had there for now, or
@@ -263,9 +269,9 @@ async function checkDesktop(of: string) {
   const from = of === GITHUB ? { releases: mirrors() } : { server: `${of}/app/${desktopOs === "Linux" ? "github/" : ""}desktop.json` };
   const downloading = new Channel(track);
   // Its messages may come after the answer.
-  const got = await invoke<{ version: string | null; mirror: Mirror | null }>("update", { from, progress: downloading }).finally(() => ((downloading.onmessage = () => {}), track(null)));
+  const got = await invoke<{ version: string | null; mirror: Mirror | null; url: string | null }>("update", { from, progress: downloading }).finally(() => ((downloading.onmessage = () => {}), track(null)));
   if (got.mirror) keep(got.mirror);
-  if (got.version) set({ kind: "restart", version: got.version });
+  if (got.version) set({ kind: "restart", version: got.version, url: got.url ?? releasePage(got.version) });
 }
 
 /** A failure of the page's own, with what went wrong for the console. */

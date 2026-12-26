@@ -4,6 +4,12 @@ A section for each release, the latest first, the same as [CHANGELOG.md](CHANGEL
 
 ## 2.5.0 · 2026-12-26
 
+### Improvements
+
+#### Apps
+
+- In Settings › About, a new version's download address is shown below the version notice on Android, desktop, iOS and HarmonyOS, and tapping it copies it; the version notice's icon is now crisp, without drop shadows.
+
 ### Fixes
 
 #### Apps

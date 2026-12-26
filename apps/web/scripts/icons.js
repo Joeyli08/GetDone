@@ -75,7 +75,7 @@ function fit(size, pad) {
 const svgDoc = (size, body, view = `0 0 ${size} ${size}`) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${view}">${body}</svg>\n`;
 
 /** The tile's, the glyph's and the shadows' paint, on the ids the bodies refer to. */
-function defs(icon, { tileShadow = true } = {}) {
+function defs(icon, { tileShadow = true, glyphShadow = true } = {}) {
   const paint = (id, p) =>
     p.stops
       ? `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}">${p.stops
@@ -89,7 +89,8 @@ function defs(icon, { tileShadow = true } = {}) {
     paint("checkFill", icon.check),
     tileShadow &&
       `<filter id="tileShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="${icon.tileShadow.color}" flood-opacity="${icon.tileShadow.opacity}"/></filter>`,
-    `<filter id="glyphShadow" x="-45%" y="-45%" width="190%" height="210%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="${icon.glyphShadow.color}" flood-opacity="${icon.glyphShadow.opacity}"/></filter>`,
+    glyphShadow &&
+      `<filter id="glyphShadow" x="-45%" y="-45%" width="190%" height="210%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="${icon.glyphShadow.color}" flood-opacity="${icon.glyphShadow.opacity}"/></filter>`,
   ]
     .filter(Boolean)
     .join("");
@@ -139,6 +140,14 @@ function tileSvg({ round = true, shadow = true, flat = false, inset = 64, radius
     );
   }
   return svgDoc(1024, parts.join(""));
+}
+
+/** The icon as the update notice shows it, small: the same tile and glyph without the drop shadows,
+ * which blur the edges at that size, and with a firmer rim that keeps the white tile a shape on a light
+ * dialog (docs/design/updates.md#版本提示). */
+function noticeSvg() {
+  const body = `<defs>${defs(APP, { tileShadow: false, glyphShadow: false })}</defs><rect x="64" y="64" width="896" height="896" rx="216" fill="url(#tileFill)" stroke="#C6E1FF" stroke-width="16"/><g fill="none">${shapesSvg(APP)}</g>`;
+  return svgDoc(1024, body);
 }
 
 /** The launch screen's tile, as the system shows it: the tile fills the view, only the G (the check is
@@ -307,6 +316,7 @@ function writeIcns(out, draw) {
 const tile = tileSvg();
 const square = tileSvg({ round: false, flat: true });
 writeFileSync("public/icon.svg", tile);
+writeFileSync("public/icon-notice.svg", noticeSvg());
 writeFileSync("../site/public/icon.svg", tile);
 png(square, 192, "public/icon-192.png");
 png(square, 512, "public/icon-512.png");

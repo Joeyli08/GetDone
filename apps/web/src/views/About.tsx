@@ -14,8 +14,8 @@ import { Info } from "../ui/controls";
 import { forUser, useFeedback } from "../ui/feedback";
 import { REPOSITORY } from "../ui/help";
 import { Icon } from "../ui/icons";
-import { appVersion, check, failureText, newer, progressText, restart, saveApk, useChecked, useChecking, usePending, useProgress, useWorker } from "../updates";
-import { RELEASES_PAGE, iosIpa } from "../releases";
+import { appVersion, check, failureText, newer, progressText, restart, saveApk, useChecked, useChecking, usePending, useProgress, useWorker, type Pending } from "../updates";
+import { RELEASES_PAGE, harmonyHap, iosIpa } from "../releases";
 import { copyText } from "../ui/clipboard";
 import { Changelog } from "./Changelog";
 import { settingsUrl } from "./nav";
@@ -112,7 +112,7 @@ export function About() {
                     ? progressText(progress)
                     : tr("{{version}}，{{v1}}", { version: pending.version, v1: { apk: tr("下载后由系统安装"), restart: tr("重启后生效"), sidestore: tr("请前往 GitHub 下载最新 IPA"), sideload: tr("用侧载工具重新安装") }[pending.kind] })}
                 </span>
-                {pending.kind === "sidestore" && <CopyLink href={iosIpa(pending.version)} />}
+                <CopyLink href={downloadOf(pending)} />
               </span>
               {pending.kind === "apk" && !progress && (
                 <button className="text-btn" onClick={() => void saveApk(pending, snack)}>
@@ -180,8 +180,15 @@ export function OpenSource() {
 }
 
 
-/** A GitHub address shown in full and wrapped onto lines as it needs, to copy by tapping: the releases
- * page when GitHub times out, or the iOS installer when there is a newer version to download. */
+/** Where new version `p` waits to be downloaded from: the address served for it (an APK or the desktop
+ * package the app downloaded), or the release's IPA or HAP for the apps that are sideloaded again. */
+function downloadOf(p: NonNullable<Pending>): string {
+  if (p.kind === "apk" || p.kind === "restart") return p.url;
+  return p.kind === "sidestore" ? iosIpa(p.version) : harmonyHap(p.version);
+}
+
+/** A download address shown in full and wrapped onto lines as it needs, to copy by tapping: the releases
+ * page when GitHub times out, or the new version's download address below its notice. */
 function CopyLink({ href }: { href: string }) {
   const { snack } = useFeedback();
   return (

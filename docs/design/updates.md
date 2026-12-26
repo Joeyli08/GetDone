@@ -23,6 +23,7 @@
   - 服务器上暂时没有可用的更新文件，或下载期间换了版本：“暂时无法获取新版本，请稍后重试”；
   - 新版本下载了却装不上：“新版本无法安装，请从官网下载最新版本”。
   原生部分只报这三类之一（桌面的 `Failure`，Android 插件拒绝时的 `code`），具体的错误记进日志。
+- 检查到新版本时，“关于”里“有新版本”的提示下面都显示新版本的下载地址（`views/About.tsx` 的 `downloadOf`），完整显示、自动换行，点一下复制到剪贴板：Android 是清单里的 APK 地址（服务器给的相对地址补全为服务器上的完整地址，本机模式是 Release 里 `GetDone-<版本>-android.apk` 的地址）；桌面是 `update` 命令从更新清单里一并返回的该平台更新包地址（`desktop.json` 里的地址，服务器相对地址由 Rust 补全；旧的原生部分没返回时用该版本的 Release 页面）；iOS 是 `https://github.com/Joeyli08/GetDone/releases/download/v<版本>/GetDone-<版本>-ios.ipa`；鸿蒙是 `https://github.com/Joeyli08/GetDone/releases/download/v<版本>/GetDone-<版本>-harmony.hap`。
 - 下载安装包时显示进度，写法同[在设置里升级](../deploy.md#在设置里升级)服务端：“正在下载 1.1.N，45%”，不知道文件多大时只写“正在下载 1.1.N…”；换下载源时从头算起。桌面在“App 版本”下面检查结果的位置写（它在后台下载，下好才说“新版本已准备好”）；Android 在“有新版本”一行写，下载期间没有“下载安装包”按钮；下载完弹出系统的保存位置选择，让用户自己选安装包存到哪（默认文件名 `GetDone-1.1.N-android.apk`），存好后提示条写“安装包已保存为 GetDone-1.1.N-android.apk”，用户再从文件管理里打开安装。
 - App 从登录的服务器检查且没有可更新的版本时，写“已是服务器上的最新版本”：App 最多更新到服务器的版本，免得用户以为已是 GitHub 上的最新版本；本机模式等从 GitHub 检查的写“已是最新版本”。
 

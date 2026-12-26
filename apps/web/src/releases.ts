@@ -8,6 +8,10 @@ export const GITHUB = "https://github.com/Joeyli08/GetDone/releases";
 export const RELEASES_PAGE = `${GITHUB}/latest`;
 /** The iOS app's installer of release `version`, for the user to download from GitHub. */
 export const iosIpa = (version: string) => `${GITHUB}/download/v${version}/GetDone-${version}-ios.ipa`;
+/** The HarmonyOS app's installer of release `version`, for the user to download from GitHub and sideload. */
+export const harmonyHap = (version: string) => `${GITHUB}/download/v${version}/GetDone-${version}-harmony.hap`;
+/** Release `version`'s page on GitHub, where all its files are listed. */
+export const releasePage = (version: string) => `${GITHUB}/tag/v${version}`;
 /** The same files on AtomGit, under the same paths. */
 const ATOMGIT = "https://atomgit.com/Joeyli08/GetDone/releases";
 /** The latest release's tag, from APIs that allow any origin. AtomGit has no address for the latest

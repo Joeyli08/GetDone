@@ -101,12 +101,14 @@ impl Mirror {
     }
 }
 
-/// What a look for updates found: the version downloaded, if there was a newer one; and the place of
-/// the latest release that gave it, or else the manifest, to ask first next time.
+/// What a look for updates found: the version downloaded, if there was a newer one; the place of the
+/// latest release that gave it, or else the manifest, to ask first next time; and the version's address
+/// in the manifest it came from, for the page to show.
 #[derive(Serialize)]
 pub struct Found {
     version: Option<String>,
     mirror: Option<Mirror>,
+    url: Option<String>,
 }
 
 /// How far the download of `version` has come, for the page to show: the percent, when its size is known.
@@ -124,7 +126,7 @@ pub async fn update(app: AppHandle, downloaded: State<'_, Downloaded>, from: Fro
     // `tauri dev` runs from the build folder, not a bundle: the released app would be installed over
     // the folder, and the one running would no longer be what macOS knows it as.
     if tauri::is_dev() {
-        return Ok(Found { version: None, mirror: None });
+        return Ok(Found { version: None, mirror: None, url: None });
     }
     let ((url, manifest), mirrors) = match from {
         From::Server(url) => (manifest(&url).await?, Vec::new()),
@@ -136,8 +138,10 @@ pub async fn update(app: AppHandle, downloaded: State<'_, Downloaded>, from: Fro
         .and_then(|b| b.build())
         .map_err(|e| Failure::Unavailable.logged("checking for updates", e))?;
     let Some(mut update) = updater.restore_update(manifest).map_err(|e| Failure::Unavailable.logged("update manifest invalid", e))? else {
-        return Ok(Found { version: None, mirror: mirrors.first().copied() });
+        return Ok(Found { version: None, mirror: mirrors.first().copied(), url: None });
     };
+    // The address in the manifest, before a mirror is asked for the download.
+    let shown = update.download_url.to_string();
     // The plugin's client brings no TLS crypto, and panics with none installed: its own check
     // installs ring, which restoring an update skips. Installing fails only when one is already.
     let _ = rustls::crypto::ring::default_provider().install_default();
@@ -166,7 +170,7 @@ pub async fn update(app: AppHandle, downloaded: State<'_, Downloaded>, from: Fro
     } else {
         update.install(bytes).map_err(|e| Failure::Install.logged("installing the update", e))?;
     }
-    Ok(Found { version: Some(version), mirror })
+    Ok(Found { version: Some(version), mirror, url: Some(shown) })
 }
 
 /// The latest release's manifest from the first of `order` that gives it within `PATIENCE`; and the

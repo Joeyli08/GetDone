@@ -329,7 +329,7 @@ a.link-copy:active { opacity: .7; }
 /* The first page after an install or upgrade: the G icon and the version in ordinary text, with two
    matching buttons in the icon's blue. */
 .version-notice { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 12px; text-align: center; }
-.version-notice-icon { width: 48px; height: 48px; }
+.version-notice-icon { width: 56px; height: 56px; display: block; }
 .version-notice-meta { display: flex; align-items: baseline; justify-content: center; gap: 6px; font-size: 14px; color: var(--on-surface-variant); }
 .version-notice-number { font-weight: 500; font-variant-numeric: tabular-nums; }
 .version-notice-actions { display: flex; gap: 10px; width: 100%; }
