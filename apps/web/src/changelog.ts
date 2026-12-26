@@ -1,20 +1,17 @@
-// What each release changed, from CHANGELOG.md, and which of those to tell of after an update
+// What each release changed, from CHANGELOG.md, for the changelog in the settings
 // (docs/design/updates.md#更新日志).
 
-import { webLocal } from "./api/http";
 import { language } from "./i18n";
-import { newer } from "./updates";
-import { signedInBefore } from "./signed-in";
 
 /** The kinds and areas each changelog has its changes under, in their order: the same in both, place by place. */
 export const HEADINGS = {
   zh: {
     kinds: ["新功能", "改进", "修复"],
-    areas: ["事项", "待办", "日历", "列表和标签", "提醒", "小组件和小窗", "插件", "外观", "AI 和 agent", "账号和同步", "App", "服务器"],
+    areas: ["事项", "待办", "日历", "列表和标签", "提醒", "小组件和小窗", "插件", "外观", "AI 和 agent", "账号和同步", "App", "服务器", "性能"],
   },
   en: {
     kinds: ["New features", "Improvements", "Fixes"],
-    areas: ["Tasks", "To-do", "Calendar", "Folders and tags", "Reminders", "Widgets and quick windows", "Plugins", "Appearance", "AI and agents", "Accounts and sync", "Apps", "Server"],
+    areas: ["Tasks", "To-do", "Calendar", "Folders and tags", "Reminders", "Widgets and quick windows", "Plugins", "Appearance", "AI and agents", "Accounts and sync", "Apps", "Server", "Performance"],
   },
 };
 
@@ -79,28 +76,3 @@ export function byKind(releases: Release[]) {
   }));
 }
 
-/** The latest version this device has run, which it tells of updates since. */
-const SEEN = "getdone.seenVersion";
-
-const current = import.meta.env.WEB_VERSION;
-
-/** The last release that did not note the version it ran as. */
-const UNNOTED = "0.1.201";
-
-/** The releases since the version this device last ran, up to this one, the latest first, and that
- * version: none the first time, nor for a development build. */
-export function unseen(): { since: string; releases: Release[] } | null {
-  // With none noted, a device signed in to before ran 0.1.201 or an earlier version. The app page came
-  // later, and signs in as it opens.
-  const since = localStorage.getItem(SEEN) ?? (signedInBefore && !webLocal ? UNNOTED : null);
-  if (import.meta.env.WEB_DEV || !since) return null;
-  const releases = RELEASES.filter((r) => newer(r.version, since) && !newer(r.version, current));
-  return releases.length ? { since, releases } : null;
-}
-
-/** Notes this version as run, unless a later one was: an older one may run again, the Android app
- * going back from a build that would not start say, and its updates are told of already. */
-export function seeVersion() {
-  const seen = localStorage.getItem(SEEN);
-  if (!import.meta.env.WEB_DEV && (!seen || newer(current, seen))) localStorage.setItem(SEEN, current);
-}

@@ -36,7 +36,6 @@ import { olderThanApp, useServerVersions } from "../server-update";
 import { EVERY_MS, check, newer } from "../updates";
 import { BatchProvider } from "./batch";
 import { Card } from "./Card";
-import { WhatsNew } from "./Changelog";
 import { Desktop } from "./Desktop";
 import { UPDATE_ACTOR, actorName } from "./detail-text";
 import { installedName } from "./plugin-switches";
@@ -51,6 +50,7 @@ import { Tidied } from "./suggestions";
 import { WebBanners } from "./WebLocal";
 import { PluginsPaused } from "./PluginsPaused";
 import { useUpdateGetDone } from "./About";
+import { VersionNotice } from "./VersionNotice";
 import { Banners } from "../ui/banners";
 import { afterSignOut } from "./accounts";
 import { tr } from "../i18n";
@@ -104,9 +104,9 @@ export function Main({ session, onSignedOut }: { session: Session; onSignedOut(n
                 <LocalRunner />
                 <Tidied />
                 <Updates />
+                <VersionNotice />
                 {app === "desktop" && <SaveBack />}
                 {offersClipboard && <ClipboardOffers />}
-                <WhatsNew outside={outside} />
                 <Waiting />
                 {(session.user.is_admin || app) && !inLocalMode() && <ServerVersions admin={session.user.is_admin} computer={session.user.local} />}
               </>

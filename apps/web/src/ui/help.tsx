@@ -8,7 +8,7 @@ import { language } from "../i18n";
  * (docs/design/languages.md#官网readme-和更新日志). */
 const SITE = `https://joeyli08.github.io/GetDone/${language === "zh" ? "" : "en/"}`;
 
-const GUIDE = `${SITE}guide/`;
+export const GUIDE = `${SITE}guide/`;
 
 /** The code, where users who like the app can star it. */
 export const REPOSITORY = "https://github.com/Joeyli08/GetDone";

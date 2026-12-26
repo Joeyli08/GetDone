@@ -1,9 +1,9 @@
 // The settings: a home page that lists the sections in groups, each a page of its own (docs/ui/settings.md).
 
-import { ArrowLeftRight, ChevronRight, Cloud, Code, Download, GitMerge, HardDrive, Heart, History, Info, LayoutGrid, ListPlus, ListTree, Lock, type LucideIcon, MonitorSmartphone, Palette, Server, Sparkles, Upload } from "lucide-react";
-import { Fragment, type ReactNode, useState } from "react";
+import { ArrowLeftRight, BookOpen, ChevronRight, Cloud, Code, Download, GitMerge, HardDrive, Heart, History, Info, LayoutGrid, ListPlus, ListTree, Lock, type LucideIcon, MonitorSmartphone, Palette, Server, Sparkles, Upload, User } from "lucide-react";
+import { Fragment, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { useAccounts } from "../accounts";
-import { useLocation } from "wouter";
+import { useLocation, useSearchParams } from "wouter";
 import type { ChannelKind } from "../api/types/ChannelKind";
 import { app, desktopOs, phoneApp } from "../api/http";
 import * as local from "../local";
@@ -12,7 +12,7 @@ import { builtInHere } from "../builtins";
 import { lockable, thisDevice } from "../devices";
 import { usePrivacyLock } from "../lock";
 import { useBuiltIn, usePrefs, useSession, useSetPrefs, useView } from "../session";
-import { Bell, Icon, Paperclip, Puzzle, Tag, Trash2 } from "../ui/icons";
+import { Bell, Icon, Paperclip, Puzzle, Search, Tag, Trash2, X } from "../ui/icons";
 import { Switch } from "../ui/controls";
 import { Fold, FoldTitle } from "../ui/fold";
 import { useChainOn } from "../prefs";
@@ -46,6 +46,8 @@ import { type PluginAt, PluginPage, PluginsPage, usePluginAt } from "./PluginSet
 import { TrashEntry, TrashPage } from "./Trash";
 import { type SettingsGroup, setGroupClosed, useClosedGroups } from "./closed-groups";
 import { tr } from "../i18n";
+import { GUIDE } from "../ui/help";
+import { type SettingItem, searchSettings } from "./settings-search";
 
 const TITLES: Record<SettingsSection, string> = {
   account: tr("账号"),
@@ -65,6 +67,7 @@ const TITLES: Record<SettingsSection, string> = {
   plugins: tr("插件"),
   ai: tr("AI 整理"),
   attachments: tr("附件"),
+  guide: tr("教程"),
   about: tr("关于"),
   "open-source": tr("开源地址"),
   thanks: tr("致谢"),
@@ -73,7 +76,8 @@ const TITLES: Record<SettingsSection, string> = {
   trash: tr("回收站"),
 };
 
-const ICONS: Record<Exclude<SettingsSection, "account">, LucideIcon> = {
+const ICONS: Record<SettingsSection, LucideIcon> = {
+  account: User,
   import: Download,
   export: Upload,
   local: HardDrive,
@@ -90,6 +94,7 @@ const ICONS: Record<Exclude<SettingsSection, "account">, LucideIcon> = {
   plugins: Puzzle,
   ai: Sparkles,
   attachments: Paperclip,
+  guide: BookOpen,
   about: Info,
   "open-source": Code,
   thanks: Heart,
@@ -146,7 +151,7 @@ function useGroups(): Group[] {
         "system",
       ],
     },
-    { key: "settings-app", title: tr("应用信息"), items: ["about", "open-source", "thanks"] },
+    { key: "settings-app", title: tr("应用信息"), items: ["guide", "about", "open-source", "thanks"] },
   ];
 }
 
@@ -161,7 +166,8 @@ export interface SettingsAt {
 /** The page at `location`; undefined for one not here, such as the invites for someone not an admin. A
  * way's page where the server sends nothing, an app's own, finds so itself. */
 export function useSettingsAt(location: string): SettingsAt | undefined {
-  const sections: SettingsSection[] = [...useGroups().flatMap((g) => g.items), ...(local.inLocalMode() ? [] : (["account"] as const))];
+  // The tutorial opens the website's page, so it has no page of its own here.
+  const sections: SettingsSection[] = [...useGroups().flatMap((g) => g.items), ...(local.inLocalMode() ? [] : (["account"] as const))].filter((s) => s !== "guide");
   const plugin = usePluginAt(location);
   const channel = channelAt(location);
   const pushed = useBuiltIn("push");
@@ -191,6 +197,8 @@ function SettingsHome() {
   const { board } = useView();
   const accounts = useAccounts();
   const [switching, setSwitching] = useState(false);
+  const [query, setQuery] = useState("");
+  const field = useRef<HTMLInputElement>(null);
   const kept = accounts.find((a) => a.user.id === user.id);
   // In the app, as in the list of accounts to switch to.
   const card = kept ? accountLines(kept) : { name: user.display_name, sub: tr("用户名 {{username}}", { username: user.username }) };
@@ -200,6 +208,15 @@ function SettingsHome() {
   const upgradable = user.is_admin && !local.inLocalMode() && server?.latest && newer(server.latest, server.server);
   const waiting = board.snapshot.plugins.filter((p) => p.package?.pending).length;
   const closed = useClosedGroups(board.me);
+  const groups = useGroups();
+  const typed = query.trim();
+  // The settings on this device, where an account and the recycle bin, which has no entry of its own, can be found too.
+  const available = new Set<SettingsSection>([
+    ...groups.flatMap((g) => g.items),
+    ...(local.inLocalMode() ? [] : (["account"] as const)),
+    "trash",
+  ]);
+  const hits = typed ? searchSettings(typed, available, settingsTitle) : [];
   // Only what is worth seeing without opening it.
   const values: Partial<Record<SettingsSection, string>> = {
     plugins: waiting ? tr("{{count}} 个待确认更新", { count: waiting }) : undefined,
@@ -207,56 +224,202 @@ function SettingsHome() {
     server: upgradable ? tr("可升级") : undefined,
     about: pending ? tr("有新版本") : undefined,
   };
-  const open = (s: SettingsSection) => () => navigate(settingsUrl(s));
-  return (
-    <div className="settings-page">
-      <ProfileCard />
-      {!local.inLocalMode() && (
-        <div className="group">
-          <Entry onClick={open("account")}>
-            <span className="avatar" style={{ margin: 0 }}>
-              {[...card.name][0]}
-            </span>
-            <span className="folder-main">
-              <span>{card.name}</span>
-              <span className="folder-sub">{card.sub}</span>
-            </span>
-          </Entry>
-          {accounts.length > 1 && (
-            <Entry onClick={() => setSwitching(true)}>
-              <span className="token-ic">
-                <Icon of={ArrowLeftRight} size={18} />
-              </span>
-              <span className="row-name">{tr("切换账号")}</span>
-              <span className="row-value long">{tr("{{count}} 个", { count: accounts.length, context: "account" })}</span>
-            </Entry>
-          )}
-        </div>
+  const openGuide = () => window.open(GUIDE, "_blank", "noopener");
+  const open = (s: SettingsSection) => () => {
+    if (s === "guide") return void openGuide();
+    navigate(settingsUrl(s));
+  };
+  const openHit = (item: SettingItem) => {
+    if (item.section === "guide") return void openGuide();
+    const target = item.target === null ? null : tr(item.target ?? item.label);
+    navigate(settingsUrl(item.section) + (target ? `?find=${encodeURIComponent(target)}` : ""));
+  };
+  // Below the avatar and nickname, above the groups; at the top while searching.
+  const search = (
+    <label className="search settings-search">
+      <Icon of={Search} size={18} />
+      <input
+        ref={field}
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={tr("搜索设置项")}
+        aria-label={tr("搜索设置项")}
+        autoComplete="off"
+        enterKeyHint="search"
+      />
+      {query !== "" && (
+        <button
+          type="button"
+          className="search-clear"
+          aria-label={tr("清除")}
+          onClick={() => {
+            setQuery("");
+            field.current?.focus();
+          }}
+        >
+          <Icon of={X} size={16} />
+        </button>
       )}
-      {useGroups().map(({ key, title, items }) => {
-        const shown = !closed.has(key);
-        return (
-          <Fragment key={key}>
-            <FoldTitle label={title} open={shown} onToggle={() => setGroupClosed(board.me, key, shown)} />
-            <Fold open={shown}>
-              <div className="group">
-                {items.map((s) => (
-                  <Entry key={s} onClick={open(s)}>
-                    <span className="token-ic">
-                      <Icon of={ICONS[s]} size={18} />
-                    </span>
-                    <span className="row-name">{settingsTitle(s)}</span>
-                    <span className="row-value long">{values[s]}</span>
-                  </Entry>
-                ))}
-              </div>
-            </Fold>
-          </Fragment>
-        );
-      })}
-      {switching && <AccountsSheet session={session} onAdd={() => void addAccount(session)} onClose={() => setSwitching(false)} />}
-    </div>
+    </label>
   );
+  return (
+    <>
+      {typed ? (
+        <>
+          {search}
+          {hits.length > 0 ? (
+            <div className="group settings-search-results">
+              {hits.map((item, n) => (
+                <button key={`${item.section}-${item.label}-${n}`} className="row settings-hit" onClick={() => openHit(item)}>
+                  <div className="row-inner">
+                    <span className="token-ic">
+                      <Icon of={ICONS[item.section]} size={18} />
+                    </span>
+                    <span className="folder-main">
+                      <span>
+                        <Marked text={tr(item.label)} query={typed} />
+                      </span>
+                    </span>
+                    <span className="row-value settings-hit-where">{settingsTitle(item.section)}</span>
+                    <span className="chev">
+                      <Icon of={ChevronRight} size={18} />
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="empty settings-search-empty">{tr("没有找到相关设置项，试试其他关键词。")}</p>
+          )}
+        </>
+      ) : (
+        <>
+          <ProfileCard />
+          {!local.inLocalMode() && (
+            <div className="group">
+              <Entry onClick={open("account")}>
+                <span className="avatar" style={{ margin: 0 }}>
+                  {[...card.name][0]}
+                </span>
+                <span className="folder-main">
+                  <span>{card.name}</span>
+                  <span className="folder-sub">{card.sub}</span>
+                </span>
+              </Entry>
+              {accounts.length > 1 && (
+                <Entry onClick={() => setSwitching(true)}>
+                  <span className="token-ic">
+                    <Icon of={ArrowLeftRight} size={18} />
+                  </span>
+                  <span className="row-name">{tr("切换账号")}</span>
+                  <span className="row-value long">{tr("{{count}} 个", { count: accounts.length, context: "account" })}</span>
+                </Entry>
+              )}
+            </div>
+          )}
+          {search}
+          {groups.map(({ key, title, items }) => {
+            const shown = !closed.has(key);
+            return (
+              <Fragment key={key}>
+                <FoldTitle label={title} open={shown} onToggle={() => setGroupClosed(board.me, key, shown)} />
+                <Fold open={shown}>
+                  <div className="group">
+                    {items.map((s) => {
+                      const row = (
+                        <>
+                          <span className="token-ic">
+                            <Icon of={ICONS[s]} size={18} />
+                          </span>
+                          <span className="row-name">{settingsTitle(s)}</span>
+                          <span className="row-value long">{values[s]}</span>
+                        </>
+                      );
+                      return s === "guide" ? (
+                        <Entry key={s} href={GUIDE}>
+                          {row}
+                        </Entry>
+                      ) : (
+                        <Entry key={s} onClick={open(s)}>
+                          {row}
+                        </Entry>
+                      );
+                    })}
+                  </div>
+                </Fold>
+              </Fragment>
+            );
+          })}
+        </>
+      )}
+      {switching && <AccountsSheet session={session} onAdd={() => void addAccount(session)} onClose={() => setSwitching(false)} />}
+    </>
+  );
+}
+
+/** The words of `query` in `text`, marked. */
+function Marked({ text, query }: { text: string; query: string }) {
+  const words = query
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  if (!words.length) return <>{text}</>;
+  const pattern = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  return (
+    <>
+      {text.split(pattern).map((part, n) =>
+        words.some((w) => part.toLocaleLowerCase() === w.toLocaleLowerCase()) ? <mark key={n}>{part}</mark> : <Fragment key={n}>{part}</Fragment>,
+      )}
+    </>
+  );
+}
+
+/** The element of `root` that shows the setting `find` names: a row's name or a heading first, then any
+ * row whose text has it. */
+function locateSetting(root: HTMLElement, find: string): HTMLElement | null {
+  const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim().toLocaleLowerCase();
+  const wanted = norm(find);
+  if (!wanted) return null;
+  const named = [...root.querySelectorAll<HTMLElement>(".group-title, .row-name, .folder-main > span:first-child, .row-inner > span:first-child")];
+  const exact = named.find((el) => norm(el.textContent) === wanted);
+  if (exact) return exact.closest<HTMLElement>(".row") ?? exact;
+  const partial = named.find((el) => norm(el.textContent).includes(wanted));
+  if (partial) return partial.closest<HTMLElement>(".row") ?? partial;
+  const row = [...root.querySelectorAll<HTMLElement>(".row")].find((el) => norm(el.textContent).includes(wanted));
+  if (row) return row;
+  // Text that is not a row's name, such as that of a segmented control beside its own.
+  const leaf = [...root.querySelectorAll<HTMLElement>("h2, h3, span, button, label")].find((el) => el.children.length === 0 && norm(el.textContent).includes(wanted));
+  return leaf ? (leaf.closest<HTMLElement>(".row") ?? leaf) : null;
+}
+
+/** Scrolls the setting `find` names into view and marks it, once the page has rendered it; some rows come
+ * after data arrives, so it looks again for a moment. */
+function useFindSetting(root: RefObject<HTMLDivElement | null>, find: string | null, where: string) {
+  useEffect(() => {
+    if (!find) return;
+    let stopped = false;
+    let tries = 0;
+    let timer: number | undefined;
+    const attempt = () => {
+      if (stopped) return;
+      const target = root.current && locateSetting(root.current, find);
+      if (target) {
+        stopped = true;
+        target.scrollIntoView({ block: "center" });
+        target.classList.add("settings-found");
+        window.setTimeout(() => target.classList.remove("settings-found"), 2400);
+        return;
+      }
+      if (++tries < 40) timer = window.setTimeout(attempt, 75);
+    };
+    attempt();
+    return () => {
+      stopped = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [root, find, where]);
 }
 
 /** 关系串联: off by default; on, the details and the new task page show 前置 and 后续 and how to add them.
@@ -288,16 +451,23 @@ function ChainPage() {
   );
 }
 
-/** A row on the home page that leads to a section. */
-function Entry({ onClick, children }: { onClick(): void; children: ReactNode }) {
-  return (
+/** A row on the home page that leads to a section, or to a page outside the app when `href` is given. */
+function Entry({ onClick, href, children }: { onClick?: () => void; href?: string; children: ReactNode }) {
+  const inner = (
+    <div className="row-inner">
+      {children}
+      <span className="chev">
+        <Icon of={ChevronRight} size={18} />
+      </span>
+    </div>
+  );
+  return href ? (
+    <a className="row" href={href} target="_blank" rel="noreferrer">
+      {inner}
+    </a>
+  ) : (
     <button className="row" onClick={onClick}>
-      <div className="row-inner">
-        {children}
-        <span className="chev">
-          <Icon of={ChevronRight} size={18} />
-        </span>
-      </div>
+      {inner}
     </button>
   );
 }
@@ -305,62 +475,63 @@ function Entry({ onClick, children }: { onClick(): void; children: ReactNode }) 
 export function SettingsPage({ at: { section, channel, plugin }, onSignOut }: { at: SettingsAt; onSignOut(): void }) {
   const { board } = useView();
   const [, navigate] = useLocation();
-  if (plugin) {
-    return (
-      <div className="settings-page">
-        <PluginPage at={plugin} />
-      </div>
-    );
+  const [params] = useSearchParams();
+  const root = useRef<HTMLDivElement>(null);
+  // A setting picked in the home page's search: found and marked once its page has rendered.
+  useFindSetting(root, params.get("find"), `${section ?? ""}|${channel ?? ""}|${plugin?.id ?? ""}`);
+  let page: ReactNode;
+  if (plugin) page = <PluginPage at={plugin} />;
+  else if (channel) page = <ChannelPage kind={channel} />;
+  else if (!section) page = <SettingsHome />;
+  else {
+    const pages: Record<SettingsSection, () => ReactNode> = {
+      account: () => <Account onSignOut={onSignOut} />,
+      import: () => <ImportPage />,
+      export: () => <ExportPage />,
+      local: () => <LocalPage />,
+      webdav: () => <WebdavPage />,
+      server: () => <ServerPage onSignOut={onSignOut} />,
+      log: () => <LogPage />,
+      index: () => <TaskIndex />,
+      appearance: () => <Appearance />,
+      lists: () => <Lists />,
+      chain: () => <ChainPage />,
+      tags: () => <TagSettings />,
+      reminders: () => (
+        <>
+          <RemindSettings />
+          {phoneApp && <NotificationSettings />}
+        </>
+      ),
+      widget: () => <WidgetSettings />,
+      system: () => (
+        <>
+          {builtInHere(board, "ical") && (local.inLocalMode() ? app === "desktop" && <LanCalendarLinks /> : <CalendarLinks />)}
+          {app === "android" || app === "harmony" ? <SystemSettings /> : app === "desktop" && <DesktopSystem />}
+          <TrashEntry onOpen={() => navigate(settingsUrl("trash"))} />
+          <ClearData />
+        </>
+      ),
+      trash: () => <TrashPage />,
+      plugins: () => <PluginsPage />,
+      ai: () => (
+        <>
+          {builtInHere(board, "ai") && <AiPage />}
+          {(!local.inLocalMode() || app === "desktop") && <Agent />}
+        </>
+      ),
+      attachments: () => <AttachmentsPage />,
+      guide: () => null,
+      about: () => <About />,
+      "open-source": () => <OpenSource />,
+      thanks: () => <Thanks />,
+      lock: () => <LockPage />,
+    };
+    page = pages[section]();
   }
-  if (channel) {
-    return (
-      <div className="settings-page">
-        <ChannelPage kind={channel} />
-      </div>
-    );
-  }
-  if (!section) return <SettingsHome />;
-  const pages: Record<SettingsSection, () => ReactNode> = {
-    account: () => <Account onSignOut={onSignOut} />,
-    import: () => <ImportPage />,
-    export: () => <ExportPage />,
-    local: () => <LocalPage />,
-    webdav: () => <WebdavPage />,
-    server: () => <ServerPage onSignOut={onSignOut} />,
-    log: () => <LogPage />,
-    index: () => <TaskIndex />,
-    appearance: () => <Appearance />,
-    lists: () => <Lists />,
-    chain: () => <ChainPage />,
-    tags: () => <TagSettings />,
-    reminders: () => (
-      <>
-        <RemindSettings />
-        {phoneApp && <NotificationSettings />}
-      </>
-    ),
-    widget: () => <WidgetSettings />,
-    system: () => (
-      <>
-        {builtInHere(board, "ical") && (local.inLocalMode() ? app === "desktop" && <LanCalendarLinks /> : <CalendarLinks />)}
-        {app === "android" || app === "harmony" ? <SystemSettings /> : app === "desktop" && <DesktopSystem />}
-        <TrashEntry onOpen={() => navigate(settingsUrl("trash"))} />
-        <ClearData />
-      </>
-    ),
-    trash: () => <TrashPage />,
-    plugins: () => <PluginsPage />,
-    ai: () => (
-      <>
-        {builtInHere(board, "ai") && <AiPage />}
-        {(!local.inLocalMode() || app === "desktop") && <Agent />}
-      </>
-    ),
-    attachments: () => <AttachmentsPage />,
-    about: () => <About />,
-    "open-source": () => <OpenSource />,
-    thanks: () => <Thanks />,
-    lock: () => <LockPage />,
-  };
-  return <div className="settings-page">{pages[section]()}</div>;
+  return (
+    <div className="settings-page" ref={root}>
+      {page}
+    </div>
+  );
 }

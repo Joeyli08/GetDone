@@ -36,6 +36,7 @@ export type SettingsSection =
   | "plugins"
   | "ai"
   | "attachments"
+  | "guide"
   | "about"
   | "open-source"
   | "thanks"
