@@ -1,7 +1,7 @@
 // What can be done to a folder: make one inside it, tidy it with AI, share, rename, move, delete. From
 // the buttons on its page, or by right-clicking it on a computer.
 
-import { ArrowDownUp, Copy, EyeOff, FileText, FolderInput, FolderPlus, GripVertical, ListChecks, type LucideIcon, NotebookPen, Palette, Pencil, WandSparkles } from "lucide-react";
+import { ArrowDownUp, CaseSensitive, Copy, EyeOff, FileText, FolderInput, FolderPlus, GripVertical, ListChecks, type LucideIcon, NotebookPen, Palette, Pencil, WandSparkles } from "lucide-react";
 import { Switch as Toggle } from "radix-ui";
 import { type ReactElement, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { v7 as uuidv7 } from "uuid";
@@ -439,6 +439,7 @@ function SortButton({ folder, editable }: { folder: FolderId | null; editable: b
     [null, GripVertical, tr("自定义")],
     ["due", Clock, tr("到期日")],
     ["created", Plus, tr("创建时间")],
+    ["title", CaseSensitive, tr("按标题")],
   ];
   const items: MenuItem[] = [
     ...(editable ? choices : []).map(([value, icon, label]): MenuItem => ({
@@ -462,7 +463,7 @@ function SortButton({ folder, editable }: { folder: FolderId | null; editable: b
   ];
   if (!items.length) return null;
   return (
-    <MenuButton label={tr("排序方式")} items={items} className={`icon-btn${by || plugin ? " on" : ""}`}>
+    <MenuButton label={tr("排序方式")} items={items} className="icon-btn">
       <Icon of={ArrowDownUp} />
     </MenuButton>
   );

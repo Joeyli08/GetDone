@@ -3766,7 +3766,8 @@
       "enum": [
         "due",
         "start",
-        "created"
+        "created",
+        "title"
       ]
     },
     "SortKey": {

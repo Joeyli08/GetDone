@@ -1489,6 +1489,7 @@
   "按日子": "By day",
   "按日期": "By date",
   "按时间筛选": "Filter by time",
+  "按标题": "By title",
   "按重复的规则顺延到下一次，不算完成，可撤销。": "Each moves on to its next time as it repeats, without counting as done. You can undo this.",
   "按顺序创建 11 个常用列表：节点提醒、工作安排、亟待解决、知识学习、吃喝玩乐、运动健身、阅览列表、购物清单、清洁整理、景点打卡、可能完成": "Create 11 common lists in order: reminders, work, urgent, learning, leisure, fitness, reading, shopping, cleaning, places, maybe.",
   "排序方式": "Sort by",

@@ -460,6 +460,7 @@ pub enum SortChoice {
     Due,
     Start,
     Created,
+    Title,
 }
 
 impl From<SortChoice> for Option<SortBy> {
@@ -469,6 +470,7 @@ impl From<SortChoice> for Option<SortBy> {
             SortChoice::Due => Some(SortBy::Due),
             SortChoice::Start => Some(SortBy::Start),
             SortChoice::Created => Some(SortBy::Created),
+            SortChoice::Title => Some(SortBy::Title),
         }
     }
 }

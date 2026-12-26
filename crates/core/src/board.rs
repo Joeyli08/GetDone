@@ -810,16 +810,17 @@ impl<'a> Board<'a> {
         // What it goes by before its manual order: the deadline it is to make, its start, or when it was
         // made, earliest first; one without a deadline or start after those with one.
         let lead = |t: &'a Task| match by {
-            None => (false, None, Reverse(0)),
+            None => (false, None, None, Reverse(0)),
             Some(SortBy::Due) => {
                 let due = making(&due_by, t);
-                (due.is_none(), due, Reverse(0))
+                (due.is_none(), due, None, Reverse(0))
             }
             Some(SortBy::Start) => {
                 let start = t.start.as_ref().map(|d| (d.as_str(), t.start_time.as_ref().map_or("", Time::as_str)));
-                (start.is_none(), start, Reverse(0))
+                (start.is_none(), start, None, Reverse(0))
             }
-            Some(SortBy::Created) => (false, None, Reverse(-t.created_at)),
+            Some(SortBy::Created) => (false, None, None, Reverse(-t.created_at)),
+            Some(SortBy::Title) => (false, None, Some(t.title.as_str().to_lowercase()), Reverse(0)),
         };
         let mut heaps = vec![BinaryHeap::new()];
         let mut list = Vec::with_capacity(tasks.len());

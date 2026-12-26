@@ -109,7 +109,7 @@ text_enum!(
 text_enum!(
     /// How a folder lists its tasks among those at the same level, other than in manual order
     /// (docs/design.md#排序).
-    SortBy { Due = "due", Start = "start", Created = "created" }
+    SortBy { Due = "due", Start = "start", Created = "created", Title = "title" }
 );
 
 /// Trims and checks a single-line value, `what`, named only when it is wrong.

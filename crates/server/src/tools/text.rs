@@ -89,6 +89,7 @@ pub fn sort_by(by: Option<SortBy>) -> String {
         Some(SortBy::Due) => tr!("截止"),
         Some(SortBy::Start) => tr!("可做时间"),
         Some(SortBy::Created) => tr!("创建时间"),
+        Some(SortBy::Title) => tr!("标题"),
     }
 }
 

@@ -76,6 +76,8 @@ export interface Gesture {
   can(row: HTMLElement, held: boolean): boolean;
   /** `held`: by holding it still, as on a phone, not by moving. */
   lift(row: HTMLElement, x: number, y: number, held: boolean): void;
+  /** The press was held still and lifted the row: also, as a long press does, enter choosing. */
+  hold?(row: HTMLElement): void;
   move(x: number, y: number): void;
   /** Let go (`drop`), or cut short. */
   end(drop: boolean): void;
@@ -111,6 +113,8 @@ export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel()
     lifted = { id, touched };
     touched.addEventListener("touchmove", still, { passive: false });
     navigator.vibrate?.(10);
+    // Held still, the row is up and choosing at once; moved instead, choosing stays as it was.
+    if (timer !== undefined) g.hold?.(row);
   };
   const cancelPress = () => {
     if (press) clearTimeout(press.timer);
@@ -202,6 +206,8 @@ export interface Drag {
   /** A finger's long press does not lift the rows (only a mouse drags them): holding one enters choosing
    * (docs/ui/batch.md). */
   noHold?: boolean;
+  /** A finger's long press lifted the row, and chooses it too in the same gesture (docs/ui/batch.md). */
+  hold?(from: number): void;
   /** The list is one of several stacked in its column: past its first or last row, the row is over another, not at
    * this one's ends. */
   stacked?: boolean;
@@ -398,6 +404,10 @@ export function useRowDrag(list: RefObject<HTMLDivElement | null>, rows: string,
         row.dataset.lifted = "";
         layout();
         l.frame = requestAnimationFrame(scroll);
+      },
+      hold(row) {
+        const from = [...el.querySelectorAll<HTMLElement>(`:scope > ${rows}`)].indexOf(row);
+        if (from >= 0) latest.current.hold?.(from);
       },
       move(x, y) {
         const s = l!;

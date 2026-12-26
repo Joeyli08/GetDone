@@ -106,6 +106,7 @@ export function TaskRow({
   railX,
   leaving,
   batchable,
+  dragHold,
   selected,
   chain,
   theirs,
@@ -130,6 +131,8 @@ export function TaskRow({
   leaving?: boolean;
   /** On a page where tasks can be chosen for [batch operations](docs/ui/batch.md). */
   batchable?: boolean;
+  /** A finger's long press is a drag here, which enters choosing as it lifts the row (custom order). */
+  dragHold?: boolean;
   selected: boolean;
   /** In “待办”, for an open task with open ones after it: whether they are unfolded under the row
    * (docs/ui/next.md#待办里的后续). */
@@ -288,8 +291,9 @@ export function TaskRow({
     closeSwipe();
     fn(r);
   };
-  // Held still, a row on a page that can choose tasks enters choosing with it (docs/ui/batch.md).
-  const holdRef = useLongPress(() => choice.start(t.id), !!batchable && !viewing && !choice.on);
+  // Held still, a row on a page that can choose tasks enters choosing with it (docs/ui/batch.md); in
+  // custom order a finger's hold is the list's drag, which chooses the row as it lifts it.
+  const holdRef = useLongPress(() => choice.start(t.id), !!batchable && !viewing && !choice.on, !dragHold);
   const cls = ["row", "task", status, note && "noted", doneToday && "done-today", theirs && "theirs", marks.flash.has(t.id) && "unlocked", leaving && "leaving", removing && "removing", arriving && "arriving", returning && (t.done_at !== null ? "returned" : "reopened"), fresh && "fresh", selected && "selected", chosen && "chosen", chain?.open && "chain-open"].filter(Boolean).join(" ");
   const tap = (e: React.MouseEvent) => {
     if (swiped.current) return;
@@ -752,24 +756,56 @@ function useSwipe(inner: React.RefObject<HTMLDivElement | null>, sides: { left: 
 const HOLD_MS = 500;
 
 /** A press held still on the row calls `hold` while `on`, as a finger or a mouse; moving away cancels it, so
- * scrolling, swiping and dragging are left as they were, and the click it ends with does not open the task. */
-function useLongPress(hold: () => void, on: boolean): React.MutableRefObject<HTMLDivElement | null> {
+ * scrolling, swiping and dragging are left as they were, and the click it ends with does not open the task.
+ * With `touch` false, a finger's press is left to the list's drag, which enters choosing as it lifts it. */
+function useLongPress(hold: () => void, on: boolean, touch = true): React.MutableRefObject<HTMLDivElement | null> {
   const el = useRef<HTMLDivElement>(null);
-  const latest = useRef({ hold, on });
+  const latest = useRef({ hold, on, touch });
   useEffect(() => {
-    latest.current = { hold, on };
+    latest.current = { hold, on, touch };
   });
   useEffect(() => {
     const node = el.current;
     if (!node) return;
     let press: { id: number; x: number; y: number; fired: boolean; timer?: ReturnType<typeof setTimeout> } | null = null;
     const spent = { current: false };
+    // Choosing redraws the list, so a finger still down when the hold fires may lift onto another
+    // row and click it: swallow that click until shortly after the finger lifts.
+    let stopping: { stop: (e: Event) => void; lift: () => void; timer?: ReturnType<typeof setTimeout> } | null = null;
+    const stopLiftClick = () => {
+      if (stopping) return;
+      const stop = (e: Event) => {
+        e.stopPropagation();
+        e.preventDefault();
+      };
+      const lift = () => {
+        window.removeEventListener("pointerup", lift, true);
+        window.removeEventListener("pointercancel", lift, true);
+        stopping!.timer = setTimeout(() => {
+          window.removeEventListener("click", stop, true);
+          stopping = null;
+        }, 120);
+      };
+      stopping = { stop, lift };
+      window.addEventListener("click", stop, true);
+      window.addEventListener("pointerup", lift, true);
+      window.addEventListener("pointercancel", lift, true);
+    };
+    const cancelStop = () => {
+      if (!stopping) return;
+      clearTimeout(stopping.timer);
+      window.removeEventListener("click", stopping.stop, true);
+      window.removeEventListener("pointerup", stopping.lift, true);
+      window.removeEventListener("pointercancel", stopping.lift, true);
+      stopping = null;
+    };
     const clear = () => {
       if (press?.timer !== undefined) clearTimeout(press.timer);
       press = null;
     };
     const down = (e: PointerEvent) => {
       if (!latest.current.on || !e.isPrimary || e.button !== 0 || e.ctrlKey) return;
+      if (!latest.current.touch && e.pointerType !== "mouse") return;
       if ((e.target as Element).closest("input, textarea")) return;
       clear();
       spent.current = false;
@@ -783,6 +819,7 @@ function useLongPress(hold: () => void, on: boolean): React.MutableRefObject<HTM
         held.fired = true;
         spent.current = true;
         navigator.vibrate?.(10);
+        stopLiftClick();
         latest.current.hold();
       }, HOLD_MS);
       press = held;
@@ -813,6 +850,7 @@ function useLongPress(hold: () => void, on: boolean): React.MutableRefObject<HTM
     node.addEventListener("contextmenu", menu);
     return () => {
       clear();
+      cancelStop();
       removeEventListener("pointermove", move, true);
       removeEventListener("pointerup", up, true);
       removeEventListener("pointercancel", up, true);
@@ -920,9 +958,17 @@ export function RailList({
   // Only into a folder while listed by a plugin's badges, the user's own order, which would become all members'
   // by hand.
   const byBadges = useBadgeSorts()(folder) !== undefined;
+  const editable = !tasks.some((t) => !board.editable(t.folder_id));
+  // In custom order a finger's long press chooses the row and lifts it at once: it may be dragged into
+  // place or let go as chosen; while choosing the same holds and the selection stays untouched
+  // (docs/ui/batch.md).
+  const dragChoosing = editable && !sorted && !byBadges;
   useRowDrag(list, ".row.task", {
-    off: choice.on || tasks.some((t) => !board.editable(t.folder_id)),
-    noHold: true,
+    off: !editable || (choice.on && !dragChoosing),
+    noHold: !dragChoosing,
+    hold(from) {
+      if (!choice.on) choice.start(tasks[from].id);
+    },
     places: (from) => (byBadges ? inPlace(list, ".row.task", from) : moves(board, shown().list, from, desc).to),
     drop(from, target) {
       if (byBadges) return;
@@ -942,7 +988,7 @@ export function RailList({
         if (r) snack({ text: tr("已改为自定义顺序"), action: tr("撤销"), onAction: () => undo(r.id) });
       }
     },
-    canInto: (from, folder) => folder !== tasks[from].folder_id && board.editable(folder),
+    canInto: (from, folder) => !choice.on && folder !== tasks[from].folder_id && board.editable(folder),
     into: (from, folder) => actions.move(tasks[from], folder),
   });
   return (
@@ -977,7 +1023,7 @@ export function RailList({
           </svg>
         )}
         {tasks.map((t) => (
-          <TaskRow key={t.id} task={t} board={board} now={now} railX={rail.x(t) + indent} leaving={folding.has(t.id)} batchable selected={selected === t.id} actions={actions} />
+          <TaskRow key={t.id} task={t} board={board} now={now} railX={rail.x(t) + indent} leaving={folding.has(t.id)} batchable dragHold={dragChoosing} selected={selected === t.id} actions={actions} />
         ))}
       </div>
     </>

@@ -4,4 +4,4 @@
  * How a folder lists its tasks among those at the same level, other than in manual order
  * (docs/design.md#排序).
  */
-export type SortBy = "due" | "start" | "created";
+export type SortBy = "due" | "start" | "created" | "title";

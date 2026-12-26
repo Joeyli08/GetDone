@@ -30,8 +30,10 @@ type Key = [number, string, string];
 const compare = (a: Key, b: Key) => a[0] - b[0] || cmp(a[1], b[1]) || cmp(a[2], b[2]);
 
 /** What a task goes by among those at its level before its manual order (`Board.order`): a deadline or
- * start, none last, then a number. */
-type Lead = [number | null, string | null, number];
+ * start, none last, a title by its first letter, then a number. */
+type Lead = [number | null, string | null, string | null, number];
+
+const byTitle = new Intl.Collator("zh-CN", { sensitivity: "base" }).compare;
 
 const lastNone = <T extends number | string>(a: T | null, b: T | null) => (a === b ? 0 : a === null ? 1 : b === null ? -1 : a < b ? -1 : 1);
 
@@ -40,7 +42,11 @@ const compareLead = (a: Lead, b: Lead, desc = false) => {
     if (x === null || y === null) return lastNone(x, y);
     return (x < y ? -1 : x > y ? 1 : 0) * (desc ? -1 : 1);
   };
-  return one(a[0], b[0]) || one(a[1], b[1]) || one(a[2], b[2]);
+  const title = (x: string | null, y: string | null) => {
+    if (x === null || y === null) return lastNone(x, y);
+    return byTitle(x, y) * (desc ? -1 : 1);
+  };
+  return one(a[0], b[0]) || one(a[1], b[1]) || title(a[2], b[2]) || one(a[3], b[3]);
 };
 
 /** What the user's board has of `s`: without plugins' hidden folders and all in them
@@ -861,9 +867,10 @@ export class Board {
     };
     const lead = (t: Task): Lead => {
       const r = rank?.(t) ?? null;
-      if (by === "due") return [r, due(t), 0];
-      if (by === "start") return [r, t.start ? `${t.start} ${t.start_time ?? ""}` : null, 0];
-      return [r, "", by === "created" ? t.created_at : 0];
+      if (by === "due") return [r, due(t), null, 0];
+      if (by === "start") return [r, t.start ? `${t.start} ${t.start_time ?? ""}` : null, null, 0];
+      if (by === "title") return [r, "", t.title, 0];
+      return [r, "", null, by === "created" ? t.created_at : 0];
     };
     const leads = new Map(tasks.map((t) => [t.id, lead(t)]));
     const byKey = (a: Task, b: Task) =>
