@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+
+<!DOCTYPE html>
+
+<html data-theme="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Tutorial · GetDone</title><meta content="https://joeyli08.github.io/GetDone/en/guide/" property="og:url"/><meta content="The official GetDone tutorial: from Today, lists, time and dependencies to AI organize, shared lists, plugins, connecting an agent and data settings." property="og:description"/><meta content="Tutorial · GetDone" property="og:title"/><meta content="GetDone" property="og:site_name"/><meta content="article" property="og:type"/><link href="https://joeyli08.github.io/GetDone/en/guide/" rel="canonical"/><link href="/GetDone/icon.svg" rel="icon" type="image/svg+xml"/>
+<meta content="The official GetDone tutorial: from data modes, Today, tasks and lists, time and reminders to dependencies, AI organize, shared lists, plugins, connecting an agent and data settings." name="description"/>
+<meta content="#ecf2ed" name="theme-color"/>
+<style>
+/* ========== 基础变量：App 玻璃主题（默认浅色、翡翠绿主题色） ========== */
+:root {
+  color-scheme: light;
+  --ink: #171d1a;
+  --ink-2: #404944;
+  --ink-3: #707973;
+  --primary: #1b6b51;
+  --primary-deep: #0d4a37;
+  --primary-soft: rgba(27, 107, 81, .12);
+  --primary-softer: rgba(27, 107, 81, .07);
+  --teal: #0f7a63;
+  --teal-soft: rgba(15, 122, 99, .12);
+  --amber: #8f5e00;
+  --amber-soft: rgba(196, 128, 0, .14);
+  --red: #ba1a1a;
+  --red-soft: rgba(186, 26, 26, .10);
+  --gold: #a87600;
+  --line: rgba(0, 0, 0, .10);
+  --line-strong: rgba(0, 0, 0, .17);
+  --glass: rgba(255, 255, 255, .56);
+  --glass-strong: rgba(255, 255, 255, .78);
+  --glass-soft: rgba(255, 255, 255, .40);
+  --glass-deep: rgba(255, 255, 255, .88);
+  --rim: inset 0 1px 0 rgba(255, 255, 255, .96), inset 0 0 0 .5px rgba(255, 255, 255, .62);
+  --shadow: 0 24px 56px -28px rgba(18, 45, 34, .30), 0 2px 8px rgba(18, 45, 34, .05);
+  --shadow-sm: 0 12px 28px -18px rgba(18, 45, 34, .26);
+  --r: 24px;
+  --r-sm: 16px;
+  --r-xs: 11px;
+  --topbar: 58px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "MiSans", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei UI", "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #dee4df;
+  --ink-2: #bfc9c2;
+  --ink-3: #89938d;
+  --primary: #8bd6b6;
+  --primary-deep: #a9ead0;
+  --primary-soft: rgba(139, 214, 182, .16);
+  --primary-softer: rgba(139, 214, 182, .09);
+  --teal: #66d4bf;
+  --teal-soft: rgba(102, 212, 191, .14);
+  --amber: #ffba5c;
+  --amber-soft: rgba(255, 180, 80, .14);
+  --red: #ffb4ab;
+  --red-soft: rgba(255, 180, 171, .13);
+  --gold: #ffcf70;
+  --line: rgba(255, 255, 255, .11);
+  --line-strong: rgba(255, 255, 255, .18);
+  --glass: rgba(30, 36, 40, .56);
+  --glass-strong: rgba(30, 36, 40, .80);
+  --glass-soft: rgba(30, 36, 40, .40);
+  --glass-deep: rgba(34, 41, 45, .92);
+  --rim: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 .5px rgba(255, 255, 255, .09);
+  --shadow: 0 26px 60px -26px rgba(0, 0, 0, .78), 0 2px 10px rgba(0, 0, 0, .3);
+  --shadow-sm: 0 14px 30px -18px rgba(0, 0, 0, .7);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar) + 26px); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15.5px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(at 12% 6%, #b8eed5 0, transparent 50%),
+    radial-gradient(at 92% 22%, #c2d1fd 0, transparent 46%),
+    radial-gradient(at 30% 98%, #fcc8ec 0, transparent 55%),
+    radial-gradient(at 95% 85%, #ffe1bc 0, transparent 40%),
+    #ecf2ed;
+  background-attachment: fixed;
+}
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(at 12% 6%, #00563f 0, transparent 50%),
+    radial-gradient(at 92% 22%, #193771 0, transparent 46%),
+    radial-gradient(at 30% 98%, #56204d 0, transparent 55%),
+    radial-gradient(at 95% 85%, #3f2700 0, transparent 40%),
+    #0a0f0d;
+  background-attachment: fixed;
+}
+::selection { background: rgba(27, 107, 81, .22); }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img, svg { display: block; }
+button, input { font: inherit; }
+button { color: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 200; padding: 8px 14px; border-radius: 10px; background: var(--glass-deep); }
+.skip:focus { left: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ========== 顶栏与进度 ========== */
+.progress { position: fixed; inset: 0 0 auto 0; height: 3px; width: 0; z-index: 120; background: linear-gradient(90deg, var(--primary), var(--teal)); transition: width .12s linear; }
+.topbar {
+  position: sticky; top: 0; z-index: 100; height: var(--topbar);
+  background: rgba(255, 255, 255, .74);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+}
+html[data-theme="dark"] .topbar { background: rgba(30, 34, 38, .70); }
+.topbar-inner { max-width: 1240px; height: 100%; margin: 0 auto; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13.5px; color: var(--ink-3); }
+.crumbs .back { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border-radius: 9px; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.crumbs .back:hover { background: var(--glass-strong); color: var(--primary); text-decoration: none; }
+.crumbs .sep { opacity: .55; }
+.crumbs .current { font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.tbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 12px; border-radius: 11px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--glass); color: var(--ink-2);
+  font-size: 13px; font-weight: 600; box-shadow: var(--rim);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+.tbtn:hover { background: var(--glass-strong); color: var(--primary); border-color: var(--line-strong); }
+.tbtn.icon { width: 38px; padding: 0; }
+.tbtn svg { width: 17px; height: 17px; }
+.toc-toggle { display: none; }
+@media (max-width: 900px) {
+  .toc-toggle { display: inline-flex; }
+  .tbtn .long { display: none; }
+  .crumbs .current { display: none; }
+  .crumbs .sep { display: none; }
+}
+
+/* ========== 布局与目录 ========== */
+.layout { max-width: 1240px; margin: 0 auto; padding: 26px 22px 76px; display: grid; grid-template-columns: 256px minmax(0, 1fr); gap: 30px; align-items: start; }
+.sidebar { position: sticky; top: calc(var(--topbar) + 16px); max-height: calc(100vh - var(--topbar) - 32px); overflow: auto; padding-right: 2px; scrollbar-width: thin; }
+.sidebar-inner {
+  padding: 15px 11px 13px; border-radius: 20px; border: 1px solid var(--line);
+  background: var(--glass); box-shadow: var(--rim), var(--shadow-sm);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+}
+.sidebar-title { padding: 0 8px 9px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; color: var(--ink-3); }
+.toc-search {
+  width: 100%; height: 37px; margin-bottom: 7px; padding: 0 11px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink); font-size: 13.5px; outline: none;
+}
+.toc-search::placeholder { color: var(--ink-3); }
+.toc-search:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); background: var(--glass-strong); }
+.toc-group { padding: 7px 0 6px; }
+.toc-group + .toc-group { border-top: 1px solid var(--line); }
+.toc-group.hidden { display: none; }
+.toc-chapter { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px; color: var(--ink); font-size: 13.5px; font-weight: 700; }
+.toc-chapter span { font-size: 10.5px; letter-spacing: .06em; color: var(--primary); background: var(--primary-soft); padding: 1px 6px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.toc-chapter:hover { background: var(--glass-strong); text-decoration: none; }
+.toc-chapter.active { background: var(--primary-soft); color: var(--primary-deep); }
+.toc-link { display: block; padding: 5px 10px 5px 20px; border-radius: 8px; color: var(--ink-2); font-size: 12.8px; line-height: 1.5; }
+.toc-link:hover { background: var(--glass-strong); color: var(--ink); text-decoration: none; }
+.toc-link.active { background: linear-gradient(180deg, var(--glass-deep), var(--glass)); color: var(--primary-deep); font-weight: 700; box-shadow: var(--rim); }
+.toc-link.hidden { display: none; }
+.sidebar-foot { margin-top: 8px; padding: 9px 9px 2px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.scrim { display: none; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 18px 14px 64px; }
+  .sidebar { position: fixed; z-index: 110; top: 0; left: 0; bottom: 0; max-height: none; width: min(86vw, 320px); padding: 10px; transform: translateX(-104%); transition: transform .24s ease; background: transparent; }
+  .sidebar.open { transform: none; }
+  .sidebar-inner { height: 100%; overflow: auto; }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 105; background: rgba(8, 14, 26, .32); opacity: 0; pointer-events: none; transition: opacity .24s ease; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+}
+
+/* ========== 通用文章与玻璃卡片 ========== */
+.article { min-width: 0; }
+.panel {
+  margin-top: 20px; padding: clamp(22px, 3.2vw, 36px);
+  border-radius: var(--r); border: 1px solid var(--line);
+  background: var(--glass); box-shadow: var(--rim), var(--shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(1.65); backdrop-filter: blur(24px) saturate(1.65);
+  scroll-margin-top: calc(var(--topbar) + 22px);
+}
+.panel.plain { background: var(--glass-soft); box-shadow: var(--rim), var(--shadow-sm); }
+.chapter-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
+.chapter-num { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; color: var(--primary); background: var(--primary-soft); padding: 3px 10px; border-radius: 999px; }
+.chapter-tag { font-size: 12px; color: var(--ink-3); }
+h1, h2, h3, h4 { color: var(--ink); font-family: var(--font); }
+h2 { margin: 0 0 8px; font-size: clamp(23px, 2.6vw, 30px); line-height: 1.3; letter-spacing: -.018em; }
+h3 { margin: 30px 0 7px; font-size: 18.5px; line-height: 1.45; letter-spacing: -.008em; scroll-margin-top: calc(var(--topbar) + 24px); }
+h4 { margin: 16px 0 4px; font-size: 15px; }
+.lead { margin: 0 0 4px; max-width: 47em; color: var(--ink-2); font-size: 15.5px; }
+p { margin: 9px 0; }
+ul, ol { margin: 8px 0; padding-left: 1.35em; }
+li { margin: 5px 0; }
+li::marker { color: var(--primary); }
+strong { color: var(--ink); font-weight: 700; }
+small { font-size: 12.5px; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.small { font-size: 13px; color: var(--ink-2); }
+.nowrap { white-space: nowrap; }
+.anchor { margin-left: 6px; color: var(--ink-3); font-size: .64em; font-weight: 600; opacity: 0; transition: opacity .15s ease; }
+h2:hover .anchor, h3:hover .anchor, .anchor:focus { opacity: .9; text-decoration: none; }
+.anchor:hover { color: var(--primary); }
+.kbd { display: inline-block; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--glass-strong); font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+.code-inline { font-family: var(--mono); font-size: .9em; padding: 1px 6px; border-radius: 6px; background: var(--primary-softer); color: var(--primary-deep); }
+/* ========== 提示、步骤、卡片 ========== */
+.note, .warn, .tip {
+  position: relative; margin: 13px 0; padding: 12px 15px 12px 42px;
+  border-radius: 14px; border: 1px solid var(--line); font-size: 13.8px; line-height: 1.72;
+  background: var(--primary-softer); color: var(--ink-2);
+}
+.note::before, .warn::before, .tip::before {
+  position: absolute; left: 14px; top: 11px; width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+  background: var(--primary-soft); color: var(--primary-deep);
+}
+.note::before { content: "i"; font-family: Georgia, serif; font-style: italic; }
+.tip::before { content: "✦"; }
+.warn { background: var(--amber-soft); border-color: rgba(180, 120, 0, .2); }
+.warn::before { content: "!"; background: rgba(180, 120, 0, .16); color: var(--amber); }
+.note b, .warn b, .tip b { color: var(--ink); }
+.steps { list-style: none; padding: 0; margin: 12px 0; counter-reset: step; }
+.steps li { position: relative; margin: 0; padding: 0 0 13px 40px; counter-increment: step; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 2px; width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--primary-soft); color: var(--primary-deep); font-size: 12px; font-weight: 800;
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .5);
+}
+.steps li::after { content: ""; position: absolute; left: 12.5px; top: 31px; bottom: 3px; width: 1px; background: var(--line); }
+.steps li:last-child::after { display: none; }
+.grid-2, .grid-3, .grid-4 { display: grid; gap: 13px; margin: 14px 0; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card {
+  min-width: 0; padding: 15px 15px 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--glass-soft);
+  box-shadow: var(--rim);
+}
+.card h4 { margin: 0 0 4px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 13.3px; line-height: 1.68; color: var(--ink-2); }
+.card .tagline { display: inline-block; margin-bottom: 7px; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-deep); font-size: 11px; font-weight: 700; }
+.card .big { margin: 2px 0 5px; font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.card.accent { border-color: rgba(27, 107, 81, .28); background: linear-gradient(180deg, rgba(27, 107, 81, .1), var(--glass-soft)); }
+.card.green { background: linear-gradient(180deg, var(--teal-soft), var(--glass-soft)); border-color: rgba(15, 143, 127, .22); }
+.card.amber { background: linear-gradient(180deg, var(--amber-soft), var(--glass-soft)); border-color: rgba(180, 120, 0, .22); }
+.card .fit { margin-top: 7px; font-size: 12px; font-weight: 700; color: var(--primary); }
+.setting-link {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 15px 0 0;
+  padding: 9px 13px; border-radius: 12px; border: 1px dashed var(--line-strong);
+  background: var(--primary-softer); font-size: 12.8px; color: var(--ink-3);
+}
+.setting-link > span:first-child { font-weight: 800; letter-spacing: .04em; color: var(--ink-2); }
+.setting-link a { font-weight: 600; }
+.setting-link .dot { opacity: .5; }
+.chapter-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.chapter-nav a { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 10px; color: var(--ink-2); font-weight: 600; }
+.chapter-nav a:hover { background: var(--glass-strong); color: var(--primary); text-decoration: none; }
+.chapter-nav .next { margin-left: auto; }
+.table-wrap { margin: 13px 0; overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); background: var(--glass-soft); }
+table { width: 100%; border-collapse: collapse; font-size: 13.3px; }
+th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; letter-spacing: .04em; color: var(--ink-3); font-weight: 800; background: var(--primary-softer); }
+tr:last-child td { border-bottom: 0; }
+td code, li code { font-family: var(--mono); font-size: .9em; color: var(--primary-deep); }
+.tag { display: inline-block; padding: 1px 7px; margin: 1px 2px; border-radius: 7px; background: var(--primary-soft); color: var(--primary-deep); font-size: 11.5px; font-weight: 700; }
+.tag.green { background: var(--teal-soft); color: var(--teal); }
+.tag.amber { background: var(--amber-soft); color: var(--amber); }
+.tag.red { background: var(--red-soft); color: var(--red); }
+
+/* ========== 首屏 ========== */
+.hero {
+  position: relative; overflow: hidden; margin-top: 0; padding: clamp(26px, 4vw, 46px);
+  border-radius: 30px; border: 1px solid var(--line);
+  background:
+    radial-gradient(620px 360px at 88% 0%, rgba(255, 255, 255, .78), transparent 62%),
+    radial-gradient(520px 320px at 0% 100%, rgba(139, 214, 182, .24), transparent 66%),
+    linear-gradient(140deg, rgba(255, 255, 255, .80), rgba(255, 255, 255, .46));
+  box-shadow: var(--rim), var(--shadow);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7);
+  display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 30px; align-items: center;
+}
+html[data-theme="dark"] .hero {
+  background:
+    radial-gradient(620px 360px at 88% 0%, rgba(139, 214, 182, .16), transparent 62%),
+    radial-gradient(520px 320px at 0% 100%, rgba(80, 200, 180, .10), transparent 66%),
+    linear-gradient(140deg, rgba(28, 35, 32, .82), rgba(14, 19, 17, .58));
+}
+.hero::after { content: ""; position: absolute; width: 420px; height: 420px; right: -170px; top: -190px; border-radius: 50%; background: rgba(139, 214, 182, .22); filter: blur(10px); pointer-events: none; }
+.hero-copy, .hero-art { position: relative; z-index: 1; min-width: 0; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 13px; font-size: 11.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 5px var(--teal-soft); }
+.hero h1 { margin: 0; font-size: clamp(30px, 4vw, 45px); line-height: 1.18; letter-spacing: -.03em; }
+.hero-lead { margin: 13px 0 0; max-width: 34em; color: var(--ink-2); font-size: 15px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 7px; margin: 17px 0 0; }
+.hero-meta span { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink-2); font-size: 11.8px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, background .16s ease; }
+.btn:hover { text-decoration: none; transform: translateY(-1px); }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 12px 24px -12px rgba(27, 107, 81, .42); }
+.btn-primary:hover { background: var(--primary-deep); }
+html[data-theme="dark"] .btn-primary { color: #08120e; }
+.btn-ghost { background: var(--glass-strong); color: var(--ink); border-color: var(--line); box-shadow: var(--rim); }
+.btn-ghost:hover { border-color: var(--line-strong); }
+.hero-note { margin: 13px 0 0; font-size: 12px; color: var(--ink-3); }
+.hero-art { display: flex; justify-content: flex-end; }
+@media (max-width: 1000px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-art { justify-content: flex-start; }
+}
+
+/* ========== 目录地图 ========== */
+.map-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-top: 15px; }
+.map-card { display: block; padding: 14px 14px 13px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.map-card:hover { text-decoration: none; transform: translateY(-2px); border-color: rgba(27, 107, 81, .4); box-shadow: var(--shadow-sm); }
+.map-card .micon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-bottom: 8px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); }
+.map-card .micon svg { width: 17px; height: 17px; }
+.map-card b { display: block; margin-bottom: 2px; font-size: 14px; }
+.map-card span.d { display: block; color: var(--ink-2); font-size: 12.2px; line-height: 1.6; }
+.map-card em { display: block; margin-top: 8px; color: var(--primary); font-size: 11.5px; font-style: normal; font-weight: 700; }
+@media (max-width: 1080px) { .map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .map-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ========== 示意图通用 ========== */
+.figure { margin: 16px 0 6px; }
+.figure .frame { padding: 16px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(150deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .22)); box-shadow: var(--rim); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); display: flex; justify-content: center; }
+html[data-theme="dark"] .figure .frame { background: linear-gradient(150deg, rgba(48, 58, 78, .45), rgba(24, 31, 45, .25)); }
+.figure figcaption { margin-top: 8px; font-size: 12.2px; line-height: 1.65; color: var(--ink-3); text-align: center; }
+.badge { display: inline-block; margin-bottom: 8px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink-3); font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+/* ========== 数据方式示意图 ========== */
+.mode-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin: 14px 0 5px; }
+.mode-card { padding: 13px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--glass-soft); box-shadow: var(--rim); }
+.mode-art { display: flex; align-items: center; justify-content: center; gap: 3px; height: 74px; margin-bottom: 9px; border-radius: 11px; background: rgba(255, 255, 255, .34); border: 1px solid var(--line); color: var(--primary); }
+html[data-theme="dark"] .mode-art { background: rgba(255, 255, 255, .04); }
+.mode-art svg { width: 19px; height: 19px; }
+.mode-art .wire { position: relative; width: 20px; height: 1px; background: var(--line-strong); }
+.mode-art .wire::after { content: ""; position: absolute; right: -2px; top: -2.5px; width: 5px; height: 5px; border-top: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong); transform: rotate(45deg); }
+.mode-art .wire.dashed { background: none; border-top: 1px dashed var(--line-strong); height: 0; }
+.mode-art .col { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink-3); font-size: 6.5px; }
+.mode-card b { display: block; font-size: 13.5px; margin-bottom: 3px; }
+.mode-card p { margin: 0; color: var(--ink-2); font-size: 11.8px; line-height: 1.6; }
+.mode-card .fit { margin-top: 6px; color: var(--primary); font-size: 10.8px; font-weight: 700; }
+@media (max-width: 1100px) { .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .mode-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ========== 外观示意图 ========== */
+.accent-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.accent-row .sw { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .8); box-shadow: 0 2px 5px rgba(18, 45, 34, .18); }
+.accent-row .sw.on { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 640px) { .look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ========== 设置地图 ========== */
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 13px 0; }
+.set-item { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink); transition: border-color .16s ease, background .16s ease; }
+.set-item:hover { border-color: rgba(27, 107, 81, .38); background: var(--glass-strong); text-decoration: none; }
+.set-item .ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); }
+.set-item .ico svg { width: 14px; height: 14px; }
+.set-item b { display: block; font-size: 13px; }
+.set-item span.d { display: block; color: var(--ink-3); font-size: 11.5px; line-height: 1.55; }
+@media (max-width: 700px) { .settings-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ========== 终端示意图 ========== */
+.term { width: 100%; max-width: 500px; overflow: hidden; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .14); background: linear-gradient(160deg, #151d19, #0b100d); box-shadow: 0 22px 44px -24px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .12); color: #dce8e1; font-family: var(--mono); font-size: 10.5px; line-height: 1.75; }
+.term-bar { display: flex; align-items: center; gap: 5px; padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, .08); color: #899b92; font-size: 8.5px; }
+.term-bar i { width: 6px; height: 6px; border-radius: 50%; background: #ff8a83; }
+.term-bar i:nth-child(2) { background: #ffd06a; }
+.term-bar i:nth-child(3) { background: #6cd9a0; }
+.term-bar span { margin-left: auto; letter-spacing: .1em; }
+.term-body { padding: 12px 14px 14px; }
+.term-body p { margin: 0 0 6px; }
+.term-body .p { color: #6fd6c2; }
+.term-body .c { color: #f2f7f4; }
+.term-body .m { color: #8fa39b; }
+.term-body .cmd { display: inline-block; margin-top: 2px; padding: 2px 7px; border-radius: 6px; background: rgba(139, 214, 182, .14); color: #b9c9ff; }
+.term-body .ok { color: #6fd6c2; }
+
+/* ========== 常见问题、文档、页脚 ========== */
+.faq details { margin: 8px 0; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-soft); }
+.faq summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--ink); list-style: none; display: flex; align-items: flex-start; gap: 8px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: "+"; flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 700; }
+.faq details[open] summary::before { content: "−"; }
+.faq details p { margin: 7px 0 2px 26px; font-size: 13.3px; color: var(--ink-2); }
+.docs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 14px 0; }
+.doc-card { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink); }
+.doc-card:hover { border-color: rgba(27, 107, 81, .38); background: var(--glass-strong); text-decoration: none; }
+.doc-card .di { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: var(--teal-soft); color: var(--teal); font-size: 12px; font-weight: 800; }
+.doc-card b { display: block; font-size: 13px; }
+.doc-card span.d { display: block; color: var(--ink-3); font-size: 11.5px; line-height: 1.55; }
+@media (max-width: 700px) { .docs-grid { grid-template-columns: minmax(0, 1fr); } }
+.footer { max-width: 1240px; margin: 0 auto; padding: 8px 22px 34px; color: var(--ink-3); font-size: 12px; line-height: 1.7; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.to-top { position: fixed; right: 18px; bottom: 20px; z-index: 90; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass-strong); color: var(--ink-2); box-shadow: var(--rim), var(--shadow-sm); cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.to-top.show { opacity: 1; pointer-events: auto; transform: none; }
+.to-top:hover { color: var(--primary); }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 130; padding: 9px 16px; border-radius: 999px; background: rgba(20, 30, 48, .88); color: #fff; font-size: 13px; opacity: 0; pointer-events: none; transform: translate(-50%, 10px); transition: opacity .2s ease, transform .2s ease; }
+html[data-theme="dark"] .toast { background: rgba(235, 241, 250, .92); color: #171d1a; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.page-end { margin: 20px 0 0; padding: 18px; border-radius: var(--r-sm); border: 1px dashed var(--line-strong); background: var(--primary-softer); font-size: 13px; color: var(--ink-2); text-align: center; }
+
+@media (max-width: 860px) {
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  body { font-size: 15px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 20px 16px; border-radius: 20px; }
+  .hero { padding: 24px 18px; border-radius: 22px; }
+  .hero h1 { font-size: 29px; }
+  .chapter-nav { flex-direction: column; align-items: stretch; }
+  .chapter-nav .next { margin-left: 0; text-align: right; }
+  .phones { gap: 14px; }
+  .phone { width: 100%; max-width: 300px; }
+  .figure .frame { padding: 10px; }
+  .footer { padding: 8px 16px 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+@media print {
+  .topbar, .sidebar, .scrim, .to-top, .progress, .toast, .hero-actions { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout { display: block; padding: 0; max-width: none; }
+  .panel, .hero { box-shadow: none; border-color: #ccc; background: #fff; break-inside: avoid; }
+  .figure .frame { background: #fff; }
+  a { color: #000; text-decoration: underline; }
+}
+
+/* 首屏：文字与真实桌面截图上下排，截图占满内容宽度 */
+.hero { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.hero-art { justify-content: flex-start; }
+.hero-shot { max-width: 100%; }
+
+/* ========== 真实界面截图 ========== */
+.light-only { display: block; }
+.dark-only { display: none !important; }
+html[data-theme="dark"] .light-only { display: none !important; }
+html[data-theme="dark"] .dark-only { display: block !important; }
+.shot-img { display: block; width: 100%; height: auto; }
+.hero-shot { width: 100%; max-width: 600px; }
+.hero-shot .shot-img { border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--glass-soft); }
+.figure .frame.shot { padding: 10px; background: linear-gradient(150deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .34)); }
+html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg, rgba(30, 36, 40, .62), rgba(18, 24, 22, .36)); }
+.figure .frame.shot .shot-img { border-radius: 14px; box-shadow: 0 1px 2px rgba(18, 45, 34, .06); }
+.figure .frame.shot.multi { padding: 12px; }
+.shot-grid { display: grid; gap: 16px; align-items: start; justify-items: center; }
+.shot-grid.phones { grid-template-columns: repeat(2, minmax(0, 280px)); justify-content: center; }
+.shot-grid.phones .shot-img { border-radius: 24px; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.shot-single { max-width: 330px; margin: 0 auto; }
+.shot-single .shot-img { border-radius: 24px; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.shot-tall { max-width: 780px; margin: 0 auto; }
+@media (max-width: 620px) {
+  .shot-grid.phones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .figure .frame.shot { padding: 8px; }
+  .figure .frame.shot.multi { padding: 8px; }
+  .hero-shot { max-width: 100%; }
+}
+@media print {
+  .dark-only { display: none !important; }
+  html[data-theme="dark"] .light-only { display: block !important; }
+}
+
+/* 手机上：手机截图改为一列，表格允许横向滑动，避免字被挤成两行 */
+@media (max-width: 620px) {
+  .shot-grid.phones { grid-template-columns: minmax(0, 260px); gap: 14px; }
+  .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .article table th, .article table td { padding: 8px 10px; }
+  .article table th, .article table td:first-child { white-space: nowrap; }
+  .article table td { min-width: 5.5em; }
+  .article table td:nth-child(2) { min-width: 12em; }
+  .article table td:nth-child(3) { min-width: 8em; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#start">Skip to content</a>
+<svg aria-hidden="true" focusable="false" height="0" style="position:absolute" width="0">
+<defs>
+<symbol id="i-check" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="currentColor" stroke-width="1.7"></circle><path d="M8.5 12.2l2.4 2.4 4.6-4.9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-calendar" viewbox="0 0 24 24"><rect fill="none" height="15.5" rx="3" stroke="currentColor" stroke-width="1.7" width="17" x="3.5" y="5"></rect><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-folder" viewbox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2.2h6A2.5 2.5 0 0 1 20.5 9.7v7.8A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-settings" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="3.2" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-search" viewbox="0 0 24 24"><circle cx="10.8" cy="10.8" fill="none" r="6.3" stroke="currentColor" stroke-width="1.8"></circle><path d="M15.5 15.5 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9"></path></symbol>
+<symbol id="i-clock" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-repeat" viewbox="0 0 24 24"><path d="M17 3.5 20 6.5l-3 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></path><path d="M4 11V9.5A3 3 0 0 1 7 6.5h13" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path><path d="M7 20.5 4 17.5l3-3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></path><path d="M20 13v1.5a3 3 0 0 1-3 3H4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-bell" viewbox="0 0 24 24"><path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 4 1.5 5.5 1.5 5.5H5S6.5 14 6.5 10z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"></path><path d="M10 19a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-link" viewbox="0 0 24 24"><path d="M9.5 14.5 14.5 9.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path><path d="M10.5 7.5 12 6a3.5 3.5 0 0 1 5 5l-1.5 1.5M13.5 16.5 12 18a3.5 3.5 0 0 1-5-5l1.5-1.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-users" viewbox="0 0 24 24"><circle cx="9" cy="9" fill="none" r="3" stroke="currentColor" stroke-width="1.7"></circle><path d="M3.8 19.5c.5-3 2.4-4.5 5.2-4.5s4.7 1.5 5.2 4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path><circle cx="16.5" cy="9.5" fill="none" r="2.2" stroke="currentColor" stroke-width="1.7"></circle><path d="M16 15c2.2 0 3.8 1.2 4.2 3.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-sparkles" viewbox="0 0 24 24"><path d="M12 3.5l1.4 3.6L17 8.5l-3.6 1.4L12 13.5l-1.4-3.6L7 8.5l3.6-1.4zM18.5 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM6 15l.7 1.7 1.7.7-1.7.7L6 20l-.7-1.9-1.7-.7 1.7-.7z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"></path></symbol>
+<symbol id="i-star" viewbox="0 0 24 24"><path d="M12 4.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9.8l5-.7z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"></path></symbol>
+<symbol id="i-list" viewbox="0 0 24 24"><path d="M8 6.5h12M8 12h12M8 17.5h12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path><circle cx="4.5" cy="6.5" fill="currentColor" r="1.2"></circle><circle cx="4.5" cy="12" fill="currentColor" r="1.2"></circle><circle cx="4.5" cy="17.5" fill="currentColor" r="1.2"></circle></symbol>
+<symbol id="i-graph" viewbox="0 0 24 24"><circle cx="6" cy="6" fill="none" r="2.4" stroke="currentColor" stroke-width="1.7"></circle><circle cx="18" cy="9" fill="none" r="2.4" stroke="currentColor" stroke-width="1.7"></circle><circle cx="10" cy="18" fill="none" r="2.4" stroke="currentColor" stroke-width="1.7"></circle><path d="M8.3 6.5 15.7 8.4M7.2 8.2l1.8 7.4M16.8 11.1l-5.2 4.8" fill="none" stroke="currentColor" stroke-width="1.5"></path></symbol>
+<symbol id="i-server" viewbox="0 0 24 24"><rect fill="none" height="6" rx="2" stroke="currentColor" stroke-width="1.7" width="16" x="4" y="4.5"></rect><rect fill="none" height="6" rx="2" stroke="currentColor" stroke-width="1.7" width="16" x="4" y="13.5"></rect><circle cx="7.5" cy="7.5" fill="currentColor" r=".9"></circle><circle cx="7.5" cy="16.5" fill="currentColor" r=".9"></circle></symbol>
+<symbol id="i-cloud" viewbox="0 0 24 24"><path d="M7 18.5a4 4 0 0 1-.6-8A5.2 5.2 0 0 1 16.7 9a3.8 3.8 0 0 1 .3 7.5z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-phone" viewbox="0 0 24 24"><rect fill="none" height="18" rx="2.5" stroke="currentColor" stroke-width="1.7" width="10" x="7" y="3"></rect><path d="M10.5 18h3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-monitor" viewbox="0 0 24 24"><rect fill="none" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7" width="18" x="3" y="4.5"></rect><path d="M9 20h6M12 16.5V20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-terminal" viewbox="0 0 24 24"><rect fill="none" height="15" rx="3" stroke="currentColor" stroke-width="1.7" width="18" x="3" y="4.5"></rect><path d="M7 9l3 3-3 3M12.5 15h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path></symbol>
+<symbol id="i-lock" viewbox="0 0 24 24"><rect fill="none" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7" width="14" x="5" y="10"></rect><path d="M8.5 10V7.8a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-arrow-right" viewbox="0 0 24 24"><path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-chevron-right" viewbox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-book" viewbox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"></path><path d="M4 18.5V21.5" fill="none" stroke="currentColor" stroke-width="1.7"></path></symbol>
+<symbol id="i-info" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 10.5v6M12 7.5v.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-moon" viewbox="0 0 24 24"><path d="M20 14.2A8 8 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"></path></symbol>
+<symbol id="i-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></symbol>
+</defs>
+</svg>
+<div class="progress" id="readProgress" style="width: 0%;"></div>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="crumbs">
+<a class="back" href="../" id="backLink" target="_top">‹ GetDone website</a>
+<span aria-hidden="true" class="sep">/</span>
+<span class="current">Tutorial</span>
+</div>
+<div class="top-actions">
+<button aria-controls="sidebar" aria-expanded="false" aria-label="Open contents" class="tbtn icon toc-toggle" id="tocToggle" type="button">
+<svg><use href="#i-menu"></use></svg>
+</button>
+<button class="tbtn" id="copyLink" type="button">
+<svg aria-hidden="true"><use href="#i-link"></use></svg><span class="long">Copy link</span>
+</button>
+<button aria-label="Switch to dark" class="tbtn icon" id="themeToggle" type="button">
+<svg id="themeIcon"><use href="#i-moon"></use></svg>
+</button>
+</div>
+</div>
+</header>
+<div class="layout">
+<aside aria-label="Tutorial contents" class="sidebar" id="sidebar">
+<div class="sidebar-inner">
+<div class="sidebar-title">Tutorial contents</div>
+<input aria-label="Search chapters" class="toc-search" id="tocSearch" placeholder="Search chapters…" type="search"/>
+<nav class="toc" id="toc">
+<div class="toc-group">
+<a class="toc-chapter" href="#start"><span>01</span> Getting started</a>
+<a class="toc-link" href="#modes">Where your data lives</a>
+<a class="toc-link" href="#first-task">Write your first task</a>
+<a class="toc-link" href="#interface">The main screen</a>
+<a class="toc-link" href="#pages">Find your way around</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#daily"><span>02</span> Everyday use</a>
+<a class="toc-link" href="#today">Today</a>
+<a class="toc-link" href="#suggest">Suggestions</a>
+<a class="toc-link" href="#starred">Starred and Planned</a>
+<a class="toc-link" href="#quickadd">Quick add</a>
+<a class="toc-link" href="#search">Search</a>
+<a class="toc-link" href="#complete">Finish a task</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#tasks"><span>03</span> Tasks and lists</a>
+<a class="toc-link" href="#lists">Lists and tracks</a>
+<a class="toc-link" href="#detail">Task details</a>
+<a class="toc-link" href="#status">The four states</a>
+<a class="toc-link" href="#extras">Tags, attachments, subtasks</a>
+<a class="toc-link" href="#batch">Sort and batch actions</a>
+<a class="toc-link" href="#trash">Delete and recover</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#time"><span>04</span> Time and reminders</a>
+<a class="toc-link" href="#due">Due dates, start times and blocks</a>
+<a class="toc-link" href="#repeat">Repeat</a>
+<a class="toc-link" href="#reminders">Reminders</a>
+<a class="toc-link" href="#calendar">Calendar view</a>
+<a class="toc-link" href="#recap">Done and review</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#graph-chapter"><span>05</span> Dependencies</a>
+<a class="toc-link" href="#deps">Prerequisites and follow-ups</a>
+<a class="toc-link" href="#progress">Progress and unlocking</a>
+<a class="toc-link" href="#graph-view">Dependency graph</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#advanced"><span>06</span> Beyond the basics</a>
+<a class="toc-link" href="#ai">AI organize</a>
+<a class="toc-link" href="#share">Shared lists</a>
+<a class="toc-link" href="#plugins">Plugins</a>
+<a class="toc-link" href="#agent">Connect an agent</a>
+<a class="toc-link" href="#lock">Privacy lock</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#data"><span>07</span> Data and settings</a>
+<a class="toc-link" href="#sync">Data modes and sync</a>
+<a class="toc-link" href="#settings-map">Settings map</a>
+<a class="toc-link" href="#appearance">Appearance and the Glass theme</a>
+<a class="toc-link" href="#prefs">List and reminder preferences</a>
+<a class="toc-link" href="#history">History and undo</a>
+<a class="toc-link" href="#updates">Updates and platforms</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#help"><span>08</span> Help</a>
+<a class="toc-link" href="#faq">FAQ</a>
+<a class="toc-link" href="#docs">Official docs</a>
+</div>
+</nav>
+<div class="sidebar-foot">Screenshots come from the Glass theme (light and dark) in GetDone 2.2.4; the current version may look different. Press <span class="kbd">T</span> to switch between light and dark.</div>
+</div>
+</aside>
+<div aria-hidden="true" class="scrim" id="scrim"></div>
+<main class="article" id="main">
+<section class="hero" id="top">
+<div class="hero-copy">
+<div class="eyebrow">GetDone official tutorial · Glass theme</div>
+<h1>Write down what you need to do,<br/>then get it done.</h1>
+<p class="hero-lead">From your first task today to lists, dependencies, the calendar, AI organize, shared lists and your own server. Grouped by screen and settings, with a table of contents and headings you can click.</p>
+<div class="hero-meta">
+<span>Updated 2026-12-26</span>
+<span>8 chapters · about 18 minutes</span>
+<span>Real app screenshots</span>
+</div>
+<div class="hero-actions">
+<a class="btn btn-primary" href="#start">Start here <span aria-hidden="true">→</span></a>
+<a class="btn btn-ghost" href="./install" rel="noopener" target="_blank">Download and install ↗</a>
+<button class="btn btn-ghost" id="copyLink2" type="button">Copy this page's link</button>
+</div>
+<p class="hero-note">All screenshots on this page come straight from the Glass theme in GetDone 2.2.4 (light, emerald by default); switch this page between light and dark and the screenshots follow.</p>
+</div>
+<div class="hero-art">
+<div class="hero-shot">
+<img alt="GetDone desktop glass theme (light): navigation and lists on the left, Today in the middle, and the details of “Write the weekly report” on the right" class="shot-img light-only" fetchpriority="high" height="900" src="./shots/desktop-hero-light.webp" width="1440"/>
+<img alt="GetDone desktop dark glass theme: Today and the details of “Write the weekly report”" class="shot-img dark-only" height="900" src="./shots/desktop-hero-dark.webp" width="1440"/>
+</div>
+</div>
+</section>
+<section class="panel plain" id="map">
+<div class="chapter-head"><span class="chapter-num">Tutorial map</span></div>
+<h2>Find the chapter for your goal</h2>
+<p class="lead">New here? Start with “Getting started”. Using it daily? Focus on “Today” and “Quick add”. Want AI, sharing or a server? Jump to “Beyond the basics”.</p>
+<div class="map-grid">
+<a class="map-card" href="#start">
+<span class="micon"><svg><use href="#i-book"></use></svg></span>
+<b>I'm new</b>
+<span class="d">Choose where data lives, meet the main screen, write your first task.</span>
+<em>Start from the beginning</em>
+</a>
+<a class="map-card" href="#daily">
+<span class="micon"><svg><use href="#i-check"></use></svg></span>
+<b>Everyday use</b>
+<span class="d">Today, Suggestions, Starred, Planned, Quick add and Search.</span>
+<em>See everyday use</em>
+</a>
+<a class="map-card" href="#tasks">
+<span class="micon"><svg><use href="#i-folder"></use></svg></span>
+<b>Run a task well</b>
+<span class="d">Details, time, tags, attachments, subtasks, sorting and batch actions.</span>
+<em>Manage tasks</em>
+</a>
+<a class="map-card" href="#advanced">
+<span class="micon"><svg><use href="#i-sparkles"></use></svg></span>
+<b>AI and collaboration</b>
+<span class="d">AI organize, shared lists, plugins, connecting an agent and the privacy lock.</span>
+<em>Explore advanced features</em>
+</a>
+</div>
+</section>
+<section class="panel chapter" id="start">
+<div class="chapter-head"><span class="chapter-num">01</span><span class="chapter-tag">Getting started</span></div>
+<h2>Getting started<a aria-label="Link to this section" class="anchor" href="#start">#</a></h2>
+<p class="lead">GetDone is a task app built for finishing: note what you need to do, mark it done when it's finished, and find the record whenever you look for it. It opens straight to Today — no project to set up first, no complicated features to learn.</p>
+<h3 id="modes">1.1 Decide where your data lives<a aria-label="Link to this section" class="anchor" href="#modes">#</a></h3>
+<p>Before you start, you only need to know one thing: where your data is saved. On first opening, the mobile app uses on-device mode by default and goes straight to Today; the desktop app first asks how you want to use it. You can switch later in <strong>Settings → Data</strong>, but it is best to export a backup before switching.</p>
+<div class="mode-grid">
+<div class="mode-card">
+<div aria-hidden="true" class="mode-art">
+<div class="col"><svg><use href="#i-phone"></use></svg>This device</div>
+</div>
+<b>On this device</b>
+<p>Data stays only on this device; no account or server needed. You can back it up to a file and restore it elsewhere.</p>
+<div class="fit">Best for: one person, one device</div>
+</div>
+<div class="mode-card">
+<div aria-hidden="true" class="mode-art">
+<div class="col"><svg><use href="#i-phone"></use></svg></div>
+<span class="wire dashed"></span>
+<div class="col"><svg><use href="#i-cloud"></use></svg>Drive</div>
+<span class="wire"></span>
+<div class="col"><svg><use href="#i-monitor"></use></svg></div>
+</div>
+<b>Sync through a drive</b>
+<p>Store and sync data in your own WebDAV drive; changes reach other devices within tens of seconds, with no server to deploy.</p>
+<div class="fit">Best for: several devices, your own drive</div>
+</div>
+<div class="mode-card">
+<div aria-hidden="true" class="mode-art">
+<div class="col"><svg><use href="#i-phone"></use></svg></div>
+<span class="wire dashed"></span>
+<div class="col"><svg><use href="#i-monitor"></use></svg>Same network</div>
+</div>
+<b>Phone to computer</b>
+<p>Turn on “Let other devices connect” on your computer, then connect phones and browsers to GetDone on that computer for real-time sync.</p>
+<div class="fit">Best for: temporary multi-device use, local network</div>
+</div>
+<div class="mode-card">
+<div aria-hidden="true" class="mode-art">
+<div class="col"><svg><use href="#i-phone"></use></svg><svg><use href="#i-monitor"></use></svg></div>
+<span class="wire"></span>
+<div class="col"><svg><use href="#i-server"></use></svg>Server</div>
+<span class="wire"></span>
+<div class="col"><svg><use href="#i-users"></use></svg>Shared</div>
+</div>
+<b>Your own server</b>
+<p>Connect to your own GetDone server for real-time sync, with accounts, shared lists, email push and calendar subscription.</p>
+<div class="fit">Best for: teams, long-term multi-device use</div>
+</div>
+</div>
+<div class="warn"><b>Note:</b> Sharing works only with your own server; on-device and WebDAV modes have no shared lists. The web app is subject to browser cross-origin limits, so WebDAV sync is best used in the app. Data in the two ways of using GetDone stays separate: to start on this device and move to a server later, carry it over with a backup file.</div>
+<div class="setting-link"><span>Related settings</span><a href="#settings-map">Settings → Data → On this device / WebDAV sync / Own server</a><span class="dot">·</span><a href="#sync">Data modes and sync</a></div>
+<h3 id="first-task">1.2 Write your first task<a aria-label="Link to this section" class="anchor" href="#first-task">#</a></h3>
+<ol class="steps">
+<li><b>Write it down.</b> On a phone tap “+” in the Quick add bar at the bottom; on a computer click the add bar above the list, type a task title and press Enter. Tasks added on Today count as due today and always appear there.</li>
+<li><b>Set a time along the way.</b> Type “submit the report tomorrow at 3pm” and GetDone picks out the time and removes it from the title; type “#work” for a tag or “@renovation” for a list.</li>
+<li><b>Finish it.</b> Click the circle to the left of a task. When done, it bounces and the check is drawn; the task just finished stays in place for a moment before folding away, and the toast offers Undo.</li>
+</ol>
+<div class="note"><b>Drafts are kept:</b> Unsubmitted text stays in the input when you switch pages or close the app; it clears once submitted. The mobile app uses on-device mode by default and works as soon as it opens, with no sign-in.</div>
+<h3 id="interface">1.3 Meet the main screen<a aria-label="Link to this section" class="anchor" href="#interface">#</a></h3>
+<p>The mobile app has no bottom navigation bar. At the top left of a list page is “‹ Lists”; tapping it slides out the list drawer from the left. At the top of the drawer are your avatar and name, then smart lists, your own lists and plugin pages, and at the bottom “New list” and Settings. Tapping a task opens a detail panel from the bottom, which you can drag to half or full height.</p>
+<div class="figure">
+<div class="frame shot multi">
+<div class="shot-grid phones">
+<img alt="Mobile Today in the glass theme: Quick add bar at the bottom (light)" class="shot-img light-only" height="1558" loading="lazy" src="./shots/phone-home-light.webp" width="720"/>
+<img alt="Mobile Today in the glass theme: Quick add bar at the bottom (dark)" class="shot-img dark-only" height="1558" loading="lazy" src="./shots/phone-home-dark.webp" width="720"/>
+<img alt="Mobile list drawer: Search, Today, Starred, Planned, Done, Calendar view and lists (light)" class="shot-img light-only" height="1558" loading="lazy" src="./shots/phone-drawer-light.webp" width="720"/>
+<img alt="Mobile list drawer: Search, Today, Starred, Planned, Done, Calendar view and lists (dark)" class="shot-img dark-only" height="1558" loading="lazy" src="./shots/phone-drawer-dark.webp" width="720"/>
+</div>
+</div>
+<figcaption>Screenshot · Phone layout: Today and Quick add at the bottom; “‹ Lists” at the top left opens the list drawer.</figcaption>
+</div>
+<div class="grid-2">
+<div class="card">
+<span class="tagline">Phone</span>
+<h4>List drawer + Quick add at the bottom</h4>
+<p>Today, Starred, Planned, Done, Calendar view and Tasks all live in the drawer. List pages show “‹ Lists” at the top left; other pages show “‹” to go back. Editing a task opens the detail drawer from the bottom.</p>
+</div>
+<div class="card">
+<span class="tagline">Computer</span>
+<h4>Left column + middle column + detail column</h4>
+<p>The left column holds navigation and the list tree, the middle column shows a list or the graph, and the detail column is on the right. Drag the outer two columns to resize them, or double-click a divider to reset; on wide screens all three sit side by side, on narrower ones details cover the middle column.</p>
+</div>
+</div>
+<p>In a list, click a task row to open its details, click the circle on the left to complete it, click the star on the right to star it. On a phone swipe tasks left or right; on a computer drag to reorder, or drag a task onto a list in the left column to move it. Long-press a task for about half a second to start selecting several.</p>
+<h3 id="pages">1.4 Find your way around<a aria-label="Link to this section" class="anchor" href="#pages">#</a></h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Page</th><th>What it shows</th></tr></thead>
+<tbody>
+<tr><td><b>Today</b></td><td>Tasks due today, overdue, and the ones you added to Today yourself. The default home page.</td></tr>
+<tr><td><b>Starred</b></td><td>Unfinished tasks marked with “⭐”, sorted by task time.</td></tr>
+<tr><td><b>Planned</b></td><td>Every unfinished task with a due date, grouped as “Overdue / Today / Next 7 days / Later”.</td></tr>
+<tr><td><b>Done</b></td><td>Finished tasks, grouped by the day they were completed, most recent first.</td></tr>
+<tr><td><b>Calendar view</b></td><td>Plans by date, switching between month, week, year and timeline.</td></tr>
+<tr><td><b>Tasks</b></td><td>Unfinished tasks at the root, which is the default list; open lists level by level.</td></tr>
+<tr><td><b>Search</b></td><td>Find every task you can see by title, description and attachment name.</td></tr>
+<tr><td><b>Settings</b></td><td>Avatar and name, data, appearance, lists, tags, reminders, plugins, AI organize, the tutorial and more.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="setting-link"><span>Related settings</span><a href="#settings-map">Settings map</a><span class="dot">·</span><a href="#appearance">Appearance and the Glass theme</a><span class="dot">·</span><a href="#prefs">Lists and Quick add</a></div>
+<div class="chapter-nav">
+<a href="#map">↑ Tutorial map</a>
+<a class="next" href="#daily">Next chapter: Everyday use →</a>
+</div>
+</section>
+<section class="panel chapter" id="daily">
+<div class="chapter-head"><span class="chapter-num">02</span><span class="chapter-tag">Everyday use</span></div>
+<h2>Check Today first every day<a aria-label="Link to this section" class="anchor" href="#daily">#</a></h2>
+<p class="lead">GetDone doesn't ask you to organize your system every day. Open the home page and handle what is due today and overdue; things with no date that you want to do today can be pulled in from “Suggestions”.</p>
+<h3 id="today">2.1 Today<a aria-label="Link to this section" class="anchor" href="#today">#</a></h3>
+<p>“Today” is the default home page, listing:</p>
+<ul>
+<li>Tasks due today, overdue, or available now.</li>
+<li>Tasks you added to Today yourself, including those added on the Today page.</li>
+</ul>
+<p>Tasks without a task time don't appear here by default. Tasks added on the Today page automatically get today's mark, so they always appear here; tasks added on other pages are not added automatically. Tasks in “Planned” that are not yet available do not show up early either.</p>
+<div class="note"><b>Asking about the date when completing:</b> When you complete a task that had no task time on Today, the bottom asks “Change the task date to today?”. Choose “Not now” or “Change to today”; the app never changes dates on its own. When completing in bulk, it only asks about the ones without a date.</div>
+<p>Tasks just completed on Today stay in place for a moment so they don't seem to vanish; today's completed tasks are kept in the “Done today” section. Completed tasks can still be found in <a href="#recap">Done</a>.</p>
+<h3 id="suggest">2.2 Suggestions and adding to Today<a aria-label="Link to this section" class="anchor" href="#suggest">#</a></h3>
+<p>At the top right of the Today header is a lightbulb icon: “Suggestions”. Tapping it slides out the suggestions drawer on the right, listing up to 20 available tasks with no task time, not paused and not yet in Today, each with its list path.</p>
+<p>Tap one to add it to Today; it turns into a greyed check mark and stays in the drawer so you can keep picking. Closing the drawer clears the suggestions and the next opening recalculates them. In the details you can also quickly add a task to Today or remove it from today.</p>
+<h3 id="starred">2.3 Starred and Planned<a aria-label="Link to this section" class="anchor" href="#starred">#</a></h3>
+<div class="grid-3">
+<div class="card">
+<span class="tagline">Starred</span>
+<h4>Important, but not necessarily today</h4>
+<p>Every task row has a star on the right: grey and outlined when unstarred, solid amber when starred; tap again to clear. A star is stored as the reserved tag ⭐, but it is not shown as a tag chip under the title.</p>
+</div>
+<div class="card">
+<span class="tagline">Planned</span>
+<h4>Everything with a due date</h4>
+<p>Grouped as “Overdue, Today, Next 7 days, Later” — a good daily glance at what falls due in the coming week.</p>
+</div>
+<div class="card">
+<span class="tagline">Done</span>
+<h4>Look back and recover</h4>
+<p>Grouped by the day completed, most recent first. Tap the circle to reopen; a repeating task takes one row per completion and shows which occurrence it was and whether it was on time or days late.</p>
+</div>
+</div>
+<div class="setting-link"><span>Related settings</span><a href="#extras">Tags and filters</a><span class="dot">·</span><a href="#recap">Done and review</a><span class="dot">·</span><a href="#appearance">Appearance → Count down for every task</a></div>
+<h3 id="quickadd">2.4 Quick add<a aria-label="Link to this section" class="anchor" href="#quickadd">#</a></h3>
+<p>Quick add is the most-used entry point. Just type a title and press Enter; GetDone automatically recognizes common dates and times, as well as “#tag” and “@list”.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>You type</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td><code>submit the report tomorrow at 3pm</code></td><td>“Tomorrow 15:00” is recognized as the task time and the title becomes just “submit the report”.</td></tr>
+<tr><td><code>team meeting Wed 14:00–15:00</code></td><td>Set as a time block, starting 14:00 and due 15:00; the calendar draws the block.</td></tr>
+<tr><td><code>#morning memorize words</code></td><td>Adds the “morning” tag and removes the tag text from the title. Up to 10 tags.</td></tr>
+<tr><td><code>@renovation measure the kitchen</code></td><td>Adds directly to the “Renovation” list; for a list with the same name write <code>@work/weekly report</code>。</td></tr>
+<tr><td><code>pay rent end of month</code></td><td>Recognized as the last day of this month; “in 5 minutes” and “in half an hour” work too.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Type <code>#</code> or <code>@</code> to pop up completions; tap one to fill it in. Times, tags and lists are highlighted with a light primary background in the input; tap a highlighted time to treat it as plain text and stop recognizing it. Unsubmitted text stays as a draft and survives switching pages or closing the app.</p>
+<p>Tap “✦” in the input to switch to <a href="#ai">AI add</a> and hand a piece of natural language to AI to turn into one or more tasks, with time, tags and dependencies read by AI.</p>
+<div class="setting-link"><span>Related settings</span><a href="#prefs">Settings → Lists → Quick add</a><span class="dot">·</span><a href="#due">Time formats</a><span class="dot">·</span><a href="#extras">Tags</a></div>
+<h3 id="search">2.5 Search<a aria-label="Link to this section" class="anchor" href="#search">#</a></h3>
+<p>Search looks through every task you can see, including lists shared with you. It searches titles, descriptions and attachment names, shows the list each result is in, and if an attachment name matches it shows that attachment directly. Tap to open.</p>
+<p>Type “#morning” in the search box to filter tasks with the “morning” tag; “#morning call” means tasks with that tag whose title, description or attachment name contains “call”.</p>
+<h3 id="complete">2.6 Finish a task<a aria-label="Link to this section" class="anchor" href="#complete">#</a></h3>
+<p>Click the circle on the left of a task to complete it. The circle pops, a check is drawn in one stroke, a few colored dots scatter and the title is struck through; the task stays in place for a moment before folding away.</p>
+<ul>
+<li><strong>Unlocks follow-ups:</strong> Tasks unlocked by it appear on Today right away, and the toast reads “Unlocked N tasks”.</li>
+<li><strong>Undo:</strong> “Undo” on the toast takes back the completion; if you miss it, go to <a href="#history">History</a> to undo it.</li>
+<li><strong>Time taken:</strong> The toast and details show how long it took from adding to finishing, such as “Took 6 days 8 hours”. Nothing under 1 minute.</li>
+<li><strong>Back-filling:</strong> If you forgot to tick a task and tick it later, you can change its done time in the details to when you actually finished it; the calendar and the groups on Done follow the changed time.</li>
+<li><strong>Repeating tasks:</strong> Completing one doesn't move it to “Done”; it rolls over to the next occurrence and leaves a completion record.</li>
+</ul>
+<div class="setting-link"><span>Related settings</span><a href="#prefs">Settings → Lists → Keep recent completed / Sound when done / Undo toast</a></div>
+<div class="chapter-nav">
+<a href="#start">← Previous chapter: Getting started</a>
+<a class="next" href="#tasks">Next chapter: Tasks and lists →</a>
+</div>
+</section>
+<section class="panel chapter" id="tasks">
+<div class="chapter-head"><span class="chapter-num">03</span><span class="chapter-tag">Tasks and lists</span></div>
+<h2>How complete a task can be<a aria-label="Link to this section" class="anchor" href="#tasks">#</a></h2>
+<p class="lead">The title is only the start. In the details you can add a description, set times, add tags, attach files, split off subtasks and chain steps with prerequisites and follow-ups.</p>
+<h3 id="lists">3.1 Lists and tracks<a aria-label="Link to this section" class="anchor" href="#lists">#</a></h3>
+<p>Lists nest without limit to separate projects; you can also skip lists and keep tasks at the root. Lists at the same level can't share a name, and names can't contain “/”, so every list is uniquely identified by its path, like “Work / Website redesign”.</p>
+<ul>
+<li><strong>New:</strong> “New list” at the bottom of the list drawer, or “New sublist” in a list's menu. Deleting a list deletes its sublists and tasks with it, and can be undone.</li>
+<li><strong>Expand:</strong> In a list page, sublists expand in place like a Finder list view, so you can see their tasks without opening them.</li>
+<li><strong>Counts:</strong> The number to the right of a list in the drawer and list rows is its unfinished task count, including sublists.</li>
+<li><strong>Tracks:</strong> To the left of a list, dependencies between tasks are drawn like a metro map; available tasks start from a primary-colored line, and waiting ones are grey. <a href="#graph-view">Dependency graph</a> is another view of the same data.</li>
+<li><strong>Shared with me:</strong> Lists others share with you sit in a separate group, apart from your own.</li>
+<li><strong>Template:</strong> “Duplicate…” copies the sublists, tasks, attachments and dependencies between them, handy for reusing a workflow as a template.</li>
+</ul>
+<div class="note"><b>List description:</b> A list can have a Markdown description shown under the big title on the list page, usually a single line; it is also reference material for AI add and AI organize. The root has no description.</div>
+<h3 id="detail">3.2 Task details<a aria-label="Link to this section" class="anchor" href="#detail">#</a></h3>
+<p>On a phone the details panel slides up from the bottom and can be dragged to half or full height; on a computer the detail column slides in from the right. A task's details usually run:</p>
+<ul>
+<li><strong>List path and number:</strong> Tap the path to move it; the button beside it jumps to its list.</li>
+<li><strong>Checkbox, title and status:</strong> The status says how it stands now, what it is waiting for, and how long until due or how overdue.</li>
+<li><strong>Chips:</strong> Task time, start time, done time, reminders, available from, tags and assignees; unset ones sit under “+”.</li>
+<li><strong>Description:</strong> Tap the text to edit in place; Markdown and checklists are supported, and attachments can be referenced.</li>
+<li><strong>Subtasks:</strong> Below the description, one level only.</li>
+<li><strong>Attachments, prerequisites and follow-ups:</strong> Prerequisites and follow-ups need Task dependencies turned on in Settings first.</li>
+<li><strong>Source and bottom actions:</strong> Who changed it, and on which device or token; duplicate, delete the task, skip this time, end repeat and complete, and so on.</li>
+</ul>
+<div class="figure">
+<div class="frame shot">
+<div class="shot-single"><img alt="Mobile task details panel: “Write the weekly report” with tags, description, subtasks and dependencies (light)" class="shot-img light-only" height="1558" loading="lazy" src="./shots/phone-detail-light.webp" width="720"/>
+<img alt="Mobile task details panel: “Write the weekly report” with tags, description, subtasks and dependencies (dark)" class="shot-img dark-only" height="1558" loading="lazy" src="./shots/phone-detail-dark.webp" width="720"/></div>
+</div>
+<figcaption>Screenshot · Phone details panel: path, checkbox and title, tags, description, subtasks and dependencies all in this panel.</figcaption>
+</div>
+<div class="note"><b>Task dependencies are off by default:</b> If you can't see “Prerequisites / Follow-ups”, go to <strong>Settings → Features → Task dependencies</strong> and turn it on. Existing dependency data is kept.</div>
+<div class="setting-link"><span>Related settings</span><a href="#deps">Settings → Features → Task dependencies</a><span class="dot">·</span><a href="#graph-view">Dependency graph</a></div>
+<h3 id="status">3.3 The four states<a aria-label="Link to this section" class="anchor" href="#status">#</a></h3>
+<div class="grid-4">
+<div class="card green"><h4>Available</h4><p>Open, not paused, all prerequisites done or paused, and available from has arrived. A solid circle in the primary color.</p></div>
+<div class="card"><h4>Waiting</h4><p>A prerequisite still blocks it, or available from hasn't arrived. A dashed grey circle, with “Waiting on N” or “From Fri 09:30” on the row.</p></div>
+<div class="card amber"><h4>Paused</h4><p>A repeating task is paused: not on Today, no reminders, doesn't block follow-ups; once resumed it counts from today.</p></div>
+<div class="card"><h4>Done</h4><p>Has a done time. Ticked and struck through; can be reopened, which may put its follow-ups back to waiting.</p></div>
+</div>
+<p>You can mark a task done even with unfinished prerequisites — real life often skips steps — and the app asks once to confirm. Reopening a completed task may put its follow-ups back to “Waiting”.</p>
+<h3 id="extras">3.4 Tags, attachments and subtasks<a aria-label="Link to this section" class="anchor" href="#extras">#</a></h3>
+<div class="grid-3">
+<div class="card">
+<h4>Tags</h4>
+<p>Cross-list categories, like “morning”, “out”, “call”. A task has up to 10 tags; tag names are 1–20 characters, can't contain spaces or most punctuation, and can't be all digits. No need to create them first: type <code>#morning</code> and it appears.</p>
+</div>
+<div class="card">
+<h4>Attachments</h4>
+<p>Screenshots, photos, PDFs and so on, up to 20 MB each. Take a photo, pick from the library, choose a file, drag it in or paste it; images are compressed to a long edge of 2560 pixels and stripped of location data by default before upload.</p>
+</div>
+<div class="card">
+<h4>Subtasks</h4>
+<p>Steps of the task itself, one level only, up to 100. They have no date, tags, list or dependencies, and don't affect whether the task itself is done.</p>
+</div>
+</div>
+<p>An attachment can be “referenced in the description”, where a small chip appears that opens the attachment; a list's “…” menu has “Attachments”, listing attachments of all its tasks by month. Search also looks at attachment names and shows the attachment directly on a match. Word, Excel and other attachments opened from the desktop app save back to GetDone automatically when you save them.</p>
+<h3 id="batch">3.5 Sorting and batch actions<a aria-label="Link to this section" class="anchor" href="#batch">#</a></h3>
+<p>A list page can sort by “Custom”, “Due date” or “Created”. “Custom” is the default, the manual order; a chain with dependencies is still kept together, only reordered within its level by the choice. The arrow at the right of the task heading toggles ascending or descending on this device without changing the list's sort mode.</p>
+<ul>
+<li><strong>Drag:</strong> Drag directly on a computer, long-press and drag on a phone; you can only reorder within the same level, and dropping on a list row moves it inside.</li>
+<li><strong>Select several:</strong> Long-press a task for about half a second to enter batch mode, then tap other tasks to select them. Complete, reschedule, move, chain or delete in one go, and undo in one step.</li>
+<li><strong>Chain in bulk:</strong> Turn on “Task dependencies” first; “Chain” only appears in batch actions then, linking tasks in the order listed.</li>
+</ul>
+<h3 id="trash">3.6 Delete and recover<a aria-label="Link to this section" class="anchor" href="#trash">#</a></h3>
+<p>Deleted tasks don't vanish at once; they go to the recycle bin for 30 days. In <strong>Settings → System → Recycle bin</strong> you can restore them, delete them permanently or empty the bin. Tasks in the bin don't appear in lists, Today, the calendar, Done, widgets, reminders or plugins, and don't block follow-ups.</p>
+<p>Most changes can be undone: completing, deleting, batch actions, AI organize, moving, retagging and so on show a toast with “Undo”; you can also go to <a href="#history">History</a> to see recent change batches, who made them and before/after, and undo manually. Permanent deletion can't be undone.</p>
+<div class="setting-link"><span>Related settings</span><a href="#history">Settings → Provenance → History</a><span class="dot">·</span><a href="#prefs">Settings → Lists → Undo toast</a></div>
+<div class="chapter-nav">
+<a href="#daily">← Previous chapter: Everyday use</a>
+<a class="next" href="#time">Next chapter: Time and reminders →</a>
+</div>
+</section>
+<section class="panel chapter" id="time">
+<div class="chapter-head"><span class="chapter-num">04</span><span class="chapter-tag">Time and reminders</span></div>
+<h2>When to do it, when it rings<a aria-label="Link to this section" class="anchor" href="#time">#</a></h2>
+<p class="lead">Task time answers “when is it due”, start and available from answer “when can it be done”, and reminders answer “when should you be told”. The three are set separately.</p>
+<h3 id="due">4.1 Due dates, start times and blocks<a aria-label="Link to this section" class="anchor" href="#due">#</a></h3>
+<div class="grid-2">
+<div class="card">
+<h4>Task time</h4>
+<p>Can be a date alone or include a specific time. With a time you can set the exact due time; you can also add a start time to form a block, such as “Mon 14:00–15:00”. The calendar draws blocks, and a running one reads “In progress · 40 minutes left”.</p>
+</div>
+<div class="card">
+<h4>Available from</h4>
+<p>Means “can only be done from this time on”. Until then it doesn't appear on Today and shows greyed as “From 20:00” in lists. It is different from the start of a block.</p>
+</div>
+</div>
+<p>Task time can also be set to “Within N days after prerequisites are done”. When all prerequisites are completed, the due date is set automatically from that day — useful for reimbursements, payments and follow-up visits. When a prerequisite has no due date of its own, the follow-up's due date is used to calculate the “due to meet” for Today grouping, sorting and reminders.</p>
+<div class="setting-link"><span>Related settings</span><a href="#prefs">Settings → Lists → New task position</a><span class="dot">·</span><a href="#appearance">Settings → Appearance → First day of the week</a></div>
+<h3 id="repeat">4.2 Repeat<a aria-label="Link to this section" class="anchor" href="#repeat">#</a></h3>
+<p>A task with a task time can repeat every N days, weeks, months or years, picking weekdays for weeks and day of month for months.</p>
+<ul>
+<li><strong>Special rules:</strong> Every statutory workday, six-day week, rest day, alternating weeks, shifts (such as two on, two off), lunar calendar repeat and skipping holidays.</li>
+<li><strong>Repeat until:</strong> Set a last day; after the last occurrence the task completes itself.</li>
+<li><strong>Skip this time:</strong> Moves to the next occurrence without counting as done.</li>
+<li><strong>Pause:</strong> Not on Today, no reminders, doesn't block follow-ups; once resumed it counts from today.</li>
+<li><strong>End repeat and complete:</strong> Removes the repeat and completes it right away, for long-running habits.</li>
+<li><strong>This time only / This and later:</strong> When changing the date of a repeating task, choose to move only this occurrence or use the new date from now on.</li>
+</ul>
+<p>Completing a repeating task doesn't move it to “Done”; its due date rolls over to the next occurrence. Each completion leaves a record, and the Done page shows “12th time · on time”, “3 days late” and so on.</p>
+<h3 id="reminders">4.3 Reminders<a aria-label="Link to this section" class="anchor" href="#reminders">#</a></h3>
+<p>A task can have several reminders. A reminder can count from the due time, start time or available from, or name a specific date and time.</p>
+<ul>
+<li><strong>Default reminders:</strong> Set defaults separately in Settings for “tasks with a time” and “date-only tasks”.</li>
+<li><strong>Hide notification content:</strong> Notifications don't show the task title or list, handy in public.</li>
+<li><strong>Remind again if not handled:</strong> Choose every 5 / 10 / 30 minutes, up to 5 more times; opening the notification, completing the task or snoozing stops it.</li>
+<li><strong>Daily digest:</strong> A daily notification of tasks due today and overdue.</li>
+<li><strong>Email and push:</strong> With a server, reminders can also go out by email, QQ bot, Feishu, DingTalk, WeCom and webhook, with a “Send test message”.</li>
+</ul>
+<div class="setting-link"><span>Related settings</span><a href="#prefs">Settings → Reminders</a><span class="dot">·</span><a href="#updates">Settings → Reminders → Email and push</a></div>
+<h3 id="calendar">4.4 Calendar view<a aria-label="Link to this section" class="anchor" href="#calendar">#</a></h3>
+<p>The calendar answers “what is on which day”. The header switches between month, week, year and timeline views; the choice is kept on this device.</p>
+<div class="figure">
+<div class="frame shot">
+<img alt="Desktop calendar month view: lunar dates, solar terms, days off and makeup workdays, with tasks as small dots (light)" class="shot-img light-only" height="900" loading="lazy" src="./shots/desktop-calendar-light.webp" width="1440"/>
+<img alt="Desktop calendar month view: lunar dates, solar terms, days off and makeup workdays, with tasks as small dots (dark)" class="shot-img dark-only" height="900" loading="lazy" src="./shots/desktop-calendar-dark.webp" width="1440"/>
+</div>
+<figcaption>Screenshot · Month view: lunar dates, solar terms, festivals and work/rest markers under each day; tasks due are small dots, and past days are heat-colored by how many were completed.</figcaption>
+</div>
+<ul>
+<li><strong>Month:</strong> Shows lunar dates, solar terms, festivals, days off and makeup workdays; you can also turn on “Show titles” to write task titles in the cells.</li>
+<li><strong>Week:</strong> Shows only the week of the selected date, leaving more room for the list below.</li>
+<li><strong>Year:</strong> A heatmap of 12 months; tap a day to jump to that day in month view.</li>
+<li><strong>Timeline:</strong> A week laid out by the hour. Tasks with a specific time appear at their hour; blocks with start and due are drawn from start to due, and tapping empty space adds a task at that hour.</li>
+</ul>
+<p>Below the calendar are the tasks of the selected day: today lists overdue first; the schedule lists tasks due that day or with a block passing through it; tasks completed that day but due another day are listed too. The calendar has its own filters that can hide “later occurrences of repeating tasks” and “completed tasks”, independent of Today's filters.</p>
+<p>With a server, “Calendar subscription” creates a read-only link for iPhone Calendar, Google Calendar, Outlook and others; on Android and HarmonyOS you can turn on “Add to system calendar” to put timed tasks in the system calendar.</p>
+<div class="setting-link"><span>Related settings</span><a href="#updates">Settings → System → Calendar subscription / Add to system calendar</a><span class="dot">·</span><a href="#appearance">Settings → Appearance → Timeline view</a></div>
+<h3 id="recap">4.5 Done and review<a aria-label="Link to this section" class="anchor" href="#recap">#</a></h3>
+<p>“Done” lists every finished task, grouped by completion date, most recent first, with its list shown. Tap the circle to reopen; a repeating task takes one row per completion and shows “12th time · on time”, “3 days late”, “2 days early” and so on. The Done page supports batch actions to reopen or delete several at once.</p>
+<p>With the “Review” plugin on, the page gains two views: “List” and “Review”. Review can cover a day, week, month, quarter, year or custom range, listing what was completed and what is still overdue, and can be copied as plain text for daily, weekly or work summaries.</p>
+<div class="setting-link"><span>Related settings</span><a href="#plugins">Settings → Plugins → Review</a></div>
+<div class="chapter-nav">
+<a href="#tasks">← Previous chapter: Tasks and lists</a>
+<a class="next" href="#graph-chapter">Next chapter: Dependencies →</a>
+</div>
+</section>
+<section class="panel chapter" id="graph-chapter">
+<div class="chapter-head"><span class="chapter-num">05</span><span class="chapter-tag">Dependencies</span></div>
+<h2>Do A first, then B<a aria-label="Link to this section" class="anchor" href="#graph-chapter">#</a></h2>
+<p class="lead">When a job has steps in order, write each step as a task and link them with prerequisites. Today only shows the step that is ready now.</p>
+<h3 id="deps">5.1 Prerequisites and follow-ups<a aria-label="Link to this section" class="anchor" href="#deps">#</a></h3>
+<p>A → B means B can be done after A is finished: A is a prerequisite of B, and B is a follow-up of A. In details use “Add prerequisite” or “Add follow-up”, or in the graph tap “Link” and tap two nodes in turn to create a dependency.</p>
+<ul>
+<li><strong>Across lists:</strong> Dependencies can cross lists, but only within one scope: between your private tasks, or between tasks in the same shared list.</li>
+<li><strong>No cycles:</strong> A waiting on B while B waits on A would be a cycle and can't be chosen; the server checks every time a dependency is added.</li>
+<li><strong>Off by default:</strong> “Task dependencies” is off by default; once on, details, the new task page and batch actions show prerequisites, follow-ups and “Chain”. Existing dependency data is kept.</li>
+<li><strong>Moving:</strong> Dependencies stay when a task moves within the same scope; when moving into or out of a shared list, links to the outside are adjusted.</li>
+</ul>
+<div class="setting-link"><span>Related settings</span><a href="#settings-map">Settings → Features → Task dependencies</a><span class="dot">·</span><a href="#prefs">Settings → Lists → Keep a chain in place until its last task</a></div>
+<h3 id="progress">5.2 Progress and unlocking<a aria-label="Link to this section" class="anchor" href="#progress">#</a></h3>
+<p>Tasks linked by prerequisites and follow-ups show, when available, in Today, widgets and the agent's <code>next</code> how many steps in it is and how many steps in total, like “2/5”. The step number is the longest run of prerequisites before it plus one; the total is the longest run through it from start to end. Completed ones count as a step too, so the numbers don't change when you skip ahead.</p>
+<p>When a task is done, follow-ups unlocked by it appear on Today right away: if another prerequisite is still unfinished they keep waiting; when all are done, the row reads “Unlocked N tasks” and the toast tells you what was unlocked.</p>
+<h3 id="graph-view">5.3 Dependency graph<a aria-label="Link to this section" class="anchor" href="#graph-view">#</a></h3>
+<p>The graph shows tasks and dependencies of the current list (optionally including sublists), with an automatic layout: top to bottom on a phone, left to right on a computer, with no edge crossing a node. Tasks outside the list become translucent nodes labeled with their list.</p>
+<div class="figure">
+<div class="frame shot">
+<img alt="Desktop dependency graph: five Renovation tasks linked by arrows, with different styles for available and waiting nodes (light)" class="shot-img light-only" height="900" loading="lazy" src="./shots/desktop-graph-light.webp" width="1440"/>
+<img alt="Desktop dependency graph: five Renovation tasks linked by arrows, with different styles for available and waiting nodes (dark)" class="shot-img dark-only" height="900" loading="lazy" src="./shots/desktop-graph-dark.webp" width="1440"/>
+</div>
+<figcaption>Screenshot · Dependency graph: available and waiting nodes are easy to tell apart; selecting a node highlights all its prerequisite and follow-up chains; drag with one finger and pinch to zoom on a phone.</figcaption>
+</div>
+<p>Selecting a node highlights all its prerequisite and follow-up chains; completed tasks are hidden by default and can be shown by hand. Tap “Link” to enter linking mode, tap a prerequisite then a follow-up to create a dependency, keep linking the next one, and tap “Done” to leave.</p>
+<div class="chapter-nav">
+<a href="#time">← Previous chapter: Time and reminders</a>
+<a class="next" href="#advanced">Next chapter: Beyond the basics →</a>
+</div>
+</section>
+<section class="panel chapter" id="advanced">
+<div class="chapter-head"><span class="chapter-num">06</span><span class="chapter-tag">Beyond the basics</span></div>
+<h2>AI, sharing, plugins and agents<a aria-label="Link to this section" class="anchor" href="#advanced">#</a></h2>
+<p class="lead">You don't need these every day, but you can turn them on when you do. Every change still goes through the same sync and undo pipeline.</p>
+<h3 id="ai">6.1 AI organize<a aria-label="Link to this section" class="anchor" href="#ai">#</a></h3>
+<p>AI organize is a built-in plugin and can be turned off per device. It has two main entry points: AI add and AI organize tasks.</p>
+<div class="grid-2">
+<div class="card accent">
+<span class="tagline">AI add</span>
+<h4>Turn a paragraph into one or more tasks</h4>
+<p>Tap “✦” in the Quick add bar to switch modes and type a piece of natural language, such as “Send the contract to Ms. Wang before next Wednesday, and remind me to submit expenses on Friday”. On submit, your own model turns it into tasks with titles, descriptions, task times and dependencies.</p>
+</div>
+<div class="card accent">
+<span class="tagline">AI organize tasks</span>
+<h4>Tidy up a whole list</h4>
+<p>The wand button at the top right of a list page is hidden by default; in <strong>Settings → AI organize → List page buttons</strong> turn on “Show AI organize button”. AI can create, change, complete, delete, move and reorder tasks and add tags, proposing changes for you to confirm first.</p>
+</div>
+</div>
+<p>AI add only creates tasks. If the text edits existing tasks, like “delete buy milk” or “move the team meeting to Thursday”, the app pulls those sentences out and suggests “AI organize tasks” instead. If you meant AI add but it was saved as a plain task, choose “Add again with AI” at the bottom of the details.</p>
+<p>“AI notes” are long-standing instructions for AI, such as “start titles with the module name”. They can be set per list, up to 2000 characters each; the list description is reference material for AI. Model setups support OpenAI-compatible endpoints, can be saved, tested and switched, and usage is shown in Settings.</p><div class="figure">
+<div class="frame shot">
+<div class="shot-single"><img alt="Mobile AI organize settings: show AI organize button, model setups, usage and notes (light)" class="shot-img light-only" height="1558" loading="lazy" src="./shots/phone-ai-light.webp" width="720"/>
+<img alt="Mobile AI organize settings: show AI organize button, model setups, usage and notes (dark)" class="shot-img dark-only" height="1558" loading="lazy" src="./shots/phone-ai-dark.webp" width="720"/></div>
+</div>
+<figcaption>Screenshot · AI organize settings: turn on “Show AI organize button”, add model setups, and check usage and notes; with a server (or desktop on-device mode) there is also “Connect an agent”.</figcaption>
+</div>
+<div class="warn"><b>Needs a network:</b> AI add and AI organize call the model endpoint you set up, so they need a network. A setup can be kept “On this device only”, but that only means the setup is stored here, not that the model runs offline. For a model on your own computer (like Ollama), enter that computer's local network address.</div>
+<div class="setting-link"><span>Related settings</span><a href="#settings-map">Settings → Features → AI organize</a><span class="dot">·</span><a href="#settings-map">Settings → AI organize → Model setups / Usage / Notes</a></div>
+<h3 id="share">6.2 Shared lists<a aria-label="Link to this section" class="anchor" href="#share">#</a></h3>
+<p>Sharing works only with your own server. Share a list with other accounts on the same server, and everyone can see its sublists, tasks and dependencies.</p>
+<div class="figure">
+<div class="frame shot">
+<img alt="Desktop sharing panel for “Renovation”: me (owner), Alice (editor) and the switch to show tasks assigned to others in the calendar (light)" class="shot-img light-only" height="900" loading="lazy" src="./shots/desktop-share-panel-light.webp" width="1440"/>
+<img alt="Desktop sharing panel for “Renovation”: me (owner), Alice (editor) and the switch to show tasks assigned to others in the calendar (dark)" class="shot-img dark-only" height="900" loading="lazy" src="./shots/desktop-share-panel-dark.webp" width="1440"/>
+</div>
+<figcaption>Screenshot · Sharing the “Renovation” list: members can be editors or read-only; a switch controls whether tasks assigned to others show in the calendar; the owner and members can stop sharing or leave.</figcaption>
+</div>
+<ul>
+<li><strong>Assignees:</strong> Tasks in a shared list can have one or more assignees. Tasks with no assignee can be done by any editor.</li>
+<li><strong>My tasks:</strong> Today only lists your own tasks: private tasks, plus tasks in shared lists you can edit that have no assignee or have you as one.</li>
+<li><strong>Shared with me:</strong> For members, shared lists sit in their own “Shared with me” group; for the owner they stay in place with a shared icon.</li>
+<li><strong>Dependencies:</strong> Dependencies link only within one scope; when tasks move into or out of a shared list, links to the outside and assignees you can't see are adjusted.</li>
+<li><strong>Ownership:</strong> Tasks in a shared list belong to the owner, and carry the owner's task numbers. Only the owner can rename, recolor, move or delete the list and manage members; editors can change its description and sort mode.</li>
+</ul>
+<div class="setting-link"><span>Related settings</span><a href="#sync">Settings → Data → Own server</a><span class="dot">·</span><a href="#deps">Settings → Features → Task dependencies</a></div>
+<h3 id="plugins">6.3 Plugins<a aria-label="Link to this section" class="anchor" href="#plugins">#</a></h3>
+<p>GetDone builds many extras as plugins. Built-in plugins can be turned on or off per device in <strong>Settings → Plugins</strong>; common ones are:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Plugins</th><th>What it does</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Calendar</td><td>Calendar page, including timeline and heatmap</td><td>All apps</td></tr>
+<tr><td>Lunar calendar / Holidays</td><td>Lunar dates and solar terms; days off, makeup workdays, repeating on statutory workdays</td><td>All apps</td></tr>
+<tr><td>Countdown</td><td>Shows task time as days left</td><td>All apps</td></tr>
+<tr><td>AI organize</td><td>AI add, list organize and reading images</td><td>All apps</td></tr>
+<tr><td>Daily digest</td><td>A daily notification of tasks due today and overdue</td><td>App</td></tr>
+<tr><td>Attachments</td><td>An attachments page per list, listing its tasks' attachments by month</td><td>All apps</td></tr>
+<tr><td>Add to system calendar</td><td>See timed tasks in the system calendar</td><td>Android, HarmonyOS</td></tr>
+<tr><td>Privacy lock</td><td>Locks GetDone after being idle, unlocked with a PIN</td><td>Web, desktop</td></tr>
+<tr><td>Calendar subscription / Email and push</td><td>Read-only subscription links; email, QQ and group bot reminders</td><td>With a server</td></tr>
+</tbody>
+</table>
+</div>
+<p>Third-party plugins can be installed from GitHub or from a file. Installing lists the access a plugin asks for, such as reading tasks, changing tasks, connecting to a site, sending notifications or running in the background. Plugins are not reviewed by us; install only from authors you trust.</p>
+<p>Plugins can add pages, list views, detail panels, calendar marks, task chips, menu items, settings pages, themes and notification buttons, and run in the background. Each plugin can be enabled on all devices, all phones, all computers, or only chosen devices.</p>
+<div class="setting-link"><span>Related settings</span><a href="#settings-map">Settings → Features → Plugins</a><span class="dot">·</span><a href="#settings-map">Settings → Plugins → Add plugin</a></div>
+<h3 id="agent">6.4 Connect an agent<a aria-label="Link to this section" class="anchor" href="#agent">#</a></h3>
+<p>GetDone lets AI agents, command-line scripts and other programs manage your tasks. An agent here is an AI assistant that can run commands on a computer, like WorkBuddy, Claude Code or Codex. There are three entry points: the command line <code>getdone</code>, MCP, and an HTTP tool interface; all three use the same capabilities.</p>
+<p>The easiest way in is <strong>Settings → AI organize → Connect an agent</strong> (older versions: “Settings → Connect an agent”): tap “Copy connection prompt”, choose “Read and write” or “Read-only”, and send that sentence to the agent on your computer. It installs the command line itself, trades the code for a token and learns how to use it.</p>
+<div class="figure">
+<div class="frame">
+<div aria-label="Example of connecting an agent: send the connection prompt to the agent, which installs the command line itself and trades the code for a token" class="term" role="img">
+<div class="term-bar"><i></i><i></i><i></i><span>AGENT</span></div>
+<div class="term-body">
+<p><span class="p">›</span> Please read https://joeyli08.github.io/GetDone/agent.md and connect to my GetDone as described. Connection code <span class="c">4RVN8KZQ</span>。</p>
+<p class="m">Installing command line…</p>
+<p><span class="p">›</span> <span class="cmd">getdone --version</span></p>
+<p class="ok">✓ Connected to WorkBuddy; read-write token saved</p>
+<p class="m">You can now ask me to break down plans, add tasks or tick things done.</p>
+</div>
+</div>
+</div>
+<figcaption>Example · Connection prompt: the code is valid for 10 minutes and works once; reopen the dialog to get a new one. You can copy it on a phone too and send it to an agent on a computer.</figcaption>
+</div>
+<p>The agent can view the list tree, Today, schedule and review; add, change, complete, reopen, skip, pause and resume tasks; manage lists, tags, sharing and attachments; search, view the graph and history; and manage plugins and preferences.</p>
+<p>Changes an agent makes sync to all devices just like changes you make in the app, enter history, and can be undone. When you stop using it, delete its token under “Tokens” and it loses access at once. On-device mode only offers agent access in the desktop app; on-device mode on a phone can't connect an agent.</p>
+<div class="setting-link"><span>Related settings</span><a href="#settings-map">Settings → AI organize → Connect an agent</a><span class="dot">·</span><a href="#history">Settings → Provenance → History</a></div>
+<h3 id="lock">6.5 Privacy lock<a aria-label="Link to this section" class="anchor" href="#lock">#</a></h3>
+<p>The web and desktop apps can turn on the privacy lock. Set a 4 to 6 digit PIN and you get a recovery code. It locks after being idle for a while, and on desktop you can also lock at startup.</p>
+<p>While locked, all windows and tabs show only the lock screen until the PIN is entered; after 5 wrong tries you need the recovery code or your account password. You can also lock or unlock this computer remotely from another device.</p>
+<div class="warn"><b>Note:</b> The privacy lock keeps others from seeing your content; it doesn't encrypt data. Phones use the system lock screen and don't offer this plugin. The privacy lock doesn't work when the web app is opened over HTTP; use HTTPS.</div>
+<div class="chapter-nav">
+<a href="#graph-chapter">← Previous chapter: Dependencies</a>
+<a class="next" href="#data">Next chapter: Data and settings →</a>
+</div>
+</section>
+<section class="panel chapter" id="data">
+<div class="chapter-head"><span class="chapter-num">07</span><span class="chapter-tag">Data and settings</span></div>
+<h2>Where data lives and how to find settings<a aria-label="Link to this section" class="anchor" href="#data">#</a></h2>
+<p class="lead">This chapter is more of a settings manual: data modes, sync, backup, appearance, list preferences, reminders, the recycle bin and updates are all here.</p>
+<h3 id="sync">7.1 Data modes and sync<a aria-label="Link to this section" class="anchor" href="#sync">#</a></h3>
+<p><strong>Settings → Data</strong> switches between three modes: On this device, WebDAV sync and Own server.</p>
+<ul>
+<li><strong>On this device:</strong> Data lives only on this device; export and import backups, sync through a drive, or let other devices connect.</li>
+<li><strong>WebDAV：</strong>Enter the drive address, username, password and list; several devices sync through the same drive. The web app is subject to cross-origin limits, so use the app.</li>
+<li><strong>Own server:</strong> Enter the server address to sign in. Real-time sync across devices, with accounts, invite registration, shared lists, email and push, and calendar subscription.</li>
+</ul>
+<p>With a server, changes push to other devices in real time; with WebDAV, they usually sync within a dozen seconds or so. It also works offline and syncs once back online. The sync status shows under your name in Settings; tap it to sync now; when blocked, it says why in amber.</p>
+<p><strong>Settings → Data</strong> also has “Import data” and “Export data”: import a file choosing merge or replace, or export all tasks and the list hierarchy to a file. Moving from on-device to a server, or back, both use a backup file; data never migrates between the two automatically.</p>
+<div class="setting-link"><span>Related settings</span><a href="#settings-map">Settings → Data</a><span class="dot">·</span><a href="#settings-map">Settings → System</a></div>
+<h3 id="settings-map">7.2 Settings map<a aria-label="Link to this section" class="anchor" href="#settings-map">#</a></h3>
+<p>The settings entry is your avatar and name at the top of the list drawer, or the bottom left of the left column on desktop. At the top of the settings home are your avatar and name, below them a “Search settings” box, then five collapsible groups; tap any item to open its subpage. Under “App info”, “Tutorial” sits above “About” and opens this tutorial. The cards below jump straight to the matching section of this tutorial.</p>
+<div class="figure">
+<div class="frame shot">
+<div class="shot-tall"><img alt="Desktop settings home: the search box under the avatar and name, and five groups — Data, Provenance, Style, Features and App info (light)" class="shot-img light-only" height="1400" loading="lazy" src="./shots/desktop-settings-tall-light.webp" width="1200"/>
+<img alt="Desktop settings home: the search box under the avatar and name, and five groups — Data, Provenance, Style, Features and App info (dark)" class="shot-img dark-only" height="1400" loading="lazy" src="./shots/desktop-settings-tall-dark.webp" width="1200"/></div>
+</div>
+<figcaption>Screenshot · Settings home: the “Search settings” box under the avatar and name, then five collapsible groups; only what this device and account can use is listed.</figcaption>
+</div>
+<div class="settings-grid">
+<a class="set-item" href="#sync"><span class="ico"><svg><use href="#i-server"></use></svg></span><span><b>Data</b><span class="d">Import, export, on this device, WebDAV sync, own server.</span></span></a>
+<a class="set-item" href="#history"><span class="ico"><svg><use href="#i-clock"></use></svg></span><span><b>Provenance</b><span class="d">History, task index. See who changed what and undo.</span></span></a>
+<a class="set-item" href="#appearance"><span class="ico"><svg><use href="#i-sun"></use></svg></span><span><b>Appearance</b><span class="d">Language, theme, light or dark, accent color, glass, tasks and calendar.</span></span></a>
+<a class="set-item" href="#prefs"><span class="ico"><svg><use href="#i-list"></use></svg></span><span><b>Lists</b><span class="d">Keep recent completed, sound when done, quick add target, new task position, swiping, AI send key.</span></span></a>
+<a class="set-item" href="#deps"><span class="ico"><svg><use href="#i-graph"></use></svg></span><span><b>Task dependencies</b><span class="d">Prerequisites and follow-ups, keeping a chain in place until its last task.</span></span></a>
+<a class="set-item" href="#extras"><span class="ico"><svg><use href="#i-star"></use></svg></span><span><b>Tags</b><span class="d">Colors, groups, month marks, countdown, rename and delete.</span></span></a>
+<a class="set-item" href="#reminders"><span class="ico"><svg><use href="#i-bell"></use></svg></span><span><b>Reminders</b><span class="d">Default reminders, hide notification content, remind again, daily digest, email and push.</span></span></a>
+<a class="set-item" href="#ai"><span class="ico"><svg><use href="#i-sparkles"></use></svg></span><span><b>AI organize</b><span class="d">Model setups, images read, usage, notes, list page buttons, connect an agent.</span></span></a>
+<a class="set-item" href="#plugins"><span class="ico"><svg><use href="#i-plus"></use></svg></span><span><b>Plugins</b><span class="d">Built-in plugins, third-party plugins, access, enabling per device.</span></span></a>
+<a class="set-item" href="#extras"><span class="ico"><svg><use href="#i-book"></use></svg></span><span><b>Attachments</b><span class="d">Compress images, attachments page, search attachments.</span></span></a>
+<a class="set-item" href="#sync"><span class="ico"><svg><use href="#i-settings"></use></svg></span><span><b>System</b><span class="d">Connect a server, calendar subscription, add to system calendar, recycle bin, delete all data.</span></span></a>
+<a class="set-item" href="#lock"><span class="ico"><svg><use href="#i-lock"></use></svg></span><span><b>Privacy lock</b><span class="d">PIN, recovery code, idle lock, remote lock.</span></span></a>
+<a class="set-item" href="#top"><span class="ico"><svg><use href="#i-book"></use></svg></span><span><b>Tutorial</b><span class="d">Open this tutorial: everything from getting started and everyday use to data and settings is here.</span></span></a>
+<a class="set-item" href="#updates"><span class="ico"><svg><use href="#i-info"></use></svg></span><span><b>About</b><span class="d">Version, check for updates, changelog, source code, thanks.</span></span></a>
+<a class="set-item" href="#updates"><span class="ico"><svg><use href="#i-users"></use></svg></span><span><b>Account</b><span class="d">Display name, username, password, signed-in devices, backup, switch account.</span></span></a>
+</div>
+<div class="note"><b>Server admins:</b> With your own server, Settings gains a “Server” group: version upgrade, user management, invite registration, email and push, network, attachment compression, backup and upload to a drive.</div>
+<h3 id="appearance">7.3 Appearance and the Glass theme<a aria-label="Link to this section" class="anchor" href="#appearance">#</a></h3>
+<p><strong>Settings → Appearance</strong> changes language, theme, light or dark and accent color. There are four themes — “Native”, “Simple”, “Paper” and “Glass” — plus themes from plugins; first opening defaults to Glass, light, emerald. Each is a complete look: colors, fonts, corner radii, cards, checkboxes, both bars and motion change together.</p><div class="figure">
+<div class="frame shot">
+<img alt="Desktop appearance settings: language, theme (Native, Simple, Paper, Glass), light or dark, emerald accent and Glass options (light)" class="shot-img light-only" height="900" loading="lazy" src="./shots/desktop-appearance-light.webp" width="1440"/>
+<img alt="Desktop appearance settings: language, theme (Native, Simple, Paper, Glass), light or dark, emerald accent and Glass options (dark)" class="shot-img dark-only" height="900" loading="lazy" src="./shots/desktop-appearance-dark.webp" width="1440"/>
+</div>
+<figcaption>Screenshot · Appearance settings: Glass theme, light and emerald by default; background, blur and card opacity are below.</figcaption>
+</div>
+<p>With Glass selected, a “Glass” group appears below: background (gradient, picture, desktop), blur (0–100%, 60% by default) and card opacity (0–100%, 56% by default). The gradient is generated from the accent color, one color per corner; you can also pick a picture, or on the macOS and Windows 11 desktop app let the main window show the desktop through. When the system turns on “Reduce transparency”, cards and both bars turn opaque.</p>
+<p>The accent color has 8 presets and “Custom”: emerald (default), grass, teal, blue, indigo, purple, pink and grey. The “Tasks” and “Calendar” groups below also set the color of tasks using list colors, showing the first line of the description in lists, counting down for every task, the first day of the week, the holiday region and the timeline view.</p>
+<div aria-label="Accent color presets" class="accent-row">
+<span class="sw on" style="background:#1b6b51" title="Emerald"></span>
+<span class="sw" style="background:#6a9a1f" title="Grass"></span>
+<span class="sw" style="background:#158fa3" title="Teal"></span>
+<span class="sw" style="background:#3b57c4" title="Blue"></span>
+<span class="sw" style="background:#4f5bd5" title="Indigo"></span>
+<span class="sw" style="background:#7c4dbe" title="Purple"></span>
+<span class="sw" style="background:#b33a72" title="Pink"></span>
+<span class="sw" style="background:#6f6f6f" title="Grey"></span>
+<span class="sw" style="background:conic-gradient(#f55,#fd5,#5d5,#5df,#55f,#d5f,#f55)" title="Custom"></span>
+<span class="small faint">Theme and accent color are stored on each device</span>
+</div>
+<div class="setting-link"><span>Related settings</span><a href="#settings-map">Settings → Appearance</a><span class="dot">·</span><a href="#prefs">Settings → Lists</a></div>
+<h3 id="prefs">7.4 List and reminder preferences<a aria-label="Link to this section" class="anchor" href="#prefs">#</a></h3>
+<p><strong>Settings → Lists</strong> you can set:</p>
+<ul>
+<li><strong>Keep recent completed tasks:</strong> 0–20; the most recently completed ones stay in place struck through.</li>
+<li><strong>Sound when done:</strong> Off, ding, crisp, drop, wood, bubble, chord; or follow the plugin theme.</li>
+<li><strong>Quick add:</strong> Add to the last used list, or fix it to a particular list.</li>
+<li><strong>New task position:</strong> Top or bottom of its list.</li>
+<li><strong>Undo toast:</strong> When off, your own changes no longer pop a toast with Undo; you can still undo from history.</li>
+<li><strong>Start editing:</strong> Single-click or double-click to edit titles and descriptions; double-click avoids opening the editor while ticking a checklist.</li>
+<li><strong>Swiping tasks:</strong> What swiping left or right shows on a phone; left deletes and right shows more by default, and the action runs only after you tap the word shown.</li>
+<li><strong>AI organize:</strong> Whether the send key is ⌘/Ctrl + Enter or Enter; whether list pages show the AI organize button.</li>
+</ul>
+<p><strong>Settings → Reminders</strong> sets default reminders, showing the description, hiding notification content, the daily digest time and reminding again; with a server there is also “Email and push”, one row per method, with a test message. On Android there are also system notification settings such as notifications, ringtone and vibration, exact alarms, alarm mode and ongoing notifications.</p>
+<div class="setting-link"><span>Related settings</span><a href="#reminders">Settings → Reminders</a><span class="dot">·</span><a href="#quickadd">Quick add</a></div>
+<h3 id="history">7.5 History and undo<a aria-label="Link to this section" class="anchor" href="#history">#</a></h3>
+<p><strong>Settings → Provenance → History</strong> lists recent change batches: who made them and what changed before and after, and you can undo by hand. Completing, deleting, batch actions, AI organize, moving, retagging and more show a toast with “Undo”; if you miss the toast, look here. Agent changes are recorded here too, with the agent's name on the toast.</p>
+<p>Not every setting can be undone: account-level settings (language, first day of the week, which devices a plugin is on, and so on) don't enter history; device-level settings (theme, light or dark, swiping, and so on) only affect this device. Deleted tasks stay in the recycle bin for 30 days; permanent deletion can't be undone.</p>
+<div class="setting-link"><span>Related settings</span><a href="#trash">Settings → System → Recycle bin</a><span class="dot">·</span><a href="#prefs">Undo toast</a></div>
+<h3 id="updates">7.6 Updates and platforms<a aria-label="Link to this section" class="anchor" href="#updates">#</a></h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Platform</th><th>Install</th><th>Requires</th></tr></thead>
+<tbody>
+<tr><td>Android</td><td>APK, install directly</td><td>Android 8.0 or later</td></tr>
+<tr><td>iOS</td><td>IPA via SideStore</td><td>iOS 16.4 or later</td></tr>
+<tr><td>HarmonyOS</td><td>HAP via a sideloading tool</td><td>HarmonyOS 5 or later</td></tr>
+<tr><td>macOS</td><td>DMG, Apple silicon or Intel</td><td>macOS 14 or later</td></tr>
+<tr><td>Windows</td><td>Setup EXE</td><td>Windows 10 / 11，x64</td></tr>
+<tr><td>Linux</td><td>deb, rpm or AppImage</td><td>x86_64, with ARM64 for some distributions</td></tr>
+<tr><td>Web</td><td>Open in a browser</td><td>Full features with a server; on-device mode is limited by the browser</td></tr>
+</tbody>
+</table>
+</div>
+<p>“Settings → App info → About” shows the version, checks for updates and shows the changelog; when a new version exists it offers a download or restart. When the app is newer than the server, a “Server version” row appears too. Installers are on <a href="https://github.com/Joeyli08/GetDone/releases/latest" rel="noopener" target="_blank">GitHub Releases</a>。</p>
+<p>The first time the app opens after installing or upgrading, a dialog shows the current version; tap “View tutorial” to open the tutorial in Settings (Settings → App info → Tutorial).</p>
+<div class="setting-link"><span>Related settings</span><a href="#settings-map">Settings → App info → Tutorial / About / Source code / Thanks</a></div>
+<div class="chapter-nav">
+<a href="#advanced">← Previous chapter: Beyond the basics</a>
+<a class="next" href="#help">Next chapter: FAQ →</a>
+</div>
+</section>
+<section class="panel chapter" id="help">
+<div class="chapter-head"><span class="chapter-num">08</span><span class="chapter-tag">Help</span></div>
+<h2 id="faq">FAQ<a aria-label="Link to this section" class="anchor" href="#faq">#</a></h2>
+<div class="faq">
+<details>
+<summary>Why didn't my new task show up on Today?</summary>
+<p>Today lists only tasks due today, overdue, and tasks you added to Today. Tasks without a task time are not there by default; nor are tasks before their available from time or with unfinished prerequisites. Add a task to Today from its details, or tap the lightbulb at the top right, <b>Suggestions</b> Suggestions, and pick one there.</p>
+</details>
+<details>
+<summary>Why can't I see “Prerequisites / Follow-ups”?</summary>
+<p>“Task dependencies” is off by default. Go to <b>Settings → Features → Task dependencies</b> and turn the switch on; only then do details show prerequisites, follow-ups and the add buttons, and batch actions show “Chain”. Existing dependency data is kept.</p>
+</details>
+<details>
+<summary>Why is there no AI wand at the top right of a list page?</summary>
+<p>The AI organize tasks button is hidden by default. Go to <b>Settings → AI organize → List page buttons</b> and turn on “Show AI organize button”. AI add is not affected and still works from “✦” in the Quick add bar.</p>
+</details>
+<details>
+<summary>Why can't I find a shared list?</summary>
+<p>Sharing works only with your own server. On-device and WebDAV modes have no sharing; check that you are connected to a server, the other person is on the same server, and you have been added as a member. Lists shared with you are in the “Shared with me” group.</p>
+</details>
+<details>
+<summary>Can a deleted task be restored?</summary>
+<p>Yes, deleted tasks go to the recycle bin for 30 days. Go to <b>Settings → System → Recycle bin</b> to restore them; after 30 days they are deleted permanently. The toast shown right after deleting also offers “Undo”.</p>
+</details>
+<details>
+<summary>Do AI features need a network?</summary>
+<p>AI add and AI organize call the model endpoint you set up, so they need a network. A setup can be kept “On this device only”, but that only means the setup is stored here, not that the model runs offline.</p>
+</details>
+<details>
+<summary>How do I add tasks faster on a computer?</summary>
+<p>On a computer use the add bar directly, or paste and drop files. The desktop app also has a “Watch the clipboard” switch: when you return to GetDone and the clipboard holds text with a date or time, it asks whether to add it.</p>
+</details>
+<details>
+<summary>How do I move on-device data to a server?</summary>
+<p>Data never migrates between the two automatically. On the original device choose “Export data”, connect to the server, then “Import data” choosing merge or replace. The same works in reverse from server back to this device. Keep a full backup before moving.</p>
+</details>
+<details>
+<summary>Why does a repeating task stay on Today after I complete it?</summary>
+<p>A repeating task rolls over to its next due date and stays in the list. If you don't want to see it early, give it an available from time and it won't appear on Today until then; the app hints at this the first time.</p>
+</details>
+<details>
+<summary>Do phone and computer need to upgrade together?</summary>
+<p>With a server, app and server versions too far apart may not support new features; when the app is newer than the server, “About” shows “Server version”. Back up before upgrading the server; see “Deploy a server” in the official docs for the steps.</p>
+</details>
+</div>
+<div class="setting-link"><a class="doc-link" href="https://joeyli08.github.io/GetDone/en/guide/faq" rel="noopener" target="_blank">Official docs: FAQ ↗</a></div>
+<h3 id="docs">Official docs and downloads<a aria-label="Link to this section" class="anchor" href="#docs">#</a></h3>
+<p class="lead">These links open GetDone's online docs and GitHub repository, for a deeper look at installing, deploying, plugin development and common questions.</p>
+<div class="docs-grid">
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/en/guide/install" rel="noopener" target="_blank"><span class="di">→</span><span><b>Download and install</b><span class="d">Installers for each platform, system requirements and steps.</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/en/guide/basics" rel="noopener" target="_blank"><span class="di">▤</span><span><b>The basics</b><span class="d">Tasks, attachments, dependencies, completing, batch actions and more.</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/en/guide/faq" rel="noopener" target="_blank"><span class="di">?</span><span><b>FAQ</b><span class="d">Data modes, sync, reminders and everyday questions.</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/en/guide/share" rel="noopener" target="_blank"><span class="di">◉</span><span><b>Shared lists</b><span class="d">Members, permissions, assignees and sharing.</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/en/guide/ai" rel="noopener" target="_blank"><span class="di">✦</span><span><b>AI organize</b><span class="d">AI add, list organize and model setups.</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/en/guide/agent" rel="noopener" target="_blank"><span class="di">⌘</span><span><b>Connect an agent</b><span class="d">Command line, MCP and the tool interface.</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/en/guide/using-plugins" rel="noopener" target="_blank"><span class="di">▦</span><span><b>Use plugins</b><span class="d">Installing, access, built-in and third-party plugins.</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/en/guide/local" rel="noopener" target="_blank"><span class="di">⌂</span><span><b>Use on this device</b><span class="d">On-device, syncing through a drive, local network connection and backup.</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/en/guide/server" rel="noopener" target="_blank"><span class="di">▥</span><span><b>Deploy a server</b><span class="d">Own server, accounts, sharing and backup.</span></span></a>
+<a class="doc-card" href="https://github.com/Joeyli08/GetDone/releases/latest" rel="noopener" target="_blank"><span class="di">↓</span><span><b>Download the latest version</b><span class="d">GitHub Releases, installers for every platform.</span></span></a>
+</div>
+<div class="setting-link"><a class="doc-link" href="https://github.com/Joeyli08/GetDone" rel="noopener" target="_blank">GitHub repository ↗</a><span class="dot">·</span><a href="#top">Back to top ↑</a></div>
+<div class="chapter-nav">
+<a href="#data">← Previous chapter: Data and settings</a>
+<a class="next" href="#top">Back to the start ↑</a>
+</div>
+</section>
+<div class="page-end">That's the basics. The remaining details can be tried in the app as you go, or read on in <a href="#docs">Official docs</a>.</div>
+</main>
+</div>
+<footer class="footer">
+<div class="footer-inner">
+<span>This tutorial is based on GetDone 2.2.4 and the project's design docs; screens and features may change between versions, so the app you have is the reference.</span>
+<span>GetDone is built on NextTodo under the MIT License.</span>
+</div>
+</footer>
+<button aria-label="Back to top" class="to-top" id="toTop" title="Back to top" type="button">↑</button>
+<div aria-live="polite" class="toast" id="toast" role="status"></div>
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+  }
+
+  /* 深浅色 */
+  var themeBtn = document.getElementById("themeToggle");
+  var themeIcon = document.getElementById("themeIcon");
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    var use = themeIcon.querySelector("use");
+    if (use) use.setAttribute("href", theme === "dark" ? "#i-sun" : "#i-moon");
+    themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light" : "Switch to dark");
+  }
+  (function () {
+    var stored = null;
+    try { stored = localStorage.getItem("getdone-tutorial-theme"); } catch (e) {}
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(stored || (prefersDark ? "dark" : "light"));
+  })();
+  themeBtn.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("getdone-tutorial-theme", next); } catch (e) {}
+    toast(next === "dark" ? "Switched to dark" : "Switched to light");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "t" && e.key !== "T") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable)) return;
+    themeBtn.click();
+  });
+
+  /* 复制链接 */
+  function copyLink() {
+    var url = location.href;
+    function fallback() {
+      var area = document.createElement("textarea");
+      area.value = url;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-999px";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); toast("Link copied"); }
+      catch (e) { toast("Copy failed; copy the address bar by hand"); }
+      document.body.removeChild(area);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast("Link copied"); }, fallback);
+    } else fallback();
+  }
+  document.getElementById("copyLink").addEventListener("click", copyLink);
+  document.getElementById("copyLink2").addEventListener("click", copyLink);
+
+
+  /* 阅读进度与回到顶部 */
+  var bar = document.getElementById("readProgress");
+  var topBtn = document.getElementById("toTop");
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0).toFixed(2) + "%";
+      topBtn.classList.toggle("show", doc.scrollTop > 640);
+      spy();
+      ticking = false;
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  topBtn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  /* 目录高亮 */
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+  var byId = {};
+  tocLinks.forEach(function (a) {
+    var id = a.getAttribute("href").slice(1);
+    if (!byId[id]) byId[id] = [];
+    byId[id].push(a);
+  });
+  var targets = Array.prototype.slice.call(document.querySelectorAll("#main section[id], #main h3[id]"));
+  var activeId = null;
+  function spy() {
+    var line = (parseInt(getComputedStyle(root).getPropertyValue("--topbar"), 10) || 58) + 46;
+    var current = targets[0];
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i].getBoundingClientRect().top <= line) current = targets[i];
+    }
+    if (!current || current.id === activeId) return;
+    activeId = current.id;
+    tocLinks.forEach(function (a) {
+      a.classList.toggle("active", a.getAttribute("href") === "#" + activeId);
+    });
+    var active = byId[activeId] && byId[activeId][0];
+    if (active && active.classList.contains("toc-link")) {
+      var group = active.closest(".toc-group");
+      var chapter = group && group.querySelector(".toc-chapter");
+      if (chapter) chapter.classList.add("active");
+      Array.prototype.forEach.call(document.querySelectorAll(".toc-chapter"), function (c) {
+        if (c !== chapter) c.classList.remove("active");
+      });
+    }
+  }
+
+  /* 手机目录抽屉 */
+  var sidebar = document.getElementById("sidebar");
+  var scrim = document.getElementById("scrim");
+  var tocToggle = document.getElementById("tocToggle");
+  function closeToc() {
+    sidebar.classList.remove("open");
+    scrim.classList.remove("open");
+    tocToggle.setAttribute("aria-expanded", "false");
+  }
+  function openToc() {
+    sidebar.classList.add("open");
+    scrim.classList.add("open");
+    tocToggle.setAttribute("aria-expanded", "true");
+  }
+  tocToggle.addEventListener("click", function () {
+    if (sidebar.classList.contains("open")) closeToc(); else openToc();
+  });
+  scrim.addEventListener("click", closeToc);
+  sidebar.addEventListener("click", function (e) {
+    if (e.target.closest("a")) closeToc();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeToc(); });
+  window.addEventListener("resize", function () { if (window.innerWidth > 900) closeToc(); });
+
+  /* 目录搜索 */
+  var search = document.getElementById("tocSearch");
+  search.addEventListener("input", function () {
+    var q = search.value.trim().toLowerCase();
+    Array.prototype.forEach.call(document.querySelectorAll(".toc-group"), function (group) {
+      var chapter = group.querySelector(".toc-chapter");
+      var links = Array.prototype.slice.call(group.querySelectorAll(".toc-link"));
+      var chapterHit = !q || (chapter && chapter.textContent.toLowerCase().indexOf(q) !== -1);
+      var linkHits = 0;
+      links.forEach(function (link) {
+        var hit = !q || chapterHit || link.textContent.toLowerCase().indexOf(q) !== -1;
+        link.classList.toggle("hidden", !hit);
+        if (hit) linkHits++;
+      });
+      if (chapter) chapter.classList.toggle("hidden", !(chapterHit || linkHits));
+      group.classList.toggle("hidden", !(chapterHit || linkHits));
+    });
+  });
+
+  onScroll();
+  spy();
+})();
+</script>
+</body></html>

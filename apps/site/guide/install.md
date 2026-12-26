@@ -6,7 +6,7 @@ GetDone 有 Android、iOS、鸿蒙、macOS、Windows 和 Linux App，也可以�
 
 要求 Android 8.0 及以上。
 
-1. 用手机浏览器打开 [GetDone-<版本号>-android.apk](https://github.com/Joeyli08/GetDone/releases/latest)，下载安装包。
+1. 用手机浏览器打开 [GetDone-&lt;版本号&gt;-android.apk](https://github.com/Joeyli08/GetDone/releases/latest)，下载安装包。
 2. 下载完成后点开它。第一次安装从浏览器下载的应用时，系统会提示不允许安装未知来源的应用：点击“设置”，打开“允许来自此来源的应用”，返回后继续安装。各品牌手机的叫法略有不同。
 3. 打开 GetDone，[选择用法](./#modes)。
 
@@ -112,7 +112,7 @@ GetDone 不上架华为应用市场，用侧载工具安装：工具用你自己
 
 1. 装一个侧载工具（如小白调试助手、轻启安装器），按它的说明登录自己的华为账号。
 2. 按工具的说明，在手机上打开开发者模式和无线调试，让工具连上手机。
-3. 下载 [GetDone-<版本号>-harmony.hap](https://github.com/Joeyli08/GetDone/releases/latest)，在工具里选它安装。
+3. 下载 [GetDone-&lt;版本号&gt;-harmony.hap](https://github.com/Joeyli08/GetDone/releases/latest)，在工具里选它安装。
 4. 打开 GetDone，[选择用法](./#modes)。
 
 ::: warning 签名到期前重新安装
@@ -132,8 +132,8 @@ GetDone 不上架华为应用市场，用侧载工具安装：工具用你自己
 要求 macOS 14 及以上。
 
 1. 下载安装包，双击打开：
-   - Apple 芯片（M1 及以后）：[GetDone-<版本号>-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)
-   - Intel 芯片：[GetDone-<版本号>-macos-x64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)
+   - Apple 芯片（M1 及以后）：[GetDone-&lt;版本号&gt;-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)
+   - Intel 芯片：[GetDone-&lt;版本号&gt;-macos-x64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)
 
    不知道是哪种的，点屏幕左上角的苹果菜单 → “关于本机”：有“芯片”一行、写着 Apple M1 这类的是 Apple 芯片，有“处理器”一行、写着 Intel 的是 Intel 芯片。
 2. 把窗口里的 GetDone 拖进“应用程序”文件夹。不要直接在这个窗口里打开它，否则以后无法安装命令行。
@@ -174,7 +174,7 @@ GetDone 不上架华为应用市场，用侧载工具安装：工具用你自己
 
 要求 Windows 10 或 11，x64。
 
-1. 下载 [GetDone-<版本号>-windows-x64-setup.exe](https://github.com/Joeyli08/GetDone/releases/latest)，双击运行。
+1. 下载 [GetDone-&lt;版本号&gt;-windows-x64-setup.exe](https://github.com/Joeyli08/GetDone/releases/latest)，双击运行。
 2. 出现“Windows 已保护你的电脑”时，点击“更多信息”，再点击“仍要运行”。原因和 macOS 一样，安装程序没有付费签名。
 3. 按提示完成安装，系统缺少 WebView2 时会自动下载。
    - 双击运行只装给当前用户，不需要管理员权限。
@@ -209,7 +209,7 @@ AppImage 自带的网页组件可能比系统的旧，用过 deb 或 rpm 再换�
 
 ### deb {#linux-deb}
 
-下载 [GetDone-<版本号>-linux-x64.deb](https://github.com/Joeyli08/GetDone/releases/latest)，在下载目录里打开终端，运行：
+下载 [GetDone-&lt;版本号&gt;-linux-x64.deb](https://github.com/Joeyli08/GetDone/releases/latest)，在下载目录里打开终端，运行：
 
 ```sh
 sudo apt install ./GetDone-<版本号>-linux-x64.deb
@@ -219,7 +219,7 @@ sudo apt install ./GetDone-<版本号>-linux-x64.deb
 
 ### rpm {#linux-rpm}
 
-下载 [GetDone-<版本号>-linux-x64.rpm](https://github.com/Joeyli08/GetDone/releases/latest)，在下载目录里打开终端，按发行版运行：
+下载 [GetDone-&lt;版本号&gt;-linux-x64.rpm](https://github.com/Joeyli08/GetDone/releases/latest)，在下载目录里打开终端，按发行版运行：
 
 ::: code-group
 
@@ -237,7 +237,7 @@ sudo zypper install --allow-unsigned-rpm ./GetDone-<版本号>-linux-x64.rpm
 
 ### AppImage {#linux-appimage}
 
-下载 [GetDone-<版本号>-linux-x64.AppImage](https://github.com/Joeyli08/GetDone/releases/latest)，放到一个长期存放的目录（如 `~/Applications`），在那里打开终端，运行：
+下载 [GetDone-&lt;版本号&gt;-linux-x64.AppImage](https://github.com/Joeyli08/GetDone/releases/latest)，放到一个长期存放的目录（如 `~/Applications`），在那里打开终端，运行：
 
 ```sh
 chmod +x GetDone-<版本号>-linux-x64.AppImage

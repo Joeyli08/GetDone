@@ -6,7 +6,7 @@ hero:
   tagline: A task app built for finishing what you write down. Use it on one device, or run your own server and sync everywhere.
   actions:
     - theme: brand
-      text: Get started
+      text: Tutorial
       link: /en/guide/
     - theme: alt
       text: Try online

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Publishes the website (docs/deploy.md#官网): builds apps/site and commits what it builds on the
-# gh-pages branch, which GitHub Pages serves at joeyli08.github.io/GetDone. With `--app`, as a release
-# publishes it, the app page under `app/` is built anew (docs/local/web.md#更新); otherwise the one
-# published last stays as it is.
+# Publishes the website (docs/deploy.md#官网): builds apps/site and pushes what it builds, under GetDone/,
+# to the joeyli08.github.io repository, which GitHub Pages serves at joeyli08.github.io/GetDone. With
+# `--app`, as a release publishes it, the app page under GetDone/app/ is built anew (docs/local/web.md#更新);
+# otherwise the one published last stays as it is.
 set -euo pipefail
 
 app=false
@@ -17,22 +17,30 @@ if [[ -n $changes ]]; then
 fi
 pnpm --filter @getdone/site build
 dist=apps/site/.vitepress/dist
-# Served as it is, not through Jekyll.
-touch "$dist/.nojekyll"
 if $app; then
-  apps/web/scripts/wasm.sh
+  # The browser build of the server is kept in the working tree; build it only when it is missing.
+  [[ -f apps/web/src/browser/wasm/getdone_web_bg.wasm ]] || apps/web/scripts/wasm.sh
   (cd apps/web && GETDONE_VERSION=$(<../../deploy/version) pnpm exec vite build --mode app)
+  rm -rf "$dist/app"
   cp -R apps/web/dist-app "$dist/app"
 fi
 
-git fetch --quiet origin
-parent=$(git rev-parse --quiet --verify origin/gh-pages || true)
+pages=${GETDONE_PAGES_REPO:-https://github.com/Joeyli08/joeyli08.github.io.git}
+git fetch --quiet "$pages" main || true
+parent=$(git rev-parse --quiet --verify FETCH_HEAD || true)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+root=$tmp/root
+mkdir -p "$root/GetDone"
+cp -R "$dist/." "$root/GetDone/"
+cp deploy/pages-index.html "$root/index.html"
+# Served as it is, not through Jekyll.
+touch "$root/.nojekyll"
 index=$tmp/index
-GIT_INDEX_FILE=$index GIT_WORK_TREE=$dist git add --all
-if ! $app && [[ -n $parent ]] && git cat-file -e "$parent:app" 2>/dev/null; then
-  GIT_INDEX_FILE=$index git read-tree --prefix=app/ "$parent:app"
+GIT_INDEX_FILE=$index GIT_WORK_TREE=$root git add --all
+# The app page of the last publish stays when not built anew.
+if ! $app && [[ -n $parent ]] && git cat-file -e "$parent:GetDone/app" 2>/dev/null; then
+  GIT_INDEX_FILE=$index git read-tree --prefix=GetDone/app/ "$parent:GetDone/app"
 fi
 tree=$(GIT_INDEX_FILE=$index git write-tree)
 if [[ -n $parent && $tree == $(git rev-parse "$parent^{tree}") ]]; then
@@ -40,5 +48,5 @@ if [[ -n $parent && $tree == $(git rev-parse "$parent^{tree}") ]]; then
   exit 0
 fi
 commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "发布官网（$(git rev-parse --short HEAD)）")
-git push origin "$commit:refs/heads/gh-pages"
+git push "$pages" "$commit:refs/heads/main"
 echo "已发布官网"

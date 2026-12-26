@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetDone</title>
+<meta name="description" content="GetDone：记下来，做完它。">
+<meta http-equiv="refresh" content="0; url=/GetDone/">
+<style>
+  :root { color-scheme: light dark; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: #ecf2ed; color: #1c2a24; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { padding: 24px; text-align: center; }
+  h1 { margin: 0; font-size: 44px; letter-spacing: -.02em; }
+  p { margin: 8px 0 20px; color: #55655d; }
+  a { color: #1f6f4f; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0a0f0d; color: #e4ece8; }
+    p { color: #9aaba3; }
+    a { color: #7fd3ac; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>GetDone</h1>
+  <p>记下来，做完它</p>
+  <p><a href="/GetDone/">进入官网</a> · <a href="/GetDone/guide/">使用教程</a> · <a href="/GetDone/en/">English</a></p>
+</main>
+<script>location.replace("/GetDone/" + location.hash);</script>
+</body>
+</html>

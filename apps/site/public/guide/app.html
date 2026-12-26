@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>使用教程 · GetDone</title><meta content="https://joeyli08.github.io/GetDone/guide/" property="og:url"/><meta content="GetDone 官方使用教程：从今日待办、列表、时间与先后关系，到 AI 整理、共享列表、插件、agent 接入和数据设置。" property="og:description"/><meta content="使用教程 · GetDone" property="og:title"/><meta content="GetDone" property="og:site_name"/><meta content="article" property="og:type"/><link href="https://joeyli08.github.io/GetDone/guide/" rel="canonical"/><link href="/GetDone/icon.svg" rel="icon" type="image/svg+xml"/>
+<meta content="GetDone 官方使用教程：从数据模式、今日待办、事项与列表、时间和提醒，到先后关系、AI 整理、共享列表、插件、agent 接入与数据设置。" name="description"/>
+<meta content="#ecf2ed" name="theme-color"/>
+<style>
+/* ========== 基础变量：App 玻璃主题（默认浅色、翡翠绿主题色） ========== */
+:root {
+  color-scheme: light;
+  --ink: #171d1a;
+  --ink-2: #404944;
+  --ink-3: #707973;
+  --primary: #1b6b51;
+  --primary-deep: #0d4a37;
+  --primary-soft: rgba(27, 107, 81, .12);
+  --primary-softer: rgba(27, 107, 81, .07);
+  --teal: #0f7a63;
+  --teal-soft: rgba(15, 122, 99, .12);
+  --amber: #8f5e00;
+  --amber-soft: rgba(196, 128, 0, .14);
+  --red: #ba1a1a;
+  --red-soft: rgba(186, 26, 26, .10);
+  --gold: #a87600;
+  --line: rgba(0, 0, 0, .10);
+  --line-strong: rgba(0, 0, 0, .17);
+  --glass: rgba(255, 255, 255, .56);
+  --glass-strong: rgba(255, 255, 255, .78);
+  --glass-soft: rgba(255, 255, 255, .40);
+  --glass-deep: rgba(255, 255, 255, .88);
+  --rim: inset 0 1px 0 rgba(255, 255, 255, .96), inset 0 0 0 .5px rgba(255, 255, 255, .62);
+  --shadow: 0 24px 56px -28px rgba(18, 45, 34, .30), 0 2px 8px rgba(18, 45, 34, .05);
+  --shadow-sm: 0 12px 28px -18px rgba(18, 45, 34, .26);
+  --r: 24px;
+  --r-sm: 16px;
+  --r-xs: 11px;
+  --topbar: 58px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "MiSans", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei UI", "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #dee4df;
+  --ink-2: #bfc9c2;
+  --ink-3: #89938d;
+  --primary: #8bd6b6;
+  --primary-deep: #a9ead0;
+  --primary-soft: rgba(139, 214, 182, .16);
+  --primary-softer: rgba(139, 214, 182, .09);
+  --teal: #66d4bf;
+  --teal-soft: rgba(102, 212, 191, .14);
+  --amber: #ffba5c;
+  --amber-soft: rgba(255, 180, 80, .14);
+  --red: #ffb4ab;
+  --red-soft: rgba(255, 180, 171, .13);
+  --gold: #ffcf70;
+  --line: rgba(255, 255, 255, .11);
+  --line-strong: rgba(255, 255, 255, .18);
+  --glass: rgba(30, 36, 40, .56);
+  --glass-strong: rgba(30, 36, 40, .80);
+  --glass-soft: rgba(30, 36, 40, .40);
+  --glass-deep: rgba(34, 41, 45, .92);
+  --rim: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 .5px rgba(255, 255, 255, .09);
+  --shadow: 0 26px 60px -26px rgba(0, 0, 0, .78), 0 2px 10px rgba(0, 0, 0, .3);
+  --shadow-sm: 0 14px 30px -18px rgba(0, 0, 0, .7);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar) + 26px); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15.5px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(at 12% 6%, #b8eed5 0, transparent 50%),
+    radial-gradient(at 92% 22%, #c2d1fd 0, transparent 46%),
+    radial-gradient(at 30% 98%, #fcc8ec 0, transparent 55%),
+    radial-gradient(at 95% 85%, #ffe1bc 0, transparent 40%),
+    #ecf2ed;
+  background-attachment: fixed;
+}
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(at 12% 6%, #00563f 0, transparent 50%),
+    radial-gradient(at 92% 22%, #193771 0, transparent 46%),
+    radial-gradient(at 30% 98%, #56204d 0, transparent 55%),
+    radial-gradient(at 95% 85%, #3f2700 0, transparent 40%),
+    #0a0f0d;
+  background-attachment: fixed;
+}
+::selection { background: rgba(27, 107, 81, .22); }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img, svg { display: block; }
+button, input { font: inherit; }
+button { color: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 200; padding: 8px 14px; border-radius: 10px; background: var(--glass-deep); }
+.skip:focus { left: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ========== 顶栏与进度 ========== */
+.progress { position: fixed; inset: 0 0 auto 0; height: 3px; width: 0; z-index: 120; background: linear-gradient(90deg, var(--primary), var(--teal)); transition: width .12s linear; }
+.topbar {
+  position: sticky; top: 0; z-index: 100; height: var(--topbar);
+  background: rgba(255, 255, 255, .74);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+}
+html[data-theme="dark"] .topbar { background: rgba(30, 34, 38, .70); }
+.topbar-inner { max-width: 1240px; height: 100%; margin: 0 auto; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13.5px; color: var(--ink-3); }
+.crumbs .back { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border-radius: 9px; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.crumbs .back:hover { background: var(--glass-strong); color: var(--primary); text-decoration: none; }
+.crumbs .sep { opacity: .55; }
+.crumbs .current { font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.tbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 12px; border-radius: 11px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--glass); color: var(--ink-2);
+  font-size: 13px; font-weight: 600; box-shadow: var(--rim);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+.tbtn:hover { background: var(--glass-strong); color: var(--primary); border-color: var(--line-strong); }
+.tbtn.icon { width: 38px; padding: 0; }
+.tbtn svg { width: 17px; height: 17px; }
+.toc-toggle { display: none; }
+@media (max-width: 900px) {
+  .toc-toggle { display: inline-flex; }
+  .tbtn .long { display: none; }
+  .crumbs .current { display: none; }
+  .crumbs .sep { display: none; }
+}
+
+/* ========== 布局与目录 ========== */
+.layout { max-width: 1240px; margin: 0 auto; padding: 26px 22px 76px; display: grid; grid-template-columns: 256px minmax(0, 1fr); gap: 30px; align-items: start; }
+.sidebar { position: sticky; top: calc(var(--topbar) + 16px); max-height: calc(100vh - var(--topbar) - 32px); overflow: auto; padding-right: 2px; scrollbar-width: thin; }
+.sidebar-inner {
+  padding: 15px 11px 13px; border-radius: 20px; border: 1px solid var(--line);
+  background: var(--glass); box-shadow: var(--rim), var(--shadow-sm);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+}
+.sidebar-title { padding: 0 8px 9px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; color: var(--ink-3); }
+.toc-search {
+  width: 100%; height: 37px; margin-bottom: 7px; padding: 0 11px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink); font-size: 13.5px; outline: none;
+}
+.toc-search::placeholder { color: var(--ink-3); }
+.toc-search:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); background: var(--glass-strong); }
+.toc-group { padding: 7px 0 6px; }
+.toc-group + .toc-group { border-top: 1px solid var(--line); }
+.toc-group.hidden { display: none; }
+.toc-chapter { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px; color: var(--ink); font-size: 13.5px; font-weight: 700; }
+.toc-chapter span { font-size: 10.5px; letter-spacing: .06em; color: var(--primary); background: var(--primary-soft); padding: 1px 6px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.toc-chapter:hover { background: var(--glass-strong); text-decoration: none; }
+.toc-chapter.active { background: var(--primary-soft); color: var(--primary-deep); }
+.toc-link { display: block; padding: 5px 10px 5px 20px; border-radius: 8px; color: var(--ink-2); font-size: 12.8px; line-height: 1.5; }
+.toc-link:hover { background: var(--glass-strong); color: var(--ink); text-decoration: none; }
+.toc-link.active { background: linear-gradient(180deg, var(--glass-deep), var(--glass)); color: var(--primary-deep); font-weight: 700; box-shadow: var(--rim); }
+.toc-link.hidden { display: none; }
+.sidebar-foot { margin-top: 8px; padding: 9px 9px 2px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.scrim { display: none; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 18px 14px 64px; }
+  .sidebar { position: fixed; z-index: 110; top: 0; left: 0; bottom: 0; max-height: none; width: min(86vw, 320px); padding: 10px; transform: translateX(-104%); transition: transform .24s ease; background: transparent; }
+  .sidebar.open { transform: none; }
+  .sidebar-inner { height: 100%; overflow: auto; }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 105; background: rgba(8, 14, 26, .32); opacity: 0; pointer-events: none; transition: opacity .24s ease; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+}
+
+/* ========== 通用文章与玻璃卡片 ========== */
+.article { min-width: 0; }
+.panel {
+  margin-top: 20px; padding: clamp(22px, 3.2vw, 36px);
+  border-radius: var(--r); border: 1px solid var(--line);
+  background: var(--glass); box-shadow: var(--rim), var(--shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(1.65); backdrop-filter: blur(24px) saturate(1.65);
+  scroll-margin-top: calc(var(--topbar) + 22px);
+}
+.panel.plain { background: var(--glass-soft); box-shadow: var(--rim), var(--shadow-sm); }
+.chapter-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
+.chapter-num { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; color: var(--primary); background: var(--primary-soft); padding: 3px 10px; border-radius: 999px; }
+.chapter-tag { font-size: 12px; color: var(--ink-3); }
+h1, h2, h3, h4 { color: var(--ink); font-family: var(--font); }
+h2 { margin: 0 0 8px; font-size: clamp(23px, 2.6vw, 30px); line-height: 1.3; letter-spacing: -.018em; }
+h3 { margin: 30px 0 7px; font-size: 18.5px; line-height: 1.45; letter-spacing: -.008em; scroll-margin-top: calc(var(--topbar) + 24px); }
+h4 { margin: 16px 0 4px; font-size: 15px; }
+.lead { margin: 0 0 4px; max-width: 47em; color: var(--ink-2); font-size: 15.5px; }
+p { margin: 9px 0; }
+ul, ol { margin: 8px 0; padding-left: 1.35em; }
+li { margin: 5px 0; }
+li::marker { color: var(--primary); }
+strong { color: var(--ink); font-weight: 700; }
+small { font-size: 12.5px; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.small { font-size: 13px; color: var(--ink-2); }
+.nowrap { white-space: nowrap; }
+.anchor { margin-left: 6px; color: var(--ink-3); font-size: .64em; font-weight: 600; opacity: 0; transition: opacity .15s ease; }
+h2:hover .anchor, h3:hover .anchor, .anchor:focus { opacity: .9; text-decoration: none; }
+.anchor:hover { color: var(--primary); }
+.kbd { display: inline-block; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--glass-strong); font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+.code-inline { font-family: var(--mono); font-size: .9em; padding: 1px 6px; border-radius: 6px; background: var(--primary-softer); color: var(--primary-deep); }
+/* ========== 提示、步骤、卡片 ========== */
+.note, .warn, .tip {
+  position: relative; margin: 13px 0; padding: 12px 15px 12px 42px;
+  border-radius: 14px; border: 1px solid var(--line); font-size: 13.8px; line-height: 1.72;
+  background: var(--primary-softer); color: var(--ink-2);
+}
+.note::before, .warn::before, .tip::before {
+  position: absolute; left: 14px; top: 11px; width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+  background: var(--primary-soft); color: var(--primary-deep);
+}
+.note::before { content: "i"; font-family: Georgia, serif; font-style: italic; }
+.tip::before { content: "✦"; }
+.warn { background: var(--amber-soft); border-color: rgba(180, 120, 0, .2); }
+.warn::before { content: "!"; background: rgba(180, 120, 0, .16); color: var(--amber); }
+.note b, .warn b, .tip b { color: var(--ink); }
+.steps { list-style: none; padding: 0; margin: 12px 0; counter-reset: step; }
+.steps li { position: relative; margin: 0; padding: 0 0 13px 40px; counter-increment: step; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 2px; width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--primary-soft); color: var(--primary-deep); font-size: 12px; font-weight: 800;
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .5);
+}
+.steps li::after { content: ""; position: absolute; left: 12.5px; top: 31px; bottom: 3px; width: 1px; background: var(--line); }
+.steps li:last-child::after { display: none; }
+.grid-2, .grid-3, .grid-4 { display: grid; gap: 13px; margin: 14px 0; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card {
+  min-width: 0; padding: 15px 15px 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--glass-soft);
+  box-shadow: var(--rim);
+}
+.card h4 { margin: 0 0 4px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 13.3px; line-height: 1.68; color: var(--ink-2); }
+.card .tagline { display: inline-block; margin-bottom: 7px; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-deep); font-size: 11px; font-weight: 700; }
+.card .big { margin: 2px 0 5px; font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.card.accent { border-color: rgba(27, 107, 81, .28); background: linear-gradient(180deg, rgba(27, 107, 81, .1), var(--glass-soft)); }
+.card.green { background: linear-gradient(180deg, var(--teal-soft), var(--glass-soft)); border-color: rgba(15, 143, 127, .22); }
+.card.amber { background: linear-gradient(180deg, var(--amber-soft), var(--glass-soft)); border-color: rgba(180, 120, 0, .22); }
+.card .fit { margin-top: 7px; font-size: 12px; font-weight: 700; color: var(--primary); }
+.setting-link {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 15px 0 0;
+  padding: 9px 13px; border-radius: 12px; border: 1px dashed var(--line-strong);
+  background: var(--primary-softer); font-size: 12.8px; color: var(--ink-3);
+}
+.setting-link > span:first-child { font-weight: 800; letter-spacing: .04em; color: var(--ink-2); }
+.setting-link a { font-weight: 600; }
+.setting-link .dot { opacity: .5; }
+.chapter-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.chapter-nav a { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 10px; color: var(--ink-2); font-weight: 600; }
+.chapter-nav a:hover { background: var(--glass-strong); color: var(--primary); text-decoration: none; }
+.chapter-nav .next { margin-left: auto; }
+.table-wrap { margin: 13px 0; overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); background: var(--glass-soft); }
+table { width: 100%; border-collapse: collapse; font-size: 13.3px; }
+th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; letter-spacing: .04em; color: var(--ink-3); font-weight: 800; background: var(--primary-softer); }
+tr:last-child td { border-bottom: 0; }
+td code, li code { font-family: var(--mono); font-size: .9em; color: var(--primary-deep); }
+.tag { display: inline-block; padding: 1px 7px; margin: 1px 2px; border-radius: 7px; background: var(--primary-soft); color: var(--primary-deep); font-size: 11.5px; font-weight: 700; }
+.tag.green { background: var(--teal-soft); color: var(--teal); }
+.tag.amber { background: var(--amber-soft); color: var(--amber); }
+.tag.red { background: var(--red-soft); color: var(--red); }
+
+/* ========== 首屏 ========== */
+.hero {
+  position: relative; overflow: hidden; margin-top: 0; padding: clamp(26px, 4vw, 46px);
+  border-radius: 30px; border: 1px solid var(--line);
+  background:
+    radial-gradient(620px 360px at 88% 0%, rgba(255, 255, 255, .78), transparent 62%),
+    radial-gradient(520px 320px at 0% 100%, rgba(139, 214, 182, .24), transparent 66%),
+    linear-gradient(140deg, rgba(255, 255, 255, .80), rgba(255, 255, 255, .46));
+  box-shadow: var(--rim), var(--shadow);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7);
+  display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 30px; align-items: center;
+}
+html[data-theme="dark"] .hero {
+  background:
+    radial-gradient(620px 360px at 88% 0%, rgba(139, 214, 182, .16), transparent 62%),
+    radial-gradient(520px 320px at 0% 100%, rgba(80, 200, 180, .10), transparent 66%),
+    linear-gradient(140deg, rgba(28, 35, 32, .82), rgba(14, 19, 17, .58));
+}
+.hero::after { content: ""; position: absolute; width: 420px; height: 420px; right: -170px; top: -190px; border-radius: 50%; background: rgba(139, 214, 182, .22); filter: blur(10px); pointer-events: none; }
+.hero-copy, .hero-art { position: relative; z-index: 1; min-width: 0; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 13px; font-size: 11.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 5px var(--teal-soft); }
+.hero h1 { margin: 0; font-size: clamp(30px, 4vw, 45px); line-height: 1.18; letter-spacing: -.03em; }
+.hero-lead { margin: 13px 0 0; max-width: 34em; color: var(--ink-2); font-size: 15px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 7px; margin: 17px 0 0; }
+.hero-meta span { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink-2); font-size: 11.8px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, background .16s ease; }
+.btn:hover { text-decoration: none; transform: translateY(-1px); }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 12px 24px -12px rgba(27, 107, 81, .42); }
+.btn-primary:hover { background: var(--primary-deep); }
+html[data-theme="dark"] .btn-primary { color: #08120e; }
+.btn-ghost { background: var(--glass-strong); color: var(--ink); border-color: var(--line); box-shadow: var(--rim); }
+.btn-ghost:hover { border-color: var(--line-strong); }
+.hero-note { margin: 13px 0 0; font-size: 12px; color: var(--ink-3); }
+.hero-art { display: flex; justify-content: flex-end; }
+@media (max-width: 1000px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-art { justify-content: flex-start; }
+}
+
+/* ========== 目录地图 ========== */
+.map-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-top: 15px; }
+.map-card { display: block; padding: 14px 14px 13px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.map-card:hover { text-decoration: none; transform: translateY(-2px); border-color: rgba(27, 107, 81, .4); box-shadow: var(--shadow-sm); }
+.map-card .micon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-bottom: 8px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); }
+.map-card .micon svg { width: 17px; height: 17px; }
+.map-card b { display: block; margin-bottom: 2px; font-size: 14px; }
+.map-card span.d { display: block; color: var(--ink-2); font-size: 12.2px; line-height: 1.6; }
+.map-card em { display: block; margin-top: 8px; color: var(--primary); font-size: 11.5px; font-style: normal; font-weight: 700; }
+@media (max-width: 1080px) { .map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .map-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ========== 示意图通用 ========== */
+.figure { margin: 16px 0 6px; }
+.figure .frame { padding: 16px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(150deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .22)); box-shadow: var(--rim); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); display: flex; justify-content: center; }
+html[data-theme="dark"] .figure .frame { background: linear-gradient(150deg, rgba(48, 58, 78, .45), rgba(24, 31, 45, .25)); }
+.figure figcaption { margin-top: 8px; font-size: 12.2px; line-height: 1.65; color: var(--ink-3); text-align: center; }
+.badge { display: inline-block; margin-bottom: 8px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink-3); font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+/* ========== 数据方式示意图 ========== */
+.mode-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin: 14px 0 5px; }
+.mode-card { padding: 13px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--glass-soft); box-shadow: var(--rim); }
+.mode-art { display: flex; align-items: center; justify-content: center; gap: 3px; height: 74px; margin-bottom: 9px; border-radius: 11px; background: rgba(255, 255, 255, .34); border: 1px solid var(--line); color: var(--primary); }
+html[data-theme="dark"] .mode-art { background: rgba(255, 255, 255, .04); }
+.mode-art svg { width: 19px; height: 19px; }
+.mode-art .wire { position: relative; width: 20px; height: 1px; background: var(--line-strong); }
+.mode-art .wire::after { content: ""; position: absolute; right: -2px; top: -2.5px; width: 5px; height: 5px; border-top: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong); transform: rotate(45deg); }
+.mode-art .wire.dashed { background: none; border-top: 1px dashed var(--line-strong); height: 0; }
+.mode-art .col { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink-3); font-size: 6.5px; }
+.mode-card b { display: block; font-size: 13.5px; margin-bottom: 3px; }
+.mode-card p { margin: 0; color: var(--ink-2); font-size: 11.8px; line-height: 1.6; }
+.mode-card .fit { margin-top: 6px; color: var(--primary); font-size: 10.8px; font-weight: 700; }
+@media (max-width: 1100px) { .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .mode-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ========== 外观示意图 ========== */
+.accent-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.accent-row .sw { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .8); box-shadow: 0 2px 5px rgba(18, 45, 34, .18); }
+.accent-row .sw.on { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 640px) { .look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ========== 设置地图 ========== */
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 13px 0; }
+.set-item { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink); transition: border-color .16s ease, background .16s ease; }
+.set-item:hover { border-color: rgba(27, 107, 81, .38); background: var(--glass-strong); text-decoration: none; }
+.set-item .ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); }
+.set-item .ico svg { width: 14px; height: 14px; }
+.set-item b { display: block; font-size: 13px; }
+.set-item span.d { display: block; color: var(--ink-3); font-size: 11.5px; line-height: 1.55; }
+@media (max-width: 700px) { .settings-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ========== 终端示意图 ========== */
+.term { width: 100%; max-width: 500px; overflow: hidden; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .14); background: linear-gradient(160deg, #151d19, #0b100d); box-shadow: 0 22px 44px -24px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .12); color: #dce8e1; font-family: var(--mono); font-size: 10.5px; line-height: 1.75; }
+.term-bar { display: flex; align-items: center; gap: 5px; padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, .08); color: #899b92; font-size: 8.5px; }
+.term-bar i { width: 6px; height: 6px; border-radius: 50%; background: #ff8a83; }
+.term-bar i:nth-child(2) { background: #ffd06a; }
+.term-bar i:nth-child(3) { background: #6cd9a0; }
+.term-bar span { margin-left: auto; letter-spacing: .1em; }
+.term-body { padding: 12px 14px 14px; }
+.term-body p { margin: 0 0 6px; }
+.term-body .p { color: #6fd6c2; }
+.term-body .c { color: #f2f7f4; }
+.term-body .m { color: #8fa39b; }
+.term-body .cmd { display: inline-block; margin-top: 2px; padding: 2px 7px; border-radius: 6px; background: rgba(139, 214, 182, .14); color: #b9c9ff; }
+.term-body .ok { color: #6fd6c2; }
+
+/* ========== 常见问题、文档、页脚 ========== */
+.faq details { margin: 8px 0; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-soft); }
+.faq summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--ink); list-style: none; display: flex; align-items: flex-start; gap: 8px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: "+"; flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 700; }
+.faq details[open] summary::before { content: "−"; }
+.faq details p { margin: 7px 0 2px 26px; font-size: 13.3px; color: var(--ink-2); }
+.docs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 14px 0; }
+.doc-card { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-soft); color: var(--ink); }
+.doc-card:hover { border-color: rgba(27, 107, 81, .38); background: var(--glass-strong); text-decoration: none; }
+.doc-card .di { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: var(--teal-soft); color: var(--teal); font-size: 12px; font-weight: 800; }
+.doc-card b { display: block; font-size: 13px; }
+.doc-card span.d { display: block; color: var(--ink-3); font-size: 11.5px; line-height: 1.55; }
+@media (max-width: 700px) { .docs-grid { grid-template-columns: minmax(0, 1fr); } }
+.footer { max-width: 1240px; margin: 0 auto; padding: 8px 22px 34px; color: var(--ink-3); font-size: 12px; line-height: 1.7; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.to-top { position: fixed; right: 18px; bottom: 20px; z-index: 90; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass-strong); color: var(--ink-2); box-shadow: var(--rim), var(--shadow-sm); cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.to-top.show { opacity: 1; pointer-events: auto; transform: none; }
+.to-top:hover { color: var(--primary); }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 130; padding: 9px 16px; border-radius: 999px; background: rgba(20, 30, 48, .88); color: #fff; font-size: 13px; opacity: 0; pointer-events: none; transform: translate(-50%, 10px); transition: opacity .2s ease, transform .2s ease; }
+html[data-theme="dark"] .toast { background: rgba(235, 241, 250, .92); color: #171d1a; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.page-end { margin: 20px 0 0; padding: 18px; border-radius: var(--r-sm); border: 1px dashed var(--line-strong); background: var(--primary-softer); font-size: 13px; color: var(--ink-2); text-align: center; }
+
+@media (max-width: 860px) {
+  .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  body { font-size: 15px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 20px 16px; border-radius: 20px; }
+  .hero { padding: 24px 18px; border-radius: 22px; }
+  .hero h1 { font-size: 29px; }
+  .chapter-nav { flex-direction: column; align-items: stretch; }
+  .chapter-nav .next { margin-left: 0; text-align: right; }
+  .phones { gap: 14px; }
+  .phone { width: 100%; max-width: 300px; }
+  .figure .frame { padding: 10px; }
+  .footer { padding: 8px 16px 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+@media print {
+  .topbar, .sidebar, .scrim, .to-top, .progress, .toast, .hero-actions { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout { display: block; padding: 0; max-width: none; }
+  .panel, .hero { box-shadow: none; border-color: #ccc; background: #fff; break-inside: avoid; }
+  .figure .frame { background: #fff; }
+  a { color: #000; text-decoration: underline; }
+}
+
+/* 首屏：文字与真实桌面截图上下排，截图占满内容宽度 */
+.hero { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.hero-art { justify-content: flex-start; }
+.hero-shot { max-width: 100%; }
+
+/* ========== 真实界面截图 ========== */
+.light-only { display: block; }
+.dark-only { display: none !important; }
+html[data-theme="dark"] .light-only { display: none !important; }
+html[data-theme="dark"] .dark-only { display: block !important; }
+.shot-img { display: block; width: 100%; height: auto; }
+.hero-shot { width: 100%; max-width: 600px; }
+.hero-shot .shot-img { border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--glass-soft); }
+.figure .frame.shot { padding: 10px; background: linear-gradient(150deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .34)); }
+html[data-theme="dark"] .figure .frame.shot { background: linear-gradient(150deg, rgba(30, 36, 40, .62), rgba(18, 24, 22, .36)); }
+.figure .frame.shot .shot-img { border-radius: 14px; box-shadow: 0 1px 2px rgba(18, 45, 34, .06); }
+.figure .frame.shot.multi { padding: 12px; }
+.shot-grid { display: grid; gap: 16px; align-items: start; justify-items: center; }
+.shot-grid.phones { grid-template-columns: repeat(2, minmax(0, 280px)); justify-content: center; }
+.shot-grid.phones .shot-img { border-radius: 24px; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.shot-single { max-width: 330px; margin: 0 auto; }
+.shot-single .shot-img { border-radius: 24px; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.shot-tall { max-width: 780px; margin: 0 auto; }
+@media (max-width: 620px) {
+  .shot-grid.phones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .figure .frame.shot { padding: 8px; }
+  .figure .frame.shot.multi { padding: 8px; }
+  .hero-shot { max-width: 100%; }
+}
+@media print {
+  .dark-only { display: none !important; }
+  html[data-theme="dark"] .light-only { display: block !important; }
+}
+
+/* 手机上：手机截图改为一列，表格允许横向滑动，避免字被挤成两行 */
+@media (max-width: 620px) {
+  .shot-grid.phones { grid-template-columns: minmax(0, 260px); gap: 14px; }
+  .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .article table th, .article table td { padding: 8px 10px; }
+  .article table th, .article table td:first-child { white-space: nowrap; }
+  .article table td { min-width: 5.5em; }
+  .article table td:nth-child(2) { min-width: 12em; }
+  .article table td:nth-child(3) { min-width: 8em; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#start">跳到正文</a>
+<svg aria-hidden="true" focusable="false" height="0" style="position:absolute" width="0">
+<defs>
+<symbol id="i-check" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="currentColor" stroke-width="1.7"></circle><path d="M8.5 12.2l2.4 2.4 4.6-4.9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-calendar" viewbox="0 0 24 24"><rect fill="none" height="15.5" rx="3" stroke="currentColor" stroke-width="1.7" width="17" x="3.5" y="5"></rect><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-folder" viewbox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2.2h6A2.5 2.5 0 0 1 20.5 9.7v7.8A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-settings" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="3.2" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-search" viewbox="0 0 24 24"><circle cx="10.8" cy="10.8" fill="none" r="6.3" stroke="currentColor" stroke-width="1.8"></circle><path d="M15.5 15.5 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.9"></path></symbol>
+<symbol id="i-clock" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-repeat" viewbox="0 0 24 24"><path d="M17 3.5 20 6.5l-3 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></path><path d="M4 11V9.5A3 3 0 0 1 7 6.5h13" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path><path d="M7 20.5 4 17.5l3-3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"></path><path d="M20 13v1.5a3 3 0 0 1-3 3H4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-bell" viewbox="0 0 24 24"><path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 4 1.5 5.5 1.5 5.5H5S6.5 14 6.5 10z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"></path><path d="M10 19a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-link" viewbox="0 0 24 24"><path d="M9.5 14.5 14.5 9.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path><path d="M10.5 7.5 12 6a3.5 3.5 0 0 1 5 5l-1.5 1.5M13.5 16.5 12 18a3.5 3.5 0 0 1-5-5l1.5-1.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-users" viewbox="0 0 24 24"><circle cx="9" cy="9" fill="none" r="3" stroke="currentColor" stroke-width="1.7"></circle><path d="M3.8 19.5c.5-3 2.4-4.5 5.2-4.5s4.7 1.5 5.2 4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path><circle cx="16.5" cy="9.5" fill="none" r="2.2" stroke="currentColor" stroke-width="1.7"></circle><path d="M16 15c2.2 0 3.8 1.2 4.2 3.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-sparkles" viewbox="0 0 24 24"><path d="M12 3.5l1.4 3.6L17 8.5l-3.6 1.4L12 13.5l-1.4-3.6L7 8.5l3.6-1.4zM18.5 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM6 15l.7 1.7 1.7.7-1.7.7L6 20l-.7-1.9-1.7-.7 1.7-.7z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"></path></symbol>
+<symbol id="i-star" viewbox="0 0 24 24"><path d="M12 4.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9.8l5-.7z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"></path></symbol>
+<symbol id="i-list" viewbox="0 0 24 24"><path d="M8 6.5h12M8 12h12M8 17.5h12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path><circle cx="4.5" cy="6.5" fill="currentColor" r="1.2"></circle><circle cx="4.5" cy="12" fill="currentColor" r="1.2"></circle><circle cx="4.5" cy="17.5" fill="currentColor" r="1.2"></circle></symbol>
+<symbol id="i-graph" viewbox="0 0 24 24"><circle cx="6" cy="6" fill="none" r="2.4" stroke="currentColor" stroke-width="1.7"></circle><circle cx="18" cy="9" fill="none" r="2.4" stroke="currentColor" stroke-width="1.7"></circle><circle cx="10" cy="18" fill="none" r="2.4" stroke="currentColor" stroke-width="1.7"></circle><path d="M8.3 6.5 15.7 8.4M7.2 8.2l1.8 7.4M16.8 11.1l-5.2 4.8" fill="none" stroke="currentColor" stroke-width="1.5"></path></symbol>
+<symbol id="i-server" viewbox="0 0 24 24"><rect fill="none" height="6" rx="2" stroke="currentColor" stroke-width="1.7" width="16" x="4" y="4.5"></rect><rect fill="none" height="6" rx="2" stroke="currentColor" stroke-width="1.7" width="16" x="4" y="13.5"></rect><circle cx="7.5" cy="7.5" fill="currentColor" r=".9"></circle><circle cx="7.5" cy="16.5" fill="currentColor" r=".9"></circle></symbol>
+<symbol id="i-cloud" viewbox="0 0 24 24"><path d="M7 18.5a4 4 0 0 1-.6-8A5.2 5.2 0 0 1 16.7 9a3.8 3.8 0 0 1 .3 7.5z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-phone" viewbox="0 0 24 24"><rect fill="none" height="18" rx="2.5" stroke="currentColor" stroke-width="1.7" width="10" x="7" y="3"></rect><path d="M10.5 18h3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-monitor" viewbox="0 0 24 24"><rect fill="none" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7" width="18" x="3" y="4.5"></rect><path d="M9 20h6M12 16.5V20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-terminal" viewbox="0 0 24 24"><rect fill="none" height="15" rx="3" stroke="currentColor" stroke-width="1.7" width="18" x="3" y="4.5"></rect><path d="M7 9l3 3-3 3M12.5 15h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path></symbol>
+<symbol id="i-lock" viewbox="0 0 24 24"><rect fill="none" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7" width="14" x="5" y="10"></rect><path d="M8.5 10V7.8a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-arrow-right" viewbox="0 0 24 24"><path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-chevron-right" viewbox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-book" viewbox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"></path><path d="M4 18.5V21.5" fill="none" stroke="currentColor" stroke-width="1.7"></path></symbol>
+<symbol id="i-info" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 10.5v6M12 7.5v.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-moon" viewbox="0 0 24 24"><path d="M20 14.2A8 8 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"></path></symbol>
+<symbol id="i-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="4" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"></path></symbol>
+<symbol id="i-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></symbol>
+</defs>
+</svg>
+<div class="progress" id="readProgress" style="width: 0%;"></div>
+<header class="topbar">
+<div class="topbar-inner">
+<div class="crumbs">
+<a class="back" href="../" id="backLink" target="_top">‹ GetDone 官网</a>
+<span aria-hidden="true" class="sep">/</span>
+<span class="current">使用教程</span>
+</div>
+<div class="top-actions">
+<button aria-controls="sidebar" aria-expanded="false" aria-label="打开目录" class="tbtn icon toc-toggle" id="tocToggle" type="button">
+<svg><use href="#i-menu"></use></svg>
+</button>
+<button class="tbtn" id="copyLink" type="button">
+<svg aria-hidden="true"><use href="#i-link"></use></svg><span class="long">复制链接</span>
+</button>
+<button aria-label="切换到深色" class="tbtn icon" id="themeToggle" type="button">
+<svg id="themeIcon"><use href="#i-moon"></use></svg>
+</button>
+</div>
+</div>
+</header>
+<div class="layout">
+<aside aria-label="教程目录" class="sidebar" id="sidebar">
+<div class="sidebar-inner">
+<div class="sidebar-title">教程目录</div>
+<input aria-label="搜索章节" class="toc-search" id="tocSearch" placeholder="搜索章节…" type="search"/>
+<nav class="toc" id="toc">
+<div class="toc-group">
+<a class="toc-chapter" href="#start"><span>01</span>开始使用</a>
+<a class="toc-link" href="#modes">把数据放在哪</a>
+<a class="toc-link" href="#first-task">写下第一条</a>
+<a class="toc-link" href="#interface">主界面</a>
+<a class="toc-link" href="#pages">找到想看的页面</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#daily"><span>02</span>每天使用</a>
+<a class="toc-link" href="#today">今日待办</a>
+<a class="toc-link" href="#suggest">建议</a>
+<a class="toc-link" href="#starred">星标与计划内</a>
+<a class="toc-link" href="#quickadd">快速添加</a>
+<a class="toc-link" href="#search">搜索</a>
+<a class="toc-link" href="#complete">完成一件事</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#tasks"><span>03</span>事项与列表</a>
+<a class="toc-link" href="#lists">列表与轨道</a>
+<a class="toc-link" href="#detail">事项详情</a>
+<a class="toc-link" href="#status">四种状态</a>
+<a class="toc-link" href="#extras">标签、附件、子任务</a>
+<a class="toc-link" href="#batch">排序与批量操作</a>
+<a class="toc-link" href="#trash">删除与找回</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#time"><span>04</span>时间与提醒</a>
+<a class="toc-link" href="#due">截止、开始和时段</a>
+<a class="toc-link" href="#repeat">重复</a>
+<a class="toc-link" href="#reminders">提醒</a>
+<a class="toc-link" href="#calendar">日历视图</a>
+<a class="toc-link" href="#recap">已完成与回顾</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#graph-chapter"><span>05</span>先后关系</a>
+<a class="toc-link" href="#deps">前置与后续</a>
+<a class="toc-link" href="#progress">关联进度</a>
+<a class="toc-link" href="#graph-view">关系图</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#advanced"><span>06</span>进阶能力</a>
+<a class="toc-link" href="#ai">AI 整理</a>
+<a class="toc-link" href="#share">共享列表</a>
+<a class="toc-link" href="#plugins">插件</a>
+<a class="toc-link" href="#agent">接入 agent</a>
+<a class="toc-link" href="#lock">隐私锁</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#data"><span>07</span>数据与设置</a>
+<a class="toc-link" href="#sync">数据模式与同步</a>
+<a class="toc-link" href="#settings-map">设置地图</a>
+<a class="toc-link" href="#appearance">外观与玻璃主题</a>
+<a class="toc-link" href="#prefs">列表与提醒偏好</a>
+<a class="toc-link" href="#history">改动记录与撤销</a>
+<a class="toc-link" href="#updates">更新与平台</a>
+</div>
+<div class="toc-group">
+<a class="toc-chapter" href="#help"><span>08</span>帮助</a>
+<a class="toc-link" href="#faq">常见问题</a>
+<a class="toc-link" href="#docs">官方文档</a>
+</div>
+</nav>
+<div class="sidebar-foot">截图来自 GetDone 2.2.4 的玻璃主题（浅色、深色），实际界面以当前版本为准。快捷键 <span class="kbd">T</span> 切换深浅色。</div>
+</div>
+</aside>
+<div aria-hidden="true" class="scrim" id="scrim"></div>
+<main class="article" id="main">
+<section class="hero" id="top">
+<div class="hero-copy">
+<div class="eyebrow">GetDone 官方教程 · 玻璃主题</div>
+<h1>把要做的事情写下来，<br/>然后完成它。</h1>
+<p class="hero-lead">从今天的第一条事项，到列表、先后关系、日历、AI 整理、共享列表和自建服务器。按界面和设置分组，目录与标题都可以点击跳转。</p>
+<div class="hero-meta">
+
+<span>更新于 2026-12-26</span>
+<span>8 章 · 约 18 分钟</span>
+<span>含真实界面截图</span>
+</div>
+<div class="hero-actions">
+<a class="btn btn-primary" href="#start">从快速开始 <span aria-hidden="true">→</span></a>
+<a class="btn btn-ghost" href="./install" rel="noopener" target="_blank">下载安装 ↗</a>
+<button class="btn btn-ghost" id="copyLink2" type="button">复制本页链接</button>
+</div>
+<p class="hero-note">本页截图都直接来自 GetDone 2.2.4 的玻璃主题（默认浅色、翡翠绿主题色）；切换本页深浅色，截图也跟着切换。</p>
+</div>
+<div class="hero-art">
+<div class="hero-shot">
+<img alt="GetDone 桌面端玻璃主题（浅色）：左侧导航和列表，中间今日待办，右侧是“写周报”的详情" class="shot-img light-only" fetchpriority="high" height="900" src="./shots/desktop-hero-light.webp" width="1440"/>
+<img alt="GetDone 桌面端深色玻璃主题：今日待办和“写周报”的详情" class="shot-img dark-only" height="900" src="./shots/desktop-hero-dark.webp" width="1440"/>
+</div>
+</div>
+</section>
+<section class="panel plain" id="map">
+<div class="chapter-head"><span class="chapter-num">教程地图</span></div>
+<h2>按你的目标找章节</h2>
+<p class="lead">第一次用，先看“开始使用”；每天用，重点看“今日待办”和“快速添加”；想用 AI、共享或服务器，直接跳到“进阶能力”。</p>
+<div class="map-grid">
+<a class="map-card" href="#start">
+<span class="micon"><svg><use href="#i-book"></use></svg></span>
+<b>我是新用户</b>
+<span class="d">选择数据保存在哪、认识主界面、写下第一条事项。</span>
+<em>从快速开始进入</em>
+</a>
+<a class="map-card" href="#daily">
+<span class="micon"><svg><use href="#i-check"></use></svg></span>
+<b>每天使用</b>
+<span class="d">今日待办、建议、星标、计划内、快速添加和搜索。</span>
+<em>看每天怎么用</em>
+</a>
+<a class="map-card" href="#tasks">
+<span class="micon"><svg><use href="#i-folder"></use></svg></span>
+<b>管好一件事</b>
+<span class="d">详情、时间、标签、附件、子任务、排序和批量操作。</span>
+<em>进入事项管理</em>
+</a>
+<a class="map-card" href="#advanced">
+<span class="micon"><svg><use href="#i-sparkles"></use></svg></span>
+<b>用 AI 和协作</b>
+<span class="d">AI 整理、共享列表、插件、agent 接入和隐私锁。</span>
+<em>看进阶能力</em>
+</a>
+</div>
+</section>
+<section class="panel chapter" id="start">
+<div class="chapter-head"><span class="chapter-num">01</span><span class="chapter-tag">入门</span></div>
+<h2>快速开始<a aria-label="本节链接" class="anchor" href="#start">#</a></h2>
+<p class="lead">GetDone 是一款以“完成”为目标的待办事项记录应用：记下要做的事，做完记上完成，记录随时翻得到。打开就是“今日待办”，不用先建项目，也不用先学复杂功能。</p>
+<h3 id="modes">1.1 先决定数据放在哪<a aria-label="本节链接" class="anchor" href="#modes">#</a></h3>
+<p>开始前只需要知道一件事：数据保存在哪里。手机 App 第一次打开默认使用纯本地模式，直接进入今日待办；桌面 App 第一次打开会先让你选择用法。之后可以在<strong>设置 → 数据管理</strong>里随时切换，切换前建议先导出备份。</p>
+<div class="mode-grid">
+<div class="mode-card">
+<div aria-hidden="true" class="mode-art">
+<div class="col"><svg><use href="#i-phone"></use></svg>这台设备</div>
+</div>
+<b>纯本地</b>
+<p>数据只保存在当前设备，不需要账号和服务器。可以备份成文件，到别处恢复。</p>
+<div class="fit">适合：一个人、一台设备</div>
+</div>
+<div class="mode-card">
+<div aria-hidden="true" class="mode-art">
+<div class="col"><svg><use href="#i-phone"></use></svg></div>
+<span class="wire dashed"></span>
+<div class="col"><svg><use href="#i-cloud"></use></svg>网盘</div>
+<span class="wire"></span>
+<div class="col"><svg><use href="#i-monitor"></use></svg></div>
+</div>
+<b>借网盘同步</b>
+<p>用自己的 WebDAV 网盘保存和同步数据，几十秒内到达其他设备，不需要自己部署服务器。</p>
+<div class="fit">适合：多台设备、自己的网盘</div>
+</div>
+<div class="mode-card">
+<div aria-hidden="true" class="mode-art">
+<div class="col"><svg><use href="#i-phone"></use></svg></div>
+<span class="wire dashed"></span>
+<div class="col"><svg><use href="#i-monitor"></use></svg>同一网络</div>
+</div>
+<b>手机连电脑</b>
+<p>在电脑上打开“让其他设备连接”，手机和浏览器连到这台电脑上的 GetDone，实时同步。</p>
+<div class="fit">适合：临时多端、局域网</div>
+</div>
+<div class="mode-card">
+<div aria-hidden="true" class="mode-art">
+<div class="col"><svg><use href="#i-phone"></use></svg><svg><use href="#i-monitor"></use></svg></div>
+<span class="wire"></span>
+<div class="col"><svg><use href="#i-server"></use></svg>服务器</div>
+<span class="wire"></span>
+<div class="col"><svg><use href="#i-users"></use></svg>共享</div>
+</div>
+<b>自建服务器</b>
+<p>连接自己部署的 GetDone 服务器，实时同步，支持账号、共享列表、邮件推送和日历订阅。</p>
+<div class="fit">适合：团队、长期多端使用</div>
+</div>
+</div>
+<div class="warn"><b>注意：</b>共享协作只在自建服务器模式下可用，纯本地和 WebDAV 模式没有共享列表。网页版受浏览器跨域限制，WebDAV 同步建议在 App 中使用。两种用法的数据互不相通，先在本机使用、以后改用服务器，可以用备份文件搬过去。</div>
+<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置 → 数据管理 → 纯本地 / WebDAV 同步 / 自建服务器</a><span class="dot">·</span><a href="#sync">数据模式与同步</a></div>
+<h3 id="first-task">1.2 写下第一条事项<a aria-label="本节链接" class="anchor" href="#first-task">#</a></h3>
+<ol class="steps">
+<li><b>写下来。</b>手机点底部快速添加栏的“＋”，电脑点列表上方的添加栏，输入事项标题后回车。在“今日待办”里添加的事项会自动算作今天要做的，一定出现在这里。</li>
+<li><b>顺手安排时间。</b>可以直接写“明天下午 3 点交报告”，GetDone 会识别时间并从标题里拿掉；也可以写“#工作”加标签、“@装修”指定列表。</li>
+<li><b>完成它。</b>点事项左边的圆圈。完成时会弹一下并画出对勾，刚完成的事项会在原位停留一会儿再收起，提示条上可以撤销。</li>
+</ol>
+<div class="note"><b>草稿不会丢：</b>没有提交的文字会留在输入框里，切换页面、关掉 App 再回来仍在；提交后清空。手机 App 默认纯本地，打开即用，不需要先登录。</div>
+<h3 id="interface">1.3 认识主界面<a aria-label="本节链接" class="anchor" href="#interface">#</a></h3>
+<p>手机端没有底部导航栏。列表页左上角是“＜ 列表”，点开从左侧滑出列表抽屉；抽屉顶部是头像和昵称，下面是智能列表、你自己的列表、插件页面，底部是“新建列表”和设置。点事项从底部弹出详情面板，可以拖到半屏或全屏。</p>
+<div class="figure">
+<div class="frame shot multi">
+<div class="shot-grid phones">
+<img alt="手机端今日待办玻璃主题：底部快速添加栏（浅色）" class="shot-img light-only" height="1558" loading="lazy" src="./shots/phone-home-light.webp" width="720"/>
+<img alt="手机端今日待办玻璃主题：底部快速添加栏（深色）" class="shot-img dark-only" height="1558" loading="lazy" src="./shots/phone-home-dark.webp" width="720"/>
+<img alt="手机端列表抽屉：搜索、今日待办、星标、计划内、已完成、日历视图和列表（浅色）" class="shot-img light-only" height="1558" loading="lazy" src="./shots/phone-drawer-light.webp" width="720"/>
+<img alt="手机端列表抽屉：搜索、今日待办、星标、计划内、已完成、日历视图和列表（深色）" class="shot-img dark-only" height="1558" loading="lazy" src="./shots/phone-drawer-dark.webp" width="720"/>
+</div>
+</div>
+<figcaption>截图 · 手机布局：今日待办和底部快速添加；左上角“‹ 列表”打开列表抽屉。</figcaption>
+</div>
+<div class="grid-2">
+<div class="card">
+<span class="tagline">手机</span>
+<h4>列表抽屉 + 底部快速添加</h4>
+<p>今日待办、星标、计划内、已完成、日历视图、任务都在抽屉里。列表页左上角是“＜ 列表”，其他页面只显示“＜”返回。修改事项时从底部弹出详情抽屉。</p>
+</div>
+<div class="card">
+<span class="tagline">电脑</span>
+<h4>左栏 + 中栏 + 详情栏</h4>
+<p>左栏是导航和列表树，中栏是列表或关系图，右侧是详情栏。左右两栏可以拖动调宽，双击分隔线恢复默认；宽屏时三栏并存，窄一点时详情盖在中栏上。</p>
+</div>
+</div>
+<p>在列表里，点事项行打开详情，点左边圆圈完成，点右侧星星标星。手机上可以左右滑动事项，电脑上可以拖动排序，或把事项拖到左栏的列表上移动。长按事项约半秒进入批量选择。</p>
+<h3 id="pages">1.4 找到想看的页面<a aria-label="本节链接" class="anchor" href="#pages">#</a></h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>页面</th><th>看什么</th></tr></thead>
+<tbody>
+<tr><td><b>今日待办</b></td><td>今天到期、已经逾期，以及你主动加入今天的事项。默认首页。</td></tr>
+<tr><td><b>星标</b></td><td>未完成、带“⭐”的事项，按任务时间排序。</td></tr>
+<tr><td><b>计划内</b></td><td>所有设了截止日期、还没完成的事项，按“已逾期 / 今天 / 7 天内 / 以后”分组。</td></tr>
+<tr><td><b>已完成</b></td><td>做完的事项，按完成日期分组，最近完成的在前。</td></tr>
+<tr><td><b>日历视图</b></td><td>按日期看安排，可切换月、周、年和时间轴。</td></tr>
+<tr><td><b>任务</b></td><td>根目录下的未完成事项，也就是默认列表；列表可以一层层点进去。</td></tr>
+<tr><td><b>搜索</b></td><td>按标题、描述和附件名称找所有看得到的事项。</td></tr>
+<tr><td><b>设置</b></td><td>头像和昵称、数据管理、外观、列表、标签、提醒、插件、AI 整理、教程等。</td></tr>
+</tbody>
+</table>
+</div>
+<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置地图</a><span class="dot">·</span><a href="#appearance">外观与玻璃主题</a><span class="dot">·</span><a href="#prefs">列表与快速添加</a></div>
+<div class="chapter-nav">
+<a href="#map">↑ 教程地图</a>
+<a class="next" href="#daily">下一章：每天使用 →</a>
+</div>
+</section>
+<section class="panel chapter" id="daily">
+<div class="chapter-head"><span class="chapter-num">02</span><span class="chapter-tag">每天使用</span></div>
+<h2>每天先看今日待办<a aria-label="本节链接" class="anchor" href="#daily">#</a></h2>
+<p class="lead">GetDone 不要求你每天整理系统。打开首页，处理今天到期和已经逾期的事；没有日期但今天想做的事，从“建议”里拉进来。</p>
+<h3 id="today">2.1 今日待办<a aria-label="本节链接" class="anchor" href="#today">#</a></h3>
+<p>“今日待办”是默认首页，列出：</p>
+<ul>
+<li>今天到期和已经逾期、现在可以做的事项。</li>
+<li>你主动加入今日待办的事项，包括在今日待办页快速添加的事项。</li>
+</ul>
+<p>没有任务时间的事项默认不会出现在这里。在今日待办页添加的事项会自动带上今天的标记，因此一定出现在这里；在其他页面添加的事项不会自动加入。属于“计划内”但还没到可做时间的，也不会提前出现。</p>
+<div class="note"><b>完成时的日期询问：</b>在今日待办完成一个原本没有任务时间的事项时，底部会问“是否将任务日期修改为今天？”。可以选“暂不修改”或“修改为今天”，系统不会擅自改日期。批量完成时只询问其中没有日期的那几项。</div>
+<p>今日待办里刚完成的事项会在原位停留一会儿，避免误以为事项消失；今天完成的事项收在“今天已完成”一栏里。已经完成的仍可以从<a href="#recap">已完成</a>里找回。</p>
+<h3 id="suggest">2.2 建议与加入今天<a aria-label="本节链接" class="anchor" href="#suggest">#</a></h3>
+<p>“今日待办”标题栏右上角有一个灯泡图标，这是“建议”。点开后从右侧滑出建议抽屉，列出没有任务时间、没有暂停、还没有加入今日待办的可做事项，最多 20 条，并带所在列表路径。</p>
+<p>点一条就会把它加入今日待办，该条变为灰化的勾号并留在本次抽屉里，可以接着选；关闭抽屉后建议列表清空，下次再打开重新计算。详情里也可以快速把事项加入今天，或从今天移出。</p>
+<h3 id="starred">2.3 星标与计划内<a aria-label="本节链接" class="anchor" href="#starred">#</a></h3>
+<div class="grid-3">
+<div class="card">
+<span class="tagline">星标</span>
+<h4>重要但不一定今天做</h4>
+<p>每个事项行右侧都有一枚星星：未标星是灰色空心，标星后变成琥珀色实心；再点一下取消。星标用保留标签 ⭐ 记录，但不会作为标签块显示在标题下。</p>
+</div>
+<div class="card">
+<span class="tagline">计划内</span>
+<h4>所有有截止日期的事</h4>
+<p>按“已逾期、今天、7 天内、以后”分组，适合每天扫一眼，看看接下来一周要到期什么。</p>
+</div>
+<div class="card">
+<span class="tagline">已完成</span>
+<h4>回看和找回</h4>
+<p>按完成日期分组，最近完成的在前。点圆圈可以重新打开；重复事项每完成一次占一行，并显示第几次、按时或晚了几天。</p>
+</div>
+</div>
+<div class="setting-link"><span>相关设置</span><a href="#extras">标签与筛选</a><span class="dot">·</span><a href="#recap">已完成与回顾</a><span class="dot">·</span><a href="#appearance">外观 → 所有事项显示倒数日</a></div>
+<h3 id="quickadd">2.4 快速添加<a aria-label="本节链接" class="anchor" href="#quickadd">#</a></h3>
+<p>快速添加是使用频率最高的入口。直接输入标题并回车，GetDone 会自动识别常见的日期、时间，以及“#标签”“@列表”。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>写法</th><th>效果</th></tr></thead>
+<tbody>
+<tr><td><code>明天下午 3 点交报告</code></td><td>识别出“明天 15:00”作为任务时间，标题只剩“交报告”。</td></tr>
+<tr><td><code>周三 14:00–15:00 周会</code></td><td>设成时段，开始 14:00、截止 15:00，日历按时段画。</td></tr>
+<tr><td><code>#早上 背单词</code></td><td>加上“早上”标签，并把标签文字从标题里拿掉。最多 10 个标签。</td></tr>
+<tr><td><code>@装修 量厨房尺寸</code></td><td>直接加到“装修”列表；同名列表可以写 <code>@工作/周报</code>。</td></tr>
+<tr><td><code>月底 交房租</code></td><td>识别为这个月最后一天；“5 分钟后”“半小时后”也可以。</td></tr>
+</tbody>
+</table>
+</div>
+<p>写到 <code>#</code> 或 <code>@</code> 时会弹出补全，点一下就能填上。时间、标签和列表在输入框里会标成浅主色底，点一下标色的时间就当普通文字，不再识别。输入框里没有提交的文字会留成草稿，切换页面或关掉 App 也不会丢。</p>
+<p>点输入框里的“✦”可以切换到 <a href="#ai">AI 添加</a>，把一段自然语言交给 AI 整理成一条或多条事项，时间、标签和先后关系都由 AI 读取。</p>
+<div class="setting-link"><span>相关设置</span><a href="#prefs">设置 → 列表 → 快速添加</a><span class="dot">·</span><a href="#due">时间写法</a><span class="dot">·</span><a href="#extras">标签</a></div>
+<h3 id="search">2.5 搜索<a aria-label="本节链接" class="anchor" href="#search">#</a></h3>
+<p>搜索会查找所有你看得到的事项，包括共享给你的列表。搜索范围包括标题、描述和附件名称，结果显示所在列表；如果匹配的是附件名称，会直接显示那个附件。点一下就能打开。</p>
+<p>在搜索框里输入“#早上”，表示筛选带“早上”标签的事项；写成“#早上 电话”，表示同时带这个标签，并且标题、描述或附件名称里包含“电话”。</p>
+<h3 id="complete">2.6 完成一件事<a aria-label="本节链接" class="anchor" href="#complete">#</a></h3>
+<p>点事项左侧的圆圈就完成了。完成时圆圈弹一下、对勾一笔画出，同时有几个彩色小点散开，标题被划掉；刚完成的会在原位停留一会儿再收起。</p>
+<ul>
+<li><strong>解锁后续：</strong>因它而解锁的事项随即出现在今日待办，提示条会写“解锁 N 项”。</li>
+<li><strong>撤销：</strong>提示条上的“撤销”可以撤回这次完成；错过了也可以到<a href="#history">改动记录</a>里撤销。</li>
+<li><strong>用时：</strong>提示条和详情里会写从添加到完成用了多久，如“用时 6 天 8 小时”。不到 1 分钟的不写。</li>
+<li><strong>补记：</strong>忘了勾、过后才勾的，可以在详情里把完成时间改成实际做完的时候，日历和“已完成”的分组都按改过的算。</li>
+<li><strong>重复事项：</strong>完成一次不会进入“已完成”，而是顺延到下一次，并留下一条完成记录。</li>
+</ul>
+<div class="setting-link"><span>相关设置</span><a href="#prefs">设置 → 列表 → 保留最近完成、完成音效、撤销提示条</a></div>
+<div class="chapter-nav">
+<a href="#start">← 上一章：开始使用</a>
+<a class="next" href="#tasks">下一章：事项与列表 →</a>
+</div>
+</section>
+<section class="panel chapter" id="tasks">
+<div class="chapter-head"><span class="chapter-num">03</span><span class="chapter-tag">事项与列表</span></div>
+<h2>一个事项可以有多完整<a aria-label="本节链接" class="anchor" href="#tasks">#</a></h2>
+<p class="lead">标题只是开始。详情里可以继续写描述、设时间、加标签、挂附件、拆子任务，以及用前置和后续把步骤串起来。</p>
+<h3 id="lists">3.1 列表与轨道<a aria-label="本节链接" class="anchor" href="#lists">#</a></h3>
+<p>列表可以无限嵌套，用来分开不同的项目；也可以不建列表，事项直接放在根目录。同一层的列表不能重名，名字里不能有“/”，所以每个列表都能用路径唯一指明，如“工作 / 网站改版”。</p>
+<ul>
+<li><strong>新建：</strong>列表抽屉底部“新建列表”，或列表菜单里的“新建子列表”。删除列表会连同子列表和事项一起删除，删除后能撤销。</li>
+<li><strong>展开：</strong>列表页里子列表可以就地展开，像访达的列表视图，不用进去就能看到里面的待办。</li>
+<li><strong>计数：</strong>抽屉和列表行右边的数字是里面的待办数，含子列表里的。</li>
+<li><strong>轨道：</strong>列表列表左侧画出事项之间的先后关系，像地铁线路图；可做的事项从主色线出发，等待中的是灰色。<a href="#graph-view">关系图</a>是同一份数据的另一种看法。</li>
+<li><strong>共享给我：</strong>别人共享给你的列表单独一组，和你的列表分开。</li>
+<li><strong>模板：</strong>“复制…”会连同子列表、事项、附件和它们之间的先后关系一起复制一份，适合把一套流程当模板反复用。</li>
+</ul>
+<div class="note"><b>列表描述：</b>列表可以写一段 Markdown 描述，显示在列表页大标题下面，平时只占一行；它也会作为 AI 添加和 AI 整理时参考资料。根目录没有描述。</div>
+<h3 id="detail">3.2 事项详情<a aria-label="本节链接" class="anchor" href="#detail">#</a></h3>
+<p>手机端从底部弹出详情面板，可以上下拖动到半屏或全屏；电脑端从右侧滑出详情栏。详情页通常依次是：</p>
+<ul>
+<li><strong>列表路径和编号：</strong>点路径可以移动，旁边的按钮跳到所在列表。</li>
+<li><strong>完成勾选、标题和状态：</strong>状态写它现在怎么样、在等什么、还有多久到期或逾期。</li>
+<li><strong>小标签：</strong>任务时间、开始时间、完成时间、提醒、可做时间、标签、负责人；没设的收在“＋”里。</li>
+<li><strong>描述：</strong>点文字就地编辑，支持 Markdown 和清单；可以引用附件。</li>
+<li><strong>子任务：</strong>在描述下方，只支持一层。</li>
+<li><strong>附件、前置和后续：</strong>前置和后续需要先在设置里打开“关系串联”。</li>
+<li><strong>来源和底部操作：</strong>谁、通过哪个设备或令牌改的；复制一份、删除事项、跳过这一次、结束重复并完成等。</li>
+</ul>
+<div class="figure">
+<div class="frame shot">
+<div class="shot-single"><img alt="手机端事项详情面板：写周报及标签、描述、子任务和先后关系（浅色）" class="shot-img light-only" height="1558" loading="lazy" src="./shots/phone-detail-light.webp" width="720"/>
+<img alt="手机端事项详情面板：写周报及标签、描述、子任务和先后关系（深色）" class="shot-img dark-only" height="1558" loading="lazy" src="./shots/phone-detail-dark.webp" width="720"/></div>
+</div>
+<figcaption>截图 · 手机详情面板：路径、勾选与标题、标签、描述、子任务和先后关系都在这一面板里。</figcaption>
+</div>
+<div class="note"><b>关系串联默认关闭：</b>看不到“前置 / 后续”时，到<strong>设置 → 特色功能 → 关系串联</strong>打开开关。已有关系数据不会丢。</div>
+<div class="setting-link"><span>相关设置</span><a href="#deps">设置 → 特色功能 → 关系串联</a><span class="dot">·</span><a href="#graph-view">关系图</a></div>
+<h3 id="status">3.3 四种状态<a aria-label="本节链接" class="anchor" href="#status">#</a></h3>
+<div class="grid-4">
+<div class="card green"><h4>可做</h4><p>待办、没有暂停，所有前置都已完成或暂停，并且到了可做时间。主色实线圈。</p></div>
+<div class="card"><h4>等待中</h4><p>还有前置挡着，或还没到可做时间。灰色虚线圈，行上写“等 N 项”或“周五 09:30 起可做”。</p></div>
+<div class="card amber"><h4>已暂停</h4><p>重复事项暂停了：不进今日待办、不提醒、不挡后续；恢复后从今天接着算。</p></div>
+<div class="card"><h4>已完成</h4><p>有完成时间。画上对勾并划掉；可以重新打开，后续可能因此变回等待中。</p></div>
+</div>
+<p>前置没完成也能直接把事项标为完成，现实里经常需要跳步，界面会先确认一次。重新打开一个已完成的事项，它的后续可能因此变回“等待中”。</p>
+<h3 id="extras">3.4 标签、附件与子任务<a aria-label="本节链接" class="anchor" href="#extras">#</a></h3>
+<div class="grid-3">
+<div class="card">
+<h4>标签</h4>
+<p>跨列表分类，如“早上”“出门”“打电话”。一个事项最多 10 个标签；标签名 1–20 个字，不能包含空格和大部分标点，不能全是数字。不用提前创建，写 <code>#早上</code> 就出现。</p>
+</div>
+<div class="card">
+<h4>附件</h4>
+<p>截图、照片、PDF 等，单个不超过 20 MB。可以拍照、选相册、选文件、拖进来或粘贴；图片上传前默认压缩到长边 2560 像素以内，并去掉拍摄地点。</p>
+</div>
+<div class="card">
+<h4>子任务</h4>
+<p>事项自己的步骤，只支持一层，最多 100 个。没有日期、标签、列表或依赖，也不影响事项本身是否完成。</p>
+</div>
+</div>
+<p>附件可以“在描述中引用”，描述里出现一个小标签，点开就是附件；列表的“…”菜单里有“附件”，按月列出其中所有事项的附件。搜索也查附件名称，匹配时直接显示附件。电脑端 App 里打开的 Word、Excel 等附件，改完保存后会自动存回 GetDone。</p>
+<h3 id="batch">3.5 排序与批量操作<a aria-label="本节链接" class="anchor" href="#batch">#</a></h3>
+<p>列表页的排序方式有“自定义”“到期日”“创建时间”。默认“自定义”，即手动顺序；有先后关系的一串照样不拆开，只是同一层改按选的排。事项小标题右端的箭头在本机切换升序、降序，不改列表的排序方式。</p>
+<ul>
+<li><strong>拖动：</strong>电脑上直接拖，手机上长按拖动；只能在同一层里换顺序，拖到列表行上就移进去。</li>
+<li><strong>批量选择：</strong>长按事项约半秒进入批量操作，之后点其他事项多选。可以一次完成、改期、移动、串起来或删除，一步就能撤销。</li>
+<li><strong>批量串联：</strong>先打开“关系串联”，批量操作里才有“串联”，按列出的顺序连成一串。</li>
+</ul>
+<h3 id="trash">3.6 删除与找回<a aria-label="本节链接" class="anchor" href="#trash">#</a></h3>
+<p>删除的事项不会立刻消失，而是进入回收站，保留 30 天。在<strong>设置 → 系统 → 回收站</strong>里可以恢复、永久删除或清空回收站。回收站里的事项不会出现在列表、今日待办、日历、已完成、小组件、提醒和插件里，也不挡着后续任务。</p>
+<p>大多数改动都可以撤销：完成、删除、批量操作、AI 整理、移动、改标签等会有带“撤销”的提示条；也可以到<a href="#history">改动记录</a>里查看最近的改动批次、谁改的、改前改后，并手动撤销。永久删除的不能撤销。</p>
+<div class="setting-link"><span>相关设置</span><a href="#history">设置 → 溯源 → 改动记录</a><span class="dot">·</span><a href="#prefs">设置 → 列表 → 撤销提示条</a></div>
+<div class="chapter-nav">
+<a href="#daily">← 上一章：每天使用</a>
+<a class="next" href="#time">下一章：时间与提醒 →</a>
+</div>
+</section>
+<section class="panel chapter" id="time">
+<div class="chapter-head"><span class="chapter-num">04</span><span class="chapter-tag">时间与提醒</span></div>
+<h2>什么时候做，什么时候响<a aria-label="本节链接" class="anchor" href="#time">#</a></h2>
+<p class="lead">任务时间回答“什么时候到期”，开始和可做时间回答“什么时候能做”，提醒回答“什么时候叫你”。三者可以分开设置。</p>
+<h3 id="due">4.1 截止、开始和时段<a aria-label="本节链接" class="anchor" href="#due">#</a></h3>
+<div class="grid-2">
+<div class="card">
+<h4>任务时间</h4>
+<p>可以只有日期，也可以带具体时间。带时间后可以在几点几分截止；也可以再设置一个开始时间，形成时段，例如“周一 14:00–15:00”。日历按时段画，进行中会写“进行中 · 剩余 40 分钟”。</p>
+</div>
+<div class="card">
+<h4>可做时间</h4>
+<p>表示“到这个时候以后才能做”。没到时间前不进今日待办，在列表里灰着显示“20:00 起可做”。它和时段的开始是两回事。</p>
+</div>
+</div>
+<p>任务时间还可以设成“前置完成后 N 天内”。等前置都完成时，系统会按那一天自动定下截止日期，适合报销、付款、复诊这类流程。前置自己没有截止时，会按后续的截止计算“要赶的截止”，用于今日待办分组、排序和提醒。</p>
+<div class="setting-link"><span>相关设置</span><a href="#prefs">设置 → 列表 → 新事项位置</a><span class="dot">·</span><a href="#appearance">设置 → 外观 → 一周的第一天</a></div>
+<h3 id="repeat">4.2 重复<a aria-label="本节链接" class="anchor" href="#repeat">#</a></h3>
+<p>有任务时间的事项可以设置重复，支持每 N 天、每 N 周、每 N 个月、每 N 年，按周选周几，按月选几号。</p>
+<ul>
+<li><strong>特别规则：</strong>每个法定工作日、单休、休息日、大小周、轮班（如做二休二）、按农历重复、跳过放假。</li>
+<li><strong>重复到：</strong>设置最后一天，做完最后一次后事项自动完成。</li>
+<li><strong>跳过这一次：</strong>顺延到下一次，但不算完成。</li>
+<li><strong>暂停：</strong>不进今日待办、不提醒、不挡后续；恢复后从今天接着算。</li>
+<li><strong>结束重复并完成：</strong>去掉重复并直接完成，用于打卡类长期事项。</li>
+<li><strong>仅修改本次 / 修改本次及以后：</strong>改重复事项的日期时，可以选择只挪这一次，或以后都按新日期。</li>
+</ul>
+<p>重复事项完成后不会进入“已完成”，而是把截止日期顺延到下一次；每次完成都会留下完成记录，在已完成页显示“第 12 次 · 按时”“晚 3 天”等信息。</p>
+<h3 id="reminders">4.3 提醒<a aria-label="本节链接" class="anchor" href="#reminders">#</a></h3>
+<p>一个事项可以设置多个提醒。提醒可以按截止、开始、可做时间计算，也可以指定某个日期和时刻。</p>
+<ul>
+<li><strong>默认提醒：</strong>设置里分别给“有时间的事项”和“仅有日期的事项”设默认提醒。</li>
+<li><strong>隐藏通知内容：</strong>通知中不显示事项的标题和列表，适合在公共场合使用。</li>
+<li><strong>未处理时再次提醒：</strong>可以选每 5 / 10 / 30 分钟，最多再提醒 5 次；打开通知、完成或稍后提醒后不再提醒。</li>
+<li><strong>每日汇总：</strong>每天定时通知今天截止和已逾期的事项。</li>
+<li><strong>邮件和推送：</strong>连服务器时，还可以通过邮件、QQ 机器人、飞书、钉钉、企业微信和 Webhook 发送提醒，并“发送测试消息”。</li>
+</ul>
+<div class="setting-link"><span>相关设置</span><a href="#prefs">设置 → 提醒</a><span class="dot">·</span><a href="#updates">设置 → 提醒 → 邮件和推送</a></div>
+<h3 id="calendar">4.4 日历视图<a aria-label="本节链接" class="anchor" href="#calendar">#</a></h3>
+<p>日历回答“哪天要做什么”。标题行可以切换月、周、年和时间轴四种视图；视图选择存在这台设备上。</p>
+<div class="figure">
+<div class="frame shot">
+<img alt="桌面端日历月视图：农历、节气、放假和补班标记，事项用小圆点表示（浅色）" class="shot-img light-only" height="900" loading="lazy" src="./shots/desktop-calendar-light.webp" width="1440"/>
+<img alt="桌面端日历月视图：农历、节气、放假和补班标记，事项用小圆点表示（深色）" class="shot-img dark-only" height="900" loading="lazy" src="./shots/desktop-calendar-dark.webp" width="1440"/>
+</div>
+<figcaption>截图 · 月视图：日期下方显示农历、节气、节日和放假/补班标记；截止事项用小圆点表示，过去的日子按完成数量显示热力颜色。</figcaption>
+</div>
+<ul>
+<li><strong>月：</strong>显示农历、节气、节日、放假和补班；也可以打开“显示标题”，在格子里写事项标题。</li>
+<li><strong>周：</strong>只显示所选日期所在的一周，下面的列表空间更大。</li>
+<li><strong>年：</strong>12 个月的热力图，点某一天回到月视图的那一天。</li>
+<li><strong>时间轴：</strong>按钟点展示一周的安排。有具体时间的事画在对应钟点；设了开始和截止的时段会从开始画到截止，点空白处可以直接往那个钟点添加。</li>
+</ul>
+<p>日历下方是选中那一天的事项：今天会先列已逾期；日程列出当天截止或时段经过当天的；当天完成但截止在别天的也会列出。日历有自己的一份筛选，可以关掉“重复事项以后的几次”和“已完成的事项”，和今日待办的筛选互不影响。</p>
+<p>连服务器时还可以用“日历订阅”生成只读链接，订阅到 iPhone 日历、Google 日历、Outlook 等；Android 和鸿蒙可以开启“写入系统日历”，把带时间的事项写进系统日历。</p>
+<div class="setting-link"><span>相关设置</span><a href="#updates">设置 → 系统 → 日历订阅 / 写入系统日历</a><span class="dot">·</span><a href="#appearance">设置 → 外观 → 时间轴视图</a></div>
+<h3 id="recap">4.5 已完成与回顾<a aria-label="本节链接" class="anchor" href="#recap">#</a></h3>
+<p>“已完成”列出所有做完的事项，按完成日期分组，最近完成的在前，并显示所在列表。点圆圈可以重新打开；重复事项每完成一次占一行，并显示“第 12 次 · 按时”“晚 3 天”“提前 2 天”等信息。已完成页可以批量操作，一次重新打开或删除多项。</p>
+<p>开启“回顾”插件后，页面会出现“列表”和“回顾”两个视图。回顾可以选择日、周、月、季、年或自定义时间段，列出这段时间完成了什么、还有什么逾期，并可以复制成纯文本，用来写日报、周报和工作总结。</p>
+<div class="setting-link"><span>相关设置</span><a href="#plugins">设置 → 插件 → 回顾</a></div>
+<div class="chapter-nav">
+<a href="#tasks">← 上一章：事项与列表</a>
+<a class="next" href="#graph-chapter">下一章：先后关系 →</a>
+</div>
+</section>
+<section class="panel chapter" id="graph-chapter">
+<div class="chapter-head"><span class="chapter-num">05</span><span class="chapter-tag">先后关系</span></div>
+<h2>先做 A，才能做 B<a aria-label="本节链接" class="anchor" href="#graph-chapter">#</a></h2>
+<p class="lead">把一件事拆成几步、步骤之间有先后时，把每一步写成一个事项，再用前置连起来。今日待办只出现当前该做的那一步。</p>
+<h3 id="deps">5.1 前置与后续<a aria-label="本节链接" class="anchor" href="#deps">#</a></h3>
+<p>A → B 表示 A 完成后才能做 B：A 是 B 的前置，B 是 A 的后续。可以在详情里“添加前置”“添加后续”，也可以在关系图里点“连线”依次点两个节点建立依赖。</p>
+<ul>
+<li><strong>跨列表：</strong>关系可以跨列表，但只能连在同一处：私人的事项之间，或同一个共享列表里的事项之间。</li>
+<li><strong>不能成环：</strong>A 等 B、B 又等 A 这种会形成循环的不能选，服务端在每次加依赖时检查。</li>
+<li><strong>默认关闭：</strong>“关系串联”默认关闭，打开后详情、新事项页和批量操作里才显示前置、后续和“串联”。已有关系数据不会丢。</li>
+<li><strong>移动：</strong>在同一处移动事项时依赖不变；移进、移出共享列表时，连到外部的依赖会被调整。</li>
+</ul>
+<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置 → 特色功能 → 关系串联</a><span class="dot">·</span><a href="#prefs">设置 → 列表 → 一串结束前保留在原处</a></div>
+<h3 id="progress">5.2 关联进度与解锁<a aria-label="本节链接" class="anchor" href="#progress">#</a></h3>
+<p>经前置、后续连在一起的事项，可做时在今日待办、小组件和 agent 的 <code>next</code> 里标出它是第几步、共几步，如“2/5”。第几步是它前面最长的一串前置有几项再加一；共几步是经过它、从头到尾最长的一串有几项。已完成的也算一步，所以跳着做时数字不变。</p>
+<p>完成一项后，因它而解锁的后续会立刻出现在今日待办：如果还有别的前置没完成，就继续等待；全部完成时，行上会写“解锁 N 项”，提示条也会告诉你解锁了什么。</p>
+<h3 id="graph-view">5.3 关系图<a aria-label="本节链接" class="anchor" href="#graph-view">#</a></h3>
+<p>关系图显示当前列表（可选包含子列表）里的事项和依赖，布局全自动：手机上从上到下，电脑上从左到右，连线不穿过节点。连到列表外的任务会变成半透明节点并标注所在列表。</p>
+<div class="figure">
+<div class="frame shot">
+<img alt="桌面端关系图：装修的五个事项由箭头相连，可做与等待中的节点样式不同（浅色）" class="shot-img light-only" height="900" loading="lazy" src="./shots/desktop-graph-light.webp" width="1440"/>
+<img alt="桌面端关系图：装修的五个事项由箭头相连，可做与等待中的节点样式不同（深色）" class="shot-img dark-only" height="900" loading="lazy" src="./shots/desktop-graph-dark.webp" width="1440"/>
+</div>
+<figcaption>截图 · 关系图：可做和等待中的节点一眼分开；选中一个节点会高亮它的全部前置链和后续链，手机单指拖动、双指捏合缩放。</figcaption>
+</div>
+
+<p>选中节点时高亮它的全部前置链和后续链；已完成的事项默认隐藏，可以手动显示。点“连线”进入连线状态，依次点前置和后续两个节点建立依赖，可以接着连下一条，点“完成”退出。</p>
+<div class="chapter-nav">
+<a href="#time">← 上一章：时间与提醒</a>
+<a class="next" href="#advanced">下一章：进阶能力 →</a>
+</div>
+</section>
+<section class="panel chapter" id="advanced">
+<div class="chapter-head"><span class="chapter-num">06</span><span class="chapter-tag">进阶能力</span></div>
+<h2>AI、共享、插件和 agent<a aria-label="本节链接" class="anchor" href="#advanced">#</a></h2>
+<p class="lead">这些能力不是每天都要用，但需要时可以按需打开。所有改动仍然走同一条同步和撤销管线。</p>
+<h3 id="ai">6.1 AI 整理<a aria-label="本节链接" class="anchor" href="#ai">#</a></h3>
+<p>AI 整理是内置插件，可以按设备关闭。它有两个主要入口：AI 添加和 AI 整理事项。</p>
+<div class="grid-2">
+<div class="card accent">
+<span class="tagline">AI 添加</span>
+<h4>把一段话变成一条或多条事项</h4>
+<p>在快速添加栏点“✦”切换模式，输入一段自然语言，例如“下周三之前把合同发给王律师，另外提醒我周五交报销单”。提交后由你自己的模型整理成事项，可以带标题、描述、任务时间和先后关系。</p>
+</div>
+<div class="card accent">
+<span class="tagline">AI 整理事项</span>
+<h4>整理整个列表</h4>
+<p>列表页右上角的魔杖按钮默认不显示，在<strong>设置 → AI 整理 → 列表页按钮</strong>里打开“显示 AI 整理按钮”。AI 可以新建、修改、完成、删除、移动、调整顺序、加标签，并先给出建议由你确认。</p>
+</div>
+</div>
+
+<p>AI 添加只负责新建事项。如果原文里是“把买牛奶删掉”“周会改到周四”这类修改已有事项的内容，系统会把这些句子摘出来，提示你改用“AI 整理事项”。如果本来想用 AI 添加却写成了普通事项，可以在详情底部选“AI 重新添加”。</p>
+<p>“AI 说明”是写给 AI 的长期要求，例如“标题以模块名开头”。它可以按列表设置，每段最多 2000 字；列表描述则是给 AI 参考的资料。模型配置支持 OpenAI 兼容接口，可以保存多套配置、测试、切换，并在设置里查看用量。</p><div class="figure">
+<div class="frame shot">
+<div class="shot-single"><img alt="手机端 AI 整理设置：显示 AI 整理按钮、模型配置、用量、说明（浅色）" class="shot-img light-only" height="1558" loading="lazy" src="./shots/phone-ai-light.webp" width="720"/>
+<img alt="手机端 AI 整理设置：显示 AI 整理按钮、模型配置、用量、说明（深色）" class="shot-img dark-only" height="1558" loading="lazy" src="./shots/phone-ai-dark.webp" width="720"/></div>
+</div>
+<figcaption>截图 · AI 整理设置：打开“显示 AI 整理按钮”、添加模型配置，并查看用量和说明；连服务器（或桌面本机模式）时还有“接入 agent”。</figcaption>
+</div>
+<div class="warn"><b>需要联网：</b>AI 添加和 AI 整理需要调用你配置的模型接口，因此需要网络。配置可以选择“仅保存在本机”，但这只表示配置存在本机，不代表模型可以离线运行。用自己电脑上的模型（如 Ollama）时，地址要填那台电脑的局域网地址。</div>
+<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置 → 特色功能 → AI 整理</a><span class="dot">·</span><a href="#settings-map">设置 → AI 整理 → 模型配置 / 用量 / 说明</a></div>
+<h3 id="share">6.2 共享列表<a aria-label="本节链接" class="anchor" href="#share">#</a></h3>
+<p>共享只在自建服务器模式下可用。把一个列表共享给同一台服务器上的其他账号，里面的子列表、事项和依赖大家都能看到。</p>
+<div class="figure">
+<div class="frame shot">
+<img alt="桌面端共享“装修”面板：我（共享人）、Alice（可编辑）和日历中显示他人负责的事项开关（浅色）" class="shot-img light-only" height="900" loading="lazy" src="./shots/desktop-share-panel-light.webp" width="1440"/>
+<img alt="桌面端共享“装修”面板：我（共享人）、Alice（可编辑）和日历中显示他人负责的事项开关（深色）" class="shot-img dark-only" height="900" loading="lazy" src="./shots/desktop-share-panel-dark.webp" width="1440"/>
+</div>
+<figcaption>截图 · 共享“装修”面板：成员可设为可编辑或只读；开关控制日历中是否显示他人负责的事项；共享人和成员可以停止共享或退出共享。</figcaption>
+</div>
+<ul>
+<li><strong>负责人：</strong>共享列表里的事项可以指定负责人，可以多个。没有设置负责人的事项，所有可编辑成员都能做。</li>
+<li><strong>我的事项：</strong>今日待办只列自己的事项：私人事项，加上我能编辑的共享列表里没有负责人、或者负责人里有我的事项。</li>
+<li><strong>共享给我：</strong>成员那里，共享列表单独放在“共享给我”一组；共享人那里留在原处，图标变成共享图标。</li>
+<li><strong>依赖：</strong>依赖只能连在同一个范围内；把事项移进、移出共享列表时，连到外部的依赖和看不到的负责人会被调整。</li>
+<li><strong>归属：</strong>共享列表里的事项归属共享人，编号也用共享人的编号。列表本身只有共享人能改名、改颜色、移动、删除和管理成员；描述和排序方式可以由可编辑成员修改。</li>
+</ul>
+<div class="setting-link"><span>相关设置</span><a href="#sync">设置 → 数据管理 → 自建服务器</a><span class="dot">·</span><a href="#deps">设置 → 特色功能 → 关系串联</a></div>
+<h3 id="plugins">6.3 插件<a aria-label="本节链接" class="anchor" href="#plugins">#</a></h3>
+<p>GetDone 把很多扩展功能做成了插件。内置插件可以在<strong>设置 → 插件</strong>里按设备开启或关闭，常见的有：</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>插件</th><th>做什么</th><th>只在</th></tr></thead>
+<tbody>
+<tr><td>日历</td><td>日历页，含时间轴视图和热力图</td><td>各端</td></tr>
+<tr><td>农历 / 节假日</td><td>农历日期和节气；放假、补班、按法定工作日重复</td><td>各端</td></tr>
+<tr><td>倒数日</td><td>任务时间显示为剩余天数</td><td>各端</td></tr>
+<tr><td>AI 整理</td><td>AI 添加、整理列表和识别图片</td><td>各端</td></tr>
+<tr><td>每日汇总</td><td>每天定时通知今天截止和已逾期的事项</td><td>App</td></tr>
+<tr><td>附件</td><td>列表的附件页，按月列出其中事项的附件</td><td>各端</td></tr>
+<tr><td>写入系统日历</td><td>在系统日历中查看带任务时间的事项</td><td>Android、鸿蒙</td></tr>
+<tr><td>隐私锁</td><td>闲置一段时间后锁定 GetDone，用 PIN 解锁</td><td>网页、桌面</td></tr>
+<tr><td>日历订阅 / 邮件和推送</td><td>只读订阅链接；邮件、QQ 和群机器人提醒</td><td>连服务器时</td></tr>
+</tbody>
+</table>
+</div>
+<p>第三方插件可以从 GitHub 安装，也可以从文件安装。安装时会列出插件需要的权限，例如读取事项、修改事项、连接某个网站、发送通知、在后台运行。插件未经官方审核，只建议安装可信作者的插件。</p>
+<p>插件可以添加页面、列表视图、详情面板、日历标记、事项小标签、菜单项、设置页、主题、通知按钮，也可以在后台运行。每个插件可以选择在哪些设备上启用：所有设备、所有手机、所有电脑，或者指定某几台设备。</p>
+<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置 → 特色功能 → 插件</a><span class="dot">·</span><a href="#settings-map">设置 → 插件 → 添加插件</a></div>
+<h3 id="agent">6.4 接入 agent<a aria-label="本节链接" class="anchor" href="#agent">#</a></h3>
+<p>GetDone 支持让 AI agent、命令行脚本或其他程序来管理待办。agent 指 WorkBuddy、Claude Code、Codex 这类能在电脑上执行命令的 AI 助手。有三种入口：命令行 <code>getdone</code>、MCP，以及 HTTP 工具接口；三者调用的是同一套能力。</p>
+<p>最省事的接入方式是在<strong>设置 → AI 整理 → 接入 agent</strong>（旧版本是“设置 → agent 接入”）里点“复制接入指令”，选“读写”或“只读”，把这句话发给电脑上的 agent。它会自己安装命令行，并使用接入码换取令牌、学习用法。</p>
+<div class="figure">
+<div class="frame">
+<div aria-label="接入 agent 的示例：把接入指令发给 agent，它自己安装命令行并换取令牌" class="term" role="img">
+<div class="term-bar"><i></i><i></i><i></i><span>AGENT</span></div>
+<div class="term-body">
+<p><span class="p">›</span> 请阅读 https://joeyli08.github.io/GetDone/agent.md，按说明接入我的 GetDone，接入码 <span class="c">4RVN8KZQ</span>。</p>
+<p class="m">正在安装命令行…</p>
+<p><span class="p">›</span> <span class="cmd">getdone --version</span></p>
+<p class="ok">✓ 已接入 WorkBuddy，读写令牌已保存</p>
+<p class="m">现在可以让我拆分计划、添加事项或勾选完成了。</p>
+</div>
+</div>
+</div>
+<figcaption>示例 · 接入指令：接入码 10 分钟内有效、只能用一次；过期了重新打开弹窗即可。手机也能复制，再发给电脑上的 agent。</figcaption>
+</div>
+<p>agent 可以查看列表树、今日待办、日程和回顾，添加、修改、完成、重新打开、跳过、暂停、恢复事项，管理列表、标签、共享、附件，搜索、查看关系图和改动记录，管理插件和偏好设置。</p>
+<p>agent 做的改动和你在 App 里操作一样，会实时同步到所有设备，进入改动记录，可以撤销。不再使用时，在“令牌”一组里删除它的令牌，它随即失去访问权限。本机模式下，agent 接入只在桌面 App 上有；手机上的本机模式不能接入 agent。</p>
+<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置 → AI 整理 → 接入 agent</a><span class="dot">·</span><a href="#history">设置 → 溯源 → 改动记录</a></div>
+<h3 id="lock">6.5 隐私锁<a aria-label="本节链接" class="anchor" href="#lock">#</a></h3>
+<p>网页和桌面端可以开启隐私锁。设置 4 到 6 位数字 PIN，同时会得到一个恢复码。闲置一段时间后自动锁定，桌面端还可以设置启动时锁定。</p>
+<p>锁定后所有窗口和标签页只显示锁屏，输入 PIN 才能解锁；连续输错 5 次后需要用恢复码或账号密码解锁。还可以在另一台设备上远程锁定或解锁这台电脑。</p>
+<div class="warn"><b>注意：</b>隐私锁是防止别人看到内容，不是加密数据。手机端使用系统锁屏，不提供这个插件。网页经 HTTP 打开时无法使用隐私锁，请改用 HTTPS。</div>
+<div class="chapter-nav">
+<a href="#graph-chapter">← 上一章：先后关系</a>
+<a class="next" href="#data">下一章：数据与设置 →</a>
+</div>
+</section>
+<section class="panel chapter" id="data">
+<div class="chapter-head"><span class="chapter-num">07</span><span class="chapter-tag">数据与设置</span></div>
+<h2>数据放在哪，设置怎么找<a aria-label="本节链接" class="anchor" href="#data">#</a></h2>
+<p class="lead">这一章更像“设置说明书”：数据模式、同步、备份、外观、列表偏好、提醒、回收站和更新都在这里。</p>
+<h3 id="sync">7.1 数据模式与同步<a aria-label="本节链接" class="anchor" href="#sync">#</a></h3>
+<p><strong>设置 → 数据管理</strong>里可以切换三种模式：纯本地、WebDAV 同步、自建服务器。</p>
+<ul>
+<li><strong>纯本地：</strong>数据只在这台设备；可以导出备份、导入备份、借网盘同步、让其他设备连接。</li>
+<li><strong>WebDAV：</strong>填写网盘地址、用户名、密码和列表，多台设备用同一个网盘同步。网页版受跨域限制，建议在 App 中使用。</li>
+<li><strong>自建服务器：</strong>填写服务器地址登录。多设备实时同步，支持账号、邀请注册、共享列表、邮件和推送、日历订阅。</li>
+</ul>
+<p>连接服务器时，改动会实时推送到其他设备；使用 WebDAV 时，一般十几秒内同步一次。离线时也可以正常使用，联网后再同步。设置页昵称下面会显示同步状态，点一下立即同步；同步受阻时会用琥珀色写明原因。</p>
+<p><strong>设置 → 数据管理</strong>里还有“导入数据”和“导出数据”：可以导入文件并选择合并或替换，也可以把全部事项和列表层级导出成文件。从本机搬到服务器、或从服务器搬回本机，都用备份文件搬，两种用法的数据不会自动迁移。</p>
+<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置 → 数据管理</a><span class="dot">·</span><a href="#settings-map">设置 → 系统</a></div>
+<h3 id="settings-map">7.2 设置地图<a aria-label="本节链接" class="anchor" href="#settings-map">#</a></h3>
+<p>设置入口在列表抽屉顶部的头像和昵称，或者桌面左栏左下角。设置首页最上面是头像和昵称，下面是一个“搜索设置项”的搜索框，再往下按五个可折叠的分组列出，点任意一项进入它的子页；“应用信息”里“关于”的上方是“教程”，点开就是这份教程。点下面的卡片可以直接跳到本教程的相关章节。</p>
+<div class="figure">
+<div class="frame shot">
+<div class="shot-tall"><img alt="桌面端设置首页：头像昵称下方的搜索框，以及数据管理、溯源、风格、特色功能、应用信息五个分组（浅色）" class="shot-img light-only" height="1400" loading="lazy" src="./shots/desktop-settings-tall-light.webp" width="1200"/>
+<img alt="桌面端设置首页：头像昵称下方的搜索框，以及数据管理、溯源、风格、特色功能、应用信息五个分组（深色）" class="shot-img dark-only" height="1400" loading="lazy" src="./shots/desktop-settings-tall-dark.webp" width="1200"/></div>
+</div>
+<figcaption>截图 · 设置首页：头像和昵称下方是“搜索设置项”搜索框，再往下按五个可折叠分组列出；只列这台设备、这个用户能用的项。</figcaption>
+</div>
+<div class="settings-grid">
+<a class="set-item" href="#sync"><span class="ico"><svg><use href="#i-server"></use></svg></span><span><b>数据管理</b><span class="d">导入、导出、纯本地、WebDAV 同步、自建服务器。</span></span></a>
+<a class="set-item" href="#history"><span class="ico"><svg><use href="#i-clock"></use></svg></span><span><b>溯源</b><span class="d">改动记录、任务索引。查看谁改了什么并撤销。</span></span></a>
+<a class="set-item" href="#appearance"><span class="ico"><svg><use href="#i-sun"></use></svg></span><span><b>外观</b><span class="d">语言、主题、明暗、主题色、玻璃、事项与日历。</span></span></a>
+<a class="set-item" href="#prefs"><span class="ico"><svg><use href="#i-list"></use></svg></span><span><b>列表</b><span class="d">保留最近完成、完成音效、快速添加目标、新事项位置、滑动操作、AI 发送键。</span></span></a>
+<a class="set-item" href="#deps"><span class="ico"><svg><use href="#i-graph"></use></svg></span><span><b>关系串联</b><span class="d">前置和后续、一串结束前保留在原处。</span></span></a>
+<a class="set-item" href="#extras"><span class="ico"><svg><use href="#i-star"></use></svg></span><span><b>标签</b><span class="d">颜色、分组、月历标记、倒数日、改名和删除。</span></span></a>
+<a class="set-item" href="#reminders"><span class="ico"><svg><use href="#i-bell"></use></svg></span><span><b>提醒</b><span class="d">默认提醒、隐藏通知内容、再次提醒、每日汇总、邮件和推送。</span></span></a>
+<a class="set-item" href="#ai"><span class="ico"><svg><use href="#i-sparkles"></use></svg></span><span><b>AI 整理</b><span class="d">模型配置、识别过的图片、用量、说明、列表页按钮、接入 agent。</span></span></a>
+<a class="set-item" href="#plugins"><span class="ico"><svg><use href="#i-plus"></use></svg></span><span><b>插件</b><span class="d">内置插件、第三方插件、权限、按设备启用。</span></span></a>
+<a class="set-item" href="#extras"><span class="ico"><svg><use href="#i-book"></use></svg></span><span><b>附件</b><span class="d">压缩图片、附件页、搜索附件。</span></span></a>
+<a class="set-item" href="#sync"><span class="ico"><svg><use href="#i-settings"></use></svg></span><span><b>系统</b><span class="d">连服务器、日历订阅、写入系统日历、回收站、删除所有数据。</span></span></a>
+<a class="set-item" href="#lock"><span class="ico"><svg><use href="#i-lock"></use></svg></span><span><b>隐私锁</b><span class="d">PIN、恢复码、闲置锁定、远程锁定。</span></span></a>
+<a class="set-item" href="#top"><span class="ico"><svg><use href="#i-book"></use></svg></span><span><b>教程</b><span class="d">打开这份使用教程，从开始使用、每天使用到数据与设置都能在这里查。</span></span></a>
+<a class="set-item" href="#updates"><span class="ico"><svg><use href="#i-info"></use></svg></span><span><b>关于</b><span class="d">版本、检查更新、更新日志、开源地址、致谢。</span></span></a>
+<a class="set-item" href="#updates"><span class="ico"><svg><use href="#i-users"></use></svg></span><span><b>账号</b><span class="d">显示名、用户名、密码、已登录设备、备份、切换账号。</span></span></a>
+</div>
+<div class="note"><b>服务器管理员：</b>使用自建服务器时，设置里还会多出“服务器”一组：版本升级、用户管理、邀请注册、邮件和推送、网络、附件压缩、备份和上传到网盘。</div>
+<h3 id="appearance">7.3 外观与玻璃主题<a aria-label="本节链接" class="anchor" href="#appearance">#</a></h3>
+<p><strong>设置 → 外观</strong>里可以调整语言、主题、明暗和主题色。主题有“原生、简洁、纸张、玻璃”四套，再加上插件提供的主题；初次打开默认是玻璃、浅色、翡翠绿主题色。每套是一整套样子：颜色、字体、圆角、卡片、勾选框、两条栏和动效一起变。</p><div class="figure">
+<div class="frame shot">
+<img alt="桌面端外观设置：语言、主题（原生、简洁、纸张、玻璃）、明暗、翡翠绿主题色和玻璃参数（浅色）" class="shot-img light-only" height="900" loading="lazy" src="./shots/desktop-appearance-light.webp" width="1440"/>
+<img alt="桌面端外观设置：语言、主题（原生、简洁、纸张、玻璃）、明暗、翡翠绿主题色和玻璃参数（深色）" class="shot-img dark-only" height="900" loading="lazy" src="./shots/desktop-appearance-dark.webp" width="1440"/>
+</div>
+<figcaption>截图 · 外观设置：默认是玻璃主题、浅色、翡翠绿主题色；下面可以调背景、模糊和卡片不透明度。</figcaption>
+</div>
+
+<p>选了玻璃时，下面多一组“玻璃”：背景（渐变、图片、桌面）、模糊（0–100%，默认 60%）、卡片不透明度（0–100%，默认 56%）。渐变由主题色生成，四个角各一种颜色；也可以选一张图片，或在 macOS、Windows 11 的桌面 App 上让主窗口透出桌面。系统打开“降低透明度”时，卡片和两条栏会换成不透明的。</p>
+<p>主题色有 8 种预设和“自定义”：翡翠绿（默认）、草绿、青、蓝、靛蓝、紫、粉、灰。下面“事项”和“日历”两组还可以设置事项用列表的颜色、在列表中显示描述第一行、所有事项显示倒数日、一周的第一天、节假日地区和时间轴视图。</p>
+<div aria-label="主题色预设" class="accent-row">
+<span class="sw on" style="background:#1b6b51" title="翡翠绿"></span>
+<span class="sw" style="background:#6a9a1f" title="草绿"></span>
+<span class="sw" style="background:#158fa3" title="青"></span>
+<span class="sw" style="background:#3b57c4" title="蓝"></span>
+<span class="sw" style="background:#4f5bd5" title="靛蓝"></span>
+<span class="sw" style="background:#7c4dbe" title="紫"></span>
+<span class="sw" style="background:#b33a72" title="粉"></span>
+<span class="sw" style="background:#6f6f6f" title="灰"></span>
+<span class="sw" style="background:conic-gradient(#f55,#fd5,#5d5,#5df,#55f,#d5f,#f55)" title="自定义"></span>
+<span class="small faint">主题和主题色存在各自的设备上</span>
+</div>
+<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置 → 外观</a><span class="dot">·</span><a href="#prefs">设置 → 列表</a></div>
+<h3 id="prefs">7.4 列表与提醒偏好<a aria-label="本节链接" class="anchor" href="#prefs">#</a></h3>
+<p><strong>设置 → 列表</strong>里可以设置：</p>
+<ul>
+<li><strong>保留最近完成的事项：</strong>0–20 项，最近完成的这几项划掉后留在原处。</li>
+<li><strong>完成音效：</strong>关、叮、清脆、水滴、木块、气泡、和弦；也可以跟随插件主题。</li>
+<li><strong>快速添加：</strong>添加到上次选的列表，或固定到某个列表。</li>
+<li><strong>新事项位置：</strong>排在所在列表的最前或最后。</li>
+<li><strong>撤销提示条：</strong>关闭后，自己刚做的改动不再弹出带撤销的提示条，仍可在改动记录里撤销。</li>
+<li><strong>进入编辑：</strong>单击或双击进入标题、描述编辑，双击可避免勾选清单时误入编辑。</li>
+<li><strong>滑动事项：</strong>手机左右滑动显示的操作，默认左滑删除、右滑更多，滑开后点显示的字样才执行。</li>
+<li><strong>AI 整理：</strong>发送键用 ⌘/Ctrl + Enter 还是 Enter；列表页是否显示 AI 整理按钮。</li>
+</ul>
+<p><strong>设置 → 提醒</strong>里可以设默认提醒、显示描述、隐藏通知内容、每日汇总的时间和未处理时再次提醒；连服务器时还有“邮件和推送”，每种方式一行，可以发送测试消息。Android 上还有通知、铃声和振动、准时提醒、闹钟模式、常驻通知等系统通知设置。</p>
+<div class="setting-link"><span>相关设置</span><a href="#reminders">设置 → 提醒</a><span class="dot">·</span><a href="#quickadd">快速添加</a></div>
+<h3 id="history">7.5 改动记录与撤销<a aria-label="本节链接" class="anchor" href="#history">#</a></h3>
+<p><strong>设置 → 溯源 → 改动记录</strong>列出最近的改动批次：谁改的、改前改后是什么，可以手动撤销。完成、删除、批量操作、AI 整理、移动、改标签等都会有带“撤销”的提示条；错过了提示条就来这里找。agent 做的改动同样记在这里，提示条上会写它的名字。</p>
+<p>不是所有设置都能撤销：跟着账号的设置（语言、一周的第一天、插件在哪些设备上启用等）不进改动记录；跟着设备的设置（主题、明暗、滑动操作等）也只影响这台设备。删除的事项在回收站保留 30 天，永久删除后不能撤销。</p>
+<div class="setting-link"><span>相关设置</span><a href="#trash">设置 → 系统 → 回收站</a><span class="dot">·</span><a href="#prefs">撤销提示条</a></div>
+<h3 id="updates">7.6 更新与平台<a aria-label="本节链接" class="anchor" href="#updates">#</a></h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>平台</th><th>安装方式</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>Android</td><td>APK，直接安装</td><td>Android 8.0 及以上</td></tr>
+<tr><td>iOS</td><td>SideStore 安装 IPA</td><td>iOS 16.4 及以上</td></tr>
+<tr><td>鸿蒙</td><td>侧载工具安装 HAP</td><td>HarmonyOS 5 及以上</td></tr>
+<tr><td>macOS</td><td>DMG，Apple 芯片或 Intel</td><td>macOS 14 及以上</td></tr>
+<tr><td>Windows</td><td>Setup EXE</td><td>Windows 10 / 11，x64</td></tr>
+<tr><td>Linux</td><td>deb、rpm 或 AppImage</td><td>x86_64，部分发行版另有 ARM64</td></tr>
+<tr><td>网页版</td><td>浏览器直接打开</td><td>连服务器时功能完整；本机模式受浏览器限制</td></tr>
+</tbody>
+</table>
+</div>
+<p>“设置 → 应用信息 → 关于”里可以查看版本、点击检查更新、查看更新日志；有新版本时会显示下载或重启入口。App 比服务器新时，还会显示“服务器版本”一行。安装包都在 <a href="https://github.com/Joeyli08/GetDone/releases/latest" rel="noopener" target="_blank">GitHub Releases</a>。</p>
+<p>安装或升级后第一次打开，会弹窗显示当前版本号，点“查看教程”直接打开设置里的教程页（设置 → 应用信息 → 教程）。</p>
+<div class="setting-link"><span>相关设置</span><a href="#settings-map">设置 → 应用信息 → 教程 / 关于 / 开源地址 / 致谢</a></div>
+<div class="chapter-nav">
+<a href="#advanced">← 上一章：进阶能力</a>
+<a class="next" href="#help">下一章：常见问题 →</a>
+</div>
+</section>
+<section class="panel chapter" id="help">
+<div class="chapter-head"><span class="chapter-num">08</span><span class="chapter-tag">帮助</span></div>
+<h2 id="faq">常见问题<a aria-label="本节链接" class="anchor" href="#faq">#</a></h2>
+<div class="faq">
+<details>
+<summary>为什么新事项没有出现在今日待办？</summary>
+<p>今日待办只列今天到期、已经逾期和主动加入今天的事项。没有任务时间的事项默认不在这里；还没到“可做时间”、或还有前置没完成的事项也不会出现。可以在事项详情里加入今天，或点右上角的灯<b>建议</b>，从里面挑一条加入。</p>
+</details>
+<details>
+<summary>为什么看不到“前置 / 后续”？</summary>
+<p>“关系串联”默认关闭。到<b>设置 → 特色功能 → 关系串联</b>打开开关，详情里才会显示前置、后续和添加按钮，批量操作里才会出现“串联”。已有关系数据不会丢。</p>
+</details>
+<details>
+<summary>为什么列表页右上角没有 AI 魔杖？</summary>
+<p>AI 整理事项的按钮默认不显示。到<b>设置 → AI 整理 → 列表页按钮</b>，打开“显示 AI 整理按钮”。AI 添加不受这个开关影响，仍然可以在快速添加栏点“✦”。</p>
+</details>
+<details>
+<summary>为什么找不到共享列表？</summary>
+<p>共享只在自建服务器模式下可用。纯本地和 WebDAV 模式没有共享；确认已连接服务器、对方和你在同一个服务器上，并且已经把你加为成员。共享给你的列表在“共享给我”一组。</p>
+</details>
+<details>
+<summary>删除的事项还能恢复吗？</summary>
+<p>可以，删除的事项会进入回收站并保留 30 天。到<b>设置 → 系统 → 回收站</b>里恢复即可；超过 30 天会自动永久删除。删除后马上看到的提示条上也有“撤销”。</p>
+</details>
+<details>
+<summary>AI 功能需要联网吗？</summary>
+<p>AI 添加和 AI 整理需要调用你配置的模型接口，因此需要网络。模型配置可以选择“仅保存在本机”，但这只表示配置保存在本机，不代表模型可以离线运行。</p>
+</details>
+<details>
+<summary>电脑上怎么更快地新建事项？</summary>
+<p>电脑端可以直接用添加栏，也支持粘贴和拖入文件。桌面 App 还有“识别剪贴板”开关：回到 GetDone 时，剪贴板里有带日期或时间的文字，会询问是否添加。</p>
+</details>
+<details>
+<summary>本机的数据怎么搬到服务器？</summary>
+<p>两种用法的数据不会自动迁移。先在原设备“导出数据”，连上服务器后再“导入数据”，导入时选择合并或替换。反过来从服务器搬回本机也一样。搬迁前建议先保留一份完整备份。</p>
+</details>
+<details>
+<summary>重复事项完成后，为什么还留在今日待办？</summary>
+<p>重复事项完成一次后会带着下一次的截止日期留在列表里。如果不想提前看到，可以给它设“可做时间”，没到时间前它不会进今日待办；第一次遇到时界面会有提示。</p>
+</details>
+<details>
+<summary>手机和电脑要一起升级吗？</summary>
+<p>连服务器时，App 和服务器版本相差太多可能用不了新功能；App 比服务器新时，“关于”里会显示“服务器版本”。升级服务器前建议先备份，具体步骤见官方文档的“部署服务器”。</p>
+</details>
+</div>
+<div class="setting-link"><a class="doc-link" href="https://joeyli08.github.io/GetDone/guide/faq" rel="noopener" target="_blank">官方文档：常见问题 ↗</a></div>
+<h3 id="docs">官方文档与下载<a aria-label="本节链接" class="anchor" href="#docs">#</a></h3>
+<p class="lead">下面这些链接会打开 GetDone 的在线文档和 GitHub 仓库，适合继续深入查看安装、部署、插件开发和常见问题。</p>
+<div class="docs-grid">
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/install" rel="noopener" target="_blank"><span class="di">→</span><span><b>下载和安装</b><span class="d">各平台安装包、系统要求和安装步骤。</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/basics" rel="noopener" target="_blank"><span class="di">▤</span><span><b>基本用法</b><span class="d">事项、附件、先后、完成、批量操作等。</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/faq" rel="noopener" target="_blank"><span class="di">?</span><span><b>常见问题</b><span class="d">数据模式、同步、提醒和日常问题。</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/share" rel="noopener" target="_blank"><span class="di">◉</span><span><b>共享列表</b><span class="d">成员、权限、负责人和共享协作。</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/ai" rel="noopener" target="_blank"><span class="di">✦</span><span><b>AI 整理</b><span class="d">AI 添加、整理列表和模型配置。</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/agent" rel="noopener" target="_blank"><span class="di">⌘</span><span><b>接入 agent</b><span class="d">命令行、MCP 和工具接口。</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/using-plugins" rel="noopener" target="_blank"><span class="di">▦</span><span><b>使用插件</b><span class="d">安装、权限、内置插件和第三方插件。</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/local" rel="noopener" target="_blank"><span class="di">⌂</span><span><b>在本机使用</b><span class="d">纯本地、借网盘、局域网连接和备份。</span></span></a>
+<a class="doc-card" href="https://joeyli08.github.io/GetDone/guide/server" rel="noopener" target="_blank"><span class="di">▥</span><span><b>部署服务器</b><span class="d">自建服务器、账号、共享和备份。</span></span></a>
+<a class="doc-card" href="https://github.com/Joeyli08/GetDone/releases/latest" rel="noopener" target="_blank"><span class="di">↓</span><span><b>下载最新版本</b><span class="d">GitHub Releases，各平台安装包。</span></span></a>
+</div>
+<div class="setting-link"><a class="doc-link" href="https://github.com/Joeyli08/GetDone" rel="noopener" target="_blank">GitHub 开源仓库 ↗</a><span class="dot">·</span><a href="#top">回到页面顶部 ↑</a></div>
+<div class="chapter-nav">
+<a href="#data">← 上一章：数据与设置</a>
+<a class="next" href="#top">回到开头 ↑</a>
+</div>
+</section>
+<div class="page-end">读到这儿，基础用法就齐了。剩下的细节可以在应用里随手试，或到<a href="#docs">官方文档</a>继续看。</div>
+</main>
+</div>
+<footer class="footer">
+<div class="footer-inner">
+<span>本教程基于 GetDone 2.2.4 与项目设计文档整理，界面和功能可能随版本调整，以实际版本为准。</span>
+<span>GetDone 基于 NextTodo 二次开发，MIT License。</span>
+</div>
+</footer>
+<button aria-label="回到顶部" class="to-top" id="toTop" title="回到顶部" type="button">↑</button>
+<div aria-live="polite" class="toast" id="toast" role="status"></div>
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+  }
+
+  /* 深浅色 */
+  var themeBtn = document.getElementById("themeToggle");
+  var themeIcon = document.getElementById("themeIcon");
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    var use = themeIcon.querySelector("use");
+    if (use) use.setAttribute("href", theme === "dark" ? "#i-sun" : "#i-moon");
+    themeBtn.setAttribute("aria-label", theme === "dark" ? "切换到浅色" : "切换到深色");
+  }
+  (function () {
+    var stored = null;
+    try { stored = localStorage.getItem("getdone-tutorial-theme"); } catch (e) {}
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(stored || (prefersDark ? "dark" : "light"));
+  })();
+  themeBtn.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("getdone-tutorial-theme", next); } catch (e) {}
+    toast(next === "dark" ? "已切换到深色" : "已切换到浅色");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "t" && e.key !== "T") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable)) return;
+    themeBtn.click();
+  });
+
+  /* 复制链接 */
+  function copyLink() {
+    var url = location.href;
+    function fallback() {
+      var area = document.createElement("textarea");
+      area.value = url;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-999px";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); toast("已复制本页链接"); }
+      catch (e) { toast("复制失败，请手动复制地址栏"); }
+      document.body.removeChild(area);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast("已复制本页链接"); }, fallback);
+    } else fallback();
+  }
+  document.getElementById("copyLink").addEventListener("click", copyLink);
+  document.getElementById("copyLink2").addEventListener("click", copyLink);
+
+
+  /* 阅读进度与回到顶部 */
+  var bar = document.getElementById("readProgress");
+  var topBtn = document.getElementById("toTop");
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0).toFixed(2) + "%";
+      topBtn.classList.toggle("show", doc.scrollTop > 640);
+      spy();
+      ticking = false;
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  topBtn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  /* 目录高亮 */
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+  var byId = {};
+  tocLinks.forEach(function (a) {
+    var id = a.getAttribute("href").slice(1);
+    if (!byId[id]) byId[id] = [];
+    byId[id].push(a);
+  });
+  var targets = Array.prototype.slice.call(document.querySelectorAll("#main section[id], #main h3[id]"));
+  var activeId = null;
+  function spy() {
+    var line = (parseInt(getComputedStyle(root).getPropertyValue("--topbar"), 10) || 58) + 46;
+    var current = targets[0];
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i].getBoundingClientRect().top <= line) current = targets[i];
+    }
+    if (!current || current.id === activeId) return;
+    activeId = current.id;
+    tocLinks.forEach(function (a) {
+      a.classList.toggle("active", a.getAttribute("href") === "#" + activeId);
+    });
+    var active = byId[activeId] && byId[activeId][0];
+    if (active && active.classList.contains("toc-link")) {
+      var group = active.closest(".toc-group");
+      var chapter = group && group.querySelector(".toc-chapter");
+      if (chapter) chapter.classList.add("active");
+      Array.prototype.forEach.call(document.querySelectorAll(".toc-chapter"), function (c) {
+        if (c !== chapter) c.classList.remove("active");
+      });
+    }
+  }
+
+  /* 手机目录抽屉 */
+  var sidebar = document.getElementById("sidebar");
+  var scrim = document.getElementById("scrim");
+  var tocToggle = document.getElementById("tocToggle");
+  function closeToc() {
+    sidebar.classList.remove("open");
+    scrim.classList.remove("open");
+    tocToggle.setAttribute("aria-expanded", "false");
+  }
+  function openToc() {
+    sidebar.classList.add("open");
+    scrim.classList.add("open");
+    tocToggle.setAttribute("aria-expanded", "true");
+  }
+  tocToggle.addEventListener("click", function () {
+    if (sidebar.classList.contains("open")) closeToc(); else openToc();
+  });
+  scrim.addEventListener("click", closeToc);
+  sidebar.addEventListener("click", function (e) {
+    if (e.target.closest("a")) closeToc();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeToc(); });
+  window.addEventListener("resize", function () { if (window.innerWidth > 900) closeToc(); });
+
+  /* 目录搜索 */
+  var search = document.getElementById("tocSearch");
+  search.addEventListener("input", function () {
+    var q = search.value.trim().toLowerCase();
+    Array.prototype.forEach.call(document.querySelectorAll(".toc-group"), function (group) {
+      var chapter = group.querySelector(".toc-chapter");
+      var links = Array.prototype.slice.call(group.querySelectorAll(".toc-link"));
+      var chapterHit = !q || (chapter && chapter.textContent.toLowerCase().indexOf(q) !== -1);
+      var linkHits = 0;
+      links.forEach(function (link) {
+        var hit = !q || chapterHit || link.textContent.toLowerCase().indexOf(q) !== -1;
+        link.classList.toggle("hidden", !hit);
+        if (hit) linkHits++;
+      });
+      if (chapter) chapter.classList.toggle("hidden", !(chapterHit || linkHits));
+      group.classList.toggle("hidden", !(chapterHit || linkHits));
+    });
+  });
+
+  onScroll();
+  spy();
+})();
+</script>
+</body></html>

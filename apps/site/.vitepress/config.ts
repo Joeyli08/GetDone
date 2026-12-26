@@ -25,35 +25,16 @@ export default defineConfig({
       description: "以完成为目标的待办事项记录应用，可在本机使用，也可自行部署、多端同步",
       themeConfig: {
         nav: [
-          { text: "快速上手", link: "/guide/" },
-          { text: "常见问题", link: "/guide/faq" },
+          { text: "使用教程", link: "/guide/" },
           { text: "下载", link: releases },
+          { text: "GitHub", link: "https://github.com/Joeyli08/GetDone" },
         ],
         sidebar: [
           {
             text: "开始",
             items: [
-              { text: "快速上手", link: "/guide/" },
+              { text: "使用教程", link: "/guide/" },
               { text: "下载和安装", link: "/guide/install" },
-              { text: "基本用法", link: "/guide/basics" },
-              { text: "常见问题", link: "/guide/faq" },
-            ],
-          },
-          {
-            text: "进阶",
-            items: [
-              { text: "共享文件夹", link: "/guide/share" },
-              { text: "AI 整理", link: "/guide/ai" },
-              { text: "接入 agent", link: "/guide/agent" },
-              { text: "使用插件", link: "/guide/using-plugins" },
-              { text: "开发插件", link: "/guide/plugins" },
-            ],
-          },
-          {
-            text: "数据",
-            items: [
-              { text: "在本机使用", link: "/guide/local" },
-              { text: "部署服务器", link: "/guide/server" },
             ],
           },
         ],
@@ -77,35 +58,16 @@ export default defineConfig({
       description: "A task app built for finishing what you write down. Use it on one device, or run your own server and sync everywhere",
       themeConfig: {
         nav: [
-          { text: "Get started", link: "/en/guide/" },
-          { text: "FAQ", link: "/en/guide/faq" },
+          { text: "Tutorial", link: "/en/guide/" },
           { text: "Download", link: releases },
+          { text: "GitHub", link: "https://github.com/Joeyli08/GetDone" },
         ],
         sidebar: [
           {
             text: "Start",
             items: [
-              { text: "Get started", link: "/en/guide/" },
+              { text: "Tutorial", link: "/en/guide/" },
               { text: "Download and install", link: "/en/guide/install" },
-              { text: "The basics", link: "/en/guide/basics" },
-              { text: "FAQ", link: "/en/guide/faq" },
-            ],
-          },
-          {
-            text: "More",
-            items: [
-              { text: "Shared folders", link: "/en/guide/share" },
-              { text: "AI", link: "/en/guide/ai" },
-              { text: "Connect agents", link: "/en/guide/agent" },
-              { text: "Use plugins", link: "/en/guide/using-plugins" },
-              { text: "Write a plugin", link: "/en/guide/plugins" },
-            ],
-          },
-          {
-            text: "Data",
-            items: [
-              { text: "Use on this device", link: "/en/guide/local" },
-              { text: "Deploy a server", link: "/en/guide/server" },
             ],
           },
         ],

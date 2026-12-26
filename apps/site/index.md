@@ -6,7 +6,7 @@ hero:
   tagline: 以完成为目标的待办事项记录应用。可在本机使用，也可自行部署、多端同步。
   actions:
     - theme: brand
-      text: 快速上手
+      text: 使用教程
       link: /guide/
     - theme: alt
       text: 在线体验
