@@ -55,8 +55,25 @@ html.dark .light-only {
 
 /* ---- Home page: only the mark, name, tagline and the four ways in, on a G-blue and check-green backdrop. ---- */
 
+/* The page is one screen tall, but a phone's browser bar slides away on scroll and leaves a strip below it:
+   the page behind the backdrop, and the canvas past either end while it overscrolls, carry the backdrop's last color. */
+html:has(.home-page),
+html:has(.home-page) body {
+  background: #effbf7;
+}
+
+html.dark:has(.home-page),
+html.dark:has(.home-page) body {
+  background: #06131a;
+  color-scheme: dark;
+}
+
 .home-page {
-  background: #f5faff;
+  background: #effbf7;
+}
+
+.dark .home-page {
+  background: #06131a;
 }
 
 .home-page .VPFooter {
@@ -74,11 +91,8 @@ html.dark .light-only {
 }
 
 .gd-backdrop {
-  position: absolute;
-  top: calc(var(--vp-nav-height) * -1);
-  left: 0;
-  right: 0;
-  height: calc(100% + var(--vp-nav-height));
+  position: fixed;
+  inset: 0;
   overflow: hidden;
   z-index: 0;
   background:
