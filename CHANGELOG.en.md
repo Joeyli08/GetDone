@@ -2,6 +2,14 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.5.0 · 2026-12-26
+
+### Fixes
+
+#### Apps
+
+- On Android, Export data now saves straight to the system Download/GetDone folder instead of opening the system save picker, and the message afterward says the backup is saved in the system Download/GetDone folder.
+
 ## 2.2.4 · 2026-12-25
 
 ### Improvements

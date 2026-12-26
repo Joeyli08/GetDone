@@ -172,6 +172,7 @@
     <string name="reading_attachment">读取附件</string>
     <string name="opening_attachment">打开附件</string>
     <string name="saving_export">保存导出数据</string>
+    <string name="storage_for_export">需要存储权限才能把备份保存到系统 Download/GetDone 文件夹</string>
     <string name="saving_update">保存安装包</string>
     <string name="saving_attachment">保存附件</string>
     <string name="sharing">分享</string>

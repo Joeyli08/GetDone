@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { Download, Upload } from "lucide-react";
+import { app } from "../api/http";
 import { useView, useCommit } from "../session";
 import { Action } from "../ui/controls";
 import { Modal, forUser, useFeedback } from "../ui/feedback";
@@ -109,6 +110,10 @@ export function ExportPage() {
         "application/x-tar",
       );
       if (!saved) return;
+      if (saved.folder === "Download/GetDone") {
+        snack(tr("已导出 {{count}} 项任务和 {{folders}} 个列表，导出备份已保存在系统Download/GetDone文件夹中", { count: data.tasks.length, folders: data.folders.length }));
+        return;
+      }
       const to = saved.path ?? (saved.folder ? `${saved.folder}/${saved.name}` : saved.name);
       snack(tr("已导出 {{count}} 项任务和 {{folders}} 个列表到 {{to}}", { count: data.tasks.length, folders: data.folders.length, to }));
     } catch (e) {
@@ -118,7 +123,12 @@ export function ExportPage() {
 
   return (
     <div className="group">
-      <Action label={tr("导出数据")} sub={tr("把全部任务和列表层级保存为文件，由你选择存放位置。")} icon={<Upload size={20} />} onClick={() => void doExport()} />
+      <Action
+        label={tr("导出数据")}
+        sub={app === "android" ? tr("把全部任务和列表层级保存到系统 Download/GetDone 文件夹。") : tr("把全部任务和列表层级保存为文件，由你选择存放位置。")}
+        icon={<Upload size={20} />}
+        onClick={() => void doExport()}
+      />
     </div>
   );
 }

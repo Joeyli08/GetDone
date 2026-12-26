@@ -5,16 +5,19 @@ import android.app.NotificationManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ActivityNotFoundException
+import android.content.ContentValues
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
-import android.provider.DocumentsContract
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
@@ -88,6 +91,7 @@ private val LAUNCH = mapOf(
     permissions = [
         Permission(alias = "calendar", strings = [Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR]),
         Permission(alias = "notifications", strings = [Manifest.permission.POST_NOTIFICATIONS]),
+        Permission(alias = "storage", strings = [Manifest.permission.WRITE_EXTERNAL_STORAGE]),
     ],
 )
 class GetDonePlugin : Plugin() {
@@ -98,9 +102,6 @@ class GetDonePlugin : Plugin() {
     /** The APK downloaded for the user to save, and whether it came from the place after the first, while
      * the page asks where it goes. */
     @Volatile private var apkToSave: Pair<File, Boolean>? = null
-
-    /** The exported data written to the cache, with the name offered to the picker, while the page asks where it goes. */
-    @Volatile private var exportToSave: Pair<File, String>? = null
 
     /** Calendar access as the calendars can be read: granted, the system's app ops may still turn it down
      * (`DeviceCalendar.allowed`), and then the user is to allow it in the system's settings. */
@@ -784,10 +785,28 @@ class GetDonePlugin : Plugin() {
         }
     }
 
-    /** Writes exported data (`data` in base64) as `name` of `type` to the cache, then asks where to save
-     * it, opening the Downloads folder: `saved`, the file's name, or nothing when the user cancelled. */
+    /** Writes exported data (`data` in base64) as `name` into the system's Download/GetDone folder:
+     * `saved`, the file's name (a number added when one of that name is there), and `folder`, where it
+     * is. Android 10 and on need no permission for it; Android 8 and 9 are asked for storage first. */
     @PluginMethod
     fun saveExport(call: PluginCall) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && getPermissionState("storage") != PermissionState.GRANTED) {
+            requestPermissionForAlias("storage", call, "storageForExport")
+            return
+        }
+        writeExport(call)
+    }
+
+    @PermissionCallback
+    private fun storageForExport(call: PluginCall) {
+        if (getPermissionState("storage") != PermissionState.GRANTED) {
+            call.reject(Language.speaking(context).getString(R.string.storage_for_export))
+            return
+        }
+        writeExport(call)
+    }
+
+    private fun writeExport(call: PluginCall) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val name = call.getString("name") ?: throw IllegalArgumentException("missing name")
@@ -795,39 +814,8 @@ class GetDonePlugin : Plugin() {
                     throw IllegalArgumentException("invalid name")
                 }
                 val bytes = Base64.decode(call.getString("data") ?: throw IllegalArgumentException("missing data"), Base64.DEFAULT)
-                val dir = File(context.cacheDir, "export").apply { mkdirs() }
-                val file = File.createTempFile("GetDone-", ".tar", dir)
-                file.writeBytes(bytes)
-                Handler(Looper.getMainLooper()).post {
-                    if (waiting) {
-                        file.delete()
-                        call.reject(Language.speaking(context).getString(R.string.sheet_open), "busy")
-                        return@post
-                    }
-                    exportToSave = file to name
-                    // A generic type keeps every system's picker able to create the file; EXTRA_TITLE
-                    // still gives it the .tar name (application/x-tar is refused by some providers).
-                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("*/*")
-                        .putExtra(Intent.EXTRA_TITLE, name)
-                    // Open on Downloads through the standard external-storage document id. The
-                    // downloads provider's root id ("downloads") is not a document id and made some
-                    // pickers crash when the user confirmed the save.
-                    runCatching {
-                        intent.putExtra(
-                            DocumentsContract.EXTRA_INITIAL_URI,
-                            DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download"),
-                        )
-                    }
-                    try {
-                        startActivityForResult(call, intent, "exportTo")
-                    } catch (e: Exception) {
-                        file.delete()
-                        exportToSave = null
-                        val speaking = Language.speaking(context)
-                        call.reject(forUser(speaking, speaking.getString(R.string.saving_export), e), kind(e), e)
-                    }
-                }
+                val saved = writeToDownloads(name, bytes)
+                call.resolve(JSObject().put("saved", saved).put("folder", EXPORT_FOLDER))
             } catch (e: Exception) {
                 val speaking = Language.speaking(context)
                 call.reject(forUser(speaking, speaking.getString(R.string.saving_export), e), kind(e), e)
@@ -835,28 +823,62 @@ class GetDonePlugin : Plugin() {
         }
     }
 
-    @ActivityCallback
-    private fun exportTo(call: PluginCall?, result: ActivityResult) {
-        waiting = false
-        val pending = exportToSave
-        exportToSave = null
-        if (call == null) {
-            pending?.first?.delete()
-            return
-        }
-        val uri = result.data?.data
-        if (uri == null || pending == null) {
-            pending?.first?.delete()
-            return call.resolve(JSObject())
-        }
-        val (file, wanted) = pending
-        work(call, R.string.saving_export) {
-            try {
-                openWrite(uri).use { out -> file.inputStream().use { it.copyTo(out) } }
-                JSObject().put("saved", name(uri) ?: wanted)
-            } finally {
-                file.delete()
+    /** `bytes` as `name` in Download/GetDone, a number added when that name is taken: the name saved as. */
+    private fun writeToDownloads(name: String, bytes: ByteArray): String {
+        val relative = "${Environment.DIRECTORY_DOWNLOADS}/$EXPORT_DIR"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val resolver = context.contentResolver
+            val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            val taken = mutableSetOf<String>()
+            resolver.query(
+                collection,
+                arrayOf(MediaStore.Downloads.DISPLAY_NAME),
+                "${MediaStore.Downloads.RELATIVE_PATH} = ?",
+                arrayOf("$relative/"),
+                null,
+            )?.use { cursor ->
+                while (cursor.moveToNext()) cursor.getString(0)?.let(taken::add)
             }
+            val saved = freeName(name, taken)
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, saved)
+                put(MediaStore.Downloads.MIME_TYPE, "application/x-tar")
+                put(MediaStore.Downloads.RELATIVE_PATH, relative)
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(collection, values) ?: throw IOException("cannot create $saved")
+            try {
+                (resolver.openOutputStream(uri) ?: throw IOException("cannot open $saved")).use { it.write(bytes) }
+                values.clear()
+                values.put(MediaStore.Downloads.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+            } catch (e: Exception) {
+                runCatching { resolver.delete(uri, null, null) }
+                throw e
+            }
+            return saved
+        }
+        @Suppress("DEPRECATION")
+        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), EXPORT_DIR)
+        if (!dir.isDirectory && !dir.mkdirs()) throw IOException("cannot create ${dir.path}")
+        val saved = freeName(name, dir.list()?.toSet().orEmpty())
+        val file = File(dir, saved)
+        file.writeBytes(bytes)
+        MediaScannerConnection.scanFile(context, arrayOf(file.path), arrayOf("application/x-tar"), null)
+        return saved
+    }
+
+    /** `name`, or with a number before its extension when `taken` already has it, as the desktop app does. */
+    private fun freeName(name: String, taken: Set<String>): String {
+        if (name !in taken) return name
+        val dot = name.lastIndexOf('.')
+        val stem = if (dot > 0) name.substring(0, dot) else name
+        val extension = if (dot > 0) name.substring(dot) else ""
+        var n = 2
+        while (true) {
+            val candidate = "$stem ($n)$extension"
+            if (candidate !in taken) return candidate
+            n++
         }
     }
 
@@ -919,6 +941,8 @@ class GetDonePlugin : Plugin() {
 
     companion object {
         private const val MOVED = "moved"
+        private const val EXPORT_DIR = "GetDone"
+        private const val EXPORT_FOLDER = "Download/GetDone"
 
         /** Has the app's page move `task`, of the time `occurrence` of a repeating one, to be due on `date`: the
          * rules are the page's (docs/android/reminders.md#弹窗提醒). Retained until the page listens; with no page

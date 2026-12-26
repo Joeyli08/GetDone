@@ -133,6 +133,10 @@ App 的图标是[产品图标](ui.md#产品图标)（白磁贴、蓝 G、青绿�
 - 复制（App 里的和社区插件的）由原生用 `ClipboardManager` 写：Chromium 118 以前的 WebView 不让网页写，点按时也不让。社区插件读剪贴板（`paste`）同样由原生读，只取文字：WebView 不让网页读。插件的震动用 WebView 的 `navigator.vibrate`，为此声明 `VIBRATE` 权限。插件取位置（`location`）用 WebView 的 `navigator.geolocation`，由 Capacitor 第一次用时请求系统的定位权限；清单里声明大致的，精确的只声明到 Android 11：Capacitor 两个一起要，Android 12 以前只给了大致的也不让网页用；Android 12 起再要精确的，每次打开 App 都会问要不要改成精确位置。用户选“大致位置”就够，GetDone 交给插件的只到小数点后两位。
 - 拍照用 `<input type="file" accept="image/*" capture="environment">`，由 Capacitor 的 WebView 打开系统相机。清单里要在 `<queries>` 里声明相机的 `IMAGE_CAPTURE`：Android 11 起不声明就找不到相机 App，Capacitor 会改为打开照片选择器。
 
+## 导出数据
+
+设置“数据管理 › 导出 › 导出数据”在 Android 上不打开系统的保存位置选择，直接把文件写到公共下载目录下的 `GetDone` 文件夹（`Download/GetDone`）：Android 10 起用 `MediaStore.Downloads` 写入，不需要存储权限；Android 8、9 在第一次导出时请求存储权限（`WRITE_EXTERNAL_STORAGE`）。目录不存在时新建；同名的文件已有时在名字后加序号（`GetDone-备份-2026-12-26 (2).tar`），不覆盖。写好后插件回答 `saved` 和 `folder`（`Download/GetDone`），页面提示“已导出 …，导出备份已保存在系统Download/GetDone文件夹中”。文件在系统的文件管理器和下载管理中都能看到。
+
 ## 更新
 
 总体见[总体设计](design/updates.md)。连服务器时，APK 和版本清单从登录的服务器镜像的 `/app/android.json` 取，网页部分另从登录的服务器热更新；本机模式从 GitHub 最新 Release 取（GitHub 慢或连不上时从 AtomGit 取，见[下载源](design/updates.md#下载源)）。

@@ -251,6 +251,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- To install the newer APK the server offers: docs/android.md#更新. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 8 and 9 write the exported data into Download/GetDone as a file; Android 10 and on need none:
+         docs/android.md#导出数据. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <!-- To write the tasks with a deadline into the system calendar: docs/android.md#写入系统日历. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
