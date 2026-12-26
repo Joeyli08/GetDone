@@ -83,22 +83,49 @@ export interface Gesture {
   end(drop: boolean): void;
 }
 
+/** The touch in `list` with `id`, if still down. */
+const findTouch = (list: TouchList, id: number): Touch | null => {
+  for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+  return null;
+};
+
+/** Whether `list` includes the touch with `id`. */
+const endedTouch = (list: TouchList, id: number): boolean => {
+  for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return true;
+  return false;
+};
+
 /** Hears a press on one of `rows` in `el` becoming a drag, and the drag's moves and end, wherever they
  * happen: once up, the moves are the drag's alone, not also a swipe's under it. Returns how to cut the
- * drag short, and to stop hearing, cutting it short too. */
+ * drag short, and to stop hearing, cutting it short too. Touch uses touch events, whose moves an Android
+ * WebView keeps delivering while it cancels a pointer mid-gesture; a mouse drags with pointer events. */
 export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel(): void; stop(): void } {
   // The pointer whose press became a drag: letting it go is not also a tap.
-  let spent: number | null = null;
+  let spent: number | "touch" | null = null;
   // A mouse's press has no timer: it drags as soon as it moves.
   let press: { id: number; x: number; y: number; row: HTMLElement; touched: EventTarget; timer?: ReturnType<typeof setTimeout> } | null = null;
   /** The pointer whose press lifted a row, and what it touched. */
   let lifted: { id: number; touched: EventTarget } | null = null;
+  // A finger's press waits still for the hold; moving before it leaves the gesture to scrolling or a swipe.
+  let touchPress: { id: number; x: number; y: number; row: HTMLElement; touched: EventTarget; timer: ReturnType<typeof setTimeout> } | null = null;
+  /** The touch whose press lifted a row, and what it touched. */
+  let touchLifted: { id: number; touched: EventTarget } | null = null;
   // Once a row is up, the finger moves it instead of scrolling the page: heard on `el`, so that the
   // browser waits for that from the touch's start, and on what it touched, which still has its touches
   // should the row go meanwhile, as a calendar's page turns.
   const still = (e: Event) => e.preventDefault();
   const touchMove = (e: TouchEvent) => {
-    if (lifted !== null) e.preventDefault();
+    if (touchPress) {
+      const t = findTouch(e.touches, touchPress.id);
+      if (t && Math.hypot(t.clientX - touchPress.x, t.clientY - touchPress.y) > SLOP) cancelTouchPress();
+      return;
+    }
+    if (touchLifted === null) return;
+    const t = findTouch(e.touches, touchLifted.id);
+    if (!t) return;
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    g.move(t.clientX, t.clientY);
   };
   const lift = () => {
     const { id, x, y, row, touched, timer } = press!;
@@ -116,26 +143,65 @@ export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel()
     // Held still, the row is up and choosing at once; moved instead, choosing stays as it was.
     if (timer !== undefined) g.hold?.(row);
   };
+  const liftTouch = () => {
+    const p = touchPress;
+    if (!p) return;
+    touchPress = null;
+    if (!el.contains(p.row) || !g.can(p.row, true)) return;
+    spent = "touch";
+    touchLifted = { id: p.id, touched: p.touched };
+    g.lift(p.row, p.x, p.y, true);
+    p.touched.addEventListener("touchmove", still, { passive: false });
+    navigator.vibrate?.(10);
+    g.hold?.(p.row);
+  };
   const cancelPress = () => {
     if (press) clearTimeout(press.timer);
     press = null;
   };
+  const cancelTouchPress = () => {
+    if (touchPress) clearTimeout(touchPress.timer);
+    touchPress = null;
+  };
   const end = (drop: boolean) => {
     cancelPress();
-    if (lifted === null) return;
-    spent = lifted.id;
-    lifted.touched.removeEventListener("touchmove", still);
-    lifted = null;
-    g.end(drop);
+    cancelTouchPress();
+    if (lifted !== null) {
+      const { id, touched } = lifted;
+      spent = id;
+      lifted = null;
+      touched.removeEventListener("touchmove", still);
+      g.end(drop);
+    } else if (touchLifted !== null) {
+      const { touched } = touchLifted;
+      spent = "touch";
+      touchLifted = null;
+      touched.removeEventListener("touchmove", still);
+      g.end(drop);
+      setTimeout(() => {
+        if (spent === "touch") spent = null;
+      }, 400);
+    }
   };
   const down = (e: PointerEvent) => {
+    // Touch is heard below, through touch events, which Android keeps while it cancels pointers.
+    if (e.pointerType === "touch") return;
     const row = (e.target as Element).closest<HTMLElement>(rows);
     // With Control held, a Mac takes the click for a right click: it opens the row's menu.
-    if (!e.isPrimary || e.button !== 0 || e.ctrlKey || !row || !el.contains(row) || lifted !== null || !g.can(row, e.pointerType !== "mouse")) return;
+    if (!e.isPrimary || e.button !== 0 || e.ctrlKey || !row || !el.contains(row) || lifted !== null || touchLifted !== null || !g.can(row, e.pointerType !== "mouse")) return;
     spent = null;
     press = { id: e.pointerId, x: e.clientX, y: e.clientY, row, touched: e.target!, timer: e.pointerType === "mouse" ? undefined : setTimeout(lift, HOLD_MS) };
   };
+  const touchStart = (e: TouchEvent) => {
+    if (e.touches.length !== 1 || press !== null || touchPress !== null || lifted !== null || touchLifted !== null) return;
+    const row = (e.target as Element).closest<HTMLElement>(rows);
+    if (!row || !el.contains(row) || !g.can(row, true)) return;
+    const t = e.changedTouches[0];
+    spent = null;
+    touchPress = { id: t.identifier, x: t.clientX, y: t.clientY, row, touched: e.target!, timer: setTimeout(liftTouch, HOLD_MS) };
+  };
   const move = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
     if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLOP) {
       if (press.timer === undefined) lift();
       else cancelPress();
@@ -145,28 +211,41 @@ export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel()
     g.move(e.clientX, e.clientY);
   };
   const up = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
     if (press?.id === e.pointerId || lifted?.id === e.pointerId) end(e.type === "pointerup");
     // The click comes right after.
-    if (spent === e.pointerId) setTimeout(() => (spent = null), 50);
+    if (spent === e.pointerId) setTimeout(() => (spent === e.pointerId ? (spent = null) : undefined), 50);
+  };
+  const touchEnd = (e: TouchEvent) => {
+    if (touchPress && endedTouch(e.changedTouches, touchPress.id)) cancelTouchPress();
+    if (touchLifted && endedTouch(e.changedTouches, touchLifted.id)) end(e.type === "touchend");
   };
   const blur = () => end(false);
   const key = (e: KeyboardEvent) => {
-    if (lifted === null || e.key !== "Escape") return;
+    if ((lifted === null && touchLifted === null) || e.key !== "Escape") return;
     e.preventDefault();
     end(false);
   };
   const menu = (e: Event) => {
-    if (press || lifted !== null) e.preventDefault();
+    if (press || touchPress || lifted !== null || touchLifted !== null) e.preventDefault();
   };
   const click = (e: Event) => {
-    if (spent !== null) e.stopPropagation();
+    if (spent === null) return;
+    e.stopPropagation();
+    if (spent === "touch") {
+      e.preventDefault();
+      spent = null;
+    }
   };
   el.addEventListener("pointerdown", down);
+  el.addEventListener("touchstart", touchStart, { passive: true });
   // Moves and the release are heard wherever they happen, also outside `el`, and first: a row's swipe
   // (rows.tsx) keeps its moves from what holds it.
   addEventListener("pointermove", move, true);
   addEventListener("pointerup", up, true);
   addEventListener("pointercancel", up, true);
+  addEventListener("touchend", touchEnd, true);
+  addEventListener("touchcancel", touchEnd, true);
   addEventListener("blur", blur);
   // Before what Esc closes otherwise, such as the details (views/Desktop.tsx), whenever that listens from.
   addEventListener("keydown", key, true);
@@ -178,9 +257,12 @@ export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel()
     stop() {
       end(false);
       el.removeEventListener("pointerdown", down);
+      el.removeEventListener("touchstart", touchStart);
       removeEventListener("pointermove", move, true);
       removeEventListener("pointerup", up, true);
       removeEventListener("pointercancel", up, true);
+      removeEventListener("touchend", touchEnd, true);
+      removeEventListener("touchcancel", touchEnd, true);
       removeEventListener("blur", blur);
       removeEventListener("keydown", key, true);
       el.removeEventListener("touchmove", touchMove);
