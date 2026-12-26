@@ -3,30 +3,498 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GetDone</title>
-<meta name="description" content="GetDone：记下来，完成它。">
-<meta http-equiv="refresh" content="0; url=/GetDone/">
+<title>JoeyLi · 个人主页</title>
+<meta name="description" content="JoeyLi 的个人主页，发布自己做过的项目和产品。目前上线的是 GetDone。">
+<link rel="icon" type="image/svg+xml" href="/GetDone/icon.svg">
 <style>
-  :root { color-scheme: light dark; }
-  html, body { height: 100%; margin: 0; }
-  body { display: grid; place-items: center; background: #edf4ff; color: #101a2c; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
-  main { padding: 24px; text-align: center; }
-  h1 { margin: 0; font-size: 44px; letter-spacing: -.02em; }
-  p { margin: 8px 0 20px; color: #4d5f7c; }
-  a { color: #0a60f4; }
+  /* The same blues and greens as the GetDone mark: G runs #23B2FF → #0A60F4, the check #10D6CD → #22E3B5. */
+  :root {
+    color-scheme: light dark;
+    --bg: #f6faff;
+    --bg-glow-blue: rgba(35, 178, 255, 0.18);
+    --bg-glow-teal: rgba(34, 227, 181, 0.16);
+    --ink: #0c1b36;
+    --muted: #46597a;
+    --card: rgba(255, 255, 255, 0.78);
+    --card-border: rgba(10, 96, 244, 0.12);
+    --card-shadow: 0 18px 40px rgba(10, 60, 150, 0.08);
+    --line: rgba(10, 96, 244, 0.12);
+    --brand: #0a60f4;
+    --brand-soft: rgba(10, 96, 244, 0.08);
+    --brand-soft-border: rgba(10, 96, 244, 0.16);
+    --dot: rgba(10, 96, 244, 0.1);
+  }
+
   @media (prefers-color-scheme: dark) {
-    body { background: #070d1a; color: #e3ecfc; }
-    p { color: #8496b3; }
-    a { color: #6fb6ff; }
+    :root {
+      --bg: #070d1a;
+      --bg-glow-blue: rgba(35, 178, 255, 0.16);
+      --bg-glow-teal: rgba(34, 227, 181, 0.1);
+      --ink: #f0f6ff;
+      --muted: #a5b7d4;
+      --card: rgba(17, 30, 52, 0.72);
+      --card-border: rgba(111, 182, 255, 0.18);
+      --card-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+      --line: rgba(111, 182, 255, 0.16);
+      --brand: #6fb6ff;
+      --brand-soft: rgba(111, 182, 255, 0.1);
+      --brand-soft-border: rgba(111, 182, 255, 0.26);
+      --dot: rgba(111, 182, 255, 0.12);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "MiSans", "HarmonyOS Sans SC", "Noto Sans SC", Roboto, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Soft washes in the mark's colors and a faint dot grid, behind everything. */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(780px 540px at 84% -6%, var(--bg-glow-blue), transparent 66%),
+      radial-gradient(700px 520px at 2% 104%, var(--bg-glow-teal), transparent 68%);
+  }
+
+  .backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(80% 60% at 50% 0%, #000 0%, transparent 78%);
+    mask-image: radial-gradient(80% 60% at 50% 0%, #000 0%, transparent 78%);
+  }
+
+  a { color: inherit; }
+
+  .site {
+    width: min(100% - 48px, 960px);
+    margin: 0 auto;
+    padding: 24px 0 28px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ---- Header ---- */
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #23b2ff 0%, #0e86fe 45%, #0a60f4 100%);
+    color: #fff;
+    font-weight: 800;
+    font-size: 17px;
+    line-height: 1;
+    box-shadow: 0 8px 18px rgba(10, 96, 244, 0.28);
+  }
+
+  .top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    backdrop-filter: blur(12px);
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+
+  .top-link:hover {
+    color: var(--brand);
+    border-color: var(--brand-soft-border);
+  }
+
+  .top-link svg { width: 15px; height: 15px; }
+
+  /* ---- Intro ---- */
+
+  .intro {
+    padding: 64px 0 46px;
+  }
+
+  .eyebrow {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--brand);
+  }
+
+  .intro h1 {
+    margin: 0;
+    font-size: clamp(46px, 7vw, 72px);
+    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    background: linear-gradient(120deg, #0e86fe 0%, #0a60f4 48%, #0a4ee6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .intro h1 {
+      background-image: linear-gradient(120deg, #6fc8ff 0%, #4aa6ff 35%, #8fc4ff 70%, #b6dcff 100%);
+    }
+  }
+
+  .lead {
+    max-width: 32em;
+    margin: 18px 0 0;
+    font-size: clamp(19px, 2.4vw, 24px);
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sub {
+    max-width: 38em;
+    margin: 10px 0 0;
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 24px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(120deg, #23b2ff 0%, #0e86fe 38%, #0a60f4 78%, #0a4ee6 100%);
+    box-shadow: 0 12px 26px rgba(10, 96, 244, 0.28);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(10, 96, 244, 0.34);
+  }
+
+  .btn-ghost {
+    color: var(--ink);
+    background: var(--card);
+    border-color: var(--card-border);
+    box-shadow: 0 6px 18px rgba(10, 60, 150, 0.06);
+    backdrop-filter: blur(12px);
+  }
+
+  .btn-ghost:hover {
+    color: var(--brand);
+    border-color: var(--brand-soft-border);
+    transform: translateY(-2px);
+  }
+
+  .btn svg { width: 16px; height: 16px; }
+
+  /* ---- Projects ---- */
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .count {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+    gap: 20px;
+  }
+
+  .project {
+    display: flex;
+    flex-direction: column;
+    padding: 26px;
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    background: var(--card);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(14px);
+    transition: transform 0.22s ease, border-color 0.22s, box-shadow 0.22s;
+  }
+
+  .project:hover {
+    transform: translateY(-3px);
+    border-color: var(--brand-soft-border);
+    box-shadow: 0 24px 48px rgba(10, 60, 150, 0.12);
+  }
+
+  .project-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .project-icon {
+    display: block;
+    width: 64px;
+    height: 64px;
+    flex: none;
+    filter: drop-shadow(0 10px 18px rgba(10, 78, 230, 0.2));
+  }
+
+  .project-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .project-line {
+    margin: 4px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--brand);
+  }
+
+  .project-desc {
+    margin: 16px 0 0;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+
+  .link:hover {
+    color: var(--brand);
+    border-color: var(--brand-soft-border);
+    background: var(--brand-soft);
+  }
+
+  .link:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+
+  .link-main {
+    color: #fff;
+    background: linear-gradient(120deg, #23b2ff 0%, #0e86fe 38%, #0a60f4 78%, #0a4ee6 100%);
+    border-color: transparent;
+    box-shadow: 0 8px 18px rgba(10, 96, 244, 0.22);
+  }
+
+  .link-main:hover {
+    color: #fff;
+    background: linear-gradient(120deg, #19a9ff 0%, #0c7af2 38%, #0857e0 78%, #0846cf 100%);
+    border-color: transparent;
+  }
+
+  .more {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* ---- Footer ---- */
+
+  .foot {
+    margin-top: auto;
+    padding-top: 44px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 20px;
+    border-top: 1px solid var(--line);
+    padding-bottom: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .foot a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .foot a:hover { color: var(--brand); }
+
+  @media (max-width: 640px) {
+    .site { width: min(100% - 36px, 960px); padding-top: 20px; }
+    .intro { padding: 56px 0 44px; }
+    .actions { margin-top: 28px; }
+    .actions .btn { flex: 1 1 auto; }
+    .project { padding: 22px; border-radius: 20px; }
+    .project-icon { width: 54px; height: 54px; }
+    .project-title { font-size: 22px; }
+    .foot { padding-top: 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
   }
 </style>
 </head>
 <body>
-<main>
-  <h1>GetDone</h1>
-  <p>记下来，完成它</p>
-  <p><a href="/GetDone/">进入官网</a> · <a href="/GetDone/guide/">使用教程</a> · <a href="/GetDone/en/">English</a></p>
-</main>
-<script>location.replace("/GetDone/" + location.hash);</script>
+<div class="backdrop" aria-hidden="true"></div>
+
+<div class="site">
+  <header class="top">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">J</span>
+      <span>JoeyLi</span>
+    </a>
+    <a class="top-link" href="https://github.com/Joeyli08" target="_blank" rel="noopener">
+      GitHub
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h7v7"/><path d="M13 3 4 12"/></svg>
+    </a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">个人主页</p>
+      <h1>JoeyLi</h1>
+      <p class="lead">做自己会用的小工具和产品，做好一个就发布一个。</p>
+      <p class="sub">这里收录我发布的每个项目。目前上线了 GetDone，后续还会继续加入新的项目。</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#projects">查看项目</a>
+        <a class="btn btn-ghost" href="https://github.com/Joeyli08" target="_blank" rel="noopener">
+          GitHub
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h7v7"/><path d="M13 3 4 12"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section id="projects" aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 id="projects-title">项目</h2>
+        <span class="count">已上线 1 个</span>
+      </div>
+
+      <div class="projects">
+        <article class="project">
+          <div class="project-head">
+            <img class="project-icon" src="/GetDone/icon.svg" alt="GetDone 图标" width="64" height="64">
+            <div>
+              <h3 class="project-title">GetDone <span class="badge">已上线</span></h3>
+              <p class="project-line">记下来，完成它</p>
+            </div>
+          </div>
+          <p class="project-desc">以完成为目标的待办事项记录应用。数据保存方式由你做主。</p>
+          <div class="project-links">
+            <a class="link link-main" href="/GetDone/">了解 GetDone</a>
+            <a class="link" href="/GetDone/app/">在线体验</a>
+            <a class="link" href="/GetDone/guide/">使用教程</a>
+            <a class="link" href="https://github.com/Joeyli08/GetDone" target="_blank" rel="noopener">源码</a>
+          </div>
+        </article>
+      </div>
+
+      <p class="more">更多项目陆续发布。</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© 2026 JoeyLi</span>
+    <span>由 <a href="https://pages.github.com" target="_blank" rel="noopener">GitHub Pages</a> 托管</span>
+  </footer>
+</div>
 </body>
 </html>
