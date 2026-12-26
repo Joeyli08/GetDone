@@ -1,4 +1,8 @@
-# GetDone
+<p align="center">
+  <img src="apps/site/public/icon.svg" alt="GetDone 图标" width="112" height="112">
+</p>
+
+<h1 align="center">GetDone</h1>
 
 <p align="center">
   <strong>记下来，完成它。</strong>

@@ -1,4 +1,8 @@
-# GetDone
+<p align="center">
+  <img src="apps/site/public/icon.svg" alt="GetDone icon" width="112" height="112">
+</p>
+
+<h1 align="center">GetDone</h1>
 
 <p align="center">
   <strong>Write it down, get it done.</strong>
