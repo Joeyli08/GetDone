@@ -105,7 +105,9 @@
 .in-card, .in-card body, .app.card { background: transparent; }
 .card-page { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
 .card-sheet { background: var(--surface); border-radius: 28px 28px 0 0; padding: 12px 0 calc(12px + var(--safe-bottom)); }
-.card .quick-add { position: relative; inset: auto; margin: 0 12px; box-shadow: none; }
+/* More specific than `.app.phone .quick-add` (lists-panel.css), whose `left/right/bottom` would
+   otherwise nudge this relative bar off the sheet and over the dimmed app behind it. */
+.app.phone.card .quick-add { position: relative; inset: auto; margin: 0 12px; box-shadow: none; }
 .card-note { margin: 0; padding: 14px 24px; color: var(--on-surface-variant); }
 .card-out { display: grid; justify-items: center; gap: 12px; padding: 12px 24px; text-align: center; color: var(--on-surface-variant); }
 .card-out p { margin: 0; }
