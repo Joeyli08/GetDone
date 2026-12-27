@@ -263,6 +263,8 @@ export interface GetDonePlugin {
   copy(o: { text: string }): Promise<void>;
   /** For a plugin, iOS and HarmonyOS: vibrates for `ms` milliseconds. */
   vibrate(o: { ms: number }): Promise<void>;
+  /** Android and iOS: one short, crisp tick for completing, adding or deleting a task (docs/ui.md#交互细节). */
+  tick(): Promise<void>;
   /** For a plugin, iOS and HarmonyOS: where the device is, roughly; null when the user doesn't allow it. */
   location(): Promise<{ at: { latitude: number; longitude: number } | null }>;
   /** For the plugins' safe mode (plugins/safety.ts), Android and HarmonyOS: the app's page, by the id it goes by,

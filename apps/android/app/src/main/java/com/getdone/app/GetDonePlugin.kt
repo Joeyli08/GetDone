@@ -17,6 +17,8 @@ import android.os.Build
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
@@ -958,6 +960,22 @@ class GetDonePlugin : Plugin() {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("getdone://task/$task"), context, AppActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         }
+    }
+
+    /** One short, crisp tick when the user completes, adds or deletes a task (docs/ui.md#交互细节): the
+     * system's tick effect, a short one-shot on older versions. */
+    @PluginMethod
+    fun tick(call: PluginCall) {
+        val vibrator = context.getSystemService(Vibrator::class.java)
+        if (vibrator?.hasVibrator() == true) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(VibrationEffect.createOneShot(12, 180))
+            }
+        }
+        call.resolve()
     }
 
     /** The app's page, by the id `page` it goes by, watched from now on for getting stuck (`Safety`). */

@@ -8,6 +8,7 @@ A section for each release, the latest first, the same as [CHANGELOG.md](CHANGEL
 
 #### Apps
 
+- Android and iOS now play a short, crisp haptic tick when completing, adding or deleting a task.
 - Settings › Reminders now has a “Tasks with reminders” row below the defaults; it lists every task with its reminders, and tapping one opens its details to change or clear them.
 - In Settings › About, a new version's download address is shown below the version notice on Android, desktop, iOS and HarmonyOS, and tapping it copies it; the version notice's icon is now crisp, without drop shadows.
 

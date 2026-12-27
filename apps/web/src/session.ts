@@ -14,6 +14,7 @@ import { arrivedTasks } from "./arrivals";
 import { builtInHere } from "./builtins";
 import { Rejected } from "./domain/apply";
 import { countdownTags } from "./domain/tags";
+import { tick } from "./haptics";
 import { tr } from "./i18n";
 import { madeByUser } from "./plugins/events";
 import { useKeptOn } from "./kept";
@@ -47,6 +48,7 @@ export function useCommit() {
   return (ops: Op[]): { id: MutationId; effects: Effect[] } | null => {
     try {
       const made = store.commit(ops);
+      if (ops.some((op) => op.op === "task.create" || op.op === "task.delete" || (op.op === "task.update" && op.done === true))) tick();
       committed();
       // The tasks it added, where it added only a few, rise in where they come; not the rows of an import.
       const added = ops.flatMap((op) => (op.op === "task.create" ? [op.id] : []));

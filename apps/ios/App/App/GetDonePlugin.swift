@@ -35,7 +35,7 @@ public class GetDonePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
         "setReminders", "clearReminders", "reminderSettings", "allowNotifications", "signIn", "takeChanges", "forgetChanges",
         "openAppSettings", "appInfo", "openLocal", "startLocal", "setLocalMode", "restart", "backupLocal", "prepareRestore",
         "commitRestore", "writeAttachment", "openAttachment", "saveAttachment", "saveExport", "scanQr", "findComputer", "certificateInvalid",
-        "setLanguage", "setSystemBars", "vibrate", "location",
+        "setLanguage", "setSystemBars", "vibrate", "tick", "location",
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)! }
 
     /// In the temporary directory, the attachments' files written to be opened or saved.
@@ -366,6 +366,33 @@ public class GetDonePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
                 call.resolve()
             } catch {
                 call.reject(forUser(tr("vibrating"), error))
+            }
+        }
+    }
+
+    /// One short, crisp tick when the user completes, adds or deletes a task (docs/ui.md#交互细节): a transient
+    /// haptic event at full sharpness, rather than the continuous buzz of `vibrate`. Does nothing where there
+    /// is no Taptic Engine, an iPad, as the web API does.
+    @objc func tick(_ call: CAPPluginCall) {
+        guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return call.resolve() }
+        DispatchQueue.main.async {
+            do {
+                let engine = try self.haptics ?? CHHapticEngine()
+                self.haptics = engine
+                // Again each time: the system stops it as the app goes to the background.
+                try engine.start()
+                let tap = CHHapticEvent(
+                    eventType: .hapticTransient,
+                    parameters: [
+                        CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.9),
+                        CHHapticEventParameter(parameterID: .hapticSharpness, value: 1.0),
+                    ],
+                    relativeTime: 0
+                )
+                try engine.makePlayer(with: CHHapticPattern(events: [tap], parameters: [])).start(atTime: CHHapticTimeImmediate)
+                call.resolve()
+            } catch {
+                call.resolve()
             }
         }
     }
