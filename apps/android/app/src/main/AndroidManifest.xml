@@ -89,7 +89,7 @@
             android:name=".QuickAddShortcut"
             android:exported="true"
             android:label="@string/quick_add"
-            android:icon="@drawable/ic_shortcut_add"
+            android:icon="@drawable/ic_shortcut_add_quick"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>

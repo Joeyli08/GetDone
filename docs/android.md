@@ -59,7 +59,7 @@ App 的页面来自 `https://localhost`，和服务器不同源，所以不用 C
 
 ## App 图标
 
-App 的图标是[产品图标](ui.md#产品图标)（白磁贴、蓝 G、青绿勾），由 `apps/web/scripts/icons.js` 生成：自适应图标 `mipmap-anydpi-v26/ic_launcher.xml` 和 `ic_launcher_round.xml`，背景是白色的磁贴，前景是图形，单色层共用；通知栏的小图标 `ic_stat_getdone`，启动页的 `launch_icon`。桌面入口是 `AppActivity` 的 `MAIN`/`LAUNCHER` intent-filter，长按图标的快捷方式（快速添加）写在它上面；小组件、通知、提醒卡片打开的也是 `AppActivity`。
+App 的图标是[产品图标](ui.md#产品图标)（白磁贴、蓝 G、青绿勾），由 `apps/web/scripts/icons.js` 生成：自适应图标 `mipmap-anydpi-v26/ic_launcher.xml` 和 `ic_launcher_round.xml`，背景是白色的磁贴，前景是图形，单色层共用；通知栏的小图标 `ic_stat_getdone`，启动页的 `launch_icon`。桌面入口是 `AppActivity` 的 `MAIN`/`LAUNCHER` intent-filter，长按图标的快捷方式（快速添加）写在它上面；小组件、通知、提醒卡片打开的也是 `AppActivity`。快捷方式的图标 `ic_shortcut_add_quick` 是整张矢量图（白底、蓝色方框、青绿加号），不用自适应图标：澎湃 OS 这类桌面给快捷方式套自适应图标时只画白色背景层，会把图形吞掉；同时 `AppActivity` 启动时由 `Shortcuts.refresh` 发一条同 id 的动态快捷方式，让桌面刷新覆盖安装后缓存的旧图标。
 
 ## 快速添加小窗
 

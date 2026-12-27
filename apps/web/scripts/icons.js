@@ -331,6 +331,23 @@ writeFileSync("public/favicon.ico", icoFile([16, 32, 48], () => favicon));
 writeFileSync(`${ANDROID}/drawable/ic_launcher_background.xml`, xml("The app icon's tile.", tileVector([WHITE, WHITE])));
 writeFileSync(`${ANDROID}/drawable/ic_launcher_foreground.xml`, xml("The app icon's glyph, in the middle 72dp a launcher shows.", vector(108, ADAPTIVE, BRAND)));
 writeFileSync(`${ANDROID}/drawable/ic_launcher_monochrome.xml`, xml("The glyph in one colour, for themed icons.", vector(108, ADAPTIVE, MONO)));
+// Android's quick add shortcut: one flat vector, not an adaptive icon. Some home screens (HyperOS among
+// them) paint only the background of an adaptive-icon shortcut, leaving a blank white square; a single
+// vector with the tile, the G's blue frame and the check's teal plus draws everywhere.
+// The frame and plus stay inside the middle 72dp a launcher shows, so any icon mask leaves them visible.
+const SHORTCUT_TILE = "M24,0 H84 A24,24 0 0 1 108,24 V84 A24,24 0 0 1 84,108 H24 A24,24 0 0 1 0,84 V24 A24,24 0 0 1 24,0 Z";
+const SHORTCUT_FRAME = "M34,20 H74 A14,14 0 0 1 88,34 V74 A14,14 0 0 1 74,88 H34 A14,14 0 0 1 20,74 V34 A14,14 0 0 1 34,20 Z";
+const SHORTCUT_PLUS = "M36,54 H72 M54,36 V72";
+const shortcutVector = `<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="${SHORTCUT_TILE}" android:fillColor="${WHITE}" />
+    <path android:pathData="${SHORTCUT_FRAME}" android:strokeColor="${BRAND.solid.g}" android:strokeWidth="8" android:strokeLineJoin="round" />
+    <path android:pathData="${SHORTCUT_PLUS}" android:strokeColor="${BRAND.solid.check}" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>`;
+writeFileSync(`${ANDROID}/drawable/ic_shortcut_add_quick.xml`, xml("The quick add shortcut's white tile, blue frame and teal plus.", shortcutVector));
 writeFileSync(`${ANDROID}/drawable/ic_stat_getdone.xml`, xml("The notification icon: the glyph, white on transparent as Android wants.", vector(24, fit(24, 2), MONO)));
 // The launch screen's icon is 288dp, of which the system shows a circle 192dp across: the tile fills 152dp.
 const startK = 152 / 896;

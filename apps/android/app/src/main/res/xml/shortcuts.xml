@@ -3,7 +3,7 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:shortcutId="quick_add"
-        android:icon="@drawable/ic_shortcut_add"
+        android:icon="@drawable/ic_shortcut_add_quick"
         android:shortcutShortLabel="@string/quick_add">
         <intent
             android:action="android.intent.action.VIEW"

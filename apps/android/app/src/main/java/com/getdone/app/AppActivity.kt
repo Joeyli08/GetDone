@@ -49,6 +49,7 @@ class AppActivity : BridgeActivity() {
         val old = OldWebView.version(this)
         if (old == null) WebUpdate.start(this)
         super.onCreate(savedInstanceState)
+        Shortcuts.refresh(this)
         Widget.pageStarting(bridge != null && old == null)
         Widget.setPreviews(this)
         // Without a WebView, Capacitor shows its error page and makes no bridge: nothing to give up.

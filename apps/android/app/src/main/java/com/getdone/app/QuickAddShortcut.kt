@@ -14,7 +14,7 @@ class QuickAddShortcut : Activity() {
         super.onCreate(savedInstanceState)
         val shortcut = ShortcutInfoCompat.Builder(this, "quick_add_pinned")
             .setShortLabel(getString(R.string.quick_add))
-            .setIcon(IconCompat.createWithResource(this, R.drawable.ic_shortcut_add))
+            .setIcon(IconCompat.createWithResource(this, R.drawable.ic_shortcut_add_quick))
             .setIntent(Intent(Intent.ACTION_VIEW).setClass(this, QuickAddActivity::class.java))
             .build()
         setResult(RESULT_OK, ShortcutManagerCompat.createShortcutResultIntent(this, shortcut))
