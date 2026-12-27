@@ -2,6 +2,14 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.6.2 · 2026-12-27
+
+### Fixes
+
+#### Apps
+
+- The done sound on Android and iOS now plays at the ringtone (Android) or alert and system sounds (iOS) volume instead of the media volume, so muting the media volume no longer silences it or changes its loudness; the six built-in sounds are unchanged (the web and desktop still synthesize them with Web Audio), and a theme's sounds still use the media volume.
+
 ## 2.6.1 · 2026-12-27
 
 ### Fixes

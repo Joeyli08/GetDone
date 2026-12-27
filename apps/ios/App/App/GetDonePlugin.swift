@@ -1,3 +1,4 @@
+import AudioToolbox
 import Capacitor
 import CoreHaptics
 import CoreLocation
@@ -35,7 +36,7 @@ public class GetDonePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
         "setReminders", "clearReminders", "reminderSettings", "allowNotifications", "signIn", "takeChanges", "forgetChanges",
         "openAppSettings", "appInfo", "openLocal", "startLocal", "setLocalMode", "restart", "backupLocal", "prepareRestore",
         "commitRestore", "writeAttachment", "openAttachment", "saveAttachment", "saveExport", "scanQr", "findComputer", "certificateInvalid",
-        "setLanguage", "setSystemBars", "vibrate", "tick", "location",
+        "setLanguage", "setSystemBars", "vibrate", "tick", "doneSound", "location",
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)! }
 
     /// In the temporary directory, the attachments' files written to be opened or saved.
@@ -395,6 +396,21 @@ public class GetDonePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
                 call.resolve()
             }
         }
+    }
+
+    /// One of the app's own done sounds (`apps/web/src/ui/sound-shapes.ts`), `sound`, as a system sound:
+    /// iOS plays those at the ringer/alert volume, not the media volume (docs/ui/settings.md).
+    @objc func doneSound(_ call: CAPPluginCall) {
+        guard let name = call.getString("sound"),
+              ["ding", "crisp", "drop", "wood", "bubble", "chord"].contains(name),
+              let url = Bundle.main.url(forResource: "done_\(name)", withExtension: "wav", subdirectory: "sounds")
+        else { return call.reject("unknown sound") }
+        var sound: SystemSoundID = 0
+        guard AudioServicesCreateSystemSoundID(url as CFURL, &sound) == kAudioServicesNoError else {
+            return call.reject("sound not loaded")
+        }
+        AudioServicesPlaySystemSoundWithCompletion(sound) { AudioServicesDisposeSystemSoundID(sound) }
+        call.resolve()
     }
 
     /// Where the device is, roughly, for a plugin (docs/design/plugins/runtime.md#这台设备): `at`, its latitude and longitude,

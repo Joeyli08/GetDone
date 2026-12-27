@@ -52,6 +52,7 @@ import { onTaskColors, prefsOf, taskColorsOn, weekStartOf } from "./prefs";
 import { builtInHere, digestTime, markedRegion } from "./builtins";
 import { tr } from "./i18n";
 import { GetDone } from "./native";
+import type { Sound } from "./ui/sounds";
 
 /** A calendar on the device the app may write to; `synced` unless it is on this device alone. */
 export interface DeviceCalendar {
@@ -265,6 +266,9 @@ export interface GetDonePlugin {
   vibrate(o: { ms: number }): Promise<void>;
   /** Android and iOS: one short, crisp tick for completing, adding or deleting a task (docs/ui.md#交互细节). */
   tick(): Promise<void>;
+  /** Android and iOS: one of the app's own done sounds, on the ringtone (Android) or alert (iOS) volume
+   * rather than the media volume (docs/ui/settings.md). */
+  doneSound(o: { sound: Sound }): Promise<void>;
   /** For a plugin, iOS and HarmonyOS: where the device is, roughly; null when the user doesn't allow it. */
   location(): Promise<{ at: { latitude: number; longitude: number } | null }>;
   /** For the plugins' safe mode (plugins/safety.ts), Android and HarmonyOS: the app's page, by the id it goes by,

@@ -11,7 +11,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.media.AudioAttributes
 import android.media.MediaScannerConnection
+import android.media.SoundPool
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -61,6 +63,7 @@ import java.net.URL
 import java.security.cert.CertificateException
 import java.time.LocalDate
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import javax.net.ssl.SSLPeerUnverifiedException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -104,6 +107,22 @@ class GetDonePlugin : Plugin() {
     /** The APK downloaded for the user to save, and whether it came from the place after the first, while
      * the page asks where it goes. */
     @Volatile private var apkToSave: Pair<File, Boolean>? = null
+
+    /** The app's own done sounds (`apps/web/src/ui/sound-shapes.ts`), written into `res/raw` at build time,
+     * and the pool playing them on the ringtone stream: the media volume neither silences nor sets them
+     * (docs/ui/settings.md). */
+    private val doneSoundFiles = mapOf(
+        "ding" to R.raw.done_ding,
+        "crisp" to R.raw.done_crisp,
+        "drop" to R.raw.done_drop,
+        "wood" to R.raw.done_wood,
+        "bubble" to R.raw.done_bubble,
+        "chord" to R.raw.done_chord,
+    )
+    private val doneSoundIds = mutableMapOf<String, Int>()
+    private val doneSoundsLoaded = ConcurrentHashMap.newKeySet<Int>()
+    @Volatile private var waitingSound: String? = null
+    private var soundPool: SoundPool? = null
 
     /** Calendar access as the calendars can be read: granted, the system's app ops may still turn it down
      * (`DeviceCalendar.allowed`), and then the user is to allow it in the system's settings. */
@@ -929,6 +948,7 @@ class GetDonePlugin : Plugin() {
     override fun load() {
         if (activity !is QuickAddActivity) File(context.cacheDir, ATTACHMENTS).deleteRecursively()
         (activity as? AppActivity)?.hearLaunch(bridge.webView, bridge.localUrl)
+        pool()
         if (activity is AppActivity) synchronized(movesLock) {
             appPage = this
             for (move in moves) notifyListeners(MOVED, move, true)
@@ -938,6 +958,11 @@ class GetDonePlugin : Plugin() {
 
     override fun handleOnDestroy() {
         synchronized(movesLock) { if (appPage === this) appPage = null }
+        soundPool?.release()
+        soundPool = null
+        doneSoundIds.clear()
+        doneSoundsLoaded.clear()
+        waitingSound = null
         super.handleOnDestroy()
     }
 
@@ -975,6 +1000,45 @@ class GetDonePlugin : Plugin() {
                 vibrator.vibrate(VibrationEffect.createOneShot(12, 180))
             }
         }
+        call.resolve()
+    }
+
+    /** The pool playing the done sounds on the ringtone stream, loading them the first time. */
+    private fun pool() = soundPool ?: SoundPool.Builder()
+        .setMaxStreams(4)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build(),
+        )
+        .build()
+        .also { pool ->
+            soundPool = pool
+            for ((name, file) in doneSoundFiles) doneSoundIds[name] = pool.load(context, file, 1)
+            pool.setOnLoadCompleteListener { sounds, id, status ->
+                if (status != 0) return@setOnLoadCompleteListener
+                doneSoundsLoaded.add(id)
+                val waiting = waitingSound ?: return@setOnLoadCompleteListener
+                if (doneSoundFiles.entries.any { it.key == waiting && doneSoundIds[it.key] == id }) {
+                    waitingSound = null
+                    sounds.play(id, 1f, 1f, 0, 0, 1f)
+                }
+            }
+        }
+
+    /** One of the app's own done sounds, `sound`, on the ringtone stream, so the media volume doesn't
+     * silence or set it (docs/ui/settings.md). */
+    @PluginMethod
+    fun doneSound(call: PluginCall) {
+        val pool = pool()
+        val name = call.getString("sound")
+        val id = name?.let(doneSoundIds::get)
+        if (name == null || id == null) {
+            call.reject("unknown sound")
+            return
+        }
+        if (id in doneSoundsLoaded) pool.play(id, 1f, 1f, 0, 0, 1f) else waitingSound = name
         call.resolve()
     }
 

@@ -28,6 +28,7 @@
 		B0047483B43B820D44D5EBA5 /* Language.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A4F1860BE414FC314A6146F /* Language.swift */; };
 		ED3CECD6F19F51296DBD3A85 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C1CA01D45682EBCACA0B5420 /* Localizable.xcstrings */; };
 		08DCFE316B2831C795A61A21 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BC159544441AB47A78E6330C /* InfoPlist.xcstrings */; };
+		A5E1F0001234567890ABCDE1 /* sounds in Resources */ = {isa = PBXBuildFile; fileRef = A5E1F0001234567890ABCDE2 /* sounds */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,6 +56,7 @@
 		2A4F1860BE414FC314A6146F /* Language.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Language.swift; sourceTree = "<group>"; };
 		C1CA01D45682EBCACA0B5420 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		BC159544441AB47A78E6330C /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		A5E1F0001234567890ABCDE2 /* sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = sounds; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -110,6 +112,7 @@
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
+				A5E1F0001234567890ABCDE2 /* sounds */,
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
 			path = App;
@@ -190,6 +193,7 @@
 				ED3CECD6F19F51296DBD3A85 /* Localizable.xcstrings in Resources */,
 				08DCFE316B2831C795A61A21 /* InfoPlist.xcstrings in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				A5E1F0001234567890ABCDE1 /* sounds in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -384,7 +388,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.6.1;
+				MARKETING_VERSION = 2.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.getdone.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -412,7 +416,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.6.1;
+				MARKETING_VERSION = 2.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.getdone.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
