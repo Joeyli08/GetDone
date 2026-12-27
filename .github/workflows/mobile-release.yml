@@ -228,6 +228,11 @@ jobs:
       && needs.ios.result == 'success'
     runs-on: ubuntu-24.04
     steps:
+      - name: Check Android run for iOS-only release
+        if: inputs.platform == 'ios' && inputs.android_run_id == ''
+        run: |
+          echo "platform=ios needs android_run_id; otherwise an earlier run's APK would be published" >&2
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         if: inputs.platform != 'ios'
