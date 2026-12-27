@@ -137,8 +137,8 @@ export function useTaskActions(): RowActions & {
     );
     const unlocks = unlocking(unlocked);
     // On 今日待办, completing a task that had no deadline asks whether to set its date to today;
-    // that prompt takes the place of the plain done snackbar. The user decides — a dismissal
-    // changes nothing (docs/design/today-date-prompt.md).
+    // that prompt takes the place of the plain done snackbar. Today is the default: dismissing it
+    // sets the date too (docs/design/today-date-prompt.md).
     if (todayPrompt.onToday && todayPrompt.askOne(t)) return;
     const text = last
       ? (unlocks ? tr("已完成最后一次，{{unlocks}}", { unlocks }) : tr("“{{title}}”已完成最后一次", { title: t.title }))

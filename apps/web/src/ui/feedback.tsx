@@ -52,9 +52,12 @@ interface Snack {
   action?: string;
   onAction?: () => void;
   /** Several choices, such as 「暂不修改」 / 「修改为今天」. When given, these take the place of
-   * `action`/`onAction`. Letting the snackbar time out or closing it picks none: only an explicit
-   * tap runs its own `onAction`, so a dismissal never changes anything by itself. */
+   * `action`/`onAction`. Only an explicit tap runs its own `onAction`; a dismissal runs `onDismiss`
+   * instead, if given. */
   actions?: { label: string; onAction: () => void; primary?: boolean }[];
+  /** Runs when the bar goes away without any of its buttons being tapped: timeout, ×, swipe or
+   * another bar taking its place. */
+  onDismiss?: () => void;
   /** Tells of what was done elsewhere or came later, not of what the user has just done: it stays
    * longer, and shows with undo snackbars off too. */
   news?: boolean;
@@ -158,6 +161,13 @@ export function FeedbackProvider({ outside, children }: { outside: boolean; chil
   const cancel = useRef<() => void>(undefined);
   /** `outside` as last seen: a dialog asked for meanwhile is answered as cancelled at once. */
   const away = useRef(outside);
+  /** Runs the dismissal default of a bar once, before any snack it commits can replace it. */
+  const dismiss = (s: Snack | null) => {
+    const run = s?.onDismiss;
+    if (!run || !s) return;
+    s.onDismiss = undefined;
+    run();
+  };
   const feedback = useMemo<Feedback>(() => {
     const prompts = (p: Prompts) =>
       new Promise<string[] | null>((resolve) => {
@@ -172,7 +182,9 @@ export function FeedbackProvider({ outside, children }: { outside: boolean; chil
         if (shown.action === tr("撤销") && !shown.news && localStorage.getItem(UNDO_SNACKS) === "off") return;
         if (cardGone) return void GetDone.notifyRefused({ text: shown.text });
         if (shown.news && !shown.first && showing.current?.first) return;
+        const previous = showing.current;
         show({ ...shown, key: Date.now() });
+        dismiss(previous);
       },
       committed() {
         if (showing.current?.action === tr("撤销")) show(null);
@@ -203,19 +215,23 @@ export function FeedbackProvider({ outside, children }: { outside: boolean; chil
     away.current = outside;
     if (outside) cancel.current?.();
   }, [outside]);
-  const close = () => show(null);
+  const close = () => {
+    const gone = showing.current;
+    show(null);
+    dismiss(gone);
+  };
   const act = () => {
-    close();
+    show(null);
     snack?.onAction?.();
   };
   const view = () => {
-    close();
+    show(null);
     snack?.view?.();
   };
   // An explicit tap on one of several choices closes the bar and runs only that choice. Dismissal
-  // (timeout, × or swipe) calls `close` and never reaches here, so it picks nothing.
+  // (timeout, × or swipe) runs `close`, which picks the bar's default instead.
   const choose = (onAction: () => void) => () => {
-    close();
+    show(null);
     onAction();
   };
   return (

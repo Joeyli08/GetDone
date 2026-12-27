@@ -1,6 +1,7 @@
 // 「今日待办」完成时的日期询问 (docs/design/today-date-prompt.md).
 // When a task with no due date is completed on the 今日待办 page, ask the user — through a snackbar —
-// whether to set its due date to today. The user decides; timeouts and dismissal change nothing.
+// whether to set its due date to today. Today is the default: only 「暂不修改」 leaves it unset, and a
+// dismissal without tapping also sets today.
 // Completion time (`done_at`) is recorded as usual and is kept separate from the due date.
 
 import type { Task } from "../api/types/Task";
@@ -75,6 +76,7 @@ export function useTodayDatePrompt(): TodayDatePrompt {
           { label: tr("暂不修改"), onAction: () => {} },
           { label: tr("修改为今天"), primary: true, onAction: () => setToday([task]) },
         ],
+        onDismiss: () => setToday([task]),
       });
       return true;
     },
@@ -91,6 +93,7 @@ export function useTodayDatePrompt(): TodayDatePrompt {
           { label: tr("暂不修改"), onAction: () => {} },
           { label: tr("全部修改为今天"), primary: true, onAction: () => setToday(askable) },
         ],
+        onDismiss: () => setToday(askable),
       });
       return true;
     },
