@@ -32,6 +32,7 @@ import {
 import { MultiSelect, Select, Switch } from "../ui/controls";
 import { Modal, useFeedback } from "../ui/feedback";
 import { ChannelRows } from "./Channels";
+import { RemindedEntry } from "./Reminded";
 import { TimeRow } from "./day-time";
 import { useRemindBefore, useRemindOn } from "./remind";
 import { tr } from "../i18n";
@@ -115,7 +116,7 @@ export function RemindSettings() {
           presets={REMINDERS.map((before) => ({ before }))}
           have={defaults.timed}
           time="00:00"
-          onChange={(timed) => setPrefs({ reminders: { ...defaults, timed } })}
+          onChange={(timed) => setPrefs({ reminders: { timed, dated: defaults.dated } })}
           custom={before}
         />
         <Pick
@@ -123,10 +124,11 @@ export function RemindSettings() {
           presets={DAY_REMINDERS}
           have={defaults.dated}
           time={undefined}
-          onChange={(dated) => setPrefs({ reminders: { ...defaults, dated } })}
+          onChange={(dated) => setPrefs({ reminders: { timed: defaults.timed, dated } })}
           custom={on}
         />
       </div>
+      <RemindedEntry />
       {(badgesHere || launcherBadge) && (
         <div className="group settings">
           <Select<Counts | "off">

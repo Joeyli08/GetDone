@@ -52,8 +52,10 @@ function devicePrefs(user: string): Prefs {
     return kept === null ? undefined : JSON.parse(kept);
   };
   const fixed = localStorage.getItem(fixedAddTo(user));
+  // Only the two visible rows: hidden `*_from` and `*_start` groups from older devices are not carried over.
+  const reminders = read(DEFAULT_REMINDERS) as Prefs["reminders"] | undefined;
   return {
-    reminders: read(DEFAULT_REMINDERS),
+    reminders: reminders && { timed: reminders.timed, dated: reminders.dated },
     accent: localStorage.getItem(KEPT_ACCENT) ?? undefined,
     time_grid: on(KEPT_TIME_GRID),
     keep_done: read(KEEP_DONE),

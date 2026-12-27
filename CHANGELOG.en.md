@@ -8,12 +8,14 @@ A section for each release, the latest first, the same as [CHANGELOG.md](CHANGEL
 
 #### Apps
 
+- Settings › Reminders now has a “Tasks with reminders” row below the defaults; it lists every task with its reminders, and tapping one opens its details to change or clear them.
 - In Settings › About, a new version's download address is shown below the version notice on Android, desktop, iOS and HarmonyOS, and tapping it copies it; the version notice's icon is now crisp, without drop shadows.
 
 ### Fixes
 
 #### Apps
 
+- Hidden default reminders by a span start or available-from time left over from older accounts no longer apply: setting reminders for date-only tasks to none no longer fires a 09:00 reminder.
 - On Android, Export data now saves straight to the system Download/GetDone folder instead of opening the system save picker, and the message afterward says the backup is saved in the system Download/GetDone folder.
 
 ## 2.2.4 · 2026-12-25

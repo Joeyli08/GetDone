@@ -34,7 +34,13 @@ function kept<T>(key: string, none: string): () => T {
   };
 }
 
-export const defaultReminders = (board: Board): DefaultReminders => prefsOf(board).reminders ?? { timed: [], dated: [] };
+/** The defaults in effect: only the two rows the settings show. Older accounts may still carry the
+ * hidden `*_from` and `*_start` groups from before the defaults were simplified; they must not add
+ * reminders (docs/design/dates.md#提醒). */
+export const defaultReminders = (board: Board): DefaultReminders => {
+  const { timed, dated } = prefsOf(board).reminders ?? { timed: [], dated: [] };
+  return { timed, dated };
+};
 
 /** The defaults by a due date at a time (`true`) or on a date alone, to `follow` it with. */
 export const dueDefaults =
