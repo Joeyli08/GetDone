@@ -2,6 +2,16 @@
 
 A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.6.1 · 2026-12-27
+
+### Fixes
+
+#### Apps
+
+- On Android, reminder, digest and plugin notification sounds now play at the ringtone (ring and notification) volume, so they still sound while the media volume is muted; on iOS the system already plays them at the ringtone and alert volume, not the media volume.
+- In the quick add card opened by long-pressing the app icon, the add field is back inside the tinted card above the keyboard instead of hanging out over the dimmed app behind it.
+- The long-press “Quick add” shortcut icon is now a white tile with a blue frame and a teal plus in a new drawable, so launchers that only paint the white background of an adaptive-icon shortcut (HyperOS among them) show it, and the cached old icon is refreshed after an update.
+
 ## 2.5.0 · 2026-12-26
 
 ### Improvements
