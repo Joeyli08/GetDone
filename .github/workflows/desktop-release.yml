@@ -204,7 +204,8 @@ jobs:
           version=$(cat deploy/version)
           rm -rf release
           mkdir release
-          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            && gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -q '^GetDone-'; then
             gh release download "v$version" --repo "$GITHUB_REPOSITORY" --pattern 'GetDone-*' --dir release
           fi
           

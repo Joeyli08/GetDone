@@ -279,7 +279,9 @@ jobs:
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             # Adding a platform to an existing release: keep the other installers' checksums.
             mkdir -p existing
-            gh release download "v$version" --repo "$GITHUB_REPOSITORY" --pattern 'GetDone-*' --dir existing
+            if gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -q '^GetDone-'; then
+              gh release download "v$version" --repo "$GITHUB_REPOSITORY" --pattern 'GetDone-*' --dir existing
+            fi
             for file in existing/GetDone-*; do
               [ -e "$file" ] || continue
               cp -n "$file" release/
