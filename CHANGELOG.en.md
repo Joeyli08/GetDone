@@ -1,6 +1,31 @@
 # Changelog
 
-A section for each release, the latest first, the same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
+A section for each public release, the latest first; its changes cover everything since the previous release, including test builds in between, which get no section of their own. The same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
+
+## 2.7.1 · 2026-12-28
+
+### New features
+
+#### Reminders
+
+- Turning on reminders for date-only tasks now sends one combined notification at reminder time instead of one per task: “8 tasks due today” on the day and “8 tasks due soon” for days ahead, with “Open GetDone for details” below (the count follows the number of tasks, and Chinese shows the matching text); reminders set on individual tasks and custom reminders still fire on their own, even at the same time.
+
+### Improvements
+
+#### Tasks
+
+- After adding a task, the new row expands and is highlighted: the colour spreads out from its circle to fill the row, then gathers back into the circle, in its folder's circle colour (or the theme colour when task colours are off or unset), so it is clear which one was added; a bulk import of many tasks does not expand or highlight each row.
+- Adding a task no longer shows the “Added …” snackbar (in quick add, adding a pre- or post-task, adding as-is with AI and the other entry points alike, and regardless of the “snackbars” setting); the new row's expansion and highlight point it out instead, and undo is still available in History.
+
+#### Appearance
+
+- Opening the app now always plays the full splash animation before entering instead of cutting it short when loading finishes; the first frame is the glass theme's background and gradient, the Android, iOS and HarmonyOS system splash screens match it with no jump, and the G draws in a little first, then grows back as the check mark is drawn.
+
+### Fixes
+
+#### Appearance
+
+- Fixed the quick add bar at the bottom of the phone staying light frosted with dark text in dark mode: it now uses dark frosted glass with light text.
 
 ## 2.6.2 · 2026-12-27
 

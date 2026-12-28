@@ -412,3 +412,29 @@
   color: #46525f;
   opacity: 0.95;
 }
+/* Dark: the same bar in dark frosted glass, with the light text of the page's dark look. */
+:root[data-scheme="dark"] .app.phone .quick-add.shut {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(38, 42, 44, 0.78);
+  background: color-mix(in srgb, var(--overlay-bg) 78%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 8px 24px -10px rgba(0, 0, 0, 0.55);
+  color: var(--on-surface);
+}
+@supports (color: color-mix(in srgb, red, red)) {
+  :root[data-scheme="dark"] .app.phone .quick-add.shut {
+    border-color: color-mix(in srgb, #fff 18%, transparent);
+  }
+}
+:root[data-scheme="dark"] .app.phone .quick-add.shut .qa-plus {
+  color: var(--on-surface-variant);
+}
+:root[data-scheme="dark"] .app.phone .quick-add.shut textarea {
+  color: var(--on-surface);
+}
+:root[data-scheme="dark"] .app.phone .quick-add.shut textarea::placeholder {
+  color: var(--on-surface-variant);
+  opacity: 1;
+}
