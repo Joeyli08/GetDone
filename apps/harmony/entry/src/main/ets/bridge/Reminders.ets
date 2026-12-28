@@ -25,6 +25,9 @@ interface Digests {
 interface Digest {
   at: number;
   tasks: Left[];
+  kind?: string;
+  title?: string;
+  body?: string;
 }
 
 interface Left {
@@ -82,10 +85,12 @@ export async function setReminders(list: Reminder[], digests: Digests, notices: 
     wanted.set(id, event(id, r.until ?? r.at, r.title, r.note === undefined ? r.body : `${r.body}\n${r.note}`, again));
   }
   for (const d of digests.list) {
-    const id = `digest ${d.at}`;
+    // A merged notice of date-only tasks' default reminders has its own identifier and words, so it does not
+    // replace the daily one at the same time.
+    const id = d.kind === 'dated' ? `digest-dated ${d.at}` : `digest ${d.at}`;
     // Not getIntPluralStringValueSync, which HarmonyOS 5 has not.
-    const title = say.getPluralStringValueSync($r('app.plural.digest_title').id, d.tasks.length);
-    const titles = digests.hide ? '' : d.tasks.map((t) => t.title).join(say.getStringSync($r('app.string.list_separator').id));
+    const title = d.title ?? say.getPluralStringValueSync($r('app.plural.digest_title').id, d.tasks.length);
+    const titles = d.body ?? (digests.hide ? '' : d.tasks.map((t) => t.title).join(say.getStringSync($r('app.string.list_separator').id)));
     wanted.set(id, event(id, d.at, title, titles));
   }
   for (const n of notices) {

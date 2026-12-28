@@ -14,7 +14,7 @@ import type { Op } from "./api/types/Op";
 import type { Notices } from "./mobile";
 import type { DeviceNotice } from "./plugins/here";
 import { isoDate } from "./domain/dates";
-import { deviceReminders, digestText, digests } from "./domain/reminders";
+import { datedDigests, deviceReminders, digestText, digests } from "./domain/reminders";
 import { isLocked, lockNow, onLock, privacyLock } from "./lock";
 import { digestTime } from "./builtins";
 import { cardShown, onRemindSettings, remindAgain, telling } from "./remind-settings";
@@ -30,8 +30,8 @@ import { movedFromCard } from "./domain/reschedule";
  * them does not hold back a reminder. */
 const SETTLE_MS = 2000;
 
-/** A daily digest as the app takes it, of no task. */
-type Digest = { at: number; title: string; body: string; task: null };
+/** A daily digest, or a merged notice of date-only tasks' default reminders (`kind: "dated"`), of no task. */
+type Digest = { at: number; title: string; body: string; task: null; kind?: "dated" };
 
 /** A task's reminder as the app takes it: as the phones do, and whether the card moves it to tomorrow, which a
  * hidden one still waiting can, though not be done. */
@@ -98,6 +98,7 @@ export function watch(
     const list: Reminder[] = [
       ...deviceReminders(board, says).map(told),
       ...(time ? digests(board, time).map((d): Digest => ({ at: d.at.getTime(), task: null, ...digestText(d.tasks.map((t) => t.title), says === "hidden") })) : []),
+      ...datedDigests(board, says === "hidden").map((d): Digest => ({ at: d.at.getTime(), task: null, kind: d.kind, title: d.title!, body: d.body! })),
     ];
     return hand(list, notices.list(board, says === "hidden"), notices.made(), fresh);
   };

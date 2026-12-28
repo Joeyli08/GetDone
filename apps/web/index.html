@@ -15,20 +15,37 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>GetDone</title>
     <style>
-      /* The phone apps' launch screen, going on from the system's (docs/ui.md#启动画面): its parts move into the
-         logo once the system's has faded, 0.2 s in; once the first page is drawn, it goes (launch.ts). */
-      #launch { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; background: var(--launch-bg, #F5FBF6); }
-      :root[data-scheme="dark"] #launch { background: var(--launch-bg, #0F1512); }
+      /* The phone apps' launch screen, going on from the system's (docs/ui.md#启动画面): the glass backdrop is
+         there on the first paint, the G contracts once and grows back as the check is drawn, and the screen goes
+         only once that has finished (launch.ts). */
+      #launch {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: grid;
+        place-items: center;
+        background-color: var(--launch-surface, #ecf2ed);
+        background-image: var(--launch-backdrop, radial-gradient(at 12% 6%, #b8eed5 0, transparent 50%), radial-gradient(at 92% 22%, #c2d1fd 0, transparent 46%), radial-gradient(at 30% 98%, #fcc8ec 0, transparent 55%), radial-gradient(at 95% 85%, #ffe1bc 0, transparent 40%));
+      }
+      :root[data-scheme="dark"] #launch {
+        background-color: var(--launch-surface, #0a0f0d);
+        background-image: var(--launch-backdrop, radial-gradient(at 12% 6%, #00563f 0, transparent 50%), radial-gradient(at 92% 22%, #193771 0, transparent 46%), radial-gradient(at 30% 98%, #56204d 0, transparent 55%), radial-gradient(at 95% 85%, #3f2700 0, transparent 40%));
+      }
       #launch svg { width: var(--launch-size, 152px); height: var(--launch-size, 152px); }
       #launch [class^="l-"] { transform-box: view-box; }
-      #launch .l-g { transform-origin: 512px 512px; animation: launch-g .3s .03s cubic-bezier(.34, 1.4, .64, 1) both; }
-      #launch .l-check { stroke-dasharray: 320; animation: launch-check .3s .25s cubic-bezier(.2, .8, .2, 1) both; }
-      #launch.out { pointer-events: none; animation: launch-out .2s .02s ease-out both; }
+      #launch .l-g { transform-origin: 512px 512px; animation: launch-g .75s both; }
+      #launch .l-check { stroke-dasharray: 320; animation: launch-check .36s .36s cubic-bezier(.2, .8, .2, 1) both; }
+      #launch.out { pointer-events: none; animation: launch-out .18s ease-out both; }
       #launch.out svg { animation: launch-leave .18s ease-in both; }
-      @keyframes launch-g { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+      @keyframes launch-g {
+        0%, 16% { transform: scale(1); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+        48% { transform: scale(.86); animation-timing-function: cubic-bezier(.34, 1.4, .64, 1); }
+        84% { transform: scale(1.035); animation-timing-function: ease-out; }
+        100% { transform: scale(1); }
+      }
       @keyframes launch-check { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
       @keyframes launch-out { to { opacity: 0; } }
-      @keyframes launch-leave { to { opacity: 0; transform: scale(1.12); } }
+      @keyframes launch-leave { to { opacity: 0; transform: scale(1.08); } }
       @media (prefers-reduced-motion: reduce) {
         #launch [class^="l-"], #launch.out svg { animation: none; }
       }
@@ -51,20 +68,24 @@
         if (location.pathname === "/quick-add" && "androidBridge" in globalThis) root.classList.add("in-card");
         root.classList.add("launching");
         root.dataset.scheme = dark ? "dark" : "light";
-        // Keep the launch screen's colour fixed from the first paint: the glass theme changes
-        // --surface as it loads, which would make the logo jump mid-animation.
-        root.style.setProperty("--launch-bg", localStorage.getItem(`getdone.surface.${dark ? "dark" : "light"}`) ?? (dark ? "#0F1512" : "#F5FBF6"));
         const theme = localStorage.getItem("getdone.lookTheme") ?? "glass";
         if (["plain", "paper", "glass"].includes(theme)) root.dataset.theme = root.dataset.controls = theme;
-        const backdrop = localStorage.getItem(`getdone.backdrop.${root.dataset.scheme}`);
-        if (backdrop) {
-          root.style.setProperty("--backdrop", backdrop);
-          root.toggleAttribute("data-backdrop", true);
-        }
+        // The launch screen's own surface and backdrop, fixed from the first paint: the glass theme changes
+        // --surface as it loads, which would make the logo jump mid-animation. Glass is on the first paint even
+        // on a first run, when the app has not yet stored its backdrop.
+        const glass = theme === "glass";
         const surface = localStorage.getItem(`getdone.surface.${root.dataset.scheme}`);
-        if (!surface) return;
-        root.style.setProperty("--surface", surface);
-        document.querySelector('meta[name="theme-color"]').setAttribute("content", surface);
+        const backdrop = localStorage.getItem(`getdone.backdrop.${root.dataset.scheme}`);
+        const LIGHT_GLASS = "radial-gradient(at 12% 6%, #b8eed5 0, transparent 50%), radial-gradient(at 92% 22%, #c2d1fd 0, transparent 46%), radial-gradient(at 30% 98%, #fcc8ec 0, transparent 55%), radial-gradient(at 95% 85%, #ffe1bc 0, transparent 40%)";
+        const DARK_GLASS = "radial-gradient(at 12% 6%, #00563f 0, transparent 50%), radial-gradient(at 92% 22%, #193771 0, transparent 46%), radial-gradient(at 30% 98%, #56204d 0, transparent 55%), radial-gradient(at 95% 85%, #3f2700 0, transparent 40%)";
+        const launchSurface = surface ?? (glass ? (dark ? "#0a0f0d" : "#ecf2ed") : (dark ? "#0F1512" : "#F5FBF6"));
+        const launchBackdrop = glass ? (backdrop ?? (dark ? DARK_GLASS : LIGHT_GLASS)) : (backdrop ?? "none");
+        root.style.setProperty("--launch-surface", launchSurface);
+        root.style.setProperty("--launch-backdrop", launchBackdrop);
+        root.style.setProperty("--surface", launchSurface);
+        root.style.setProperty("--backdrop", launchBackdrop);
+        root.toggleAttribute("data-backdrop", launchBackdrop !== "none");
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", launchSurface);
       })();
     </script>
     <script>

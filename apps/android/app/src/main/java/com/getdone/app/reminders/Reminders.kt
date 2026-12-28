@@ -157,12 +157,14 @@ object Reminders {
      * before, in the notification and on the card. */
     private const val SHOWN = "shown"
 
-    /** The daily digests handed over, as JSON `{hide, list: [{at, tasks: [{task, occurrence, title}]}]}`, less
-     * the tasks done here since (docs/android/reminders.md#提醒). */
+    /** The daily digests handed over, as JSON `{hide, list: [{at, tasks: [{task, occurrence, title}], kind?,
+     * title?, body?}]}`, less the tasks done here since (docs/android/reminders.md#提醒). */
     private const val DIGEST = "digest"
 
-    /** The daily digest's notification: one at a time, the next day's in place of the one before. */
+    /** The daily digest's notification: one at a time, the next day's in place of the one before. A merged
+     * notice of date-only tasks' default reminders has its own tag, so it does not replace the daily one. */
     private const val DIGEST_TAG = "digest"
+    private const val DATED_DIGEST_TAG = "digest-dated"
 
     /** The times of tasks done here, as JSON `[{id, task, occurrence, seq}]`: `id` the change, `seq`
      * what it became, none while not sent. A list handed over behind one leaves it out
@@ -210,8 +212,11 @@ object Reminders {
     private const val OPEN = "getdone.open"
     private const val ACTIONS = "getdone.actions"
 
-    /** A daily digest: at `at`, of `tasks`, each with its time, as a reminder has it. */
-    private class Digest(val at: Long, val tasks: List<Left>)
+    /** A daily digest, or a merged notice of date-only tasks' default reminders (`kind == "dated"`): at `at`,
+     * of `tasks`, each with its time, as a reminder has it; `title` and `body` when it says itself what it is. */
+    private class Digest(val at: Long, val tasks: List<Left>, val kind: String? = null, val title: String? = null, val body: String? = null) {
+        val tag get() = if (kind == "dated") DATED_DIGEST_TAG else DIGEST_TAG
+    }
 
     /** A plugin's notification: `key`, which it is; `made`, when it was scheduled; `from`, the plugin's name, none
      * where the content is hidden; `open`, the address tapping it opens; `actions`, its buttons, `{title, open}`;
@@ -245,13 +250,26 @@ object Reminders {
         return (0 until list.length()).map { i ->
             val d = list.getJSONObject(i)
             val tasks = d.getJSONArray("tasks")
-            Digest(d.getLong("at"), (0 until tasks.length()).map { tasks.getJSONObject(it).run { Left(getString("task"), Occurrence.from(optJSONObject("occurrence")), getString("title")) } })
+            Digest(
+                d.getLong("at"),
+                (0 until tasks.length()).map { tasks.getJSONObject(it).run { Left(getString("task"), Occurrence.from(optJSONObject("occurrence")), getString("title")) } },
+                d.optString("kind").takeIf { it.isNotEmpty() },
+                d.optString("title").takeIf { it.isNotEmpty() },
+                d.optString("body").takeIf { it.isNotEmpty() },
+            )
         }
     }
 
     private fun keepDigests(context: Context, list: List<Digest>) {
         val json = list.map { d ->
-            JSONObject().put("at", d.at).put("tasks", JSONArray(d.tasks.map { JSONObject().put("task", it.task).put("occurrence", it.occurrence?.json()).put("title", it.title) }))
+            JSONObject()
+                .put("at", d.at)
+                .put("tasks", JSONArray(d.tasks.map { JSONObject().put("task", it.task).put("occurrence", it.occurrence?.json()).put("title", it.title) }))
+                .apply {
+                    d.kind?.let { put("kind", it) }
+                    d.title?.let { put("title", it) }
+                    d.body?.let { put("body", it) }
+                }
         }
         prefs(context).edit().putString(DIGEST, digest(context).put("list", JSONArray(json)).toString()).commit()
     }
@@ -527,8 +545,10 @@ object Reminders {
         // A task's latest only, once: the next of its reminders takes the place of the one before, come
         // again or not.
         val due = came.map { it.first }.groupBy { it.task }.values.map { rs -> rs.maxBy { it.at } }
-        // Of several days', as after days switched off, the last.
-        val digest = digests(context).filter { it.at in (mark + 1)..now && digested(it) }.maxByOrNull { it.at }
+        // Of several days' daily digests, as after days switched off, the last; merged notices of date-only
+        // tasks' default reminders each come on their own, by their own tag.
+        val digest = digests(context).filter { it.at in (mark + 1)..now && digested(it) }
+            .let { due -> due.filter { it.kind == "dated" } + listOfNotNull(due.filter { it.kind != "dated" }.maxByOrNull { it.at }) }
         val shown = shown(context)
         val again = again(context)
         val every = prefs(context).getInt(EVERY, 0)
@@ -546,7 +566,7 @@ object Reminders {
         val card = card(context)
         val present = present(context)
         for (r in due) post(context, r, quiet = card && present, again = false, ongoing = ongoingOn(context))
-        digest?.let { post(context, it, digest(context).getBoolean("hide")) }
+        for (d in digest) post(context, d, digest(context).getBoolean("hide"))
         val pluginsDue = notices(context).filter { it.at <= now && noticed(it, mark) }
         for (n in pluginsDue) post(context, n, quiet = card && present && n.card, again = false)
         val carded = pluginsDue.filter { it.card }
@@ -762,11 +782,12 @@ object Reminders {
      * in shared folders may be the same as the user's own. So a task's next reminder takes the place of
      * the one shown before, and sounds. */
     /** Shows daily digest `d`, in place of the one before, as `digestText` in apps/web/src/domain/reminders.ts
-     * says it; `hide`, without the titles. Tapping it opens 待办. */
+     * says it; `hide`, without the titles. A merged notice of date-only tasks' default reminders (`kind ==
+     * "dated"`) says `title` and `body` instead, under its own tag. Tapping it opens 待办. */
     private fun post(context: Context, d: Digest, hide: Boolean) {
         val speaking = Language.speaking(context)
-        val title = speaking.resources.getQuantityString(R.plurals.digest_title, d.tasks.size, d.tasks.size)
-        val body = if (hide) "" else d.tasks.joinToString(speaking.getString(R.string.list_separator)) { it.title }
+        val title = d.title ?: speaking.resources.getQuantityString(R.plurals.digest_title, d.tasks.size, d.tasks.size)
+        val body = d.body ?: if (hide) "" else d.tasks.joinToString(speaking.getString(R.string.list_separator)) { it.title }
         val notification = Notification.Builder(context, Channels.DIGEST)
             .setSmallIcon(R.drawable.ic_stat_getdone)
             .setColor(Widget.palettes(context).light.primary.toArgb())
@@ -778,7 +799,7 @@ object Reminders {
             .setContentIntent(PendingIntent.getActivity(context, 0, home(context), PendingIntent.FLAG_IMMUTABLE))
             .setAutoCancel(true)
             .build()
-        context.getSystemService(NotificationManager::class.java).notify(DIGEST_TAG, 0, notification)
+        context.getSystemService(NotificationManager::class.java).notify(d.tag, 0, notification)
     }
 
     private fun post(context: Context, r: Reminder, quiet: Boolean, again: Boolean, ongoing: Boolean) {

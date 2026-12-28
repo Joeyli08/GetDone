@@ -5,7 +5,7 @@
 //! `fixtures/board.json` and `fixtures/notes.json` hold both to the same.
 
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use ts_rs::TS;
 
 use crate::board::{Board, Now};
@@ -41,6 +41,17 @@ pub struct Reminder<'a> {
 /// folder that leaves it out of reminders (docs/design/plugins/folders.md).
 fn reminded(b: &Board, t: &Task) -> bool {
     (b.mine(t) || b.viewed(t.folder_id).is_some()) && b.shows(t.folder_id, Show::Reminders)
+}
+
+/// The default reminders set for date-only tasks in Settings, which come as one merged notice at their
+/// time instead of one per task (docs/design/dates.md#提醒). Empty by default: no reminder.
+fn dated_defaults<'a>(b: &Board<'a>) -> &'a [RemindOn] {
+    b.prefs().reminders.as_ref().map_or(&[], |r| r.dated())
+}
+
+/// Whether `r` is one of those defaults, and so is part of a merged notice rather than a notice of its own.
+fn merged_dated(b: &Board, r: &Remind) -> bool {
+    matches!(r, Remind::On(on) if dated_defaults(b).contains(on))
 }
 
 /// Every reminder there is, those past too, earliest first.
@@ -152,15 +163,6 @@ pub struct DeviceDigests {
     pub list: Vec<DeviceDigest>,
 }
 
-/// A daily digest: when, and the tasks it lists, each with its time, as reminders have it, for the
-/// device to take out one done there.
-#[derive(Serialize, TS)]
-#[ts(export)]
-pub struct DeviceDigest {
-    pub at: i64,
-    pub tasks: Vec<DigestTask>,
-}
-
 /// A task a daily digest lists.
 #[derive(Serialize, TS)]
 #[ts(export)]
@@ -170,6 +172,26 @@ pub struct DigestTask {
     #[ts(optional)]
     pub occurrence: Option<Occurrence>,
     pub title: String,
+}
+
+/// A daily digest or a merged notice of date-only tasks' default reminders: when, and the tasks it lists,
+/// each with its time, as reminders have it, for the device to take out one done there. `kind: "dated"`
+/// carries its own `title` and `body` instead of the daily digest's words, so the device shows it as a
+/// separate notification.
+#[derive(Serialize, TS)]
+#[ts(export)]
+pub struct DeviceDigest {
+    pub at: i64,
+    pub tasks: Vec<DigestTask>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kind: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub title: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub body: Option<String>,
 }
 
 /// How many days from today the digests are reckoned for: the app may not run in between.
@@ -188,10 +210,73 @@ pub fn device_digests(b: &Board, zone: &impl Zone, time: Option<&Time>, hide: bo
         if tasks.is_empty() {
             return None;
         }
-        Some(DeviceDigest { at: zone.moment(&day, time)?, tasks })
+        Some(DeviceDigest { at: zone.moment(&day, time)?, tasks, kind: None, title: None, body: None })
     };
-    let list = time.map_or_else(Vec::new, |time| days.filter_map(|day| digest_of(day, time)).collect());
+    let mut list = time.map_or_else(Vec::new, |time| days.filter_map(|day| digest_of(day, time)).collect());
+    list.extend(dated_digests(b, zone, hide));
+    list.sort_by_key(|d| d.at);
     DeviceDigests { hide, list }
+}
+
+/// What a merged notice of date-only tasks' default reminders says: how many, and unless content is
+/// hidden, where to see them. `days` is how many days ahead of the due date it comes; on the day itself
+/// they are today's tasks.
+pub fn dated_digest_text(count: usize, days: u32, hide: bool) -> (String, String) {
+    let title =
+        if days == 0 { tr!("有 {{count}} 项今日待办", count = count) } else { tr!("有 {{count}} 项即将到期", count = count) };
+    let body = (!hide).then(|| tr!("打开 GetDone 查看详情")).unwrap_or_default();
+    (title, body)
+}
+
+/// The merged notices of date-only tasks' default reminders, at each time those reminders come, from
+/// yesterday to `DIGEST_DAYS` from today: one notice instead of one per task. None while the setting is
+/// still "不提醒", and none at a moment with no tasks carrying that default.
+pub fn dated_digests(b: &Board, zone: &impl Zone, hide: bool) -> Vec<DeviceDigest> {
+    let defaults = dated_defaults(b);
+    if defaults.is_empty() {
+        return Vec::new();
+    }
+    let mut open: Vec<&Task> = b
+        .tasks()
+        .filter(|t| t.done_at.is_none() && !t.paused && reminded(b, t) && t.due.as_ref().is_some_and(|d| d.time().is_none()))
+        .collect();
+    b.by_due(&mut open);
+    let today = &b.now().today;
+    let days = std::iter::once(today.minus(1)).chain((0..DIGEST_DAYS).map(|i| today.plus(i)));
+    let mut by_moment: BTreeMap<i64, (u32, Vec<&Task>)> = BTreeMap::new();
+    for day in days {
+        let due: Vec<&Task> = open.iter().copied().filter(|t| t.due.as_ref().is_some_and(|d| d.date == day)).collect();
+        if due.is_empty() {
+            continue;
+        }
+        for on in defaults {
+            let Some(at) = zone.moment(&day.minus(on.days), &on.time) else { continue };
+            let tasks: Vec<&Task> =
+                due.iter().copied().filter(|t| t.due.as_ref().is_some_and(|d| d.reminders().contains(&Remind::On(on.clone())))).collect();
+            if tasks.is_empty() {
+                continue;
+            }
+            let entry = by_moment.entry(at).or_insert((on.days, Vec::new()));
+            entry.0 = entry.0.min(on.days);
+            entry.1.extend(tasks);
+        }
+    }
+    by_moment
+        .into_iter()
+        .map(|(at, (days, tasks))| {
+            let (title, body) = dated_digest_text(tasks.len(), days, hide);
+            DeviceDigest {
+                at,
+                tasks: tasks
+                    .into_iter()
+                    .map(|t| DigestTask { task: t.id, occurrence: t.occurrence(), title: t.title.as_str().to_owned() })
+                    .collect(),
+                kind: Some("dated".to_owned()),
+                title: Some(title),
+                body: Some(body),
+            }
+        })
+        .collect()
 }
 
 /// The longest the line of a description a reminder shows may be, in characters.
@@ -430,8 +515,12 @@ fn reminders_of<'a>(b: &Board<'a>, t: &'a Task, zone: &impl Zone) -> Vec<Reminde
         }
     };
     if let (Some(d), Some(u)) = (&t.due, &due) {
+        // A date-only task's default reminder is merged with the others at the same time below, not sent for
+        // each task; any other reminder of it still comes on its own.
         for r in d.reminders() {
-            add(remind_at(zone, u, &r), Some(u), false);
+            if d.time().is_some() || !merged_dated(b, &r) {
+                add(remind_at(zone, u, &r), Some(u), false);
+            }
         }
     }
     if let (Some(d), Some(u)) = (&t.due, &from) {
@@ -499,5 +588,26 @@ fn format_due(date: &Date, time: Option<&Time>, today: &Date) -> String {
         1 => tr!("明天{{time}}", time = time),
         days if days > 1 && days < 7 - weekday(today) => format!("{}{time}", i18n::weekday_of(date)),
         _ => format!("{}{time}", i18n::date(date, parts(today).0)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::i18n::answering_blocking;
+    use crate::model::Language;
+
+    #[test]
+    fn merged_dated_notice_says_how_many_in_each_language() {
+        assert_eq!(dated_digest_text(8, 0, false), ("有 8 项今日待办".to_owned(), "打开 GetDone 查看详情".to_owned()));
+        assert_eq!(dated_digest_text(8, 0, true).1, "");
+        assert_eq!(
+            answering_blocking(Language::En, || dated_digest_text(8, 0, false)),
+            ("8 tasks due today".to_owned(), "Open GetDone for details".to_owned())
+        );
+        assert_eq!(
+            answering_blocking(Language::En, || dated_digest_text(1, 1, false)),
+            ("1 task due soon".to_owned(), "Open GetDone for details".to_owned())
+        );
     }
 }

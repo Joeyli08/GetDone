@@ -85,6 +85,12 @@ impl Reminder {
     fn is(&self, task: Option<&str>, at: i64) -> bool {
         self.task.as_deref() == task && self.at == at
     }
+
+    /// What kind of digest it is, if any: a merged notice of date-only tasks' default reminders is `"dated"`
+    /// and stays beside the daily digest even when they come at the same time.
+    fn kind(&self) -> Option<&str> {
+        self.card.get("kind").and_then(|v| v.as_str())
+    }
 }
 
 /// A plugin's notification as `apps/web/src/plugins/here.ts` gives it: `key`, which it is; `made`, when it was
@@ -295,7 +301,7 @@ impl Queue {
         if !self.card {
             return false;
         }
-        match self.cards.shown.iter_mut().find(|c| c.reminder().is_some_and(|c| c.task == r.task)) {
+        match self.cards.shown.iter_mut().find(|c| c.reminder().is_some_and(|c| c.task == r.task && c.kind() == r.kind())) {
             Some(on) => *on = OnCard::Reminder(r.clone()),
             None => self.cards.shown.push(OnCard::Reminder(r.clone())),
         }
@@ -826,8 +832,9 @@ pub fn start(app: AppHandle) {
             // Not those missed long ago, as while the computer slept for days.
             let due: Vec<_> = due.into_iter().filter(|r| r.at > now - CATCH_UP_MS).collect();
             // Of the daily digests come due while the computer slept, the last: the others are of days gone.
-            let digest = due.iter().filter(|r| r.task.is_none()).map(|r| r.at).max();
-            let due: Vec<_> = due.into_iter().filter(|r| r.task.is_some() || Some(r.at) == digest).collect();
+            // Merged notices of date-only tasks' default reminders each come on their own.
+            let digest = due.iter().filter(|r| r.task.is_none() && r.kind().is_none()).map(|r| r.at).max();
+            let due: Vec<_> = due.into_iter().filter(|r| r.task.is_some() || r.kind().is_some() || Some(r.at) == digest).collect();
             // Once, should several times have gone by while the computer slept; not missed long ago, as the
             // reminders are not.
             let (again, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut queue.again).into_iter().partition(|a| a.at <= now);

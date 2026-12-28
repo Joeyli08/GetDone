@@ -157,12 +157,12 @@ function startSvg() {
   return svgDoc(1024, body, "64 64 896 896");
 }
 
-/** The page's launch screen, its parts named for index.html to animate them: the G appears, then the check
- * is drawn. */
+/** The page's launch screen, its parts named for index.html to animate them: the G contracts once, then
+ * grows back as the check is drawn. Same viewBox, tile, rim and glyph as `startSvg()` so the system's
+ * launch icon hands over to it without shifting or scaling (docs/ui.md#启动画面). */
 function launchSvg() {
   const check = SHAPES.filter((s) => s.part === "check");
-  // The tile (64..960) is scaled to fill the 1024 view, so the page's size is the icon's and its centre is 512.
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" aria-hidden="true"><defs>${defs(APP, { tileShadow: false })}</defs><g transform="translate(512 512) scale(${+1.142857}) translate(-512 -512)"><rect x="64" y="64" width="896" height="896" rx="216" fill="url(#tileFill)"/><rect x="67" y="67" width="890" height="890" rx="213" fill="none" stroke="url(#rim)" stroke-width="5"/><g filter="url(#glyphShadow)" fill="none"><g class="l-g" style="transform-origin:512px 512px">${shapesSvg(APP, START_SHAPES)}</g>${shapesSvg(APP, check, () => ['class="l-check"'])}</g></g></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 896 896" aria-hidden="true"><defs>${defs(APP, { tileShadow: false })}</defs><rect x="64" y="64" width="896" height="896" rx="216" fill="url(#tileFill)"/><rect x="67" y="67" width="890" height="890" rx="213" fill="none" stroke="url(#rim)" stroke-width="5"/><g filter="url(#glyphShadow)" fill="none"><g class="l-g" style="transform-origin:512px 512px">${shapesSvg(APP, START_SHAPES)}</g>${shapesSvg(APP, check, () => ['class="l-check"'])}</g></svg>\n`;
 }
 
 /** The glyph alone in one colour, fitted to a square of `size` with `pad` around it. */

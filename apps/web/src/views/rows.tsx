@@ -48,7 +48,7 @@ import { TagsMeta, useHasStar } from "./tags";
 import { useFolderPaths } from "../widget";
 import { tr } from "../i18n";
 import { useListDir } from "./list-dir";
-import { ARRIVE_MS, justArrived } from "../arrivals";
+import { ARRIVE_MS, HIGHLIGHT_MS, justAdded, justArrived } from "../arrivals";
 import { textScale } from "../text-scale";
 import { pace, useDensity } from "../theme";
 import { useChainOn, useRowNotes } from "../prefs";
@@ -225,9 +225,11 @@ export function TaskRow({
   const returning = marks.returned.has(t.id);
   const removing = marks.removing.has(t.id);
   const foldingAway = leaving || (returning && t.done_at !== null);
-  // Just added: drawn once at its height, then unfolding from nothing (views/arrivals.ts).
+  // Just added: drawn once at its height, then unfolding from nothing, and highlighted a moment after
+  // so the new one is easy to spot (views/arrivals.ts).
   const [arriving, setArriving] = useState(false);
   const newRow = useRef(justArrived(t.id));
+  const [highlighted, setHighlighted] = useState(() => justAdded(t.id));
   // Folding from the height it has, or rising to it.
   useLayoutEffect(() => {
     const el = row.current!;
@@ -245,6 +247,11 @@ export function TaskRow({
     const timer = setTimeout(() => setArriving(false), ARRIVE_MS * pace());
     return () => clearTimeout(timer);
   }, [arriving]);
+  useEffect(() => {
+    if (!highlighted) return;
+    const timer = setTimeout(() => setHighlighted(false), HIGHLIGHT_MS * pace());
+    return () => clearTimeout(timer);
+  }, [highlighted]);
   const choice = useChoice();
   const color = useTaskColor();
   // In a folder shared with the user only to view: opened, nothing more.
@@ -252,6 +259,25 @@ export function TaskRow({
   const choosing = !!batchable && !viewing && choice.on;
   const chosen = choosing && choice.has(t.id);
   const inner = useRef<HTMLDivElement>(null);
+  // The highlight is a true circle around the check, measured before the first paint: its centre and the
+  // radius that still covers the whole row, which shrinks down into the circle (styles/lists.css
+  // `.task-added-wash`).
+  useLayoutEffect(() => {
+    if (!highlighted) return;
+    const el = inner.current;
+    const check = el?.querySelector<HTMLElement>(".check");
+    if (!el || !check) return;
+    const box = el.getBoundingClientRect();
+    const ring = check.getBoundingClientRect();
+    const css = getComputedStyle(el);
+    const w = el.clientWidth;
+    const h = el.clientHeight;
+    const cx = ring.left + ring.width / 2 - box.left - parseFloat(css.borderLeftWidth);
+    const cy = ring.top + ring.height / 2 - box.top - parseFloat(css.borderTopWidth);
+    el.style.setProperty("--added-cx", `${cx}px`);
+    el.style.setProperty("--added-cy", `${cy}px`);
+    el.style.setProperty("--added-r", `${Math.ceil(Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy))) + 2}px`);
+  }, [highlighted]);
   const [left] = useSwipeAction("left");
   const [right] = useSwipeAction("right");
   const hasStar = useHasStar();
@@ -294,7 +320,7 @@ export function TaskRow({
   // Held still, a row on a page that can choose tasks enters choosing with it (docs/ui/batch.md); in
   // custom order a finger's hold is the list's drag, which chooses the row as it lifts it.
   const holdRef = useLongPress(() => choice.start(t.id), !!batchable && !viewing && !choice.on, !dragHold);
-  const cls = ["row", "task", status, note && "noted", doneToday && "done-today", theirs && "theirs", marks.flash.has(t.id) && "unlocked", leaving && "leaving", removing && "removing", arriving && "arriving", returning && (t.done_at !== null ? "returned" : "reopened"), fresh && "fresh", selected && "selected", chosen && "chosen", chain?.open && "chain-open"].filter(Boolean).join(" ");
+  const cls = ["row", "task", status, note && "noted", doneToday && "done-today", theirs && "theirs", marks.flash.has(t.id) && "unlocked", highlighted && "newly-added", leaving && "leaving", removing && "removing", arriving && "arriving", returning && (t.done_at !== null ? "returned" : "reopened"), fresh && "fresh", selected && "selected", chosen && "chosen", chain?.open && "chain-open"].filter(Boolean).join(" ");
   const tap = (e: React.MouseEvent) => {
     if (swiped.current) return;
     if (swipeIsOpen()) return closeSwipe();
@@ -340,7 +366,8 @@ export function TaskRow({
             <span />
           )}
         </div>
-        <div className="row-inner" ref={inner}>
+        <div {...tint("row-inner", color(t))} ref={inner}>
+          {highlighted && <span className="task-added-wash" aria-hidden />}
           <Check
             status={status}
             color={color(t)}

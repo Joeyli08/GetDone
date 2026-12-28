@@ -59,11 +59,10 @@ function useJobActions() {
       if (r) snack({ text: tr("已删除整理请求"), action: tr("撤销"), onAction: () => undo(r.id) });
     },
     /** Adds the text as it is, its title as `asIs` has it, all of it the description when there is more,
-     * with the job's files. */
+     * with the job's files. No snackbar: the new row rises in and stays highlighted (views/arrivals.ts). */
     addAsIs(j: AiJob, board: Board) {
-      const { title, ops } = originalTaskOps(j, board, uuidv7());
-      const r = commit(ops);
-      if (r) snack({ text: tr("已添加“{{title}}”", { title }), action: tr("撤销"), onAction: () => undo(r.id) });
+      const { ops } = originalTaskOps(j, board, uuidv7());
+      commit(ops);
     },
   };
 }

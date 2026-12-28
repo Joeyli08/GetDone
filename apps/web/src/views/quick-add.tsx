@@ -23,7 +23,7 @@ import { PIN, tagsIn } from "../domain/tags";
 import { type Span, appended, blank, checkDescription, checkJobText, checkTitle, cutTitle, oneLine, tooLongTitle, without } from "../domain/text";
 import { findDue } from "../domain/when";
 import { nowOf } from "../domain/board";
-import { useAiOn, useCommit, useConnection, useSession, useUndo, useView, useWeekStart } from "../session";
+import { useAiOn, useCommit, useConnection, useSession, useView, useWeekStart } from "../session";
 import { type FilterPage, useFilter } from "../next-filter";
 import { dueWithDefaults, jobReminders } from "../remind-settings";
 import { type Dropped, addOps, draggingFiles, dropped, filesPasted, isPicture, plan, seesAny, unseen } from "../attach";
@@ -184,7 +184,6 @@ export function QuickAdd({
 }) {
   const { board } = useView();
   const commit = useCommit();
-  const undo = useUndo();
   const { snack } = useFeedback();
   const { user } = useSession();
   const place = quickAddPlace(folder, on);
@@ -599,18 +598,8 @@ export function QuickAdd({
     stage([]);
     keepSet({});
     if (folder === undefined) addedTo(board, page, into);
-    // Undone, the files added to it go with it.
-    snack({
-      text: long
-        ? to === into
-          ? tr("已添加，标题过长，全文已放进描述")
-          : tr("已添加到“{{folder}}”，全文已放进描述", { folder: board.folderName(to) })
-        : to === into
-          ? tr("已添加“{{value}}”", { value: c.value })
-          : tr("已添加到“{{folder}}”", { folder: board.folderName(to) }),
-      action: tr("撤销"),
-      onAction: () => undo(sent.id),
-    });
+    // No snackbar for adding: the new row rises in and stays highlighted (views/arrivals.ts), whether or
+    // not undo snackbars are on.
     onSent?.({ changes, task: id, into: to, long });
     if (on !== undefined && given && given.date !== on) onDay?.(given.date);
     // Once the page shows it.

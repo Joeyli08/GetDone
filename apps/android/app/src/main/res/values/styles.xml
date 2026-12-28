@@ -9,12 +9,18 @@
         <item name="android:background">@null</item>
     </style>
 
-    <!-- While starting: the app icon before its first task is done, on the default theme's surface, light or dark
-         as the system is (docs/ui.md#启动画面). -->
+    <!-- While starting: the app icon before its first task is done, on the glass theme's surface, light or dark
+         as the system is, matching the page's first paint (docs/ui.md#启动画面). -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/launch_default</item>
+        <item name="windowSplashScreenBackground">@color/launch_glass</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/launch_icon</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+    <style name="Launch.Glass.Light" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/launch_glass_light</item>
+    </style>
+    <style name="Launch.Glass.Dark" parent="AppTheme.NoActionBarLaunch">
+        <item name="windowSplashScreenBackground">@color/launch_glass_dark</item>
     </style>
     <!-- From Android 13, the next start's in the app's theme, light or dark as set there (GetDonePlugin). -->
     <style name="Launch.Default.Light" parent="AppTheme.NoActionBarLaunch">

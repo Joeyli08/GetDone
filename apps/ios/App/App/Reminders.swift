@@ -56,8 +56,10 @@ enum Reminders {
     /// Categories of a reminder: of a task that can be marked done when it shows, or one that cannot.
     static let DONE = "remind"
     static let WAITING = "remind-waiting"
-    /// Of a daily digest, which has no actions: tapping it opens 待办.
+    /// Of a daily digest, which has no actions: tapping it opens 待办. A merged notice of date-only tasks'
+    /// default reminders has its own identifier, so it does not replace the daily one at the same time.
     private static let DIGEST = "digest"
+    private static let DATED_DIGEST = "digest-dated"
     /// Of a plugin's notification without buttons: tapping it opens what it says. One with buttons has a category
     /// of its own, `category(_:)`.
     private static let NOTICE = "notice"
@@ -98,7 +100,8 @@ enum Reminders {
         var list: [Digest]
     }
 
-    /// A daily digest: at `at`, in ms, of `tasks`, each with its time, as a reminder has it.
+    /// A daily digest, or a merged notice of date-only tasks' default reminders (`kind == "dated"`): at `at`,
+    /// in ms, of `tasks`, each with its time, as a reminder has it; `title` and `body` when it says itself what it is.
     private struct Digest: Codable {
         struct Left: Codable {
             let task: String
@@ -108,6 +111,9 @@ enum Reminders {
 
         let at: Int64
         var tasks: [Left]
+        let kind: String?
+        let title: String?
+        let body: String?
     }
 
     /// A plugin's notification as `apps/web/src/plugins/here.ts` gives it: `key`, which it is; `made`, when it
@@ -549,16 +555,18 @@ enum Reminders {
         return content
     }
 
-    /// `d`, as `digestText` in apps/web/src/domain/reminders.ts says it; `hide`, without the titles.
+    /// `d`, as `digestText` in apps/web/src/domain/reminders.ts says it; `hide`, without the titles. A merged
+    /// notice of date-only tasks' default reminders (`kind == "dated"`) says `title` and `body` instead.
     private static func request(_ d: Digest, hide: Bool, now: Int64, badge: Int) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.badge = badge as NSNumber
-        content.title = tr("digest_title", d.tasks.count)
-        content.body = hide ? "" : d.tasks.map(\.title).joined(separator: tr("list_separator"))
+        content.title = d.title ?? tr("digest_title", d.tasks.count)
+        content.body = d.body ?? (hide ? "" : d.tasks.map(\.title).joined(separator: tr("list_separator")))
         content.sound = .default
         content.categoryIdentifier = DIGEST
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Double(d.at - now) / 1000, repeats: false)
-        return UNNotificationRequest(identifier: "\(DIGEST) \(d.at)", content: content, trigger: trigger)
+        let prefix = d.kind == "dated" ? DATED_DIGEST : DIGEST
+        return UNNotificationRequest(identifier: "\(prefix) \(d.at)", content: content, trigger: trigger)
     }
 
     /// Plugin notification `n`, due at `at`.

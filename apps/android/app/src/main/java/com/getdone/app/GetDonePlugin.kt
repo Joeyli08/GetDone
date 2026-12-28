@@ -82,6 +82,7 @@ private const val ATTACHMENTS = "attachments"
 
 /** The launch screens by theme, then by light or dark as set (docs/ui.md#启动画面). */
 private val LAUNCH = mapOf(
+    "glass" to mapOf("system" to R.style.AppTheme_NoActionBarLaunch, "light" to R.style.Launch_Glass_Light, "dark" to R.style.Launch_Glass_Dark),
     "default" to mapOf("system" to R.style.AppTheme_NoActionBarLaunch, "light" to R.style.Launch_Default_Light, "dark" to R.style.Launch_Default_Dark),
     "plain" to mapOf("system" to R.style.Launch_Plain, "light" to R.style.Launch_Plain_Light, "dark" to R.style.Launch_Plain_Dark),
     "paper" to mapOf("system" to R.style.Launch_Paper, "light" to R.style.Launch_Paper_Light, "dark" to R.style.Launch_Paper_Dark),
