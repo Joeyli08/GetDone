@@ -2,13 +2,13 @@
 
 A section for each public release, the latest first; its changes cover everything since the previous release, including test builds in between, which get no section of their own. The same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
-## 2.8.1 · 2026-12-28
+## 2.8.2 · 2026-12-28
 
 ### Improvements
 
 #### Tasks
 
-- The highlight after adding a task now plays twice as fast: the colour spreads from the circle to fill the row and gathers back in about 0.5 seconds (previously about 1 second); the 0.3-second unfold is unchanged.
+- The highlight after adding a task now takes about 0.8 seconds (previously about 1 second): the colour spreads from the circle to fill the row and gathers back in; the 0.3-second unfold is unchanged.
 
 ## 2.8.0 · 2026-12-28
 

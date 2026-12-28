@@ -6,7 +6,7 @@ import type { TaskId } from "./api/types/TaskId";
 /** As long as `.task.arriving` takes to unfold (styles/lists.css). */
 export const ARRIVE_MS = 300;
 /** As long as `.task.newly-added` takes to fill, gather into the circle and go (styles/lists.css). */
-export const HIGHLIGHT_MS = 500;
+export const HIGHLIGHT_MS = 800;
 /** How long the tasks stay noted: at least through the rise-in, then the highlight. */
 const KEEP_MS = ARRIVE_MS * 2 + HIGHLIGHT_MS;
 
