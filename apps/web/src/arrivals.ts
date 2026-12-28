@@ -6,7 +6,9 @@ import type { TaskId } from "./api/types/TaskId";
 /** As long as `.task.arriving` takes to unfold (styles/lists.css). */
 export const ARRIVE_MS = 300;
 /** As long as `.task.newly-added` takes to fill, gather into the circle and go (styles/lists.css). */
-export const HIGHLIGHT_MS = 1000;
+export const HIGHLIGHT_MS = 500;
+/** How long the tasks stay noted: at least through the rise-in, then the highlight. */
+const KEEP_MS = ARRIVE_MS * 2 + HIGHLIGHT_MS;
 
 /** The tasks added just now, and when. */
 const arrived = new Map<TaskId, number>();
@@ -19,7 +21,7 @@ export function arrivedTasks(ids: TaskId[]): void {
   for (const id of ids) arrived.set(id, at);
   setTimeout(() => {
     for (const id of ids) if (arrived.get(id) === at) arrived.delete(id);
-  }, HIGHLIGHT_MS);
+  }, KEEP_MS);
 }
 
 /** Whether task `id` was added just now, its row to rise in where it comes. */

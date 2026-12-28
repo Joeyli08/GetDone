@@ -13,7 +13,7 @@ test("a newly added task rises in and stays highlighted longer, then is forgotte
   vi.advanceTimersByTime(ARRIVE_MS * 2);
   expect(justArrived("a")).toBe(false);
   expect(justAdded("a")).toBe(true);
-  vi.advanceTimersByTime(HIGHLIGHT_MS - ARRIVE_MS * 2 + 1);
+  vi.advanceTimersByTime(HIGHLIGHT_MS + 1);
   expect(justAdded("a")).toBe(false);
 });
 
