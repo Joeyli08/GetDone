@@ -46,7 +46,7 @@ if (app === "desktop" && !desktop.inReminderCard) void desktop.setLanguage(langu
 keepShown();
 applyTheme();
 if (mobile.widgetsHere) mobile.paintWith(nativeLook, folderPalette, onThemeChange);
-measureTextScale();
+measureTextScale(!desktop.inWidget && !desktop.inReminderCard);
 limitBrowserMenu();
 refuseStrayDrops();
 ringsByKeys();

@@ -88,6 +88,7 @@ export default class EntryAbility extends UIAbility {
     watching(true);
     Shell.emit('appStateChange', new State(true));
     Shell.emit('resume');
+    Shell.writeTextScale();
     if (localOn()) {
       // Syncing through a drive, what other devices did comes now, not within half a minute.
       pull(0);

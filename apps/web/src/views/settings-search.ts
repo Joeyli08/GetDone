@@ -52,6 +52,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { section: "appearance", label: "显示描述", keys: ["副标题", "描述", "列表"] },
   { section: "appearance", label: "所有事项显示倒数日", keys: ["倒数日", "countdown"] },
   { section: "appearance", label: "界面大小", keys: ["缩放", "zoom", "大小", "字体"] },
+  { section: "appearance", label: "文字大小", keys: ["字体", "字号", "大小", "text size", "font"] },
   { section: "appearance", label: "一周的第一天", keys: ["周一开始", "周日开始", "week"] },
   { section: "appearance", label: "节假日", keys: ["放假", "补班", "holiday"] },
   { section: "appearance", label: "时间轴视图", keys: ["日历", "时间轴", "timeline"] },

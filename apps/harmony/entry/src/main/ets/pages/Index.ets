@@ -66,7 +66,10 @@ struct Index {
           servePages(this.controller);
         })
         .onPageBegin(() => Shell.loading())
-        .onPageEnd(() => Shell.writeInsets())
+        .onPageEnd(() => {
+          Shell.writeInsets();
+          Shell.writeTextScale();
+        })
         .onFirstContentfulPaint(() => this.getUIContext().animateTo({ duration: 150 }, () => {
           this.covered = false;
         }))

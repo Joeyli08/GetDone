@@ -5,6 +5,10 @@
     "versionCode": 1,
     "versionName": "2.8.2",
     "icon": "$media:layered_image",
-    "label": "$string:app_name"
+    "label": "$string:app_name",
+    "configuration": {
+      "fontSizeScale": "followSystem",
+      "fontSizeMaxScale": "2"
+    }
   }
 }

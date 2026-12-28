@@ -1,22 +1,22 @@
-.title-edit { width: 100%; margin: 0; padding: 0; border: 0; outline: none; resize: none; background: none; font: 600 22px/1.3 var(--font); color: var(--on-surface); field-sizing: content; }
-.field { display: flex; flex-direction: column; gap: 6px; margin: 0 16px 14px; font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
-.field input, .select { height: 48px; border-radius: 12px; border: 1px solid var(--outline-variant); background: var(--group-bg); padding: 0 14px; font: var(--text-weight) 16px var(--font); color: var(--on-surface); outline: none; }
+.title-edit { width: 100%; margin: 0; padding: 0; border: 0; outline: none; resize: none; background: none; font: 600 calc(22px * var(--text-font))/1.3 var(--font); color: var(--on-surface); field-sizing: content; }
+.field { display: flex; flex-direction: column; gap: 6px; margin: 0 16px 14px; font-size: calc(13px * var(--text-font)); font-weight: 600; color: var(--on-surface-variant); }
+.field input, .select { height: 48px; border-radius: 12px; border: 1px solid var(--outline-variant); background: var(--group-bg); padding: 0 14px; font: var(--text-weight) calc(16px * var(--text-font)) var(--font); color: var(--on-surface); outline: none; }
 .field input:focus, :where([data-keys]) .select:focus-visible, .select[data-state="open"] { border-color: var(--primary); }
 /* A choice from a menu, in a box like a text field's. */
 .select { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
 .select svg { color: var(--outline); flex: none; }
 .field .hint { font-weight: var(--text-weight); color: var(--outline); }
-.field textarea { border-radius: 12px; border: 1px solid var(--outline-variant); background: var(--group-bg); padding: 10px 14px; font: var(--text-weight) 15px/1.5 var(--font); color: var(--on-surface); outline: none; resize: vertical; min-height: 120px; }
+.field textarea { border-radius: 12px; border: 1px solid var(--outline-variant); background: var(--group-bg); padding: 10px 14px; font: var(--text-weight) calc(15px * var(--text-font))/1.5 var(--font); color: var(--on-surface); outline: none; resize: vertical; min-height: 120px; }
 .field textarea:focus { border-color: var(--primary); }
 .field .link-btn { color: var(--primary); font-weight: 500; }
 .field.field-switch { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
 .field-switch > span { display: flex; flex-direction: column; gap: 6px; }
 /* Under a group, where its title is. */
-.group-note { margin: 8px 32px 0; font-size: 13px; line-height: 1.5; color: var(--on-surface-variant); overflow-wrap: break-word; }
+.group-note { margin: 8px 32px 0; font-size: calc(13px * var(--text-font)); line-height: 1.5; color: var(--on-surface-variant); overflow-wrap: break-word; }
 .modal .group-note { margin: 0 16px 14px; }
 /* Under a group, as on a page: of it, not leading what comes next. */
 .modal .group + .group-note { margin: 8px 32px 14px; }
-.form-ok { margin: -4px 16px 12px; font-size: 13px; color: var(--primary); }
+.form-ok { margin: -4px 16px 12px; font-size: calc(13px * var(--text-font)); color: var(--primary); }
 .field.error :is(input, textarea) { border-color: var(--error); }
 /* The eye that shows a password sits in its box, at the end; the browser's own (Edge's) would be a second. */
 .password { position: relative; display: flex; }
@@ -25,8 +25,8 @@
 .password .icon-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
 .field .hint.error-text, .group-note.error-text { color: var(--error); }
 .due-mode { margin: 0 16px 12px; }
-.form-error { margin: -4px 16px 12px; font-size: 13px; color: var(--error); }
-.filled-btn, .tonal-btn { height: 40px; border-radius: 20px; padding: 0 20px; font-size: 14px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.form-error { margin: -4px 16px 12px; font-size: calc(13px * var(--text-font)); color: var(--error); }
+.filled-btn, .tonal-btn { height: 40px; border-radius: 20px; padding: 0 20px; font-size: calc(14px * var(--text-font)); font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .filled-btn { background: var(--primary); color: var(--on-primary); }
 .tonal-btn { background: var(--secondary-container); color: var(--on-secondary-container); }
 .filled-btn:disabled, .tonal-btn:disabled, .actions .text-btn:disabled, .login-local .text-btn:disabled, .rc-actions .text-btn:disabled, .rc-head > .icon-btn:disabled { opacity: .5; cursor: default; }
@@ -43,30 +43,30 @@
 .login-card { width: min(420px, 100%); }
 .login-brand { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 24px; text-align: center; }
 .login-brand .brand-mark { width: 56px; height: 56px; }
-.login-brand h1 { margin: 0; font-size: 28px; font-weight: 700; }
-.login-brand p { margin: 0; color: var(--on-surface-variant); font-size: 15px; }
-.error-details { margin: 8px 0 0; color: var(--on-surface-variant); font-size: 13px; overflow-wrap: anywhere; }
+.login-brand h1 { margin: 0; font-size: calc(28px * var(--text-font)); font-weight: 700; }
+.login-brand p { margin: 0; color: var(--on-surface-variant); font-size: calc(15px * var(--text-font)); }
+.error-details { margin: 8px 0 0; color: var(--on-surface-variant); font-size: calc(13px * var(--text-font)); overflow-wrap: anywhere; }
 .login .seg { margin: 0 16px 18px; }
-.login-setup { margin: 0 16px 18px; font-size: 14px; line-height: 1.5; color: var(--on-surface-variant); text-align: center; }
+.login-setup { margin: 0 16px 18px; font-size: calc(14px * var(--text-font)); line-height: 1.5; color: var(--on-surface-variant); text-align: center; }
 .login-setup.warn-text { color: var(--warn); }
 .login-setup.below { margin: 16px 16px 0; }
-.login .filled-btn, .login .tonal-btn { display: flex; width: calc(100% - 32px); height: 48px; border-radius: 24px; margin: 8px 16px 0; font-size: 15px; }
+.login .filled-btn, .login .tonal-btn { display: flex; width: calc(100% - 32px); height: 48px; border-radius: 24px; margin: 8px 16px 0; font-size: calc(15px * var(--text-font)); }
 .login .tonal-btn { margin-top: 10px; }
 /* How to add the app page to the home screen (docs/local/web.md#添加到主屏幕): a box of its own on the
    page before the data is first used, flat in a dialog. */
 .add-home { margin: 0 16px 18px; padding: 14px 16px; border-radius: 14px; background: var(--group-bg); text-align: start; }
 .add-home.flat { margin: 4px 16px 8px; padding: 0; background: none; }
-.add-home h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
-.add-home p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--on-surface-variant); }
-.add-home p.note { font-size: 13px; color: var(--outline); }
+.add-home h2 { margin: 0 0 6px; font-size: calc(15px * var(--text-font)); font-weight: 600; }
+.add-home p { margin: 0 0 8px; font-size: calc(14px * var(--text-font)); line-height: 1.5; color: var(--on-surface-variant); }
+.add-home p.note { font-size: calc(13px * var(--text-font)); color: var(--outline); }
 .add-home > :last-child { margin-bottom: 0; }
 .login .add-home .filled-btn, .add-home .filled-btn { display: flex; width: 100%; margin: 4px 0 8px; }
-.add-home .note .text-btn { min-height: 0; padding: 0 0 0 6px; font-size: 13px; }
+.add-home .note .text-btn { min-height: 0; padding: 0 0 0 6px; font-size: calc(13px * var(--text-font)); }
 .add-url { display: flex; align-items: center; gap: 4px; margin: 0 0 8px; padding: 4px 4px 4px 12px; border-radius: 10px; background: var(--surface); }
-.add-url span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; color: var(--on-surface); user-select: text; }
+.add-url span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: calc(13px * var(--text-font)); color: var(--on-surface); user-select: text; }
 .add-url .text-btn { flex: none; min-height: 32px; padding: 0 10px; }
 .login-local { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 16px 16px 0; text-align: center; }
-.login-local p { margin: 0; font-size: 13px; color: var(--outline); }
+.login-local p { margin: 0; font-size: calc(13px * var(--text-font)); color: var(--outline); }
 /* The two ways to use the app, asked when it first opens. */
 .way { display: flex; align-items: center; gap: 14px; width: calc(100% - 32px); margin: 0 16px 12px; padding: 16px; border-radius: 14px; background: var(--group-bg); }
 .way:active { background: color-mix(in srgb, var(--group-bg), var(--on-surface) 6%); }
@@ -76,11 +76,11 @@
 .way > svg:first-child { color: var(--primary); }
 .way > svg:last-child { color: var(--outline); }
 .way-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.way-text b { font-size: 16px; font-weight: 600; }
-.way-text span { font-size: 13px; color: var(--on-surface-variant); }
+.way-text b { font-size: calc(16px * var(--text-font)); font-weight: 600; }
+.way-text span { font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); }
 .help { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 /* A link to the guide on a line of its own, under what it explains. */
-.help-line { margin: 12px 16px 0; text-align: center; font-size: 14px; }
+.help-line { margin: 12px 16px 0; text-align: center; font-size: calc(14px * var(--text-font)); }
 .settings-page { padding-bottom: 24px; }
 .settings-page > :first-child { margin-top: 12px; }
 /* The settings' search: below the avatar and nickname on their home page, at the top while searching. */
@@ -89,7 +89,7 @@
 .search-clear:active { background: var(--press); }
 .settings-hit mark { background: none; color: var(--primary); font-weight: 600; }
 .settings-hit .folder-main > span { white-space: normal; overflow-wrap: anywhere; }
-.settings-hit-where { flex: none; margin-left: auto; font-size: 13px; color: var(--outline); white-space: nowrap; }
+.settings-hit-where { flex: none; margin-left: auto; font-size: calc(13px * var(--text-font)); color: var(--outline); white-space: nowrap; }
 .settings-search-empty { margin-top: 24px; text-align: center; }
 /* The setting a search opens: shown once in its page, then fading back. */
 .row.settings-found > .row-inner { animation: setting-found 2.4s var(--ease); }
@@ -122,7 +122,7 @@
 .widget-lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .widget-sub { display: flex; align-items: baseline; gap: 8px; }
 .widget-place { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(12px * var(--scale)); }
-.widget-note { padding: 12px 14px; font-size: 14px; }
+.widget-note { padding: 12px 14px; font-size: calc(14px * var(--text-font)); }
 .widget-picker { margin: 12px 16px 0; }
 .range { flex: 1; min-width: 0; accent-color: var(--primary); }
 .range-value { min-width: 3em; margin-left: 0; text-align: right; }
@@ -132,13 +132,13 @@
 /* The calendar's is wider, for its title row to take one line: the month, its buttons and the views. */
 .main-head.cal-narrow { max-width: 704px; }
 .desk .main-head.cal-narrow ~ .quick-add { max-width: 648px; }
-.secret { margin: 0 16px 12px; padding: 6px 6px 6px 14px; border-radius: 12px; background: var(--surface-container); font: 13px/1.5 ui-monospace, Menlo, monospace; display: flex; align-items: center; gap: 8px; }
+.secret { margin: 0 16px 12px; padding: 6px 6px 6px 14px; border-radius: 12px; background: var(--surface-container); font: calc(13px * var(--text-font))/1.5 ui-monospace, Menlo, monospace; display: flex; align-items: center; gap: 8px; }
 .secret span { flex: 1; padding: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
 .field .secret { margin: 0; font-weight: var(--text-weight); color: var(--on-surface); }
 .copy-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
 .copy-head .seg button { white-space: nowrap; }
 .dialog .field { margin: 0 0 20px; }
-.status-note { margin: 4px 16px 0; font-size: 13px; color: var(--outline); }
+.status-note { margin: 4px 16px 0; font-size: calc(13px * var(--text-font)); color: var(--outline); }
 /* No higher than the room the safe area leaves it (`.safe-area`), scrolling within. */
 .menu { min-width: 200px; max-height: var(--radix-popper-available-height); overflow-y: auto; padding: 6px; border-radius: 14px; background: var(--overlay-bg); box-shadow: var(--shadow-3); z-index: 60;
   transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-context-menu-content-transform-origin, var(--radix-select-content-transform-origin, var(--radix-popover-content-transform-origin)))); }
@@ -146,7 +146,7 @@
 .menu[data-state="closed"] { animation: menu-out calc(.12s * var(--pace)) var(--ease-exit) forwards; }
 @keyframes menu-in { from { transform: scale(.94); opacity: 0; } }
 @keyframes menu-out { to { transform: scale(.96); opacity: 0; } }
-.menu-item { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; color: var(--on-surface); outline: none; cursor: pointer; transition: background-color .15s; }
+.menu-item { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; font-size: calc(15px * var(--text-font)); color: var(--on-surface); outline: none; cursor: pointer; transition: background-color .15s; }
 .menu-item[data-highlighted] { background: var(--press); }
 .menu-item.danger-text { color: var(--error); }
 .menu-line { height: .5px; margin: 6px 12px; background: var(--outline-variant); }
@@ -158,9 +158,9 @@
 .menu.choose.multi { max-height: min(400px, var(--radix-dropdown-menu-content-available-height)); display: flex; flex-direction: column; }
 .menu.multi .menu-scroll { min-height: 0; overflow-y: auto; }
 .menu-item.noted { color: var(--on-surface-variant); }
-.menu-note { font-size: 12px; }
+.menu-note { font-size: calc(12px * var(--text-font)); }
 .menu .tick { margin-left: auto; color: var(--primary); display: grid; }
-.menu-hint { margin-left: auto; padding-left: 12px; font-size: 13px; color: var(--on-surface-variant); }
+.menu-hint { margin-left: auto; padding-left: 12px; font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); }
 .menu-hint + .tick { margin-left: 8px; }
 /* What a select's items say on the right in a column, the tick's room kept beside those without it: the gap
    before it, its margin and its icon. */
@@ -170,7 +170,7 @@
 /* The row of icons at the top (docs/ui.md#其他): each its share of the width, its label under it, the menu as wide
    as the longest label needs. */
 .menu-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
-.menu-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 60px; padding: 0 4px; border-radius: 10px; font-size: 12px; color: var(--on-surface); outline: none; cursor: pointer; transition: background-color .15s; }
+.menu-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 60px; padding: 0 4px; border-radius: 10px; font-size: calc(12px * var(--text-font)); color: var(--on-surface); outline: none; cursor: pointer; transition: background-color .15s; }
 .menu-tile[data-highlighted] { background: var(--press); }
 .menu-tile.danger-text { color: var(--error); }
 .menu-tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -183,17 +183,17 @@
    right-clicked. */
 .choose-at { position: fixed; opacity: 0; pointer-events: none; }
 .menu.suggest { min-width: 0; width: var(--radix-popover-trigger-width); max-height: min(280px, var(--radix-popover-content-available-height)); overflow-y: auto; font-weight: var(--text-weight); }
-.menu.suggest .menu-item { display: block; height: auto; padding-block: 10px; line-height: 20px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu.suggest .menu-item { display: block; height: auto; padding-block: 10px; line-height: calc(20px * var(--text-scale)); font-size: calc(14px * var(--text-font)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Sized for a finger above; with a mouse, as compact as the system's menus. Before the time menu, which
    keeps its own room. */
 @media (pointer: fine) {
   .menu { min-width: 180px; padding: 4px; border-radius: 12px; }
-  .menu-item { height: 32px; gap: 10px; padding: 0 10px; border-radius: 8px; font-size: 14px; }
+  .menu-item { height: 32px; gap: 10px; padding: 0 10px; border-radius: 8px; font-size: calc(14px * var(--text-font)); }
   .menu-item :is(svg, .plugin-icon) { width: 16px; height: 16px; }
   .menu-line { margin: 4px 10px; }
   .menu-tile { height: 48px; gap: 3px; border-radius: 8px; }
   .menu-tile svg { width: 18px; height: 18px; }
-  .menu-hint { font-size: 12px; }
+  .menu-hint { font-size: calc(12px * var(--text-font)); }
   .menu.choose .menu-item[data-state="unchecked"] .menu-hint { margin-right: 34px; }
   .menu.suggest .menu-item { padding-block: 6px; }
   .menu.choose:not(.multi) .menu-item { min-height: 32px; padding-block: 6px; }
@@ -206,7 +206,7 @@
 /* Rows of settings in a panel, the value of each on the right; those that open a menu with a chevron. */
 .group.settings { --sep-left: 16px; }
 /* The parts of the 页面 list, headings among its rows (views/pages.tsx). */
-.group.settings > .row.part { padding: 14px 16px 4px; background: var(--group-bg); font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
+.group.settings > .row.part { padding: 14px 16px 4px; background: var(--group-bg); font-size: calc(13px * var(--text-font)); font-weight: 600; color: var(--on-surface-variant); }
 .group.settings > .row.part::before, .group.settings > .row.part + .row::before { display: none; }
 /* The settings of the row above, as the repeat's: a step in, their text and the lines between them. */
 .group.settings > .fold { --sep-left: 32px; }
@@ -219,7 +219,7 @@
 /* A word before the stepper, kept on its line: “每 − 2 +”. */
 .controls-lead { display: flex; align-items: center; gap: 8px; }
 /* The panel's shortcut, in a box that takes a new one when clicked. */
-.keys { flex: none; min-width: 88px; text-align: center; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--outline-variant); font-size: 15px; color: var(--on-surface); }
+.keys { flex: none; min-width: 88px; text-align: center; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--outline-variant); font-size: calc(15px * var(--text-font)); color: var(--on-surface); }
 .keys.none { color: var(--on-surface-variant); }
 .keys.taking, :where([data-keys]) .keys:focus-visible { border-color: var(--primary); outline: none; }
 .keys.taking { color: var(--primary); }
@@ -244,7 +244,7 @@
 .row.pick:disabled .row-value, .row.pick:disabled svg { color: var(--outline); opacity: .6; }
 
 /* What a button without words does, on hovering it. */
-.tip { max-height: var(--radix-popper-available-height); overflow: hidden; z-index: 70; max-width: var(--radix-tooltip-content-available-width); overflow-wrap: anywhere; padding: 6px 10px; border-radius: 8px; background: var(--inverse-surface); color: var(--inverse-on-surface); font-size: 13px; line-height: 1.3; box-shadow: var(--shadow-1); pointer-events: none; }
+.tip { max-height: var(--radix-popper-available-height); overflow: hidden; z-index: 70; max-width: var(--radix-tooltip-content-available-width); overflow-wrap: anywhere; padding: 6px 10px; border-radius: 8px; background: var(--inverse-surface); color: var(--inverse-on-surface); font-size: calc(13px * var(--text-font)); line-height: 1.3; box-shadow: var(--shadow-1); pointer-events: none; }
 .tip[data-state$="open"] { animation: fade .12s; }
 .detail-actions { margin: 22px 16px 0; --sep-left: 16px; }
 .detail-index { margin: 18px 16px 0; }
@@ -253,7 +253,7 @@
 .detail-actions :is(.end-repeat, .danger) > .row-inner { min-height: 48px; }
 
 /* Tips at the top of “待办”: the Android app's first-start one, the start time one. */
-.tip-card { margin: 8px 16px 4px; padding: 14px 16px 6px; border-radius: 14px; background: var(--secondary-container); color: var(--on-secondary-container); font-size: 14px; line-height: 1.5; }
+.tip-card { margin: 8px 16px 4px; padding: 14px 16px 6px; border-radius: 14px; background: var(--secondary-container); color: var(--on-secondary-container); font-size: calc(14px * var(--text-font)); line-height: 1.5; }
 .tip-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 4px; }
 
 /* A number, stepped by − and + or typed. */
@@ -261,30 +261,30 @@
 .stepper button { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--on-surface); }
 .stepper button:disabled { color: var(--outline); opacity: .5; cursor: default; }
 .stepper button:not(:disabled):active { background: var(--press); }
-.stepper input { height: 30px; border: 0; outline: none; background: none; padding: 0; text-align: center; font: 600 15px var(--font); font-variant-numeric: tabular-nums; color: var(--on-surface); }
+.stepper input { height: 30px; border: 0; outline: none; background: none; padding: 0; text-align: center; font: 600 calc(15px * var(--text-font)) var(--font); font-variant-numeric: tabular-nums; color: var(--on-surface); }
 /* Choices a list is narrowed to, as the community plugins are by category, on as many lines as they take. */
 
 /* 任务索引: the search and the time range, then each task found with its details and #number. */
 .task-index-search { margin-top: 0; margin-bottom: 12px; }
 .task-index-range { flex-wrap: wrap; gap: 8px 14px; }
-.task-index-date { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--on-surface-variant); }
-.task-index-date input { height: 36px; min-width: 0; border: 1px solid var(--outline-variant); border-radius: 10px; padding: 0 8px; background: var(--surface); font: var(--text-weight) 14px var(--font); color: var(--on-surface); outline: none; }
+.task-index-date { display: flex; align-items: center; gap: 6px; font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); }
+.task-index-date input { height: 36px; min-width: 0; border: 1px solid var(--outline-variant); border-radius: 10px; padding: 0 8px; background: var(--surface); font: var(--text-weight) calc(14px * var(--text-font)) var(--font); color: var(--on-surface); outline: none; }
 .task-index-date input:focus { border-color: var(--primary); }
 .task-index-clear { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; margin-left: auto; }
 .task-index-list { margin: 0 16px; display: flex; flex-direction: column; gap: 10px; }
 .task-index-item { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--group-bg); }
 .task-index-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; }
-.task-index-num { flex: none; font-size: 13px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.task-index-title { flex: 1; min-width: 120px; font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.task-index-num { flex: none; font-size: calc(13px * var(--text-font)); font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.task-index-title { flex: 1; min-width: 120px; font-size: calc(16px * var(--text-font)); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .task-index-item:is(.done, .dropped) .task-index-title { color: var(--outline); text-decoration: line-through; }
-.task-index-fields { margin: 0; display: grid; gap: 4px; font-size: 13px; line-height: 1.45; }
+.task-index-fields { margin: 0; display: grid; gap: 4px; font-size: calc(13px * var(--text-font)); line-height: 1.45; }
 .task-index-fields > div { display: flex; gap: 8px; }
 .task-index-fields dt { flex: none; min-width: 5em; color: var(--outline); }
 .task-index-fields dd { margin: 0; color: var(--on-surface-variant); overflow-wrap: anywhere; }
 .task-index-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.task-index-provenance { margin: 2px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 12px; color: var(--outline); }
-.task-index-desc { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface); font-size: 14px; line-height: 1.55; color: var(--on-surface); white-space: pre-wrap; overflow-wrap: anywhere; }
-.task-index-sub { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.task-index-provenance { margin: 2px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: calc(12px * var(--text-font)); color: var(--outline); }
+.task-index-desc { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface); font-size: calc(14px * var(--text-font)); line-height: 1.55; color: var(--on-surface); white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-index-sub { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: calc(14px * var(--text-font)); }
 .task-index-sub li { display: flex; align-items: flex-start; gap: 8px; }
 .task-index-sub li > span { padding-top: 1px; overflow-wrap: anywhere; }
 .task-index-more { display: flex; margin: 14px auto 0; }
@@ -292,15 +292,15 @@
 /* 致谢 (docs/ui/settings.md): the open source projects, as a page to read. */
 .thanks-page { padding-bottom: 12px; }
 .thanks-section { padding: 16px 18px; }
-.thanks-section h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
-.thanks-section h3 { margin: 12px 0 2px; font-size: 15px; font-weight: 600; }
+.thanks-section h2 { margin: 0 0 8px; font-size: calc(18px * var(--text-font)); font-weight: 600; }
+.thanks-section h3 { margin: 12px 0 2px; font-size: calc(15px * var(--text-font)); font-weight: 600; }
 .thanks-section h2 + h3 { margin-top: 4px; }
-.thanks-section p { margin: 4px 0; font-size: 14px; line-height: 1.65; color: var(--on-surface-variant); }
+.thanks-section p { margin: 4px 0; font-size: calc(14px * var(--text-font)); line-height: 1.65; color: var(--on-surface-variant); }
 .thanks-section p.thanks-author { color: var(--on-surface); font-weight: 500; }
 .thanks-section .thanks-group { margin-top: 12px; }
 .thanks-section .thanks-group h3 { margin: 0 0 4px; }
 .thanks-section ul { margin: 0; padding-left: 20px; list-style: disc; }
-.thanks-section li { margin: 2px 0; font-size: 14px; line-height: 1.6; }
+.thanks-section li { margin: 2px 0; font-size: calc(14px * var(--text-font)); line-height: 1.6; }
 .thanks-section li::marker { color: var(--on-surface-variant); }
 .thanks-link { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
 .thanks-section hr { border: 0; border-top: .5px solid var(--outline-variant); margin: 14px 0 10px; }

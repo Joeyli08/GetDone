@@ -12,9 +12,9 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; transition: background .2s, box-shadow .2s; }
 .nav > * { min-width: 0; }
 .screen.scrolled .nav { background: var(--bar-bg); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 .5px 0 var(--outline-variant); }
-.nav-title { font-size: 18px; font-weight: 600; opacity: 0; transition: opacity .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(56vw, 100%); }
+.nav-title { font-size: calc(18px * var(--text-font)); font-weight: 600; opacity: 0; transition: opacity .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(56vw, 100%); }
 .screen.scrolled .nav-title { opacity: 1; }
-.back-btn { display: inline-flex; align-items: center; gap: 2px; min-width: 0; max-width: 100%; min-height: 44px; padding: 0 8px 0 2px; color: var(--primary); font-size: 17px; justify-self: start; overflow: hidden; }
+.back-btn { display: inline-flex; align-items: center; gap: 2px; min-width: 0; max-width: 100%; min-height: 44px; padding: 0 8px 0 2px; color: var(--primary); font-size: calc(17px * var(--text-font)); justify-self: start; overflow: hidden; }
 /* One line in the bar's height: a long name of the folder above is cut short. */
 .back-btn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .nav-back { padding: 0; width: 44px; justify-content: center; }
@@ -47,22 +47,22 @@
 @media (pointer: coarse) { .cal-hero .turn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .text-btn.select-text { display: inline-flex; align-items: center; gap: 2px; padding: 0 6px 0 10px; }
 /* A long name breaks anywhere, before it would push the buttons beside it off the screen. */
-.large-title { margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; min-width: 0; overflow-wrap: anywhere; }
-.subtitle { margin: 4px 16px 6px; font-size: 15px; color: var(--on-surface-variant); }
+.large-title { margin: 0; font-size: calc(32px * var(--text-font)); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; min-width: 0; overflow-wrap: anywhere; }
+.subtitle { margin: 4px 16px 6px; font-size: calc(15px * var(--text-font)); color: var(--on-surface-variant); }
 /* How syncing through a drive goes, under the date; the padding makes it easier to tap. */
-.sync-line { display: flex; align-items: center; gap: 5px; max-width: calc(100% - 32px); margin: -6px 16px 0; padding: 6px 0; font-size: 13px; color: var(--outline); }
+.sync-line { display: flex; align-items: center; gap: 5px; max-width: calc(100% - 32px); margin: -6px 16px 0; padding: 6px 0; font-size: calc(13px * var(--text-font)); color: var(--outline); }
 .sync-line > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sync-line svg { flex: none; }
 /* Held up, the reason is written out whole, the icon by its first line: it says what to do. */
 .sync-line.warn { align-items: flex-start; color: var(--warn); }
 .sync-line.warn > span { white-space: normal; }
 .sync-line.warn svg { margin-top: calc((13px * var(--leading) - 14px) / 2); }
-.avatar { width: 36px; height: 36px; border-radius: 18px; background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 15px; display: grid; place-items: center; margin-bottom: 4px; }
+.avatar { width: 36px; height: 36px; border-radius: 18px; background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: calc(15px * var(--text-font)); display: grid; place-items: center; margin-bottom: 4px; }
 
 /* ---------- tab bar ---------- */
 .tabbar { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; min-height: var(--tabbar-h); padding-bottom: var(--safe-bottom);
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--bar-bg); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 -.5px 0 var(--outline-variant); }
-.tab { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 500; color: var(--on-surface-variant); }
+.tab { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: calc(12px * var(--text-font)); font-weight: 500; color: var(--on-surface-variant); }
 .tab-ic { width: 56px; height: 30px; border-radius: 15px; display: grid; place-items: center; transition: background calc(.25s * var(--pace)); }
 .tab.on { color: var(--on-surface); }
 .tab.on .tab-ic { background: var(--secondary-container); color: var(--on-secondary-container); }
@@ -75,7 +75,7 @@
 .batch-bar .tab { color: var(--on-surface); }
 .batch-bar .tab.danger { color: var(--error); }
 .batch-bar .tab:disabled { opacity: .38; }
-.nav .batch-title { font-size: 18px; font-weight: 600; white-space: nowrap; }
+.nav .batch-title { font-size: calc(18px * var(--text-font)); font-weight: 600; white-space: nowrap; }
 .nav .batch-all { justify-self: end; }
 
 /* The pages in 更多 in a grid over the tab bar, a menu with a dialog's corners (docs/ui/plugins.md#更多网格);
@@ -86,14 +86,14 @@
 .menu.more-grid { --grid-x: 12px; position: absolute; left: var(--grid-x); right: var(--grid-x); bottom: calc(var(--tabbar-h) + 8px); min-width: 0; max-height: 60%;
   display: flex; flex-direction: column; overflow: hidden; padding: 4px 8px 8px; border-radius: 28px; }
 .more-grid-head { display: flex; align-items: center; justify-content: space-between; padding-left: 12px; }
-.more-grid-title { font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
+.more-grid-title { font-size: calc(13px * var(--text-font)); font-weight: 600; color: var(--on-surface-variant); }
 .page-tiles { min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(25%, 76px), 1fr)); }
-.page-tile { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 2px 10px; font-size: 12px; color: var(--on-surface); }
+.page-tile { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 2px 10px; font-size: calc(12px * var(--text-font)); color: var(--on-surface); }
 .page-tile-ic { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--group-bg); transition: background-color .15s; }
 .page-tile:is(.on, [data-pointed]) .page-tile-ic { background: var(--secondary-container); color: var(--on-secondary-container); }
 .page-tile.on .page-tile-title { color: var(--primary); }
 .page-tile > :not(.page-tile-ic) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.page-tile-sub { margin-top: -4px; font-size: 11px; color: var(--on-surface-variant); }
+.page-tile-sub { margin-top: -4px; font-size: calc(11px * var(--text-font)); color: var(--on-surface-variant); }
 .page-tiles.reordering > .page-tile { transition: transform .2s var(--ease); }
 .page-tile[data-lifted] { visibility: hidden; }
 /* A copy of the tile lifted follows the finger over the panel, a little bigger. */
@@ -117,7 +117,7 @@
    first under the system's bars, and the app the rest; on a phone as it keeps clear of those bars. */
 .banners { position: absolute; z-index: 6; top: 0; left: 0; right: 0; }
 .app.with-banner { --safe-top: var(--banner-h); }
-.banner { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 8px 4px 16px; font-size: 14px; text-align: start; }
+.banner { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 8px 4px 16px; font-size: calc(14px * var(--text-font)); text-align: start; }
 .banners > .banner:first-child { padding-top: calc(4px + var(--system-top)); }
 .banner > span { flex: 1; }
 .banner.warn { padding-right: 12px; background: var(--warn); color: var(--on-warn); font-weight: 600; }

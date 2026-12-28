@@ -12,6 +12,7 @@ HarmonyOS 5 及以后（纯血鸿蒙，HarmonyOS NEXT）的手机和平板：Ark
 - 最低支持 HarmonyOS 5.0.0（API 12），第一个纯血鸿蒙的正式版。新版本才有的接口用 `canIUse` 判断，旧版本上不用。
 - 页面跑在系统的 ArkWeb（Chromium 内核，随系统更新）里，高于网页端的[最低要求](web.md#浏览器)。
 - 设备名是“GetDone App · HarmonyOS”。
+- 系统字体大小：`AppScope/app.json5` 的 `configuration.fontSizeScale` 设成 `followSystem`（最大 2 倍），`Shell.writeTextScale` 把它交给页面，页面按它或“外观”里选的文字大小缩放（[字体和字号](ui.md#字体和字号)）。
 - App 图标是分层图标：背景是白色，前景是 G 和青绿色对勾（与品牌图标同形）。都由 `apps/web/scripts/icons.js` 生成。
 - [启动画面](ui.md#启动画面)是 UIAbility 的启动页：还没有对勾的图标（`startIcon`，只有 G）和默认主题的底色（`dark` 里是深色的）。系统按图标图片的像素画，一个像素对屏幕的一个像素，所以图标是 532 像素，在常见的 3.5 倍屏上是 152vp；`Index` 和页面里的都按这个像素数定大小，换了显示大小也对得上。系统在页面画出之前就撤掉启动页，所以 `Index` 先在 Web 组件上盖一层同样的画面，等它首次画出内容（`onFirstContentfulPaint`）再在 0.15 秒里淡出。
 

@@ -62,6 +62,13 @@ export class Shell {
     Shell.listening.clear();
   }
 
+  /** Hands the system's font size to the page, which scales its text by it (docs/ui.md#字体和字号). */
+  static writeTextScale(): void {
+    if (Shell.page === 0) return;
+    const scale = Shell.context.config.fontSizeScale ?? 1;
+    Shell.run(`window.getdoneSetSystemTextScale?.(${scale})`);
+  }
+
   /** Writes how far the system's bars reach into the page as the variables the page keeps clear of them
    * by (`--safe-area-inset-*`), as Capacitor's SystemBars does on Android. */
   static writeInsets(): void {

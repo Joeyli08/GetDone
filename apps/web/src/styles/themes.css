@@ -30,14 +30,14 @@
 }
 /* Lists edge to edge, between two hairlines. */
 :root[data-theme="plain"] .group { margin-inline: 0; border-radius: 0; box-shadow: 0 -.5px 0 var(--outline-variant), 0 .5px 0 var(--outline-variant); }
-:root[data-theme="plain"] .group-title { margin: 26px 16px 6px; font-size: 12px; letter-spacing: .04em; }
+:root[data-theme="plain"] .group-title { margin: 26px 16px 6px; font-size: calc(12px * var(--text-font)); letter-spacing: .04em; }
 :root[data-theme="plain"] .group-note { margin-inline: 16px; }
-:root[data-theme="plain"] .large-title { font-size: 34px; font-weight: 800; letter-spacing: -.03em; }
+:root[data-theme="plain"] .large-title { font-size: calc(34px * var(--text-font)); font-weight: 800; letter-spacing: -.03em; }
 :root[data-controls="plain"] .check { width: 22px; height: 22px; border-width: 1.5px; }
 :root[data-controls="plain"] .check.ready:not(.fc) { border-color: var(--outline); }
 :root[data-controls="plain"] .rail-list .check { top: calc(var(--row-h) / 2 * var(--text-scale) - 11px); margin-left: 1px; }
 :root[data-theme="plain"] .tabbar { background: var(--bar-bg); box-shadow: 0 -.5px 0 var(--outline-variant); }
-:root[data-controls="plain"] .tab { gap: 1px; font-size: 11px; }
+:root[data-controls="plain"] .tab { gap: 1px; font-size: calc(11px * var(--text-font)); }
 :root[data-theme="plain"] .quick-add { border-radius: 14px; background: var(--surface-container); box-shadow: none; }
 :root[data-theme="plain"] .quick-add .qa-field { border-radius: 10px; background: transparent; }
 :root[data-theme="plain"] :is(.filled-btn, .tonal-btn) { border-radius: 10px; }
@@ -93,7 +93,7 @@
    widget, which is in its own colour. */
 :root[data-theme="paper"]:not(.in-widget) :is(.screen.pinned :is(.nav, .hero), .cal-page:is(.time, .titles:not(.fill)) .cal-bar, .cal-page.titles:not(.fill) .cal-week, .tg-head, .settings-page > .widget-stage) { background-image: var(--grain); }
 :root[data-theme="paper"] .large-title, :root[data-theme="paper"] .main-title { font-weight: 700; letter-spacing: .04em; }
-:root[data-theme="paper"] .group-title { margin: 24px 30px 8px; font-size: 14px; letter-spacing: .1em; }
+:root[data-theme="paper"] .group-title { margin: 24px 30px 8px; font-size: calc(14px * var(--text-font)); letter-spacing: .1em; }
 /* A card of paper, its lines across it. */
 :root[data-theme="paper"] .group { --sep-across: 0px; border-radius: 6px; box-shadow: var(--paper-edge); }
 /* The margin of a page, between the boxes and the titles, as far in as the rail goes. */
@@ -467,11 +467,11 @@
 
 /* ---------- The themes to choose from, in 外观 ---------- */
 .theme-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 120px)); justify-content: space-between; gap: 10px; margin: 0 16px; }
-.theme-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--on-surface-variant); }
+.theme-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); }
 .theme-tile[data-state="checked"] { color: var(--primary); font-weight: 600; }
 .theme-shot { position: relative; width: 100%; aspect-ratio: 3 / 4.6; overflow: hidden; border-radius: 12px; background: var(--shot-bg); box-shadow: inset 0 0 0 1px var(--outline-variant); font-weight: 400; }
 .theme-tile[data-state="checked"] .theme-shot { box-shadow: 0 0 0 2px var(--primary); }
-.theme-shot > b { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 800; color: var(--shot-ink); }
+.theme-shot > b { position: absolute; left: 8px; top: 8px; font-size: calc(11px * var(--text-font)); font-weight: 800; color: var(--shot-ink); }
 .theme-shot > span { position: absolute; left: var(--shot-inset, 6px); right: var(--shot-inset, 6px); top: 28px; display: flex; flex-direction: column; overflow: hidden; background: var(--shot-card); border-radius: var(--shot-r); box-shadow: var(--shot-shadow, none); }
 .theme-shot > span > i { display: flex; align-items: center; gap: 5px; height: 17px; padding: 0 5px; }
 .theme-shot > span > i + i { border-top: var(--shot-sep, none); }

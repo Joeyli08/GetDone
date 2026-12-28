@@ -26,33 +26,33 @@
 .sb-user .folder-sub.warn { color: var(--warn); white-space: normal; overflow-wrap: anywhere; }
 /* The panel's and widgets' sync button, held up: no room there to say so in words. */
 .panel-head .icon-btn.warn { color: var(--warn); }
-.sb-user .avatar { width: 32px; height: 32px; margin: 0; font-size: 14px; }
-.sb-user .folder-main > span:first-child { font-size: 14px; font-weight: 600; }
+.sb-user .avatar { width: 32px; height: 32px; margin: 0; font-size: calc(14px * var(--text-font)); }
+.sb-user .folder-main > span:first-child { font-size: calc(14px * var(--text-font)); font-weight: 600; }
 .sb-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 16px 12px 18px; }
-.brand { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.brand { font-size: calc(17px * var(--text-font)); font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .brand-mark { width: 26px; height: 26px; }
 /* Its edges where the items' are when pressed, its icon over theirs. */
 .sidebar .search { margin: 0 8px 10px; padding: 0 10px; height: 36px; }
 .sb-scroll { position: relative; flex: 1; overflow-y: auto; padding: 0 8px 16px; }
-.sb-item { width: 100%; height: 36px; margin-bottom: 2px; border-radius: 10px; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 14px; color: var(--on-surface); transition: background-color .15s, color .15s; }
+.sb-item { width: 100%; height: 36px; margin-bottom: 2px; border-radius: 10px; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: calc(14px * var(--text-font)); color: var(--on-surface); transition: background-color .15s, color .15s; }
 .sb-item:hover { background: var(--press); }
 .sb-item.on { background: var(--secondary-container); color: var(--on-secondary-container); font-weight: 600; }
-.sb-item .count { margin-left: auto; font-size: 13px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.sb-item .count { margin-left: auto; font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
 .sb-item .tw { flex: none; width: 16px; display: grid; place-items: center; color: var(--outline); transition: transform .15s; }
 .sb-item .tw.open { transform: rotate(90deg); }
 .sb-extra { margin-top: 8px; }
-.sb-label { margin: 18px 10px 6px; font-size: 12px; font-weight: 600; color: var(--on-surface-variant); display: flex; align-items: center; justify-content: space-between; height: 16px; }
+.sb-label { margin: 18px 10px 6px; font-size: calc(12px * var(--text-font)); font-weight: 600; color: var(--on-surface-variant); display: flex; align-items: center; justify-content: space-between; height: 16px; }
 .sb-label .sb-fold { width: 24px; height: 24px; border-radius: 6px; margin-right: -4px; }
 .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
 .main-tools { display: flex; justify-content: space-between; padding: 10px 14px 0; flex: none; }
 /* Where the actions don't fit beside the title, a narrow middle column, they go on a line below it. */
 .main-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; padding: 2px 28px 14px; flex: none; }
-.crumbs { font-size: 13px; color: var(--on-surface-variant); margin-bottom: 2px; min-height: 18px; }
+.crumbs { font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); margin-bottom: 2px; min-height: 18px; }
 .crumbs a, .crumb { color: inherit; transition: color .15s, opacity .15s; }
 .crumbs a:hover, .crumb:hover { color: var(--primary); }
 .crumbs .crumb-back { display: inline-flex; align-items: center; gap: 2px; margin-left: -4px; color: var(--primary); font-weight: 500; }
 .crumbs .crumb-back:hover { opacity: .8; }
-.main-title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; }
+.main-title { margin: 0; font-size: calc(28px * var(--text-font)); font-weight: 700; line-height: 1.2; }
 .main-head .seg { min-width: 200px; }
 /* The calendar's views, four with the time grid, each in a line. */
 :is(.main-head, .hero-actions) .seg button { white-space: nowrap; }
@@ -80,7 +80,7 @@
 /* Over what the details leave of the middle column: a click on it closes them, as on the phone's sheet. */
 .pane-scrim { position: absolute; z-index: 1; top: 0; bottom: 0; left: var(--side-w); right: 0; background: rgba(0, 0, 0, .36); opacity: 0; pointer-events: none; transition: opacity .32s var(--ease); }
 .pane-scrim.on { opacity: 1; pointer-events: auto; }
-.detail-empty { height: 100%; display: grid; place-items: center; color: var(--outline); font-size: 14px; text-align: center; padding: 32px; }
+.detail-empty { height: 100%; display: grid; place-items: center; color: var(--outline); font-size: calc(14px * var(--text-font)); text-align: center; padding: 32px; }
 .desk .modal { left: 0; right: 0; margin: 0 auto; bottom: auto; top: calc(12vh + var(--safe-top)); width: 440px; border-radius: 28px; max-height: calc(88vh - 24px - var(--safe-top) - var(--safe-bottom)); padding-bottom: 12px; }
 .desk .modal.wide { width: clamp(440px, 56%, 640px); }
 .desk .modal.centered { inset: 0; margin: auto; width: min(320px, calc(100vw - 40px)); }
@@ -139,33 +139,33 @@
 .rc-head > .icon-btn { flex: none; margin-block: 2px; }
 .rc-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 10px 4px; border-radius: 12px; text-align: left; transition: background-color .15s; }
 .rc-text:hover:not(:disabled) { background: var(--press); }
-.rc-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--on-surface); transition: color .2s; }
+.rc-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: calc(17px * var(--text-font)); line-height: calc(24px * var(--text-scale)); font-weight: 600; color: var(--on-surface); transition: color .2s; }
 .rc-title.done { color: var(--outline); text-decoration: line-through; }
-.rc-meta { font-size: 13px; color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; color: var(--on-surface-variant); }
+.rc-meta { font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); }
 /* A plugin's notification: whose it is above, what it says below the title. */
-.rc-from { font-size: 12px; line-height: 16px; color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 13px; color: var(--on-surface-variant); overflow-wrap: anywhere; }
+.rc-from { font-size: calc(12px * var(--text-font)); line-height: calc(16px * var(--text-scale)); color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); overflow-wrap: anywhere; }
 /* Its buttons, as long as the plugin wrote them, end in “…” rather than go past the card, as on Android. */
 .rc-buttons > .text-btn { flex: none; }
 .rc-buttons > button:not(.text-btn) { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.rc-more { font-size: 13px; line-height: 44px; color: var(--on-surface-variant); white-space: nowrap; }
+.rc-more { font-size: calc(13px * var(--text-font)); line-height: calc(44px * var(--text-scale)); color: var(--on-surface-variant); white-space: nowrap; }
 .rc-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-right: 8px; }
 .rc-gap { flex: 1; }
 .rc-snooze { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 0 8px 0 4px; }
 /* 改期到明天, past a line under the choices: a row as a menu's, with the day on its right. */
 .rc-moves { margin: 12px 8px 0 0; padding-top: 8px; border-top: 1px solid var(--outline-variant); }
-.rc-move { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 12px 0 10px; border-radius: 10px; font-size: 15px; color: var(--on-surface); transition: background-color .15s; }
+.rc-move { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 12px 0 10px; border-radius: 10px; font-size: calc(15px * var(--text-font)); color: var(--on-surface); transition: background-color .15s; }
 .rc-move:hover { background: var(--press); }
 .rc-move svg { color: var(--on-surface-variant); }
-.rc-day { font-size: 13px; color: var(--on-surface-variant); }
+.rc-day { font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); }
 .rc-amount { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 0 8px 0 4px; }
 /* Another reminder after the first slides in from the right; on the same one, what takes the place of what
    was there fades in: the snooze choices, the circle and the back button. The card is as high as it at once. */
 .rc-next > * { animation: page-forth .3s var(--ease); }
 .reminder-card .rc-swap { animation: fade .2s var(--ease); }
 /* Put off: said in place of the buttons, as long as one done stays ticked. */
-.rc-later { display: flex; align-items: center; gap: 8px; min-height: 40px; margin: 12px 0 0; padding: 0 8px 0 10px; font-size: 15px; color: var(--on-surface-variant); }
+.rc-later { display: flex; align-items: center; gap: 8px; min-height: 40px; margin: 12px 0 0; padding: 0 8px 0 10px; font-size: calc(15px * var(--text-font)); color: var(--on-surface-variant); }
 .rc-later svg { color: var(--primary); }
 /* The desktop widget (docs/desktop.md#桌面小组件): a card in the colour and opacity chosen (widget.ts),
    its lists and fields clear on it, in its text colour. Menus and dialogs keep the theme's. */
@@ -205,11 +205,11 @@
 /* The page's name starts where the groups do; pressed, the button around it reaches further out. */
 .panel-body { display: contents; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px 2px 4px; flex: none; }
-.panel-pages { display: flex; align-items: center; gap: 4px; min-width: 0; height: 36px; padding: 0 8px; border-radius: 10px; font-size: 17px; font-weight: 600; transition: background-color .15s; }
+.panel-pages { display: flex; align-items: center; gap: 4px; min-width: 0; height: 36px; padding: 0 8px; border-radius: 10px; font-size: calc(17px * var(--text-font)); font-weight: 600; transition: background-color .15s; }
 .panel-pages:hover, .panel-pages[data-state="open"] { background: var(--press); }
 .panel-menu { max-width: 300px; max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; }
 .menu-sep { height: .5px; margin: 6px 8px; background: var(--outline-variant); }
-.menu-label { padding: 10px 12px 4px; font-size: 12px; font-weight: 600; color: var(--on-surface-variant); }
+.menu-label { padding: 10px 12px 4px; font-size: calc(12px * var(--text-font)); font-weight: 600; color: var(--on-surface-variant); }
 /* The phone layout's floating quick add offsets (`left/right/bottom`) would shift this one off its place. */
 .app.phone.panel .quick-add { position: relative; inset: auto; flex: none; margin: 6px 12px 10px; box-shadow: none; border: 2px solid var(--outline); }
 /* Plugins' panels over the list, half the panel together at most, which scroll then; none, no room. */
@@ -227,15 +227,15 @@
 /* What a card's own HTML draws stays in it, `position: fixed` too, as in `<nt-plugin-card>`. */
 .plugin-card { display: block; width: 100%; height: 100%; padding: 12px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; overflow: hidden; contain: layout paint; }
 .plugin-card:active { background: var(--press); }
-.pc-title { font-size: 13px; color: var(--on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pc-value { margin-top: 2px; font-size: 28px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-title { font-size: calc(13px * var(--text-font)); color: var(--on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-value { margin-top: 2px; font-size: calc(28px * var(--text-font)); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-text { margin-top: 4px; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .pc-bar { position: relative; margin-top: 10px; height: 6px; border-radius: 3px; overflow: hidden; }
 .pc-bar::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: .12; }
 .pc-bar > div { position: relative; height: 100%; border-radius: inherit; background: var(--primary); }
 .pc-own { overflow: hidden; }
 .widget-list > button:disabled { color: var(--outline); cursor: default; }
-.panel-scroll .agenda-time { flex: none; color: var(--on-surface-variant); font-size: 13px; font-variant-numeric: tabular-nums; }
+.panel-scroll .agenda-time { flex: none; color: var(--on-surface-variant); font-size: calc(13px * var(--text-font)); font-variant-numeric: tabular-nums; }
 .panel-scroll .agenda-time.overdue { color: var(--error); }
 .panel-scroll .tip-card { margin-inline: 12px; }
 .panel .status-note { margin-inline: 12px; }

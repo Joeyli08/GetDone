@@ -24,6 +24,26 @@ class MainViewController: CAPBridgeViewController {
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(cover)
         launchCover = cover
+        // The page follows the system's text size (docs/ui.md#字体和字号).
+        NotificationCenter.default.addObserver(self, selector: #selector(textSizeChanged), name: UIContentSizeCategory.didChangeNotification, object: nil)
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    /// The system's text size, with the body text's standard 17 pt as 1 (docs/ui.md#字体和字号).
+    private static func textScale() -> Double {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIApplication.shared.preferredContentSizeCategory)
+        return Double(UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).pointSize / 17)
+    }
+
+    /// The system's text size changed while the app is open: the page follows where it is.
+    @objc private func textSizeChanged() {
+        DispatchQueue.main.async { [weak self] in
+            let scale = Self.textScale()
+            self?.page?.evaluateJavaScript("window.getdoneSetSystemTextScale?(\(scale))")
+        }
     }
 
     /// Paints the app behind the page `color`, so what shows through the keyboard's rounded corners
@@ -45,6 +65,13 @@ class MainViewController: CAPBridgeViewController {
     /// Capacitor takes the messages to the app from any frame: only the page's own reach it, not a plugin's
     /// (docs/design/plugins/runtime.md).
     override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        // Before any page script: the system's text size, as long as the app runs.
+        let textSize = WKUserScript(
+            source: "window.__getdoneSystemTextScale = \(Self.textScale());",
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true
+        )
+        configuration.userContentController.addUserScript(textSize)
         let webView = super.webView(with: frame, configuration: configuration)
         page = webView
         let messages = configuration.userContentController

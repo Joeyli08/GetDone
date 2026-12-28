@@ -11,6 +11,7 @@ iOS App（iPhone 和 iPad）：和 [Android](android.md) 一样，Capacitor 外�
 | `crates/ios` | 本机模式的服务端，编译成静态库链接进 App，见[本机模式](#本机模式) |
 
 - 最低支持 iOS 16.4：页面跑在系统的 WKWebView 里，内核随 iOS 更新，16.4 正是网页端的[最低要求](web.md#浏览器)（Safari 16.4）。能装 iOS 16 的是 iPhone 8 及以后的机型。
+- 系统的“文字大小”（动态字体）由 `MainViewController` 按正文标准 17pt 算成倍数，页面加载前写进 `window.__getdoneSystemTextScale`，App 开着时改了通过 `getdoneSetSystemTextScale` 告诉页面；网页端按它或“外观”里选的文字大小缩放（[字体和字号](ui.md#字体和字号)）。
 - 网页端用 `Capacitor.getPlatform()` 区分 Android 和 iOS（`api/http.ts` 的 `app`，两个都算的是 `phoneApp`）。两个 App 共用插件 `GetDone` 的接口（`apps/web/src/mobile.ts`），iOS 只实现用得上的方法：界面语言、提醒、原生发出的改动、本机模式、备份恢复、附件、版本、打开系统设置、窗口背景色、触感 [`tick`](ui.md#交互细节)、完成音效 [`doneSound`](ui/settings.md)（`AudioServicesPlaySystemSound`，按提醒与系统声音音量）和查服务器的证书。小组件、写入系统日历、弹窗提醒、精确闹钟、网页热更新、安装 APK 和弹出键盘是 Android 专有的，网页端在 iOS 上不调用。
 
 ## 连接服务器

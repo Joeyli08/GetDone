@@ -31,6 +31,7 @@ import {
   useTheme,
   veiled,
 } from "../theme";
+import { type TextSize, useTextSize } from "../text-scale";
 import { usePaused } from "../plugins/safety";
 import { useDev } from "../plugins/dev";
 import { hexOfValue } from "../plugins/variables";
@@ -44,6 +45,13 @@ import { forUser, useFeedback } from "../ui/feedback";
 import { LANGUAGES, type LanguageSetting, tr } from "../i18n";
 
 const LANGUAGE_SETTINGS: [LanguageSetting, string][] = [["system", tr("跟随系统")], ...LANGUAGES];
+
+const TEXT_SIZES: [TextSize, string][] = [
+  ["system", tr("跟随系统")],
+  ["small", tr("小")],
+  ["standard", tr("标准")],
+  ["large", tr("大")],
+];
 
 const THEMES: [Theme, string][] = [
   ["default", tr("原生")],
@@ -94,6 +102,7 @@ export function Appearance() {
   const prefs = usePrefs();
   const taskColors = useTaskColorsOn();
   const [rowNotes, setRowNotes] = useRowNotes();
+  const [textSize, setTextSize] = useTextSize();
   // Each plugin's settings, while it is on here (docs/design/plugins.md#内置插件).
   const [countdown, holidays, calendar] = [useBuiltIn("countdown"), useBuiltIn("holidays"), useBuiltIn("calendar")];
   const setPrefs = useSetPrefs();
@@ -126,6 +135,7 @@ export function Appearance() {
           value={prefs.language ?? "system"}
           onChange={(l) => setPrefs({ language: l === "system" ? null : l })}
         />
+        <Select<TextSize> look="row" label={tr("文字大小")} items={TEXT_SIZES} value={textSize} onChange={setTextSize} />
       </div>
       <h2 className="group-title">{tr("主题")}</h2>
       <RadioGroup.Root

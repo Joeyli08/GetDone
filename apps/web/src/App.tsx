@@ -19,6 +19,7 @@ import { Login, OldServerPage, StartFailedPage } from "./views/Login";
 import { Main } from "./views/Main";
 import { PanelLocked, PanelOut } from "./views/Panel";
 import { tr } from "./i18n";
+import { useTextScale } from "./text-scale";
 
 type State =
   | { kind: "loading" }
@@ -67,6 +68,8 @@ export function App() {
   // The app opens straight into its data: on the app page the local data is opened as the page loads,
   // with no page in between.
   const [state, setState] = useState<State>({ kind: "loading" });
+  // The text size chosen in the appearance settings, or the system's: the page draws again as it changes.
+  useTextScale();
   const lock = usePrivacyLock();
   const locked = useLocked();
   const old = useTooOld();

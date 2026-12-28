@@ -10,6 +10,10 @@ A section for each public release, the latest first; its changes cover everythin
 
 - The highlight after adding a task now takes about 0.8 seconds (previously about 1 second): the colour spreads from the circle to fill the row and gathers back in; the 0.3-second unfold is unchanged.
 
+#### Appearance
+
+- New text size setting: follows the system by default (Android's font size, iOS's Text Size and HarmonyOS's system font size), or can be set to small, standard or large in Settings → Appearance; the whole interface's text and line heights scale together, at once, and the choice is kept on this device. The desktop widget keeps its own text size, and the reminder card stays fixed.
+
 ## 2.8.0 · 2026-12-28
 
 ### New features
