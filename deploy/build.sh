@@ -5,7 +5,7 @@
 #                           arm64, the web app, under its `/app/` the apps' updates, and under `/cli/`
 #                           the command line
 #   target/release-assets   what is downloaded: the Android APK, the iOS IPA and SideStore's source for
-#                           it, the HarmonyOS HAP and its version, the macOS dmgs for Apple silicon and Intel, the Windows setup, the Linux
+#                           it, the HarmonyOS HAP and its version, the macOS dmg for Apple silicon, the Windows setup, the Linux
 #                           AppImage, deb and rpm (deb and rpm for ARM too), the command line for macOS,
 #                           Linux and Windows, the
 #                           server for Linux without Docker, and the apps' updates for local mode
@@ -104,8 +104,8 @@ apps/harmony/build.sh
 step "macOS（Apple 芯片）"
 # CI keeps the dmg script from laying out the window in Finder, which needs a desktop session.
 (cd apps/desktop && CI=true pnpm tauri build --bundles app,dmg --config "$tauri")
-step "macOS（Intel）"
-(cd apps/desktop && CI=true pnpm tauri build --target x86_64-apple-darwin --bundles app,dmg --config "$tauri")
+step "macOS 命令行（Intel）"
+cargo build --release --locked -p getdone-cli --target x86_64-apple-darwin
 step Windows
 (cd apps/desktop && pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis --config "$tauri")
 step "等 Linux 版"
@@ -143,24 +143,20 @@ cp "$apk" "$app/GetDone.apk"
 jq -n --argjson native "$(jq .native apps/web/dist/app/web.json)" --arg version "$version" \
   '{native: $native, versionName: $version, url: "app/GetDone.apk"}' > "$app/android.json"
 bundle=apps/desktop/src-tauri/target/release/bundle
-intel=apps/desktop/src-tauri/target/x86_64-apple-darwin/release/bundle
 windows=apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/GetDone_${version}_x64-setup.exe
 linux=apps/desktop/src-tauri/target/linux-amd64/GetDone_${version}_amd64
 rpm=apps/desktop/src-tauri/target/linux-amd64/GetDone-${version}-1.x86_64.rpm
 arm_deb=apps/desktop/src-tauri/target/linux-arm64/GetDone_${version}_arm64.deb
 arm_rpm=apps/desktop/src-tauri/target/linux-arm64/GetDone-${version}-1.aarch64.rpm
 cp "$bundle/macos/GetDone.app.tar.gz" "$app/"
-cp "$intel/macos/GetDone.app.tar.gz" "$app/GetDone-x64.app.tar.gz"
 cp "$windows" "$app/GetDone-setup.exe"
 # Each read on its own line, where set -e stops at a missing signature; inside jq's arguments it
 # would not. The downloads are relative to desktop.json: the app resolves them against its server.
 mac_signature=$(cat "$bundle/macos/GetDone.app.tar.gz.sig")
-intel_signature=$(cat "$intel/macos/GetDone.app.tar.gz.sig")
 windows_signature=$(cat "$windows.sig")
-jq -n --arg version "$version" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg mac "$mac_signature" --arg intel "$intel_signature" --arg windows "$windows_signature" \
+jq -n --arg version "$version" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg mac "$mac_signature" --arg windows "$windows_signature" \
   '{version: $version, pub_date: $date, platforms: {
     "darwin-aarch64": {signature: $mac, url: "GetDone.app.tar.gz"},
-    "darwin-x86_64": {signature: $intel, url: "GetDone-x64.app.tar.gz"},
     "windows-x86_64": {signature: $windows, url: "GetDone-setup.exe"}
   }}' > "$app/desktop.json"
 
@@ -172,7 +168,6 @@ cp "apps/harmony/build/GetDone-${version}-harmony.hap" "$assets/GetDone-${versio
 # the version, and the commits count hvigor wrote as the app's versionCode.
 jq -n --arg version "$version" --argjson code "$(git rev-list --count HEAD)" '{version: $version, versionCode: $code}' > "$assets/harmony.json"
 cp "$bundle/dmg/GetDone_${version}_aarch64.dmg" "$assets/GetDone-${version}-macos-arm64.dmg"
-cp "$intel/dmg/GetDone_${version}_x64.dmg" "$assets/GetDone-${version}-macos-x64.dmg"
 cp "$windows" "$assets/GetDone-${version}-windows-x64-setup.exe"
 cp "$linux.AppImage" "$assets/GetDone-${version}-linux-x64.AppImage"
 cp "$linux.deb" "$assets/GetDone-${version}-linux-x64.deb"
@@ -194,7 +189,6 @@ done
 # points into another one.
 release=https://github.com/Joeyli08/GetDone/releases/download/v$version
 cp "$bundle/macos/GetDone.app.tar.gz" "$assets/GetDone-${version}-macos-arm64.app.tar.gz"
-cp "$intel/macos/GetDone.app.tar.gz" "$assets/GetDone-${version}-macos-x64.app.tar.gz"
 jq --arg url "$release/GetDone-${version}-android.apk" '.url = $url' "$app/android.json" > "$assets/android.json"
 # Linux only here: the server's image leaves its bundles out, about 180 MB together (docs/design/updates.md).
 appimage_signature=$(cat "$linux.AppImage.sig")
@@ -202,13 +196,13 @@ deb_signature=$(cat "$linux.deb.sig")
 rpm_signature=$(cat "$rpm.sig")
 arm_deb_signature=$(cat "$arm_deb.sig")
 arm_rpm_signature=$(cat "$arm_rpm.sig")
-jq --arg mac "$release/GetDone-${version}-macos-arm64.app.tar.gz" --arg intel "$release/GetDone-${version}-macos-x64.app.tar.gz" --arg windows "$release/GetDone-${version}-windows-x64-setup.exe" \
+jq --arg mac "$release/GetDone-${version}-macos-arm64.app.tar.gz" --arg windows "$release/GetDone-${version}-windows-x64-setup.exe" \
   --arg appimage "$release/GetDone-${version}-linux-x64.AppImage" --arg appimage_signature "$appimage_signature" \
   --arg deb "$release/GetDone-${version}-linux-x64.deb" --arg deb_signature "$deb_signature" \
   --arg rpm "$release/GetDone-${version}-linux-x64.rpm" --arg rpm_signature "$rpm_signature" \
   --arg arm_deb "$release/GetDone-${version}-linux-arm64.deb" --arg arm_deb_signature "$arm_deb_signature" \
   --arg arm_rpm "$release/GetDone-${version}-linux-arm64.rpm" --arg arm_rpm_signature "$arm_rpm_signature" \
-  '.platforms["darwin-aarch64"].url = $mac | .platforms["darwin-x86_64"].url = $intel | .platforms["windows-x86_64"].url = $windows
+  '.platforms["darwin-aarch64"].url = $mac | .platforms["windows-x86_64"].url = $windows
    | .platforms["linux-x86_64-appimage"] = {signature: $appimage_signature, url: $appimage}
    | .platforms["linux-x86_64-deb"] = {signature: $deb_signature, url: $deb}
    | .platforms["linux-x86_64-rpm"] = {signature: $rpm_signature, url: $rpm}

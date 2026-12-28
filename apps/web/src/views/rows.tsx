@@ -249,9 +249,10 @@ export function TaskRow({
   }, [arriving]);
   useEffect(() => {
     if (!highlighted) return;
-    const timer = setTimeout(() => setHighlighted(false), HIGHLIGHT_MS * pace());
+    // The colour starts once the row has unfolded, so a sliver of it is never clipped into a line.
+    const timer = setTimeout(() => setHighlighted(false), (arriving ? ARRIVE_MS : 0) * pace() + HIGHLIGHT_MS * pace());
     return () => clearTimeout(timer);
-  }, [highlighted]);
+  }, [highlighted, arriving]);
   const choice = useChoice();
   const color = useTaskColor();
   // In a folder shared with the user only to view: opened, nothing more.
@@ -367,7 +368,7 @@ export function TaskRow({
           )}
         </div>
         <div {...tint("row-inner", color(t))} ref={inner}>
-          {highlighted && <span className="task-added-wash" aria-hidden />}
+          {highlighted && !arriving && <span className="task-added-wash" aria-hidden />}
           <Check
             status={status}
             color={color(t)}

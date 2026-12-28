@@ -131,11 +131,7 @@ GetDone 不上架华为应用市场，用侧载工具安装：工具用你自己
 
 要求 macOS 14 及以上。
 
-1. 下载安装包，双击打开：
-   - Apple 芯片（M1 及以后）：[GetDone-&lt;版本号&gt;-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)
-   - Intel 芯片：[GetDone-&lt;版本号&gt;-macos-x64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)
-
-   不知道是哪种的，点屏幕左上角的苹果菜单 → “关于本机”：有“芯片”一行、写着 Apple M1 这类的是 Apple 芯片，有“处理器”一行、写着 Intel 的是 Intel 芯片。
+1. 下载安装包，双击打开：[GetDone-&lt;版本号&gt;-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)。只提供 Apple 芯片（M1 及以后）版本，不再支持 Intel 芯片。
 2. 把窗口里的 GetDone 拖进“应用程序”文件夹。不要直接在这个窗口里打开它，否则以后无法安装命令行。
 3. 打开“应用程序”文件夹，双击 GetDone。第一次打开时，系统会提示无法验证开发者：
    1. 点击“完成”关掉提示。

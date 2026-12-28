@@ -288,7 +288,8 @@ export function Desktop({ onSignOut }: { onSignOut(): void }) {
         </>
       )
     );
-    const description = f && !batch.on && <FolderDescription key={`${f.id} description`} folder={f} />;
+    // Kept while choosing, so the rows below do not move when it is replaced by none (docs/ui/batch.md).
+    const description = f && <FolderDescription key={`${f.id} description`} folder={f} />;
     main =
       view === "graph" ? (
         <Page title={title} crumbs={crumbs} actions={actions} description={description} scroll={false}>

@@ -19,7 +19,9 @@
 /* Two cards one after the other, with no title between them, apart all the same. */
 .group + .group { margin-top: 22px; }
 .row { position: relative; display: block; width: 100%; }
-.row + .row::before, .today-row + .today-row::before, .rail-list + .row::before, .rail-note + .rail-list > .row:first-child::before, .row + .fold > div > .row:first-child::before, .fold + .row::before, .unfolded > .row:first-child::before, .unfolded > .reorderable + .row::before, .unfolded > .reorderable > .row:first-child::before, .unfolded > .rail-list > .row:first-of-type::before { content: ""; position: absolute; z-index: 3; top: 0; right: var(--sep-across, var(--sep-left, 52px)); left: var(--sep-across, var(--sep-left, 52px)); height: .5px; background: var(--outline-variant); }
+.row + .row::before, .today-row + .today-row::before, .rail-list + .row::before, .rail-note + .rail-list > .row:first-child::before, .row + .fold > div > .row:first-child::before, .fold + .row::before, .unfolded > .row:first-child::before, .unfolded > .reorderable + .row::before, .unfolded > .reorderable > .row:first-child::before, .unfolded > .rail-list > .row:first-of-type::before { content: ""; position: absolute; z-index: 3; top: 0; right: var(--sep-across, var(--sep-left, 52px)); left: var(--sep-across, var(--sep-left, 52px)); height: .5px; background: var(--outline-variant); transition: opacity .15s; }
+/* While a just-added row unfolds, the lines beside it wait: otherwise one shows at the top before the row is tall enough to carry it. */
+.row.task.arriving::before, .row.task.arriving::after, .row.task.arriving + .row::before, .row.task.arriving + .today-row::before, .row.task.arriving + .fold > div > .row:first-child::before, .today-row:has(> .row.task.arriving)::before, .today-row:has(> .row.task.arriving) + .today-row::before { opacity: 0; }
 .row-inner { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: var(--row-pad-y, 10px) 16px; background: var(--group-bg); transition: transform .25s var(--ease), background-color .15s; }
 .row:active > .row-inner, .row.pressed > .row-inner { background: color-mix(in srgb, var(--group-bg), var(--on-surface) 6%); }
 .row.selected > .row-inner { background: var(--secondary-container); }
@@ -27,6 +29,17 @@
 .row.chosen > .row-inner { background: var(--secondary-container); }
 .folder-row, .row.job, .add-row, .rail-note, .chain { transition: opacity .2s; }
 .choosing .folder-row, .choosing .row.job, .choosing .add-row, .choosing .rail-note, .choosing .chain { opacity: .4; pointer-events: none; }
+/* What sits above the list stays in place while choosing so the rows do not jump: shown as ever, not usable. */
+.choosing .search-row, .choosing .view-seg, .choosing .folder-desc { pointer-events: none; }
+.choosing .hero-actions { visibility: hidden; pointer-events: none; }
+/* On the desktop the title takes the batch tools in place: keep that line as high as it was, and let
+   the tools slide sideways when the middle column is narrow instead of wrapping the list down. */
+.desk .main.choosing .main-head { flex-wrap: nowrap; }
+.desk .main.choosing .main-head > :first-child { flex: 0 1 auto; min-width: 0; }
+.desk .main.choosing .main-head .crumbs, .desk .main.choosing .main-head .main-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk .main.choosing .main-head .head-actions { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+.desk .main.choosing .main-head .head-actions::-webkit-scrollbar { display: none; }
+.choosing .search input { opacity: 1; -webkit-text-fill-color: var(--on-surface); }
 .row.task .box, .group-title .box { width: 20px; height: 20px; animation: box-in .2s var(--ease); }
 .group-title .box { margin-left: auto; }
 @keyframes box-in { from { transform: scale(.5); opacity: 0; } }
@@ -190,7 +203,7 @@
   82%, 100% { opacity: 0; clip-path: circle(9px at var(--added-cx) var(--added-cy)); }
 }
 /* As the colour is drawn into the check its rim briefly brightens, then fades back. */
-.row.task.newly-added:not(.done) .check::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--added-hi); opacity: 0; pointer-events: none; animation: check-take calc(1s * var(--pace)) linear both; }
+.row.task.newly-added:not(.arriving):not(.done) .check::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--added-hi); opacity: 0; pointer-events: none; animation: check-take calc(1s * var(--pace)) linear both; }
 @keyframes check-take {
   0%, 62% { opacity: 0; transform: scale(1.25); }
   72%, 78% { opacity: 1; transform: scale(1); }

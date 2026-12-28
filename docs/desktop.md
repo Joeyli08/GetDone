@@ -201,7 +201,7 @@
 
 总体见[总体设计](design/updates.md)。用 `tauri-plugin-updater`：
 
-- 版本 `<deploy/version>`，由 `deploy/build.sh` 打包时写入。`tauri build` 同时生成更新包和它的签名（`createUpdaterArtifacts`）：macOS 是 `GetDone.app.tar.gz`（Intel 版同名），发布时改为带版本号的 `GetDone-<版本号>-macos-arm64.app.tar.gz` 和 `GetDone-<版本号>-macos-x64.app.tar.gz`；Windows 直接用安装程序，发布时改名为 `GetDone-<版本号>-windows-x64-setup.exe`；Linux 直接用 AppImage、deb 和 rpm（`linux-x86_64-appimage`、`linux-x86_64-deb`、`linux-x86_64-rpm`，ARM 版的 `linux-aarch64-deb`、`linux-aarch64-rpm`，更新插件按 App 自己是哪种包取对应的一项），发布时文件名也加上版本号。构建脚本据此写出 Release 的 `desktop.json`，其中的下载地址是这个 Release 的完整地址。
+- 版本 `<deploy/version>`，由 `deploy/build.sh` 打包时写入。`tauri build` 同时生成更新包和它的签名（`createUpdaterArtifacts`）：macOS 是 `GetDone.app.tar.gz`，发布时改为带版本号的 `GetDone-<版本号>-macos-arm64.app.tar.gz`（2.8.0 起只提供 Apple 芯片版，不再有 Intel 的更新包）；Windows 直接用安装程序，发布时改名为 `GetDone-<版本号>-windows-x64-setup.exe`；Linux 直接用 AppImage、deb 和 rpm（`linux-x86_64-appimage`、`linux-x86_64-deb`、`linux-x86_64-rpm`，ARM 版的 `linux-aarch64-deb`、`linux-aarch64-rpm`，更新插件按 App 自己是哪种包取对应的一项），发布时文件名也加上版本号。构建脚本据此写出 Release 的 `desktop.json`，其中的下载地址是这个 Release 的完整地址。
 - 启动时和之后每 6 小时，Rust 取 `desktop.json`：连服务器时取登录的服务器转来的（macOS 和 Windows 取 `/app/desktop.json`，Linux 取 `/app/github/desktop.json`），本机模式取 GitHub 最新 Release 的（GitHub 慢或连不上时取 AtomGit 上的同一份，更新包也一样，见[下载源](design/updates.md#下载源)），交给更新插件判断版本、下载并校验签名。签名里记着版本号，必须和文件里写的一致。
 - 下载好以后，macOS 和 Linux 的 AppImage 当场替换 App，下次启动生效；Windows 的安装程序一运行就会关掉 App，Linux 的 deb 和 rpm 要用 `pkexec dpkg -i`、`pkexec rpm -U --nosignature` 安装、由系统弹窗要管理员密码（rpm 由 App 自己装：插件用的 `rpm -U` 在 Fedora 上不装没有 rpm 签名的包，我们的包没有，下载时已按更新的签名校验过），所以都先留在内存里，等点了“重启”再安装（Windows 是被动模式，只显示进度条），装完自动打开。提示条显示“新版本已准备好，重启后生效”，附“重启”；macOS 和 AppImage 不点的话，下次退出再打开时生效，Windows、deb 和 rpm 不点的话，退出后这次的下载作废，下次启动重新检查。
 - 更新密钥：私钥文件路径和密码从环境变量 `TAURI_SIGNING_PRIVATE_KEY`、`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` 读取，不进仓库；公钥写在 `tauri.conf.json`。私钥丢了，已装的 App 就收不到更新，只能手动装一次换了公钥的新版本。
@@ -249,12 +249,11 @@ Tauri 构建前先运行 `apps/desktop/cli.sh`（`beforeBuildCommand`、`beforeD
 | 平台 | 命令 | 产物 |
 |---|---|---|
 | macOS（Apple 芯片） | `pnpm tauri build --bundles app,dmg` | `.app`、`.dmg` 和更新包 |
-| macOS（Intel） | `pnpm tauri build --target x86_64-apple-darwin --bundles app,dmg` | `.app`、`.dmg` 和更新包 |
 | Windows（x64） | `pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis` | NSIS 安装程序和它的签名 |
 | Linux（x86_64） | `./linux.sh` | AppImage、deb、rpm 和它们的签名 |
 
 - release 版去掉符号表（`strip = true`）：macOS 上的主程序从约 43.8 MB 减到 31.9 MB，dmg 小约 1.5 MB；Windows 的符号本来就不在 exe 里，大小不变。panic 的消息和触发的位置照样有，设了 `RUST_BACKTRACE` 时调用栈里只剩地址、没有函数名。不开 LTO：它只再省约 4 MB 装好后的大小，下载不变，却让构建的内存峰值到 2.4 GB（thin 也有 2 GB），超过 Linux 版构建所在 Docker 的 2 GB。
-- Intel 版在 Apple 芯片的 Mac 上交叉编译，要 `rustup target add x86_64-apple-darwin`；可以在同一台 Mac 上用 Rosetta 运行它来检查。
+- 2.8.0 起不再构建 Intel 的 App、dmg 和更新包；命令行仍有 Intel 版（`getdone-macos-x64`），在 Apple 芯片的 Mac 上交叉编译，要 `rustup target add x86_64-apple-darwin`。
 - Windows 版用 `cargo-xwin` 交叉编译，要 `rustup target add x86_64-pc-windows-msvc`、`cargo install cargo-xwin`、Homebrew 的 `nsis` 和 `llvm`（`llvm` 的 `bin` 要在 `PATH` 里，里面有 `clang-cl` 和 `llvm-rc`）。第一次构建会下载 Windows SDK，可以用 `XWIN_CACHE_DIR` 指定放在哪里。
 - Linux 版由 `linux.sh` 在 Docker 里编译：Tauri 只能在 Linux 上编 Linux 版。镜像 `linux/Dockerfile` 装 Tauri 要的开发库、和 Mac 上同一版本的 Rust 和 Tauri CLI；在 Apple 芯片的 Mac 上模拟 x86_64 运行。程序在 Ubuntu 22.04 上编一次，在那里打 deb 和 rpm，要 glibc 2.35 以上；AppImage 用同一个程序在 24.04 上打包（`tauri bundle`），自带的库取自 24.04，要 glibc 2.39 以上：它自带的 libsoup（WebKitGTK 的网络库）用 22.04 的 3.0 时，同步经 HTTP 代理连接会让 WebKit 的网络进程崩溃。仓库挂进容器，下载的 crate 和编译产物放在 Docker 卷里，不碰 Mac 上的 `target`；AppImage、deb 和签名复制到 `src-tauri/target/linux-amd64/`。要先开着 Docker Desktop。`ARCH=arm64 ./linux.sh` 编 ARM 版，复制到 `src-tauri/target/linux-arm64/`：deb 和 rpm 也发布（统信 UOS V25、deepin 23 等 ARM 电脑用；UOS V20 和 deepin 20 的 glibc 是 2.28，WebKitGTK 只有 4.0，装不了），AppImage 只用来在 ARM 虚拟机里试。发布时 `deploy/build.sh` 先构建网页端，再在后台运行 `linux.sh`（`GETDONE_WEB_BUILT=1`，不再构建网页端，免得在别的平台构建时改写它），先编 x86_64 版再编 ARM 版（同时编，Docker 的 2 GB 内存不够），和 Mac 上的构建同时进行，输出写进 `target/linux.log`；`build.sh` 在它之前结束时（哪一步失败、按了 Ctrl+C）连同它一起停下（它自成一个进程组，`docker run --init` 把信号传给容器里的构建）。容器里 Tauri 生成的 `src-tauri/gen/schemas` 另挂一个卷：Tauri 构建时在那里写了又读权限配置，不能和 Mac 上同时进行的构建共用。
 - 不做苹果签名和公证，用 ad-hoc 签名（`signingIdentity: "-"`）。本机构建的不带隔离属性，直接能打开；从网上下载的第一次打开会被拦下，要到“系统设置 → 隐私与安全性”里点“仍要打开”。

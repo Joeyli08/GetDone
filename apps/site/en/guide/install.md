@@ -131,11 +131,7 @@ Long-press the GetDone icon on the home screen and add "Next", "Agenda", "Week",
 
 Requires macOS 14 or later.
 
-1. Download the installer and double-click it:
-   - Apple silicon (M1 and later): [GetDone-&lt;version&gt;-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)
-   - Intel: [GetDone-&lt;version&gt;-macos-x64.dmg](https://github.com/Joeyli08/GetDone/releases/latest)
-
-   Not sure which? Open the Apple menu at the top left → "About This Mac": a "Chip" row with something like Apple M1 means Apple silicon, a "Processor" row with Intel means Intel.
+1. Download the installer and double-click it: [GetDone-&lt;version&gt;-macos-arm64.dmg](https://github.com/Joeyli08/GetDone/releases/latest). Only Apple silicon (M1 and later) is provided; Intel Macs are no longer supported.
 2. Drag GetDone in the window into the "Applications" folder. Don't open it from that window, or the command line can't be installed later.
 3. Open the "Applications" folder and double-click GetDone. The first time, the system says it can't verify the developer:
    1. Click "Done" to close the message.

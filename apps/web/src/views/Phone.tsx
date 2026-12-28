@@ -250,12 +250,10 @@ function TodayScreen({ anim, now }: { anim: string; now: Date }) {
     <Screen title={tr("今日待办")} anim={anim} lists choosing={batch.on} after={!batch.on && <QuickAdd key="today" floats pinned folder={null} />}>
       <div className="hero today-hero">
         <h1 className="large-title">{tr("今日待办")}</h1>
-        {!batch.on && (
-          <span className="hero-actions">
-            <BatchButton />
-            <TodaySuggestButton now={now} />
-          </span>
-        )}
+        <span className="hero-actions">
+          <BatchButton />
+          <TodaySuggestButton now={now} />
+        </span>
       </div>
       <p className="subtitle">{tr("{{v1}}，专注今天要做的事", { v1: formatToday(now) })}</p>
       <TodayBody now={now} />
@@ -290,25 +288,23 @@ function SearchScreen({ anim, now, backTo }: { anim: string; now: Date; backTo: 
       <div className="hero">
         <h1 className="large-title">{tr("搜索")}</h1>
       </div>
-      {!batch.on && (
-        <div className="search-row search-page-row">
-          <label className="search">
-            <Icon of={Search} size={18} />
-            <input ref={field} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("搜索全部事项")} autoComplete="off" />
-          </label>
-          {query !== "" && (
-            <button
-              className="text-btn"
-              onClick={() => {
-                setQuery("");
-                field.current?.focus();
-              }}
-            >
-              {tr("取消")}
-            </button>
-          )}
-        </div>
-      )}
+      <div className="search-row search-page-row">
+        <label className="search">
+          <Icon of={Search} size={18} />
+          <input ref={field} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("搜索全部事项")} autoComplete="off" disabled={batch.on} />
+        </label>
+        {query !== "" && (
+          <button
+            className="text-btn"
+            onClick={() => {
+              setQuery("");
+              field.current?.focus();
+            }}
+          >
+            {tr("取消")}
+          </button>
+        )}
+      </div>
       {query.trim() ? <SearchResults query={query} now={now} /> : <p className="empty">{tr("输入关键词搜索所有任务，可用 #标签 筛选。")}</p>}
     </Screen>
   );
@@ -349,9 +345,9 @@ function DoneScreen({ anim, now }: { anim: string; now: Date }) {
       <Back to={folderUrl(null)} />
       <div className="hero">
         <h1 className="large-title">{tr("已完成")}</h1>
-        {any && !batch.on && view === "list" && <BatchButton />}
+        <span className="hero-actions">{any && view === "list" && <BatchButton />}</span>
       </div>
-      {!batch.on && recapping && (
+      {recapping && (
         <div className="view-seg">
           <DoneViewSeg />
         </div>
@@ -444,19 +440,17 @@ function FolderScreen({ folder, anim, now, onSearching }: { folder: FolderId | n
       )}
       <div className="hero">
         <h1 className="large-title">{title}</h1>
-        {!batch.on && (
-          <span className="hero-actions">
-            <SharedWith folder={folder} />
-            {stands && (
-              <Tip label={tr("已完成")}>
-                <button className="icon-btn" onClick={() => navigate("/done")}>
-                  <Icon of={Done} />
-                </button>
-              </Tip>
-            )}
-            <FolderMenu folder={folder} />
-          </span>
-        )}
+        <span className="hero-actions">
+          <SharedWith folder={folder} />
+          {stands && (
+            <Tip label={tr("已完成")}>
+              <button className="icon-btn" onClick={() => navigate("/done")}>
+                <Icon of={Done} />
+              </button>
+            </Tip>
+          )}
+          <FolderMenu folder={folder} />
+        </span>
       </div>
       {stands && (
         <>
@@ -464,8 +458,8 @@ function FolderScreen({ folder, anim, now, onSearching }: { folder: FolderId | n
           {app === "android" && <BackgroundTip />}
         </>
       )}
-      {f && !batch.on && <FolderDescription key={f.id} folder={f} />}
-      {batch.on ? null : f ? (
+      {f && <FolderDescription key={f.id} folder={f} />}
+      {f ? (
         <div className="view-seg">
           <FolderViewSeg folder={folder} />
         </div>
@@ -482,6 +476,7 @@ function FolderScreen({ folder, anim, now, onSearching }: { folder: FolderId | n
               onBlur={() => setFocused(false)}
               placeholder={tr("搜索全部事项")}
               autoComplete="off"
+              disabled={batch.on}
             />
           </label>
           {searching && (
@@ -502,7 +497,7 @@ function FolderScreen({ folder, anim, now, onSearching }: { folder: FolderId | n
         <FolderGraph folder={f.id} across={false} now={now} />
       ) : plugin && f ? (
         <PluginViewBody of={plugin} folder={f.id} onLevels={setLevels} />
-      ) : query.trim() && !batch.on ? (
+      ) : query.trim() ? (
         <SearchResults query={query} now={now} />
       ) : (
         <FolderBody folder={folder} now={now} />
