@@ -156,7 +156,7 @@ export function About() {
   );
 }
 
-/** 开源地址: the GitHub project, and its address as a link (docs/ui/settings.md). */
+/** 开源: the GitHub project, and its address as a link (docs/ui/settings.md). */
 export function OpenSource() {
   return (
     <div className="group">

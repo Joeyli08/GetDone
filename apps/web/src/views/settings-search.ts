@@ -137,7 +137,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { section: "about", label: "App 版本", target: null, keys: ["检查更新", "更新", "升级", "网页版本", "版本", "check"] },
   { section: "about", label: "更新日志", keys: ["更新内容", "changelog", "what's new", "版本更新"] },
   { section: "about", label: "运行日志", keys: ["日志", "log", "反馈"] },
-  { section: "open-source", label: "开源地址", target: null, keys: ["GitHub", "开源", "源码", "Star"] },
+  { section: "open-source", label: "开源", target: null, keys: ["GitHub", "开源", "源码", "Star"] },
   { section: "thanks", label: "致谢", target: null, keys: ["感谢", "开源项目", "thanks"] },
 ];
 

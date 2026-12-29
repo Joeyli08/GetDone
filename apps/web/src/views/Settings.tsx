@@ -69,7 +69,7 @@ const TITLES: Record<SettingsSection, string> = {
   attachments: tr("附件"),
   guide: tr("教程"),
   about: tr("关于"),
-  "open-source": tr("开源地址"),
+  "open-source": tr("开源"),
   thanks: tr("致谢"),
   lock: tr("隐私锁"),
   system: tr("系统"),
