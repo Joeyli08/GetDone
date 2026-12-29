@@ -2,7 +2,7 @@
 
 A section for each public release, the latest first; its changes cover everything since the previous release, including test builds in between, which get no section of their own. The same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
-## 2.8.7 · 2026-12-29
+## 2.8.2 · 2026-12-28
 
 ### Improvements
 
@@ -12,7 +12,6 @@ A section for each public release, the latest first; its changes cover everythin
 
 #### Appearance
 
-- Cold start no longer flashes a flat "native" green frame: Android's system splash is transparent and the window background now draws the glass surface and its corner gradients (with the matching plain colours for the Plain and Paper themes), identical to the page's first launch frame so the G animation joins without a jump; also fixes the icon shadow being clipped on the first frame of the launch animation.
 - New text size setting: follows the system by default (Android's font size, iOS's Text Size and HarmonyOS's system font size), or can be set to small, standard or large in Settings → Appearance; the whole interface's text and line heights scale together, at once, and the choice is kept on this device. The desktop widget keeps its own text size, and the reminder card stays fixed.
 
 ## 2.8.0 · 2026-12-28

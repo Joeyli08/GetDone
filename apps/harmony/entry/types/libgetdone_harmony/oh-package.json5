@@ -1,6 +1,6 @@
 {
   "name": "libgetdone_harmony.so",
   "types": "./index.d.ts",
-  "version": "2.8.7",
+  "version": "2.8.2",
   "description": "crates/harmony, built by build.sh into entry/libs"
 }
