@@ -2,6 +2,79 @@
 
 A section for each public release, the latest first; its changes cover everything since the previous release, including test builds in between, which get no section of their own. The same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 3.0.0 · 2026-12-29
+
+This section covers all changes since 2.0.0, including test builds in between.
+
+### New features
+
+#### Tasks
+
+- Adds a Trash: deleted tasks are kept for 30 days before permanent removal, and can be restored, permanently deleted, or emptied in "Settings › System › Trash". Removes the "Abandon" feature; previously abandoned tasks move to the Trash.
+- On phones, task details now open as a draggable bottom sheet that dims the background; the add-task page and detail sheet are slightly translucent (dialogs, menus, and confirmations remain opaque).
+- Adds "Copy title" to swipe actions (no write permission needed); adds "By title" sorting and removes the white circle on the sort button; the first long press now enters multi-select and supports drag reordering.
+
+#### Reminders
+
+- Reminders for "date-only tasks" are now combined into one notification instead of one per task: "N tasks due today — open GetDone for details" on the day, or "N tasks coming up — open GetDone for details" in advance (also in Chinese). Individually scheduled time reminders and custom reminders still fire separately.
+
+#### Appearance
+
+- Adds a "Text size" setting: follows the system by default (Android system font size, iOS "Text Size", HarmonyOS system font size), or choose Small / Standard / Large in "Settings → Appearance". Text and row heights scale together immediately on this device only; desktop widgets keep their own text size and reminder cards keep a fixed size.
+
+#### App
+
+- Adds a search box to Settings; the tutorial entry now opens the new website tutorial; on first launch after install or upgrade, shows a centered welcome dialog ("Welcome to GetDone", G-blue buttons, only "Get Started" and "Tutorial").
+- Plugin API upgraded to 1.6: plugin pages can show numbers, quick entries, or custom panels in the sidebar and the phone's list drawer; authors can add notes below toggles on plugin detail pages; plugins can choose which sidebar entry opens their page, with filters by due date and current folder; cards support SVG drawing and width-based layout, with the HTML limit raised from 4 KB to 16 KB.
+- Revamps the website, tutorials, and docs: rewrites the homepage (G and ✓ palette, tagline "记下来，完成它"), adds new Chinese/English tutorials and a personal homepage entry, and unifies the G-blue brand palette.
+
+#### Account & sync
+
+- Importing a backup now also overwrites the nickname and avatar; cloud sync adds "latest snapshot only" with commits after the snapshot loaded in background batches.
+
+### Improvements
+
+#### Tasks
+
+- Adding tasks: the new row expands first, then highlights (color spreads out from the circle across the row and back, following the list's circle color or theme color, about 0.8 s; bulk imports do not expand or highlight per row); removes the "Added…" toast, with undo available in change history; tapping "Today / Tomorrow" highlights the date while keeping input focus and keyboard open, and setting any date highlights it too; the desktop add box moves to the bottom to match mobile, and the menu-bar popover add box stays above the keyboard inside the card with the toast moved above the add box.
+- Lists and details: left swipe shows "Delete" and right swipe shows "More", executed only when tapping the revealed text; deletion always asks for confirmation and the toast duration is shortened to 60%; "Remove from Today" only appears in task details; adds separators between tasks in "Today" and makes list separators symmetric; moves "Subtasks" below "Description" and above "Attachments"; completing a dateless task in "Today" defaults its date to today (tap "Keep unchanged" to keep it date-free).
+- Android and iOS give a crisp tick haptic when completing, adding, or deleting tasks.
+
+#### Reminders
+
+- Adds "Tasks with reminders" under default reminder settings, listing all tasks with their reminders for quick edits or cancellation.
+
+#### Appearance
+
+- The launch animation always plays to completion before entering, with the glass theme's base color and gradient on the first frame and matching system splash backgrounds on Android, iOS, and HarmonyOS; the G contracts once, then grows back as the check is drawn; fixes the icon shadow being clipped on the first frame.
+- Removes the "floating bottom bar" option from the glass theme; fixes the mobile dark-mode bottom add bar staying light with dark text.
+- Renames "Open source URL" to "Open source" in Settings, with translations, search terms, and docs updated; fixes the website homepage background G missing its bar and darker overlap.
+
+#### App
+
+- Update checks use GitHub only, with a copyable release URL shown in "About" on timeout; when a new version is found, "About" shows a one-tap copyable download link (Android, desktop, iOS, HarmonyOS), and iOS prompts to download the IPA from GitHub; sharpens the update dialog icon; when connected to a server, each platform fetches its matching package and manifest, showing "Already the latest version on the server" when up to date.
+- Settings switches and sliders respond only on the control itself, not the whole row; returning from a subpage restores the previous scroll position; the settings bar fills the bottom of the sidebar.
+- Android "Export data" now saves directly to the system Download/GetDone folder; reminder, daily summary, plugin notification, and completion sounds use system ringtone / alert volume on Android and iOS instead of media volume (theme sounds still follow media volume); the long-press "Quick add" shortcut icon changes to a white background with a blue frame and teal plus, compatible with Xiaomi HyperOS, and refreshes stale icon caches on overwrite.
+- macOS now ships Apple silicon (arm64) packages only, dropping Intel (x64) DMG and updater bundles; installer filenames include the version number across all platforms and share one signing set.
+
+#### Performance
+
+- Long lists now load 50 items per page and load the next batch near the end, covering "Today", "To-do", "Folders / Reading lists", "Completed", "Search results", and "Trash".
+
+### Fixes
+
+#### Tasks
+
+- Fixes swipe actions feeling sluggish or failing; fixes Android long-press drag reordering being interrupted by pointer cancellation (touch events now drive it); fixes a flash of a line above newly added rows and row jumps when entering batch selection via long press; fixes multi-line titles colliding with the back bar on scroll and a white gap at the bottom of the phone home screen after scrolling.
+
+#### Appearance
+
+- Fixes the phone task detail sheet looking gray (now as bright as the list page); fixes white square backgrounds on Windows 11 shortcuts and installer icons (now transparent rounded rectangles) and macOS traffic lights covering the sidebar avatar (avatar and search row moved below); fixes the black triangle around the iOS keyboard corner by matching the window background to the page theme.
+
+#### App
+
+- Fixes local mode resetting the nickname to "Me" on restart; fixes legacy hidden default reminders based on "Start" / "Available time" still firing; fixes an Android crash after choosing a save location for data export; fixes the quick-add popover input box drifting onto the translucent background; fixes the HarmonyOS update manifest writing the commit count instead of the version code.
+
 ## 2.8.6 · 2026-12-29
 
 ### Fixes
