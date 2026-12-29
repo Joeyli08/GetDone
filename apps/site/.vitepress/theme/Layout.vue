@@ -11,7 +11,9 @@ const { Layout } = DefaultTheme;
       <div class="gd-backdrop" aria-hidden="true">
         <svg class="gd-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="gd-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+            <!-- User space: the G's crossbar is a horizontal line, and a gradient on a zero-height box is not
+                 painted, which left only the arc (a C). -->
+            <linearGradient id="gd-blue" gradientUnits="userSpaceOnUse" x1="910" y1="-50" x2="1470" y2="510">
               <stop offset="0%" stop-color="#23B2FF" />
               <stop offset="42%" stop-color="#0E86FE" />
               <stop offset="78%" stop-color="#0A60F4" />
@@ -35,8 +37,8 @@ const { Layout } = DefaultTheme;
           </defs>
           <rect width="1440" height="900" fill="url(#gd-dots)" mask="url(#gd-dot-mask)" />
           <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="1190" cy="230" r="248" stroke="url(#gd-blue)" stroke-width="64" stroke-dasharray="1260 299" transform="rotate(35 1190 230)" opacity="0.17" />
-            <path d="M 1190 230 H 1336" stroke="url(#gd-blue)" stroke-width="64" opacity="0.17" />
+            <circle cx="1190" cy="230" r="248" stroke="url(#gd-blue)" stroke-width="64" stroke-dasharray="1333 225" transform="rotate(10 1190 230)" opacity="0.17" />
+            <path d="M 1324 273 H 1434" stroke="url(#gd-blue)" stroke-width="64" opacity="0.17" />
             <path d="M 70 760 L 190 880 L 410 640" stroke="url(#gd-check)" stroke-width="68" opacity="0.24" />
           </g>
         </svg>
