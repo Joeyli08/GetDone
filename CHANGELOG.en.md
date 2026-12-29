@@ -2,6 +2,14 @@
 
 A section for each public release, the latest first; its changes cover everything since the previous release, including test builds in between, which get no section of their own. The same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 2.8.6 · 2026-12-29
+
+### Fixes
+
+#### Appearance
+
+- Fixes the icon shadow being clipped on the first frame of the launch animation.
+
 ## 2.8.2 · 2026-12-28
 
 ### Improvements
