@@ -37,8 +37,12 @@ const { Layout } = DefaultTheme;
           </defs>
           <rect width="1440" height="900" fill="url(#gd-dots)" mask="url(#gd-dot-mask)" />
           <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="1190" cy="230" r="248" stroke="url(#gd-blue)" stroke-width="64" stroke-dasharray="1333 225" transform="rotate(10 1190 230)" opacity="0.17" />
-            <path d="M 1324 273 H 1434" stroke="url(#gd-blue)" stroke-width="64" opacity="0.17" />
+            <!-- One opacity for the whole G: parts of a group are joined before its opacity applies, so the
+                 crossbar and the arc crossing at its end do not add up darker. -->
+            <g opacity="0.17">
+              <circle cx="1190" cy="230" r="248" stroke="url(#gd-blue)" stroke-width="64" stroke-dasharray="1333 225" transform="rotate(10 1190 230)" />
+              <path d="M 1324 273 H 1434" stroke="url(#gd-blue)" stroke-width="64" />
+            </g>
             <path d="M 70 760 L 190 880 L 410 640" stroke="url(#gd-check)" stroke-width="68" opacity="0.24" />
           </g>
         </svg>
