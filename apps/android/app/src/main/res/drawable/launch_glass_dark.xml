@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark glass's first paint: the same base and four corner gradients as #launch in apps/web/index.html. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/launch_glass_dark" />
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:gradientRadius="120%" android:centerX="0.12" android:centerY="0.06" android:startColor="#00563F" android:endColor="#0000563F" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:gradientRadius="120%" android:centerX="0.92" android:centerY="0.22" android:startColor="#193771" android:endColor="#00193771" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:gradientRadius="120%" android:centerX="0.30" android:centerY="0.98" android:startColor="#56204D" android:endColor="#0056204D" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:gradientRadius="120%" android:centerX="0.95" android:centerY="0.85" android:startColor="#3F2700" android:endColor="#003F2700" />
+        </shape>
+    </item>
+</layer-list>
