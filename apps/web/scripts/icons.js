@@ -90,7 +90,10 @@ function defs(icon, { tileShadow = true, glyphShadow = true } = {}) {
     tileShadow &&
       `<filter id="tileShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="${icon.tileShadow.color}" flood-opacity="${icon.tileShadow.opacity}"/></filter>`,
     glyphShadow &&
-      `<filter id="glyphShadow" x="-45%" y="-45%" width="190%" height="210%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="${icon.glyphShadow.color}" flood-opacity="${icon.glyphShadow.opacity}"/></filter>`,
+      // Fixed canvas region: a percentage region tied to a scaled element's bounding box gets recomputed
+      // on the first frame and clips the drop shadow along a straight line (docs/ui.md#启动画面).
+      // LaunchSvg avoids filters altogether and draws layered vector outlines instead.
+      `<filter id="glyphShadow" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="${icon.glyphShadow.color}" flood-opacity="${icon.glyphShadow.opacity}"/></filter>`,
   ]
     .filter(Boolean)
     .join("");
@@ -157,12 +160,27 @@ function startSvg() {
   return svgDoc(1024, body, "64 64 896 896");
 }
 
+/** A soft shadow made of six offset outline layers instead of an SVG filter: the launch screen scales
+ * the G, and a mobile WebView clips a filter's shadow along a straight line on its first frame
+ * (docs/ui.md#启动画面). The check's layers carry `l-check` so they draw with the check. */
+const SHADOW_LAYERS = [[44, 0.012], [34, 0.016], [25, 0.021], [17, 0.025], [10, 0.026], [4, 0.026]];
+function shadowSvg(shapes = SHAPES, more = () => []) {
+  return shapes
+    .flatMap((s) =>
+      SHADOW_LAYERS.map(
+        ([dw, opacity]) =>
+          `<path d="${s.d}" fill="none" stroke="${BRAND.glyphShadow.color}" stroke-opacity="${opacity}" stroke-width="${s.stroke + dw}" stroke-linecap="round" stroke-linejoin="round"${more(s).length ? ` ${more(s).join(" ")}` : ""} transform="translate(0 10)"/>`,
+      ),
+    )
+    .join("");
+}
+
 /** The page's launch screen, its parts named for index.html to animate them: the G contracts once, then
  * grows back as the check is drawn. Same viewBox, tile, rim and glyph as `startSvg()` so the system's
  * launch icon hands over to it without shifting or scaling (docs/ui.md#启动画面). */
 function launchSvg() {
   const check = SHAPES.filter((s) => s.part === "check");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 896 896" aria-hidden="true"><defs>${defs(APP, { tileShadow: false })}</defs><rect x="64" y="64" width="896" height="896" rx="216" fill="url(#tileFill)"/><rect x="67" y="67" width="890" height="890" rx="213" fill="none" stroke="url(#rim)" stroke-width="5"/><g filter="url(#glyphShadow)" fill="none"><g class="l-g" style="transform-origin:512px 512px">${shapesSvg(APP, START_SHAPES)}</g>${shapesSvg(APP, check, () => ['class="l-check"'])}</g></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 896 896" aria-hidden="true"><defs>${defs(APP, { tileShadow: false, glyphShadow: false })}</defs><rect x="64" y="64" width="896" height="896" rx="216" fill="url(#tileFill)"/><rect x="67" y="67" width="890" height="890" rx="213" fill="none" stroke="url(#rim)" stroke-width="5"/><g fill="none"><g class="l-g" style="transform-origin:512px 512px">${shadowSvg(START_SHAPES)}${shapesSvg(APP, START_SHAPES)}</g>${shadowSvg(check, () => ['class="l-check"'])}${shapesSvg(APP, check, () => ['class="l-check"'])}</g></svg>\n`;
 }
 
 /** The glyph alone in one colour, fitted to a square of `size` with `pad` around it. */
