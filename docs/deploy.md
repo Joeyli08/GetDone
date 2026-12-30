@@ -247,7 +247,7 @@ git remote set-url --add --push origin https://atomgit.com/Joeyli08/GetDone.git
 
 ## 官网
 
-官网 <https://joeyli08.github.io/GetDone/> 面向用户，介绍 GetDone 并讲解怎么用；仓库的 `docs/` 是开发文档，官网用到其中的细节时链接过去。源码在 `apps/site`，用 VitePress 构建。网页发布在单独的 `Joeyli08/joeyli08.github.io` 仓库：它的 `main` 分支根目录是 GitHub Pages 的站点，`GetDone/` 下是这里构建的官网，`index.html` 跳转到 `/GetDone/`；`GetDone/app/` 是[应用页](local/web.md#更新)。教程页面是 `GetDone/guide/`（中文）和 `GetDone/guide/app-en.html`（英文，挂在 `GetDone/en/guide/` 的 iframe 里）。App 设置里“关于”上方的“教程”和首次安装或升级后的版本提示都直接打开这个官网教程页，App 里不再内置教程，改官网的教程后 App 打开看到的就是最新的。
+官网 <https://joeyli08.github.io/GetDone/> 面向用户，介绍 GetDone 并讲解怎么用；仓库的 `docs/` 是开发文档，官网用到其中的细节时链接过去。源码在 `apps/site`，用 VitePress 构建。网页发布在单独的 `Joeyli08/joeyli08.github.io` 仓库：它的 `main` 分支根目录是 GitHub Pages 的站点，根 `index.html` 是个人主页（源在 `deploy/pages-index.html`），列出已上线的项目；`GetDone/` 下是这里构建的官网，`GetLog/` 下是 GetLog 的官网（源在 `deploy/getlog`）；`GetDone/app/` 是[应用页](local/web.md#更新)。教程页面是 `GetDone/guide/`（中文）和 `GetDone/guide/app-en.html`（英文，挂在 `GetDone/en/guide/` 的 iframe 里）。App 设置里“关于”上方的“教程”和首次安装或升级后的版本提示都直接打开这个官网教程页，App 里不再内置教程，改官网的教程后 App 打开看到的就是最新的。
 
 | 命令 | 做什么 |
 |---|---|

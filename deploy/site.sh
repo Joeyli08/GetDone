@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Publishes the website (docs/deploy.md#官网): builds apps/site and pushes what it builds, under GetDone/,
-# to the joeyli08.github.io repository, which GitHub Pages serves at joeyli08.github.io/GetDone. With
-# `--app`, as a release publishes it, the app page under GetDone/app/ is built anew (docs/local/web.md#更新);
-# otherwise the one published last stays as it is.
+# to the joeyli08.github.io repository, which GitHub Pages serves at joeyli08.github.io/GetDone. The root
+# is the personal home page (deploy/pages-index.html), with GetLog's page under GetLog/ (deploy/getlog).
+# With `--app`, as a release publishes it, the app page under GetDone/app/ is built anew
+# (docs/local/web.md#更新); otherwise the one published last stays as it is.
 set -euo pipefail
 
 app=false
@@ -33,6 +34,7 @@ trap 'rm -rf "$tmp"' EXIT
 root=$tmp/root
 mkdir -p "$root/GetDone"
 cp -R "$dist/." "$root/GetDone/"
+cp -R deploy/getlog "$root/GetLog"
 cp deploy/pages-index.html "$root/index.html"
 # Served as it is, not through Jekyll.
 touch "$root/.nojekyll"

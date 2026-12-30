@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetLog · 串口调试与日志记录工具</title>
+<meta name="description" content="GetLog：用 Rust 编写的串口调试与日志记录工具，操作习惯参考 SSCOM，单文件免安装，支持 Windows、macOS 与 Linux。">
+<link rel="icon" type="image/png" href="/GetLog/icon.png">
+<script>
+  (() => {
+    const saved = localStorage.getItem("getlog.theme");
+    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = saved === "light" || saved === "dark" ? saved : dark ? "dark" : "light";
+  })();
+</script>
+<style>
+  /* The same blues and greens as the GetLog mark: G runs #23B2FF → #0A60F4, L finishes #0BC9DA → #22E3B5. */
+  :root {
+    color-scheme: light;
+    --bg: #f6faff;
+    --ink: #0c1b36;
+    --muted: #46597a;
+    --card: rgba(255, 255, 255, 0.78);
+    --card-border: rgba(10, 96, 244, 0.12);
+    --card-shadow: 0 18px 40px rgba(10, 60, 150, 0.08);
+    --line: rgba(10, 96, 244, 0.12);
+    --brand: #0a60f4;
+    --brand-2: #084fd6;
+    --brand-soft: rgba(10, 96, 244, 0.08);
+    --brand-soft-border: rgba(10, 96, 244, 0.16);
+    --dot: rgba(10, 96, 244, 0.1);
+    --nav-bg: rgba(246, 250, 255, 0.76);
+    --code-bg: rgba(10, 96, 244, 0.06);
+    --glow-blue: rgba(35, 178, 255, 0.24);
+    --glow-teal: rgba(34, 227, 181, 0.24);
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #070d1a;
+    --ink: #f0f6ff;
+    --muted: #a5b7d4;
+    --card: rgba(17, 30, 52, 0.72);
+    --card-border: rgba(111, 182, 255, 0.18);
+    --card-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+    --line: rgba(111, 182, 255, 0.16);
+    --brand: #6fb6ff;
+    --brand-2: #a9d4ff;
+    --brand-soft: rgba(111, 182, 255, 0.1);
+    --brand-soft-border: rgba(111, 182, 255, 0.26);
+    --dot: rgba(111, 182, 255, 0.12);
+    --nav-bg: rgba(7, 13, 26, 0.72);
+    --code-bg: rgba(111, 182, 255, 0.1);
+    --glow-blue: rgba(35, 178, 255, 0.2);
+    --glow-teal: rgba(34, 227, 181, 0.17);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "MiSans", "HarmonyOS Sans SC", "Noto Sans SC", Roboto, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+
+  code {
+    padding: 0.1em 0.4em;
+    border-radius: 6px;
+    background: var(--code-bg);
+    font: 0.9em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* ---- Header ---- */
+
+  .nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 max(24px, calc((100vw - 1040px) / 2));
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(10, 96, 244, 0.22);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-links a {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  .nav-links a:hover {
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  .theme-btn {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-left: 4px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  .theme-btn:hover { color: var(--brand); background: var(--brand-soft); }
+  .theme-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .theme-btn svg { width: 18px; height: 18px; }
+  .theme-btn .moon { display: none; }
+  html[data-theme="dark"] .theme-btn .sun { display: none; }
+  html[data-theme="dark"] .theme-btn .moon { display: block; }
+
+  /* ---- Hero ---- */
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(58px + 48px) 24px 64px;
+    text-align: center;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(900px 620px at 82% 8%, var(--glow-blue), transparent 66%),
+      radial-gradient(760px 560px at 10% 94%, var(--glow-teal), transparent 68%),
+      linear-gradient(180deg, #f8fcff 0%, #eef6ff 48%, var(--bg) 100%);
+  }
+
+  html[data-theme="dark"] .hero-bg {
+    background:
+      radial-gradient(900px 620px at 82% 8%, var(--glow-blue), transparent 66%),
+      radial-gradient(760px 560px at 10% 94%, var(--glow-teal), transparent 68%),
+      linear-gradient(180deg, #060c18 0%, #081322 50%, var(--bg) 100%);
+  }
+
+  .art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+  }
+
+  .glow-blue {
+    top: -180px;
+    right: -140px;
+    width: 560px;
+    height: 560px;
+    background: radial-gradient(circle at 42% 42%, rgba(35, 178, 255, 0.5), rgba(10, 96, 244, 0.26) 48%, transparent 72%);
+  }
+
+  .glow-teal {
+    bottom: -220px;
+    left: -160px;
+    width: 540px;
+    height: 540px;
+    background: radial-gradient(circle at 58% 42%, rgba(34, 227, 181, 0.42), rgba(16, 214, 205, 0.22) 48%, transparent 72%);
+  }
+
+  html[data-theme="dark"] .glow-blue {
+    background: radial-gradient(circle at 42% 42%, rgba(35, 178, 255, 0.36), rgba(10, 96, 244, 0.2) 48%, transparent 72%);
+  }
+
+  html[data-theme="dark"] .glow-teal {
+    background: radial-gradient(circle at 58% 42%, rgba(34, 227, 181, 0.28), rgba(16, 214, 205, 0.16) 48%, transparent 72%);
+  }
+
+  html[data-theme="dark"] .art {
+    filter: saturate(1.15) brightness(1.08);
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 820px;
+  }
+
+  .hero-icon {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    margin-bottom: 28px;
+    border-radius: 32px;
+    filter: drop-shadow(0 18px 28px rgba(10, 78, 230, 0.22)) drop-shadow(0 6px 18px rgba(16, 214, 205, 0.16));
+    animation: float 7s ease-in-out infinite;
+  }
+
+  .hero-icon::before {
+    content: "";
+    position: absolute;
+    inset: -24px;
+    z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(from 210deg, rgba(35, 178, 255, 0.5), rgba(34, 227, 181, 0.46), rgba(10, 96, 244, 0.42), rgba(35, 178, 255, 0.5));
+    filter: blur(28px);
+    opacity: 0.55;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .hero-name {
+    margin: 0;
+    font-size: clamp(54px, 6.2vw, 78px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    background: linear-gradient(120deg, #23b2ff, #0e86fe 30%, #0a60f4 65%, #0a4ee6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 8px 22px rgba(10, 96, 244, 0.16));
+  }
+
+  html[data-theme="dark"] .hero-name {
+    background-image: linear-gradient(120deg, #6fc8ff, #4aa6ff 35%, #8fc4ff 70%, #b6dcff);
+  }
+
+  .hero-tagline {
+    margin: 10px 0 0;
+    font-size: clamp(30px, 3.5vw, 44px);
+    line-height: 1.28;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .hero-desc {
+    max-width: 660px;
+    margin: 20px 0 0;
+    font-size: 18px;
+    line-height: 1.8;
+    font-weight: 450;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 40px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 26px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+
+  .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(120deg, #23b2ff 0%, #0e86fe 38%, #0a60f4 78%, #0a4ee6 100%);
+    box-shadow: 0 12px 26px rgba(10, 96, 244, 0.28);
+  }
+
+  .btn-primary:hover {
+    color: #fff;
+    background: linear-gradient(120deg, #19a9ff 0%, #0c7af2 38%, #0857e0 78%, #0846cf 100%);
+    box-shadow: 0 16px 32px rgba(10, 96, 244, 0.34);
+    transform: translateY(-2px);
+  }
+
+  .btn-ghost {
+    color: var(--ink);
+    background: var(--card);
+    border-color: var(--card-border);
+    box-shadow: 0 6px 18px rgba(10, 60, 150, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .btn-ghost:hover {
+    color: var(--brand);
+    border-color: var(--brand-soft-border);
+    transform: translateY(-2px);
+  }
+
+  html[data-theme="dark"] .btn-ghost:hover { color: #fff; }
+
+  /* ---- Sections ---- */
+
+  .section {
+    width: min(100% - 48px, 1040px);
+    margin: 0 auto;
+    padding: 76px 0;
+  }
+
+  .section-head {
+    max-width: 660px;
+    margin-bottom: 34px;
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--brand);
+  }
+
+  .section-head h2,
+  .download-card h2 {
+    margin: 0;
+    font-size: clamp(26px, 3vw, 34px);
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .section-sub {
+    margin: 12px 0 0;
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  /* ---- Features ---- */
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    padding: 24px;
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: transform 0.22s ease, border-color 0.22s, box-shadow 0.22s;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--brand-soft-border);
+    box-shadow: 0 24px 48px rgba(10, 60, 150, 0.12);
+  }
+
+  html[data-theme="dark"] .card:hover { box-shadow: 0 24px 48px rgba(0, 0, 0, 0.36); }
+
+  .card-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(10, 96, 244, 0.14);
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(35, 178, 255, 0.16), rgba(16, 214, 205, 0.16));
+    color: var(--brand);
+  }
+
+  html[data-theme="dark"] .card-icon { color: #6fb6ff; border-color: rgba(111, 182, 255, 0.22); }
+  .card-icon svg { width: 22px; height: 22px; }
+
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .card p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  /* ---- Preview ---- */
+
+  .shot {
+    margin: 0;
+    padding: 10px;
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    background: var(--card);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 15px;
+  }
+
+  .shot figcaption {
+    padding: 12px 8px 4px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* ---- Download ---- */
+
+  .download-card {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 36px;
+    padding: 40px;
+    border: 1px solid var(--card-border);
+    border-radius: 28px;
+    background:
+      radial-gradient(520px 360px at 100% 0%, rgba(35, 178, 255, 0.16), transparent 68%),
+      radial-gradient(480px 360px at 0% 100%, rgba(34, 227, 181, 0.14), transparent 70%),
+      var(--card);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .download-card p {
+    margin: 12px 0 0;
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  .download-card .actions {
+    justify-content: flex-start;
+    margin-top: 26px;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts li {
+    padding: 4px 12px;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .panel {
+    padding: 22px;
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    background: var(--code-bg);
+  }
+
+  .panel h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .panel p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .panel pre {
+    margin: 12px 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--ink);
+  }
+
+  /* ---- Footer ---- */
+
+  .foot {
+    width: min(100% - 48px, 1040px);
+    margin: 0 auto;
+    padding: 28px 0 36px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 20px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .foot a { color: inherit; text-decoration: none; }
+  .foot a:hover { color: var(--brand); }
+
+  @media (max-width: 860px) {
+    .download-card { grid-template-columns: 1fr; gap: 26px; padding: 30px; }
+  }
+
+  @media (max-width: 640px) {
+    .nav { padding: 0 18px; }
+    .nav-links a.nav-extra { display: none; }
+    .hero { padding: calc(58px + 40px) 20px 56px; }
+    .hero-icon { width: 104px; height: 104px; margin-bottom: 24px; border-radius: 26px; }
+    .hero-desc { max-width: 340px; font-size: 16px; line-height: 1.75; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 360px; margin: 34px auto 0; }
+    .actions .btn { width: 100%; padding: 0 12px; }
+    .actions .btn:first-child { grid-column: 1 / -1; }
+    .section { width: min(100% - 36px, 1040px); padding: 56px 0; }
+    .download-card { padding: 24px; border-radius: 22px; }
+    .foot { width: min(100% - 36px, 1040px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="/GetLog/">
+    <img src="/GetLog/icon.png" alt="" width="28" height="28">
+    <span>GetLog</span>
+  </a>
+  <nav class="nav-links" aria-label="页面导航">
+    <a class="nav-extra" href="#features">功能</a>
+    <a class="nav-extra" href="#preview">界面</a>
+    <a href="#download">下载</a>
+    <a href="https://github.com/Joeyli08/GetLog" target="_blank" rel="noopener">GitHub</a>
+    <button class="theme-btn" id="theme-toggle" type="button" aria-label="切换深浅色">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <svg class="art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gl-blue" gradientUnits="userSpaceOnUse" x1="910" y1="-50" x2="1470" y2="510">
+            <stop offset="0%" stop-color="#23B2FF" />
+            <stop offset="42%" stop-color="#0E86FE" />
+            <stop offset="78%" stop-color="#0A60F4" />
+            <stop offset="100%" stop-color="#0A4EE6" />
+          </linearGradient>
+          <linearGradient id="gl-teal" gradientUnits="userSpaceOnUse" x1="140" y1="500" x2="560" y2="880">
+            <stop offset="0%" stop-color="#0BC9DA" />
+            <stop offset="55%" stop-color="#10D6CD" />
+            <stop offset="100%" stop-color="#22E3B5" />
+          </linearGradient>
+          <pattern id="gl-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.5" fill="#0A60F4" fill-opacity="0.16" />
+          </pattern>
+          <radialGradient id="gl-dot-fade" cx="16%" cy="20%" r="46%">
+            <stop offset="0%" stop-color="#fff" />
+            <stop offset="100%" stop-color="#000" />
+          </radialGradient>
+          <mask id="gl-dot-mask">
+            <rect width="1440" height="900" fill="url(#gl-dot-fade)" />
+          </mask>
+        </defs>
+        <rect width="1440" height="900" fill="url(#gl-dots)" mask="url(#gl-dot-mask)" />
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <!-- One opacity for the whole G, so its crossbar and arc do not add up darker where they meet. -->
+          <g opacity="0.17">
+            <circle cx="1190" cy="230" r="248" stroke="url(#gl-blue)" stroke-width="64" stroke-dasharray="1333 225" transform="rotate(10 1190 230)" />
+            <path d="M 1324 273 H 1434" stroke="url(#gl-blue)" stroke-width="64" />
+          </g>
+          <!-- The L of the GetLog mark, low on the left. -->
+          <g opacity="0.2">
+            <path d="M 190 520 V 800 Q 190 870 260 870 H 520" stroke="url(#gl-teal)" stroke-width="68" />
+          </g>
+        </g>
+      </svg>
+      <span class="glow glow-blue"></span>
+      <span class="glow glow-teal"></span>
+    </div>
+
+    <div class="hero-inner">
+      <img class="hero-icon" src="/GetLog/icon.png" alt="GetLog 图标" width="128" height="128">
+      <h1 class="hero-name">GetLog</h1>
+      <p class="hero-tagline">连上串口，看清每一帧</p>
+      <p class="hero-desc">用 Rust 编写的串口调试与日志记录工具。<br>单文件免安装，Windows、macOS 与 Linux 都能用。</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/Joeyli08/GetLog/releases/latest" target="_blank" rel="noopener">下载</a>
+        <a class="btn btn-ghost" href="#features">查看功能</a>
+        <a class="btn btn-ghost" href="https://github.com/Joeyli08/GetLog" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="section-head">
+      <p class="eyebrow">功能</p>
+      <h2>串口调试里最常用的，都在一个窗口里</h2>
+      <p class="section-sub">参考经典串口助手 SSCOM 的操作习惯，用 Rust 原生实现，打开就能用。</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-6"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></div>
+        <h3>串口参数齐全</h3>
+        <p>枚举本机串口并显示名称、VID:PID 与厂商，支持热插拔；标准波特率之外可自定义 300–4,000,000，数据位、停止位、校验、流控齐全，连接中改参数自动重连。</p>
+      </article>
+      <article class="card">
+        <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>
+        <h3>实时显示与分帧</h3>
+        <p>文本 / HEX 两种视图，UTF-8、GBK、Latin-1 解码；按行、固定字节、空闲间隔分帧；时间戳可精确到毫秒，跨包也不漂移。</p>
+      </article>
+      <article class="card">
+        <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></div>
+        <h3>关键词过滤与高亮</h3>
+        <p>包含 / 排除 / 正则多规则，大小写可选；12 个预设色与自定义取色面板；过滤只影响界面显示，日志始终全量记录。</p>
+      </article>
+      <article class="card">
+        <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div>
+        <h3>指令发送与自动发送</h3>
+        <p>文本 / HEX 发送与可选行尾，常用指令固定在右栏；多条指令可按各自间隔循环发送，支持次数限制。</p>
+      </article>
+      <article class="card">
+        <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></div>
+        <h3>打开串口就记日志</h3>
+        <p>连接即自动新建 .log 并实时写入，默认同时记录 RX 与 TX；支持按大小或按时间分包，不覆盖旧文件。</p>
+      </article>
+      <article class="card">
+        <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></div>
+        <h3>录制与导入导出</h3>
+        <p>一键录制独立的日志文件，结束后选择保存位置；过滤器、固定指令、自动发送与完整配置均可用 JSON 导入导出。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="preview" class="section">
+    <div class="section-head">
+      <p class="eyebrow">界面</p>
+      <h2>三栏布局，一眼看清收与发</h2>
+      <p class="section-sub">左栏串口参数，中栏当前会话与日志分析，右栏发送接收。卡片可收起、可拖动调整宽度，所有弹窗都能按住标题栏移动。</p>
+    </div>
+    <figure class="shot">
+      <img src="/GetLog/screenshot.webp" alt="GetLog 主界面：左栏串口参数、中栏当前会话与日志分析、右栏发送接收" width="1500" height="930" loading="lazy">
+      <figcaption>文本 / HEX · 时间戳 · 自动滚动 · 过滤高亮 · 日志分析</figcaption>
+    </figure>
+  </section>
+
+  <section id="download" class="section">
+    <div class="download-card">
+      <div>
+        <p class="eyebrow">下载</p>
+        <h2>解压就能用，不弹黑框</h2>
+        <p>下载 Windows 便携版，解压后双击 <code>GetLog.exe</code> 即可运行，不需要浏览器，也不依赖 WebView 或 Electron。</p>
+        <ul class="facts">
+          <li>单文件免安装</li>
+          <li>Rust 原生窗口</li>
+          <li>Windows · macOS · Linux</li>
+          <li>MIT 开源</li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/Joeyli08/GetLog/releases/latest" target="_blank" rel="noopener">下载 Windows 版</a>
+          <a class="btn btn-ghost" href="https://github.com/Joeyli08/GetLog" target="_blank" rel="noopener">GitHub 仓库</a>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>从源码构建</h3>
+        <p>需要 Rust 1.75+。macOS 与 Linux 上同样可以构建出单个可执行文件。</p>
+        <pre>cargo build --release</pre>
+        <p>配置、临时文件与日志默认写在可执行文件同目录，拷贝到另一台电脑即可带走全部设置。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© 2026 JoeyLi</span>
+  <span class="foot-links">
+    <a href="/">个人主页</a>
+    <a href="/GetDone/">GetDone</a>
+    <a href="https://github.com/Joeyli08/GetLog" target="_blank" rel="noopener">GitHub</a>
+    <span>由 GitHub Pages 托管</span>
+  </span>
+</footer>
+
+<script>
+  (() => {
+    const root = document.documentElement;
+    const btn = document.getElementById("theme-toggle");
+    btn.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      localStorage.setItem("getlog.theme", next);
+    });
+    btn.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+  })();
+</script>
+</body>
+</html>
