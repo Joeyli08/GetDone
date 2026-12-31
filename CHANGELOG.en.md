@@ -1,10 +1,10 @@
 # Changelog
 
-A section for each public release, the latest first; its changes cover everything since the previous release, including test builds in between, which get no section of their own. The same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
+A section for each public release, the latest first; its changes cover everything since the previous release, including test builds in between, which get no section of their own; a major version covers everything since the previous major version rather than just the incremental changes since the last release. The same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
-## 3.0.0 · 2026-12-29
+## 3.0.0 · 2026-12-31
 
-This section covers all changes since 2.0.0, including test builds in between.
+This section covers all changes relative to 2.0.0 (through 2.8.6 and test builds in between), not just the incremental changes since 2.8.6.
 
 ### New features
 
@@ -16,7 +16,7 @@ This section covers all changes since 2.0.0, including test builds in between.
 
 #### Reminders
 
-- Reminders for "date-only tasks" are now combined into one notification instead of one per task: "N tasks due today — open GetDone for details" on the day, or "N tasks coming up — open GetDone for details" in advance (also in Chinese). Individually scheduled time reminders and custom reminders still fire separately.
+- The "date-only tasks" option under Reminder settings is now a standalone combined reminder: once enabled, unfinished date-only tasks due today or soon are combined into one notification at the set time — "N tasks due today — open GetDone for details" on the day, or "N tasks coming up — open GetDone for details" in advance (also in Chinese). It no longer writes reminders onto newly created, rescheduled, AI-organized, or agent-created date-only tasks; reminders set on a task itself still fire individually and are neither merged nor replaced.
 
 #### Appearance
 
@@ -66,6 +66,10 @@ This section covers all changes since 2.0.0, including test builds in between.
 #### Tasks
 
 - Fixes swipe actions feeling sluggish or failing; fixes Android long-press drag reordering being interrupted by pointer cancellation (touch events now drive it); fixes a flash of a line above newly added rows and row jumps when entering batch selection via long press; fixes multi-line titles colliding with the back bar on scroll and a white gap at the bottom of the phone home screen after scrolling.
+
+#### Calendar
+
+- Fixes swiping right anywhere in the iOS calendar view failing to go to the previous month/week; both directions now turn pages normally (no in-app swipe-to-go-back gesture).
 
 #### Appearance
 
