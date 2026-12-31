@@ -2,14 +2,6 @@
 
 A section for each public release, the latest first; its changes cover everything since the previous release, including test builds in between, which get no section of their own; a major version covers everything since the previous major version rather than just the incremental changes since the last release. The same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
-## 3.0.1 · 2026-12-31
-
-### Improvements
-
-#### Calendar
-
-- The calendar now renders the previous, current and next pages in advance, so swiping sideways moves one continuous strip of pages instead of revealing the new page midway; tapping ‹ › or turning while dragging to an edge also slides the whole page smoothly.
-
 ## 3.0.0 · 2026-12-31
 
 This section covers all changes relative to 2.0.0 (through 2.8.6 and test builds in between), not just the incremental changes since 2.8.6.
@@ -34,7 +26,7 @@ This section covers all changes relative to 2.0.0 (through 2.8.6 and test builds
 
 - Adds a search box to Settings; the tutorial entry now opens the new website tutorial; on first launch after install or upgrade, shows a centered welcome dialog ("Welcome to GetDone", G-blue buttons, only "Get Started" and "Tutorial").
 - Plugin API upgraded to 1.6: plugin pages can show numbers, quick entries, or custom panels in the sidebar and the phone's list drawer; authors can add notes below toggles on plugin detail pages; plugins can choose which sidebar entry opens their page, with filters by due date and current folder; cards support SVG drawing and width-based layout, with the HTML limit raised from 4 KB to 16 KB.
-- Revamps the website, tutorials, and docs: rewrites the homepage (G and ✓ palette, tagline "记下来，完成它"), adds new Chinese/English tutorials and a personal homepage entry, and unifies the G-blue brand palette.
+- Revamps the website, tutorials, and docs: rewrites the homepage (G and ✓ palette, tagline "记下来，完成它"), adds new Chinese/English tutorials and a personal homepage entry, and unifies the G-blue brand palette; the personal homepage gains project cards and a GetLog introduction page built alongside releases.
 
 #### Accounts and sync
 
@@ -51,6 +43,10 @@ This section covers all changes relative to 2.0.0 (through 2.8.6 and test builds
 #### Reminders
 
 - Adds "Tasks with reminders" under default reminder settings, listing all tasks with their reminders for quick edits or cancellation.
+
+#### Calendar
+
+- The calendar now renders the previous, current and next pages in advance, so swiping sideways moves one continuous strip of pages instead of revealing the new page midway; tapping ‹ › or turning while dragging to an edge also slides the whole page smoothly.
 
 #### Appearance
 
