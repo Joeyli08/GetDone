@@ -137,13 +137,14 @@ pub(crate) fn new_due(
 
 /// The reminders a new task gets with none written, by `defaults` (docs/design/dates.md#提醒): for its due
 /// date, the start of its span and when it can be done from, each at a time (`true`) or on a date alone,
-/// if it has them; none of a kind that with the others would be too many.
+/// if it has them; none of a kind that with the others would be too many. A date-only due date gets none,
+/// as the date-only setting is a combined notice, not a task's reminder.
 pub(crate) fn defaults_for(defaults: Option<&DefaultReminders>, due: Option<bool>, from: Option<bool>, start: Option<bool>) -> RemindText {
     let Some(d) = defaults else { return RemindText::default() };
-    let all = [due.map(|timed| d.for_due(timed)), from.map(|timed| d.for_from(timed)), start.map(|timed| d.for_start(timed))];
+    let all = [due.map(|timed| d.for_due_task(timed)), from.map(|timed| d.for_from(timed)), start.map(|timed| d.for_start(timed))];
     let count = |i: usize| all.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, r)| r.as_ref().map_or(0, Vec::len)).sum();
     RemindText {
-        due: follow(&[], None, due, |timed| d.for_due(timed), count(0)),
+        due: follow(&[], None, due, |timed| d.for_due_task(timed), count(0)),
         from: follow(&[], None, from, |timed| d.for_from(timed), count(1)),
         start: follow(&[], None, start, |timed| d.for_start(timed), count(2)),
         at: Vec::new(),

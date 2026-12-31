@@ -22,13 +22,13 @@ This section covers all changes since 2.0.0, including test builds in between.
 
 - Adds a "Text size" setting: follows the system by default (Android system font size, iOS "Text Size", HarmonyOS system font size), or choose Small / Standard / Large in "Settings → Appearance". Text and row heights scale together immediately on this device only; desktop widgets keep their own text size and reminder cards keep a fixed size.
 
-#### App
+#### Apps
 
 - Adds a search box to Settings; the tutorial entry now opens the new website tutorial; on first launch after install or upgrade, shows a centered welcome dialog ("Welcome to GetDone", G-blue buttons, only "Get Started" and "Tutorial").
 - Plugin API upgraded to 1.6: plugin pages can show numbers, quick entries, or custom panels in the sidebar and the phone's list drawer; authors can add notes below toggles on plugin detail pages; plugins can choose which sidebar entry opens their page, with filters by due date and current folder; cards support SVG drawing and width-based layout, with the HTML limit raised from 4 KB to 16 KB.
 - Revamps the website, tutorials, and docs: rewrites the homepage (G and ✓ palette, tagline "记下来，完成它"), adds new Chinese/English tutorials and a personal homepage entry, and unifies the G-blue brand palette.
 
-#### Account & sync
+#### Accounts and sync
 
 - Importing a backup now also overwrites the nickname and avatar; cloud sync adds "latest snapshot only" with commits after the snapshot loaded in background batches.
 
@@ -50,7 +50,7 @@ This section covers all changes since 2.0.0, including test builds in between.
 - Removes the "floating bottom bar" option from the glass theme; fixes the mobile dark-mode bottom add bar staying light with dark text.
 - Renames "Open source URL" to "Open source" in Settings, with translations, search terms, and docs updated; fixes the website homepage background G missing its bar and darker overlap.
 
-#### App
+#### Apps
 
 - Update checks use GitHub only, with a copyable release URL shown in "About" on timeout; when a new version is found, "About" shows a one-tap copyable download link (Android, desktop, iOS, HarmonyOS), and iOS prompts to download the IPA from GitHub; sharpens the update dialog icon; when connected to a server, each platform fetches its matching package and manifest, showing "Already the latest version on the server" when up to date.
 - Settings switches and sliders respond only on the control itself, not the whole row; returning from a subpage restores the previous scroll position; the settings bar fills the bottom of the sidebar.
@@ -71,7 +71,7 @@ This section covers all changes since 2.0.0, including test builds in between.
 
 - Fixes the phone task detail sheet looking gray (now as bright as the list page); fixes white square backgrounds on Windows 11 shortcuts and installer icons (now transparent rounded rectangles) and macOS traffic lights covering the sidebar avatar (avatar and search row moved below); fixes the black triangle around the iOS keyboard corner by matching the window background to the page theme.
 
-#### App
+#### Apps
 
 - Fixes local mode resetting the nickname to "Me" on restart; fixes legacy hidden default reminders based on "Start" / "Available time" still firing; fixes an Android crash after choosing a save location for data export; fixes the quick-add popover input box drifting onto the translucent background; fixes the HarmonyOS update manifest writing the commit count instead of the version code.
 

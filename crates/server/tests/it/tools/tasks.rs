@@ -153,14 +153,14 @@ async fn default_reminders_come_with_a_due_date_or_start_and_follow_its_time() {
     );
     t.ok(&s, "add", json!({ "title": "交表", "due": "2026-12-10", "remind": [] })).await;
     assert_eq!(t.ok(&s, "show", json!({ "task": 2 })).await["data"]["due"]["reminders"], Value::Null);
-    // The defaults of a timed due date become those of one on a date alone as the time goes, and the
-    // start's the other way round.
+    // A timed due date's defaults go when the time goes; a date-only due date gets none from the
+    // combined-notice setting, and the start's defaults follow whether it has a time.
     t.ok(&s, "edit", json!({ "task": 1, "due": "2026-12-10" })).await;
     t.ok(&s, "edit", json!({ "task": 1, "start": "2026-12-08 10:00" })).await;
     let data = t.ok(&s, "show", json!({ "task": 1 })).await["data"].clone();
     assert_eq!(
         (&data["due"]["reminders"], &data["start_reminders"]),
-        (&json!([{ "days": 0, "time": "09:00" }]), &json!([{ "before": 0 }]))
+        (&Value::Null, &json!([{ "before": 0 }]))
     );
     // Changed by hand, they stay, but those so long before as the time goes.
     t.ok(&s, "edit", json!({ "task": 1, "due": "2026-12-10 15:00", "remind": ["30m", "1d 20:00", "start 0"] })).await;

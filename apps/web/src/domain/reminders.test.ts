@@ -177,7 +177,7 @@ test("on HarmonyOS a task's reminder put off elsewhere goes once its next one ha
   expect(listed(board({ at: at("10:05") }), at("10:06"), false)).toEqual([]);
 });
 
-test("date-only tasks' default reminders are one merged notice at their time, not one per task", () => {
+test("the date-only setting is one merged notice of all such tasks, independent of their own reminders", () => {
   const defaultOn = { days: 0, time: "09:00" };
   const custom = { days: 0, time: "10:00" };
   const board = (remindersPrefs: { timed: []; dated: typeof defaultOn[] }) =>
@@ -185,7 +185,7 @@ test("date-only tasks' default reminders are one merged notice at their time, no
       {
         folders: [],
         tasks: [
-          ...Array.from({ length: 8 }, (_, i) => task(i + 1, { due: { date: "2026-11-04", reminders: [defaultOn] } })),
+          ...Array.from({ length: 8 }, (_, i) => task(i + 1, { due: { date: "2026-11-04" } })),
           task(9, { due: { date: "2026-11-04", reminders: [custom] } }),
         ],
         dependencies: [], completions: [], attachments: [], ai_jobs: [], shares: [], people: [],
@@ -194,36 +194,36 @@ test("date-only tasks' default reminders are one merged notice at their time, no
       { today: "2026-11-03" },
       ME,
     );
-  // With the setting off, date-only tasks get no merged notice; a reminder set on the task itself still comes.
+  // With the setting off, there is no merged notice; a reminder set on the task itself still comes.
   const off = board({ timed: [], dated: [] });
   expect(datedDigests(off, false)).toEqual([]);
-  expect(reminders(off, "brief").map((r) => r.task.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  expect(reminders(off, "brief").map((r) => r.task.number)).toEqual([9]);
 
-  // Once the setting is on, all eight carrying it come as one notice at tomorrow 09:00; the custom one still
-  // comes on its own.
+  // Once the setting is on, all nine date-only tasks due that day come as one notice at 09:00, while
+  // the task's own 10:00 reminder still comes on its own.
   const on = board({ timed: [], dated: [defaultOn] });
   expect(reminders(on, "brief").map((r) => r.task.number)).toEqual([9]);
   const merged = datedDigests(on, false);
   expect(merged).toHaveLength(1);
   expect([merged[0].at.getFullYear(), merged[0].at.getMonth(), merged[0].at.getDate(), merged[0].at.getHours(), merged[0].at.getMinutes()]).toEqual([2026, 10, 4, 9, 0]);
   expect(merged[0].kind).toBe("dated");
-  expect(merged[0].title).toBe("有 8 项今日待办");
+  expect(merged[0].title).toBe("有 9 项今日待办");
   expect(merged[0].body).toBe("打开 GetDone 查看详情");
-  expect(merged[0].tasks.map((t) => t.task)).toHaveLength(8);
+  expect(merged[0].tasks.map((t) => t.task)).toHaveLength(9);
   expect(datedDigests(on, true)[0].body).toBe("");
   expect(deviceDigests(on, "23:30", false).list.filter((d) => d.kind === "dated")).toEqual([
-    { at: merged[0].at.getTime(), tasks: merged[0].tasks, kind: "dated", title: "有 8 项今日待办", body: "打开 GetDone 查看详情" },
+    { at: merged[0].at.getTime(), tasks: merged[0].tasks, kind: "dated", title: "有 9 项今日待办", body: "打开 GetDone 查看详情" },
   ]);
 });
 
-test("a task's own time reminders stay separate from the merged date-only notice, even at the same moment", () => {
+test("a task's own reminders stay separate from the merged date-only notice, even at the same moment", () => {
   const defaultOn = { days: 0, time: "09:00" };
   const alsoAtNine = { days: 1, time: "09:00" };
   const board = new Board(
     {
       folders: [],
       tasks: [
-        ...Array.from({ length: 3 }, (_, i) => task(i + 1, { due: { date: "2026-11-04", reminders: [defaultOn] } })),
+        ...Array.from({ length: 3 }, (_, i) => task(i + 1, { due: { date: "2026-11-04" } })),
         task(4, { due: { date: "2026-11-04", reminders: [defaultOn, alsoAtNine] } }),
         task(5, { due: { date: "2026-11-04" }, remind_at: [{ date: "2026-11-04", time: "09:00" }] }),
         task(6, { due: { date: "2026-11-04", time: "09:30", reminders: [{ before: 30 }] } }),
@@ -234,14 +234,15 @@ test("a task's own time reminders stay separate from the merged date-only notice
     { today: "2026-11-03" },
     ME,
   );
-  // Each task's own reminder comes on its own, even though all three fall at the same 09:00 as the merged notice.
-  const own = reminders(board, "brief").filter((r) => r.at.getHours() === 9 && r.at.getMinutes() === 0);
+  // Each task's own reminder comes on its own, even though all three fall at the same 09:00 on the day
+  // as the merged notice (task 4's other reminder is the day before).
+  const own = reminders(board, "brief").filter((r) => r.at.getFullYear() === 2026 && r.at.getMonth() === 10 && r.at.getDate() === 4 && r.at.getHours() === 9 && r.at.getMinutes() === 0);
   expect(own.map((r) => r.task.number)).toEqual([4, 5, 6]);
-  // The merged notice covers only the four tasks carrying the default reminder, including task 4's default.
+  // The merged notice covers every open date-only task due that day, including those with their own reminders.
   const merged = datedDigests(board, false);
   expect(merged).toHaveLength(1);
-  expect(merged[0].title).toBe("有 4 项今日待办");
-  expect(merged[0].tasks.map((t) => t.task)).toEqual([1, 2, 3, 4].map((n) => task(n, {}).id));
+  expect(merged[0].title).toBe("有 5 项今日待办");
+  expect(merged[0].tasks.map((t) => t.task)).toEqual([1, 2, 3, 4, 5].map((n) => task(n, {}).id));
   // Both the single reminders and the merged notice are handed to the device together.
   expect(deviceDigests(board, "23:30", false).list.filter((d) => d.kind === "dated")).toHaveLength(1);
 });

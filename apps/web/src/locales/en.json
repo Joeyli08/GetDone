@@ -478,6 +478,7 @@
   "仅支持 MCP、无法运行命令的客户端，请手动生成令牌。": "For a client that only supports MCP and can’t run commands, create a token by hand.",
   "仅支持 PNG、JPEG、WebP 和 GIF 图片": "Only PNG, JPEG, WebP and GIF images",
   "仅有日期的事项": "Tasks with a date only",
+  "仅有日期的事项是到点统一提醒，不会给新建事项添加提醒；事项自己的提醒在详情里单独设置。": "Tasks with a date only get one combined reminder at the time picked here; it is not added to new tasks. Set a task’s own reminders in its details.",
   "仅本机": "This device only",
   "仅管理员可修改服务器的设置": "Only admins can change server settings",
   "今": "Today",

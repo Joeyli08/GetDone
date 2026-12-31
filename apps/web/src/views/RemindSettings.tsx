@@ -128,6 +128,7 @@ export function RemindSettings() {
           custom={on}
         />
       </div>
+      <p className="group-note">{tr("仅有日期的事项是到点统一提醒，不会给新建事项添加提醒；事项自己的提醒在详情里单独设置。")}</p>
       <RemindedEntry />
       {(badgesHere || launcherBadge) && (
         <div className="group settings">

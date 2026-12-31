@@ -48,8 +48,8 @@ test("a repeating task moves this time only", () => {
   expect(moved(t, "2026-12-14")).toMatchObject({ due: { date: "2026-12-14", repeat: { moved_from: "2026-12-10" } } });
 });
 
-test("one with no due date gets the day and the reminders a new due date gets", () => {
-  expect(moved(task({}), "2026-12-14")).toEqual({ op: "task.update", id: ID, due: { date: "2026-12-14", reminders: [{ days: 1, time: "20:00" }] } });
+test("one with no due date gets the day, without the date-only setting's reminders", () => {
+  expect(moved(task({}), "2026-12-14")).toEqual({ op: "task.update", id: ID, due: { date: "2026-12-14" } });
 });
 
 test("one due some days after its prerequisites is due on the day, at its time", () => {

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { useKept } from "../kept";
 import type { SwipeAction } from "../plugins/api";
@@ -61,13 +61,42 @@ export function useSwipeTurn(turn: (by: number) => void) {
   type Swipe = { id: number; x: number; y: number; at: number; from: number; dx: number; sideways: boolean };
   const swipe = useRef<Swipe | null>(null);
   const swept = useRef(false);
+  // iOS WebKit hands a rightward drag to WKWebView's scroll gesture even under `touch-action: pan-y`:
+  // a positive translateX extends the page to the right, so its pan recognizer takes the touch and
+  // cancels the pointer. Stopping the touch's default action once it is sideways keeps the pointer
+  // with us in either direction, as on Android, while vertical scrolling is left alone. React's own
+  // touch listeners are passive, so this must be attached to the element itself.
+  useEffect(() => {
+    const node = el.current;
+    if (!node) return;
+    let start: { id: number; x: number; y: number } | null = null;
+    const down = (e: TouchEvent) => {
+      start = e.touches.length === 1 ? { id: e.touches[0].identifier, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    };
+    const move = (e: TouchEvent) => {
+      if (!start || e.touches.length !== 1 || e.touches[0].identifier !== start.id) return;
+      const [dx, dy] = [e.touches[0].clientX - start.x, e.touches[0].clientY - start.y];
+      if (swipe.current?.sideways || (Math.abs(dx) >= 8 && Math.abs(dx) > Math.abs(dy))) e.preventDefault();
+    };
+    const up = () => (start = null);
+    node.addEventListener("touchstart", down, { passive: true });
+    node.addEventListener("touchmove", move, { passive: false });
+    node.addEventListener("touchend", up, { passive: true });
+    node.addEventListener("touchcancel", up, { passive: true });
+    return () => {
+      node.removeEventListener("touchstart", down);
+      node.removeEventListener("touchmove", move);
+      node.removeEventListener("touchend", up);
+      node.removeEventListener("touchcancel", up);
+    };
+  }, []);
   const mine = (e: React.PointerEvent) => (swipe.current?.id === e.pointerId ? swipe.current : null);
   const handlers = {
     onPointerDown(e: React.PointerEvent) {
       // Not yet sideways, a pen may have been let go outside unseen: the new one is the one.
       if (swipe.current?.sideways) return;
       swept.current = false;
-      if (e.pointerType !== "mouse" && el.current!.contains(e.target as Node))
+      if (e.pointerType !== "mouse" && e.isPrimary && el.current!.contains(e.target as Node))
         swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, from: 0, dx: 0, sideways: false };
     },
     onPointerMove(e: React.PointerEvent) {
@@ -97,6 +126,7 @@ export function useSwipeTurn(turn: (by: number) => void) {
       if (!s) return;
       if (pinching(e)) return handlers.onPointerCancel(e);
       swipe.current = null;
+      if (el.current!.hasPointerCapture?.(e.pointerId)) el.current!.releasePointerCapture(e.pointerId);
       if (!s.sideways) return;
       swept.current = true;
       el.current!.style.transform = "";
@@ -111,6 +141,7 @@ export function useSwipeTurn(turn: (by: number) => void) {
       const s = mine(e);
       if (!s) return;
       swipe.current = null;
+      if (el.current!.hasPointerCapture?.(e.pointerId)) el.current!.releasePointerCapture(e.pointerId);
       el.current!.style.transform = "";
       if (s.sideways) slideIn(s.from + s.dx);
     },

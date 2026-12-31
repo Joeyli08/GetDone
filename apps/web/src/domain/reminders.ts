@@ -8,7 +8,6 @@ import type { DeviceReminder } from "../api/types/DeviceReminder";
 import type { DigestTask } from "../api/types/DigestTask";
 import type { Due } from "../api/types/Due";
 import type { Occurrence } from "../api/types/Occurrence";
-import type { Remind } from "../api/types/Remind";
 import type { Task } from "../api/types/Task";
 import type { TaskId } from "../api/types/TaskId";
 import type { Telling } from "../api/types/Telling";
@@ -104,13 +103,9 @@ export function firstWords(description: string): string | undefined {
  * in a plugin's folder that leaves it out of reminders (docs/design/plugins/folders.md). */
 const reminded = (board: Board, t: Task) => (board.mine(t) || !!board.viewed(t.folder_id)) && board.shows(t.folder_id, "reminders");
 
-/** The default reminders set for date-only tasks in Settings, which come as one merged notice at their time
- * instead of one per task (docs/design/dates.md#提醒). Empty by default: no reminder. */
+/** The setting for date-only tasks in Settings: a single merged notice at each time it picks, not a
+ * reminder put on tasks (docs/design/dates.md#仅有日期的事项合并提醒). Empty by default: none. */
 const datedDefaults = (board: Board) => prefsOf(board).reminders?.dated ?? [];
-
-/** Whether `r` is one of those defaults, and so is part of a merged notice rather than a notice of its own. */
-const mergedDated = (board: Board, r: Remind) =>
-  "days" in r && datedDefaults(board).some((d) => d.days === r.days && d.time === r.time);
 
 /** The reminders of an unfinished task reminded of, one at each moment,
  * saying as much as `telling` says. */
@@ -133,9 +128,8 @@ function remindersOf(board: Board, t: Task, telling: Telling): Reminder[] {
     if (m) m.own ||= own;
     else moments.set(at.getTime(), { says, own });
   };
-  // A date-only task's default reminder is merged with the others at the same time below, not sent for
-  // each task; any other reminder of it still comes on its own.
-  if (due) for (const r of due.reminders ?? []) if (due.time !== undefined || !mergedDated(board, r)) add(remindAt(due, r), until(due, "due"), false);
+  // Every reminder of the task itself comes on its own; the date-only setting is a separate merged notice.
+  if (due) for (const r of due.reminders ?? []) add(remindAt(due, r), until(due, "due"), false);
   if (from) for (const r of due?.from?.reminders ?? []) add(remindAt(from, r), until(from, "from"), false);
   if (start) for (const r of t.start_reminders ?? []) add(remindAt(start, r), until(start, "start"), false);
   for (const r of t.remind_at ?? []) add(remindAtTime(r), due ? until(due, "due") : () => "", true);
@@ -211,9 +205,9 @@ export function reminders(board: Board, telling: Telling): Reminder[] {
 }
 
 /** A daily digest (docs/design/dates.md#提醒): of a day, the tasks left to do by its end, each with its
- * time, as reminders have it, for the device to take out one done there. A merged notice of date-only
- * tasks' default reminders (`kind: "dated"`) carries its own `title` and `body` instead of the daily
- * digest's words, so the device shows it as a separate notification. */
+ * time, as reminders have it, for the device to take out one done there. A merged notice of the date-only
+ * setting (`kind: "dated"`) carries its own `title` and `body` instead of the daily digest's words, so the
+ * device shows it as a separate notification. */
 export interface DailyDigest {
   at: Date;
   tasks: DigestTask[];
@@ -240,17 +234,16 @@ export function digests(board: Board, time: string): DailyDigest[] {
   });
 }
 
-/** What a merged notice of date-only tasks' default reminders says: how many, and unless content is
- * hidden, where to see them. `days` is how many days ahead of the due date it comes; on the day itself
- * they are today's tasks. */
+/** A merged notice of date-only tasks' setting says: how many, and unless content is hidden, where to see
+ * them. `days` is how many days ahead of the due date it comes; on the day itself they are today's tasks. */
 export const datedDigestText = (count: number, days: number, hide: boolean) => ({
   title: days === 0 ? tr("有 {{count}} 项今日待办", { count }) : tr("有 {{count}} 项即将到期", { count }),
   body: hide ? "" : tr("打开 GetDone 查看详情"),
 });
 
-/** The merged notices of date-only tasks' default reminders, at each time those reminders come, from
- * yesterday to `DIGEST_DAYS` from today: one notice instead of one per task. None while the setting is
- * still "不提醒", and none at a moment with no tasks carrying that default. */
+/** The merged notices of the date-only setting, at each time it picks, from yesterday to `DIGEST_DAYS`
+ * from today: one notice of all open date-only tasks due on the day it is for, whether or not they have
+ * reminders of their own. None while the setting is "不提醒", and none at a moment with no such tasks. */
 export function datedDigests(board: Board, hide: boolean): DailyDigest[] {
   const defaults = datedDefaults(board);
   if (!defaults.length) return [];
@@ -265,14 +258,12 @@ export function datedDigests(board: Board, hide: boolean): DailyDigest[] {
     const due = open.filter((t) => t.due?.date === iso);
     if (!due.length) continue;
     for (const r of defaults) {
-      const tasks = due.filter((t) => (t.due?.reminders ?? []).some((x) => "days" in x && x.days === r.days && x.time === r.time));
-      if (!tasks.length) continue;
       const at = remindAt({ date: iso }, r).getTime();
       const prev = byMoment.get(at);
       if (prev) {
         prev.days = Math.min(prev.days, r.days);
-        prev.tasks.push(...tasks);
-      } else byMoment.set(at, { days: r.days, tasks: [...tasks] });
+        prev.tasks.push(...due);
+      } else byMoment.set(at, { days: r.days, tasks: [...due] });
     }
   }
   return [...byMoment]
@@ -316,8 +307,8 @@ export function deviceReminders(board: Board, says: Telling, { now = Date.now(),
 }
 
 /** The daily digests at `time` the device shows (docs/android/reminders.md), none for none, and the merged
- * notices of date-only tasks' default reminders, each with its own words; `hide`, whether to hide what they
- * are of. The device says the daily digests of what is left by then, as `digestText` does. */
+ * notices of the date-only setting, each with its own words; `hide`, whether to hide what they are of. The
+ * device says the daily digests of what is left by then, as `digestText` does. */
 export const deviceDigests = (board: Board, time: string | null, hide: boolean): DeviceDigests => ({
   hide,
   list: [

@@ -2,7 +2,7 @@
 import type { DigestTask } from "./DigestTask.js";
 
 /**
- * A daily digest or a merged notice of date-only tasks' default reminders: when, and the tasks it lists,
+ * A daily digest or a merged notice of the date-only setting: when, and the tasks it lists,
  * each with its time, as reminders have it, for the device to take out one done there. `kind: "dated"`
  * carries its own `title` and `body` instead of the daily digest's words, so the device shows it as a
  * separate notification.

@@ -27,7 +27,8 @@ test("hidden default reminders of older accounts do not apply", () => {
   expect(jobReminders(b)).toBeUndefined();
 });
 
-test("visible dated defaults still apply", () => {
+test("the date-only setting does not add reminders to new tasks", () => {
   const b = board({ reminders: { timed: [], dated: [{ days: 0, time: "09:00" }] } });
-  expect(dueWithDefaults(b, "2026-12-26")).toEqual({ date: "2026-12-26", reminders: [{ days: 0, time: "09:00" }] });
+  expect(dueWithDefaults(b, "2026-12-26")).toEqual({ date: "2026-12-26" });
+  expect(jobReminders(b)).toBeUndefined();
 });

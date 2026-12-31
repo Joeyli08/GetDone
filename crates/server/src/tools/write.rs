@@ -703,7 +703,7 @@ pub(crate) fn edit_fields(b: &Board, t: &Task, a: EditArgs, defaults: Option<&De
     let was_due = t.due_after.as_ref().map(|a| a.at.is_some()).or_else(|| current.map(|c| c.at.is_some()));
     let others_than_due = others_than_dates + by_from.len();
     let follow_due = |timed: bool| {
-        follow(&current_reminders, was_due, Some(timed), |timed| defaults.map_or_else(Vec::new, |d| d.for_due(timed)), others_than_due)
+        follow(&current_reminders, was_due, Some(timed), |timed| defaults.map_or_else(Vec::new, |d| d.for_due_task(timed)), others_than_due)
     };
     let from_given = given.as_ref().is_some_and(|r| !r.from.is_empty());
     let remind = given.map(|r| r.due);

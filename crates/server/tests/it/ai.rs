@@ -816,7 +816,7 @@ async fn tasks_given_a_due_date_and_no_reminders_get_the_asking_devices_defaults
     let due = |title: &str| snap["tasks"].as_array().unwrap().iter().find(|t| t["title"] == title).unwrap()["due"].clone();
     assert_eq!(due("开会"), json!({ "date": "2026-11-05", "time": "15:00", "reminders": [{ "before": 10 }] }));
     assert_eq!(due("交报告"), json!({ "date": "2026-11-06", "time": "18:00", "reminders": [{ "before": 30 }, { "before": 0 }] }));
-    assert_eq!(due("买票"), json!({ "date": "2026-11-07", "reminders": [{ "days": 1, "time": "20:00" }] }));
+    assert_eq!(due("买票"), json!({ "date": "2026-11-07" }));
     // The text said not to remind of it.
     assert_eq!(due("取快递"), json!({ "date": "2026-11-08" }));
     assert_eq!(due("读书"), Value::Null);
@@ -857,7 +857,8 @@ async fn a_tidying_gives_the_defaults_to_new_tasks_and_ones_it_first_gives_a_due
             json!({ "date": "2026-11-12" }),
             // Due some days after its prerequisite, it had a due date, and its reminder, too.
             json!({ "date": "2026-11-12", "time": "18:00", "reminders": [{ "before": 60 }] }),
-            json!({ "date": "2026-11-09", "reminders": [{ "days": 0, "time": "09:00" }] }),
+            // A date-only due date gets no reminder from the combined-notice setting.
+            json!({ "date": "2026-11-09" }),
             json!({ "date": "2026-11-09", "time": "10:00", "reminders": [{ "before": 5 }] }),
             json!({ "date": "2026-11-09" }),
         ]

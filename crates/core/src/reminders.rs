@@ -43,15 +43,10 @@ fn reminded(b: &Board, t: &Task) -> bool {
     (b.mine(t) || b.viewed(t.folder_id).is_some()) && b.shows(t.folder_id, Show::Reminders)
 }
 
-/// The default reminders set for date-only tasks in Settings, which come as one merged notice at their
-/// time instead of one per task (docs/design/dates.md#提醒). Empty by default: no reminder.
+/// The setting for date-only tasks in Settings: a single merged notice at each time it picks, not a
+/// reminder put on tasks (docs/design/dates.md#仅有日期的事项合并提醒). Empty by default: none.
 fn dated_defaults<'a>(b: &Board<'a>) -> &'a [RemindOn] {
     b.prefs().reminders.as_ref().map_or(&[], |r| r.dated())
-}
-
-/// Whether `r` is one of those defaults, and so is part of a merged notice rather than a notice of its own.
-fn merged_dated(b: &Board, r: &Remind) -> bool {
-    matches!(r, Remind::On(on) if dated_defaults(b).contains(on))
 }
 
 /// Every reminder there is, those past too, earliest first.
@@ -174,7 +169,7 @@ pub struct DigestTask {
     pub title: String,
 }
 
-/// A daily digest or a merged notice of date-only tasks' default reminders: when, and the tasks it lists,
+/// A daily digest or a merged notice of the date-only setting: when, and the tasks it lists,
 /// each with its time, as reminders have it, for the device to take out one done there. `kind: "dated"`
 /// carries its own `title` and `body` instead of the daily digest's words, so the device shows it as a
 /// separate notification.
@@ -218,9 +213,9 @@ pub fn device_digests(b: &Board, zone: &impl Zone, time: Option<&Time>, hide: bo
     DeviceDigests { hide, list }
 }
 
-/// What a merged notice of date-only tasks' default reminders says: how many, and unless content is
-/// hidden, where to see them. `days` is how many days ahead of the due date it comes; on the day itself
-/// they are today's tasks.
+/// What a merged notice of the date-only setting says: how many, and unless content is hidden, where to
+/// see them. `days` is how many days ahead of the due date it comes; on the day itself they are today's
+/// tasks.
 pub fn dated_digest_text(count: usize, days: u32, hide: bool) -> (String, String) {
     let title =
         if days == 0 { tr!("有 {{count}} 项今日待办", count = count) } else { tr!("有 {{count}} 项即将到期", count = count) };
@@ -228,9 +223,10 @@ pub fn dated_digest_text(count: usize, days: u32, hide: bool) -> (String, String
     (title, body)
 }
 
-/// The merged notices of date-only tasks' default reminders, at each time those reminders come, from
-/// yesterday to `DIGEST_DAYS` from today: one notice instead of one per task. None while the setting is
-/// still "不提醒", and none at a moment with no tasks carrying that default.
+/// The merged notices of the date-only setting, at each time it picks, from yesterday to
+/// `DIGEST_DAYS` from today: one notice of all open date-only tasks due on the day it is for, whether or
+/// not they have reminders of their own. None while the setting is "不提醒", and none at a moment with no
+/// such tasks.
 pub fn dated_digests(b: &Board, zone: &impl Zone, hide: bool) -> Vec<DeviceDigest> {
     let defaults = dated_defaults(b);
     if defaults.is_empty() {
@@ -251,14 +247,9 @@ pub fn dated_digests(b: &Board, zone: &impl Zone, hide: bool) -> Vec<DeviceDiges
         }
         for on in defaults {
             let Some(at) = zone.moment(&day.minus(on.days), &on.time) else { continue };
-            let tasks: Vec<&Task> =
-                due.iter().copied().filter(|t| t.due.as_ref().is_some_and(|d| d.reminders().contains(&Remind::On(on.clone())))).collect();
-            if tasks.is_empty() {
-                continue;
-            }
             let entry = by_moment.entry(at).or_insert((on.days, Vec::new()));
             entry.0 = entry.0.min(on.days);
-            entry.1.extend(tasks);
+            entry.1.extend(due.iter().copied());
         }
     }
     by_moment
@@ -515,12 +506,9 @@ fn reminders_of<'a>(b: &Board<'a>, t: &'a Task, zone: &impl Zone) -> Vec<Reminde
         }
     };
     if let (Some(d), Some(u)) = (&t.due, &due) {
-        // A date-only task's default reminder is merged with the others at the same time below, not sent for
-        // each task; any other reminder of it still comes on its own.
+        // Every reminder of the task itself comes on its own; the date-only setting is a separate merged notice.
         for r in d.reminders() {
-            if d.time().is_some() || !merged_dated(b, &r) {
-                add(remind_at(zone, u, &r), Some(u), false);
-            }
+            add(remind_at(zone, u, &r), Some(u), false);
         }
     }
     if let (Some(d), Some(u)) = (&t.due, &from) {

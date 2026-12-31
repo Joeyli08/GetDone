@@ -182,9 +182,19 @@ impl DefaultReminders {
         &self.dated_start
     }
 
-    /// Those for a due date at a time, or else for one on a date alone.
+    /// Those for a due date at a time, or else for one on a date alone, as Settings shows them.
     pub fn for_due(&self, timed: bool) -> Vec<Remind> {
         both(&self.timed, &self.dated, timed)
+    }
+
+    /// Those put on a task's due date. A date-only due date gets none: the “仅有日期的事项” setting
+    /// is one combined notice, not a reminder put on tasks (docs/design/dates.md#仅有日期的事项合并提醒).
+    pub fn for_due_task(&self, timed: bool) -> Vec<Remind> {
+        if timed {
+            both(&self.timed, &self.dated, true)
+        } else {
+            Vec::new()
+        }
     }
 
     /// Those for the start of a span at a time, or else for one on a date alone.

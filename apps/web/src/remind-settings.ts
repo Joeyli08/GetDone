@@ -42,12 +42,14 @@ export const defaultReminders = (board: Board): DefaultReminders => {
   return { timed, dated };
 };
 
-/** The defaults by a due date at a time (`true`) or on a date alone, to `follow` it with. */
+/** The defaults by a due date at a time (`true`) or on a date alone, to `follow` it with. A date-only
+ * due date gets none: the “仅有日期的事项” setting is a single merged notice, not a reminder put on
+ * tasks (docs/design/dates.md#仅有日期的事项合并提醒). */
 export const dueDefaults =
   (board: Board) =>
   (timed: boolean): Remind[] => {
     const d = defaultReminders(board);
-    return timed ? d.timed : d.dated;
+    return timed ? d.timed : [];
   };
 
 /** The defaults by the start of a span at a time (`true`) or on a date alone, to `follow` it with. */
@@ -76,10 +78,11 @@ export function dueWithDefaults(board: Board, date: string, time?: string, start
 }
 
 /** Those for AI organizing to give the tasks it makes with a due date or a start and no reminders
- * (docs/ai.md#提示词和结果): none when there are none. */
+ * (docs/ai.md#提示词和结果): none when there are none. Only timed defaults, never the date-only
+ * merged notice's setting. */
 export function jobReminders(board: Board): DefaultReminders | undefined {
   const d = defaultReminders(board);
-  return d.timed.length || d.dated.length || d.timed_from?.length || d.dated_from?.length || d.timed_start?.length || d.dated_start?.length ? d : undefined;
+  return d.timed.length ? { timed: d.timed, dated: [] } : undefined;
 }
 
 const hideReminders = () => localStorage.getItem(HIDE) === "1";
