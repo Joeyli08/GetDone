@@ -38,8 +38,12 @@
 /* The month with titles and the time grid as wide as the quick add above them: its 28 in from the column's
    edges, less the 12 the column scrolls in by. */
 .desk .cal-page:is(.time, .titles) { margin-inline: 16px; }
-/* Sideways is the page's own, to turn it; up and down scroll. */
-.cal-swipe { touch-action: pan-y pinch-zoom; }
+/* Sideways is the page's own, to turn it; up and down scroll. `clip` cuts the pages beside the one
+   shown without making this a scroll container, so sticky weekday headers still stick to the page. */
+.cal-swipe { touch-action: pan-y pinch-zoom; overflow-x: clip; display: flex; }
+/* The previous, picked and next pages, side by side and centred on the middle one. */
+.cal-track { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, 100%); transform: translateX(-100%); will-change: transform; }
+.cal-pane { min-width: 0; display: flex; flex-direction: column; }
 .cal-bar { display: flex; align-items: center; gap: 4px; min-height: 40px; margin: 14px 16px 6px; scroll-margin-top: 14px; }
 .cal-tools { display: flex; align-items: center; gap: 4px; }
 /* As high and as wide with “今天” as without it: kept in its place, nothing beside it moves. */
@@ -182,12 +186,11 @@
 .cal-page:not(.time, .stretch) .cal-swipe { flex: 1; }
 .cal-page.fill .cal-bar { margin-top: 4px; }
 .cal-page.fill .cal-week span { min-height: 22px; }
-.cal-page.fill .cal-swipe { display: flex; flex-direction: column; }
 .cal-page.fill .cal-titles { flex: 1; grid-auto-rows: minmax(calc(40px * var(--text-scale)), 1fr); }
 .cal-page:is(.fill, .stretch) .cal-titled { height: auto; }
 /* The weeks share the height of the page, the list of the day picked under it, out of sight. */
 .cal-page.stretch { height: 100%; }
-.cal-page.stretch .cal-swipe { min-height: 100%; display: flex; flex-direction: column; }
+.cal-page.stretch .cal-swipe { min-height: 100%; }
 .cal-page.stretch .cal-titles { flex: 1; grid-auto-rows: minmax(calc(96px * var(--text-scale)), 1fr); }
 .cal-page.fill .cal-titled-day { flex-direction: row; align-items: baseline; gap: 2px; }
 .cal-page.fill .cal-titled-day :is(.cal-num, .day-mark) { flex: none; }

@@ -2,6 +2,14 @@
 
 A section for each public release, the latest first; its changes cover everything since the previous release, including test builds in between, which get no section of their own; a major version covers everything since the previous major version rather than just the incremental changes since the last release. The same as [CHANGELOG.md](CHANGELOG.md) in Chinese.
 
+## 3.0.1 · 2026-12-31
+
+### Improvements
+
+#### Calendar
+
+- The calendar now renders the previous, current and next pages in advance, so swiping sideways moves one continuous strip of pages instead of revealing the new page midway; tapping ‹ › or turning while dragging to an edge also slides the whole page smoothly.
+
 ## 3.0.0 · 2026-12-31
 
 This section covers all changes relative to 2.0.0 (through 2.8.6 and test builds in between), not just the incremental changes since 2.8.6.
