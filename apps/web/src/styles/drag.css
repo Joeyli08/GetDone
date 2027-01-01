@@ -12,7 +12,7 @@
    over the row it would go into, it lets that show through. */
 /* Above the lists drawer and the other sheets, which a list dragged out of them passes over; translucent, so
    what it would go into shows through. */
-.drag-ghost { position: fixed; z-index: 62; margin: 0; border: 1px solid var(--outline-variant); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--group-bg), transparent 14%); box-shadow: var(--shadow-3); opacity: .86; pointer-events: none; transition: width .18s var(--ease), left .18s var(--ease); }
+.drag-ghost { position: fixed; z-index: 62; margin: 0; border: 1px solid var(--outline-variant); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--group-bg), transparent 14%); box-shadow: var(--shadow-3); opacity: .86; pointer-events: none; transition: width .18s var(--ease); }
 .drag-ghost.into { opacity: .55; }
 .row[data-drop] > .row-inner, .desk .row[data-drop] > .row-inner { background: var(--primary-container); }
 .sb-item[data-drop] { background: var(--primary-container); color: var(--on-primary-container); }

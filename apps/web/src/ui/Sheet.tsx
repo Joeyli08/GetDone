@@ -104,7 +104,8 @@ export function Sheet({ label, full: opensFull = false, onClose, children }: { l
       touch = { y: e.touches[0].clientY, mode: null };
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (!touch) return;
+      // A row being dragged owns the gesture: never pull the sheet out from under its copy.
+      if (!touch || document.querySelector(".drag-ghost")) return;
       const y = e.touches[0].clientY;
       const dy = y - touch.y;
       if (!touch.mode) {

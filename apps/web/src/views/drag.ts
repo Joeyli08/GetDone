@@ -121,10 +121,13 @@ export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel()
       return;
     }
     if (touchLifted === null) return;
-    const t = findTouch(e.touches, touchLifted.id);
-    if (!t) return;
-    if (e.cancelable) e.preventDefault();
+    // Hiding the lifted row can make Android WebView retarget, renumber or drop the touch in `touches`;
+    // take the remaining touch anyway, and keep the sheet's own gesture from starting underneath.
+    const t = findTouch(e.touches, touchLifted.id) ?? e.touches[0] ?? e.changedTouches[0] ?? null;
     e.stopPropagation();
+    if (e.cancelable) e.preventDefault();
+    if (!t) return;
+    touchLifted.id = t.identifier;
     g.move(t.clientX, t.clientY);
   };
   const lift = () => {
@@ -201,7 +204,14 @@ export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel()
     touchPress = { id: t.identifier, x: t.clientX, y: t.clientY, row, touched: e.target!, timer: setTimeout(liftTouch, HOLD_MS) };
   };
   const move = (e: PointerEvent) => {
-    if (e.pointerType === "touch") return;
+    if (e.pointerType === "touch") {
+      // A half-open sheet can make a WebView hand the finger to pointer events instead of touch events.
+      if (touchLifted !== null && e.isPrimary) {
+        e.stopPropagation();
+        g.move(e.clientX, e.clientY);
+      }
+      return;
+    }
     if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLOP) {
       if (press.timer === undefined) lift();
       else cancelPress();
@@ -218,7 +228,7 @@ export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel()
   };
   const touchEnd = (e: TouchEvent) => {
     if (touchPress && endedTouch(e.changedTouches, touchPress.id)) cancelTouchPress();
-    if (touchLifted && endedTouch(e.changedTouches, touchLifted.id)) end(e.type === "touchend");
+    if (touchLifted && (endedTouch(e.changedTouches, touchLifted.id) || e.touches.length === 0)) end(e.type === "touchend");
   };
   const blur = () => end(false);
   const key = (e: KeyboardEvent) => {
@@ -344,15 +354,14 @@ export function useRowDrag(list: RefObject<HTMLDivElement | null>, rows: string,
       tops: number[];
       heights: number[];
       from: number;
-      startX: number;
       startY: number;
       /** Where a finger held it still to lift it, until it moves: the page doesn't scroll at its edges till then. */
       held: { x: number; y: number } | null;
       listTop: number;
       /** Where the row was, how wide, and how far into it the pointer took it. */
-      left: number;
       width: number;
       grab: number;
+      grabY: number;
       x: number;
       y: number;
       places: Place[];
@@ -408,8 +417,10 @@ export function useRowDrag(list: RefObject<HTMLDivElement | null>, rows: string,
       // Narrower, the pointer stays on it, a little in from its end: its left end moves along as it narrows.
       const grab = out ? Math.min(s.grab, width - 24) : s.grab;
       s.ghost.style.width = `${width}px`;
-      s.ghost.style.left = `${s.left + s.grab - grab}px`;
-      s.ghost.style.transform = `translate(${s.x - s.startX}px, ${s.y - s.startY}px)`;
+      // Absolute viewport coordinates: the copy stays under the finger even when a half-open sheet
+      // moves or the WebView retargets the touch mid-drag.
+      s.ghost.style.left = `${s.x - grab}px`;
+      s.ghost.style.top = `${s.y - s.grabY}px`;
       // Before row `i` by its top half, after it by its bottom half; as places in the list without the
       // row lifted, those below it are one further up.
       const beside = i === s.from || !s.nests ? i : i - Number(i > s.from) + Number(part >= 0.5);
@@ -455,21 +466,22 @@ export function useRowDrag(list: RefObject<HTMLDivElement | null>, rows: string,
         // now, the copy staying under the pointer.
         const off = row.getBoundingClientRect().top - box.top;
         const boxes = all.map((r) => r.getBoundingClientRect());
-        Object.assign(ghost.style, { left: `${box.left}px`, top: `${box.top + off}px`, width: `${box.width}px` });
-        el.closest(".app")!.append(ghost);
+        Object.assign(ghost.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px` });
+        // On the body, not inside the app or the sheet: `position: fixed` then stays in viewport
+        // coordinates however a half-open sheet is transformed underneath.
+        document.body.append(ghost);
         l = {
           row,
           rows: all,
           tops: boxes.map((b) => b.top - boxes[0].top),
           heights: boxes.map((b) => b.height),
           from,
-          startX: x,
           startY: y + off,
           held: held ? { x, y } : null,
           listTop: el.getBoundingClientRect().top,
-          left: box.left,
           width: box.width,
           grab: x - box.left,
+          grabY: y - box.top,
           x,
           y,
           places,
