@@ -40,7 +40,9 @@
 .desk .cal-page:is(.time, .titles) { margin-inline: 16px; }
 /* Sideways is the page's own, to turn it; up and down scroll. `clip` cuts the pages beside the one
    shown without making this a scroll container, so sticky weekday headers still stick to the page. */
-.cal-swipe { touch-action: pan-y pinch-zoom; overflow-x: clip; display: flex; }
+.cal-swipe { touch-action: pan-y pinch-zoom; overflow-x: clip; }
+/* The calendar page's three-page strip; the day and month pickers keep their own grids. */
+.cal-page .cal-swipe { display: flex; }
 /* The previous, picked and next pages, side by side and centred on the middle one. */
 .cal-track { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, 100%); transform: translateX(-100%); will-change: transform; }
 .cal-pane { min-width: 0; display: flex; flex-direction: column; }

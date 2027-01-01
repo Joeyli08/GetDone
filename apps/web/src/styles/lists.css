@@ -40,7 +40,7 @@
 .desk .main.choosing .main-head .head-actions { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
 .desk .main.choosing .main-head .head-actions::-webkit-scrollbar { display: none; }
 .choosing .search input { opacity: 1; -webkit-text-fill-color: var(--on-surface); }
-.row.task .box, .group-title .box { width: 20px; height: 20px; animation: box-in .2s var(--ease); }
+.row.task .box, .row.subtask-row .box, .group-title .box { width: 20px; height: 20px; animation: box-in .2s var(--ease); }
 .group-title .box { margin-left: auto; }
 @keyframes box-in { from { transform: scale(.5); opacity: 0; } }
 .row-value { margin-left: auto; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }

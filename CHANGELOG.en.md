@@ -39,6 +39,7 @@ This section covers all changes relative to 2.0.0 (through 2.8.6 and test builds
 - Adding tasks: the new row expands first, then highlights (color spreads out from the circle across the row and back, following the list's circle color or theme color, about 0.8 s; bulk imports do not expand or highlight per row); removes the "Added…" toast, with undo available in change history; tapping "Today / Tomorrow" highlights the date while keeping input focus and keyboard open, and setting any date highlights it too; the desktop add box moves to the bottom to match mobile, and the menu-bar popover add box stays above the keyboard inside the card with the toast moved above the add box.
 - Lists and details: left swipe shows "Delete" and right swipe shows "More", executed only when tapping the revealed text; deletion always asks for confirmation and the toast duration is shortened to 60%; "Remove from Today" only appears in task details; adds separators between tasks in "Today" and makes list separators symmetric; moves "Subtasks" below "Description" and above "Attachments"; completing a dateless task in "Today" defaults its date to today (tap "Keep unchanged" to keep it date-free).
 - Android and iOS give a crisp tick haptic when completing, adding, or deleting tasks.
+- Subtasks can now be long-pressed to enter multi-select (mark done, mark not done or delete together) and dragged into a new order, like tasks in a list.
 
 #### Reminders
 
@@ -47,6 +48,7 @@ This section covers all changes relative to 2.0.0 (through 2.8.6 and test builds
 #### Calendar
 
 - The calendar now renders the previous, current and next pages in advance, so swiping sideways moves one continuous strip of pages instead of revealing the new page midway; tapping ‹ › or turning while dragging to an edge also slides the whole page smoothly.
+- Fixed the date and reminder picker's month grid, where dates and lunar day labels were squeezed into one line.
 
 #### Appearance
 

@@ -307,11 +307,15 @@ a.link-copy:active { opacity: .7; }
 .suggest-row.added :is(.folder-main, .suggest-add) { color: var(--outline); }
 .suggest-add { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--primary); }
 
-/* A task's subtasks in the details: one level, ticked, renamed in place and added here. */
+/* A task's subtasks in the details: one level, ticked, renamed in place, added, chosen and dragged here. */
 .subtask-row > .row-inner { gap: 10px; }
+.choosing .subtask-row > .row-inner { cursor: pointer; }
 .subtask-row .subtask-check { width: 20px; height: 20px; }
+.subtask-row .subtask-title { flex: 1; min-width: 0; }
 .subtask-row .subtask-input { flex: 1; min-width: 0; padding: 0; border: none; background: none; font: inherit; color: inherit; outline: none; }
-.subtask-row .icon-btn { margin-left: auto; }
+.subtask-row .icon-btn, .subtask-row .box { margin-left: auto; }
+.subtask-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0 32px 8px; }
+.subtask-tools button { min-width: 0; padding: 0 4px; font-size: calc(13px * var(--text-font)); white-space: nowrap; }
 .subtask-row.add > .row-inner { color: var(--primary); }
 .subtask-row.add .subtask-input { color: var(--on-surface); }
 .subtask-row.add .subtask-input::placeholder { color: var(--outline); }

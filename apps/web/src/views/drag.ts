@@ -35,7 +35,7 @@ function intoUnder(x: number, y: number, lifted: HTMLElement): HTMLElement | nul
 
 /** What scrolls the page `el` is on: the main column's, the phone's, the desktop panel's or sidebar's, or
  * the lists drawer's. */
-export const scrollerOf = (el: HTMLElement) => el.closest<HTMLElement>(".scroll, .main-scroll, .panel-scroll, .sb-scroll, .ld-scroll")!;
+export const scrollerOf = (el: HTMLElement) => el.closest<HTMLElement>(".scroll, .main-scroll, .panel-scroll, .sb-scroll, .ld-scroll, .sheet-scroll, .pane-inner")!;
 
 /** How far to scroll `scroller` with the pointer held near its top or bottom, over it. */
 export function edgeStep(scroller: HTMLElement, x: number, y: number): number {
