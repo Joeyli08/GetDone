@@ -632,11 +632,14 @@ function Subtasks({ task, actions, viewing }: { task: Task; actions: ReturnType<
   );
 }
 
-/** A subtask's title in place, saved as it is left or entered. */
+/** A subtask's title in place, tapped to edit and saved as it is left or entered. Text until tapped, so a
+ * long press to drag the row never hits a native text field and triggers Android's text selection. */
 function SubtaskTitle({ title, onSave }: { title: string; onSave(title: string): boolean }) {
+  const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(title);
   const cancelled = useRef(false);
   const save = () => {
+    setEditing(false);
     if (cancelled.current) {
       cancelled.current = false;
       setValue(title);
@@ -645,10 +648,17 @@ function SubtaskTitle({ title, onSave }: { title: string; onSave(title: string):
     if (value.trim() === title) return;
     if (!onSave(value)) setValue(title);
   };
+  if (!editing)
+    return (
+      <span className="subtask-title" onClick={() => (setValue(title), setEditing(true))}>
+        {title}
+      </span>
+    );
   return (
     <input
       className="subtask-input"
       value={value}
+      autoFocus
       aria-label={tr("子任务")}
       onChange={(e) => setValue(e.target.value)}
       onBlur={save}

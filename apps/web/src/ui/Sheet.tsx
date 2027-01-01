@@ -60,7 +60,7 @@ export function Sheet({ label, full: opensFull = false, onClose, children }: { l
   useEffect(() => {
     const el = sheet.current!;
     let drag: { startY: number; startTop: number; fullTop: number; top: number | null; v: number; lastY: number; lastT: number } | null = null;
-    let touch: { y: number; mode: "drag" | "scroll" | null } | null = null;
+    let touch: { y: number; at: number; mode: "drag" | "scroll" | null } | null = null;
 
     const start = (y: number) => {
       drag = { startY: y, startTop: el.getBoundingClientRect().top, fullTop: innerHeight - el.offsetHeight, top: null, v: 0, lastY: y, lastT: performance.now() };
@@ -101,7 +101,7 @@ export function Sheet({ label, full: opensFull = false, onClose, children }: { l
     const onPointerUp = (e: PointerEvent) => e.pointerType !== "touch" && end();
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1 || (e.target as Element).closest("textarea, input")) return;
-      touch = { y: e.touches[0].clientY, mode: null };
+      touch = { y: e.touches[0].clientY, at: performance.now(), mode: null };
     };
     const onTouchMove = (e: TouchEvent) => {
       // A row being dragged owns the gesture: never pull the sheet out from under its copy.
@@ -110,6 +110,12 @@ export function Sheet({ label, full: opensFull = false, onClose, children }: { l
       const dy = y - touch.y;
       if (!touch.mode) {
         if (Math.abs(dy) < 3) return;
+        // A finger held still in the content before moving is about to drag a row, not pull the sheet;
+        // giving up here avoids the sheet snapping between half and full mid-drag.
+        if (performance.now() - touch.at > 300 && !(e.target as Element).closest(".sheet-grab")) {
+          touch = null;
+          return;
+        }
         const content = scroller.current!;
         const pull = !content.contains(e.target as Node) || (dy > 0 && content.scrollTop <= 0) || (dy < 0 && !state.current.full);
         touch.mode = pull ? "drag" : "scroll";
