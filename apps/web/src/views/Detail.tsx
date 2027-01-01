@@ -1,12 +1,11 @@
 // A task's details: title, folder, who is to do it, due date, description, attachments, what it
 // waits for and what waits for it.
 
-import { AppWindow, CalendarCheck, Check as CheckIcon, ChevronRight, ListChecks, ListTree, type LucideIcon, Star } from "lucide-react";
+import { AppWindow, CalendarCheck, Check as CheckIcon, ChevronRight, ListTree, type LucideIcon, Star } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { Attachment } from "../api/types/Attachment";
 import type { Completion } from "../api/types/Completion";
-import type { Subtask } from "../api/types/Subtask";
 import type { Task } from "../api/types/Task";
 import type { TaskId } from "../api/types/TaskId";
 import type { TaskFields } from "../domain/apply";
@@ -20,8 +19,7 @@ import { type Dropped, draggingFiles, dropped, filesIn, reference } from "../att
 import { inPanel, openMain } from "../desktop";
 import { appended } from "../domain/text";
 import { useAiOn, useCommit, useSession, useUndo, useView } from "../session";
-import { useBack } from "../ui/back";
-import { Box, Check } from "../ui/controls";
+import { Check } from "../ui/controls";
 import { Modal, Tip, useFeedback } from "../ui/feedback";
 import { useWide } from "../ui/hooks";
 import { Icon, Plus, X } from "../ui/icons";
@@ -541,34 +539,13 @@ export function Links({
 
 const SUBTASK_ROWS = ".subtask-row:not(.add-row)";
 
-/** One level of subtasks under the task: ticked, renamed, added, removed, chosen in bulk and dragged into a
- * new order here; none counted as a task. A finger's long press picks up the row to reorder it and enters
- * choosing at the same time, as a task row does in custom order (docs/ui/batch.md, docs/ui/drag.md). */
+/** One level of subtasks under the task: ticked, renamed, added, removed and dragged into a new order here;
+ * none counted as a task. A finger's long press picks up the row to reorder it (docs/ui/drag.md). */
 function Subtasks({ task, actions, viewing }: { task: Task; actions: ReturnType<typeof useTaskActions>; viewing: boolean }) {
   const [text, setText] = useState("");
   const subs = task.subtasks ?? [];
-  const [chosen, setChosen] = useState<Set<string> | null>(null);
-  const anchor = useRef<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const commit = useCommit();
-  const undo = useUndo();
-  const { confirm, snack } = useFeedback();
-  useBack("dialog", chosen ? () => setChosen(null) : null);
-  const choosing = chosen !== null;
-  const all = subs.length > 0 && chosen?.size === subs.length;
-  const tap = (s: Subtask, run: boolean) => {
-    if (!chosen) return;
-    setChosen((c) => {
-      if (!c) return c;
-      const ids = new Set(c);
-      const from = anchor.current ? subs.findIndex((x) => x.id === anchor.current) : -1;
-      const to = subs.findIndex((x) => x.id === s.id);
-      if (run && from >= 0 && to >= 0) for (const x of subs.slice(Math.min(from, to), Math.max(from, to) + 1)) ids.add(x.id);
-      else if (!ids.delete(s.id)) ids.add(s.id);
-      return ids;
-    });
-    anchor.current = s.id;
-  };
   const places = (from: number): Place[] =>
     [...Array(subs.length).keys()].map((at) => {
       const rows = [...Array(subs.length).keys()].filter((i) => i !== from);
@@ -577,9 +554,6 @@ function Subtasks({ task, actions, viewing }: { task: Task; actions: ReturnType<
     });
   useRowDrag(list, SUBTASK_ROWS, {
     off: viewing,
-    hold(from) {
-      if (!chosen) setChosen(new Set([subs[from].id]));
-    },
     places,
     drop(from, target) {
       const order = nearest(places(from), target).rows().map((i) => subs[i]);
@@ -589,76 +563,39 @@ function Subtasks({ task, actions, viewing }: { task: Task; actions: ReturnType<
     canInto: () => false,
     into() {},
   });
+  if (viewing && !subs.length) return null;
   const done = subs.filter((s) => s.done).length;
   const add = () => {
     if (!text.trim()) return;
     if (actions.subtaskAdd(task, text)) setText("");
   };
-  /** Saves the whole list as one change, leaving choosing and offering the undo. */
-  const save = (next: Subtask[], message: string) => {
-    const r = commit([{ op: "task.update", id: task.id, subtasks: next }]);
-    if (r) {
-      setChosen(null);
-      snack({ text: message, action: tr("撤销"), onAction: () => undo(r.id) });
-    }
-  };
-  const setDone = (to: boolean) => {
-    if (!chosen) return;
-    const count = subs.filter((s) => chosen.has(s.id) && s.done !== to).length;
-    if (!count) return;
-    save(
-      subs.map((s) => (chosen.has(s.id) ? { ...s, done: to } : s)),
-      to ? tr("已完成 {{count}} 个子任务", { count }) : tr("已取消 {{count}} 个子任务的完成", { count }),
-    );
-  };
-  const remove = async () => {
-    if (!chosen) return;
-    const count = chosen.size;
-    if (!(await confirm({ title: tr("删除 {{count}} 个子任务？", { count }), body: tr("可撤销。"), ok: tr("删除"), danger: true }))) return;
-    save(subs.filter((s) => !chosen.has(s.id)), tr("已删除 {{count}} 个子任务", { count }));
-  };
-  const rows = subs.map((s) => {
-    const picked = chosen?.has(s.id) ?? false;
-    return (
-      <div
-        key={s.id}
-        className={`row subtask-row${s.done ? " done" : ""}${picked ? " chosen" : ""}`}
-        onClick={choosing ? (e) => tap(s, e.shiftKey) : undefined}
-      >
-        <div className="row-inner">
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={s.done}
-            aria-label={s.title}
-            className={`subtask-check${s.done ? " done" : ""}`}
-            disabled={viewing}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (choosing) tap(s, false);
-              else actions.subtaskToggle(task, s.id);
-            }}
-          >
-            {s.done && <Icon of={CheckIcon} size={12} width={3} />}
+  const rows = subs.map((s) => (
+    <div key={s.id} className={`row subtask-row${s.done ? " done" : ""}`}>
+      <div className="row-inner">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={s.done}
+          aria-label={s.title}
+          className={`subtask-check${s.done ? " done" : ""}`}
+          disabled={viewing}
+          onClick={() => actions.subtaskToggle(task, s.id)}
+        >
+          {s.done && <Icon of={CheckIcon} size={12} width={3} />}
+        </button>
+        {viewing ? (
+          <span className="subtask-title">{s.title}</span>
+        ) : (
+          <SubtaskTitle key={`${s.id}:${s.title}`} title={s.title} onSave={(title) => actions.subtaskRename(task, s.id, title)} />
+        )}
+        {!viewing && (
+          <button type="button" className="icon-btn sm" aria-label={tr("删除子任务")} onClick={() => actions.subtaskRemove(task, s.id)}>
+            <Icon of={X} size={16} />
           </button>
-          {choosing || viewing ? (
-            <span className="subtask-title">{s.title}</span>
-          ) : (
-            <SubtaskTitle key={`${s.id}:${s.title}`} title={s.title} onSave={(title) => actions.subtaskRename(task, s.id, title)} />
-          )}
-          {choosing ? (
-            <Box checked={picked} />
-          ) : (
-            !viewing && (
-              <button type="button" className="icon-btn sm" aria-label={tr("删除子任务")} onClick={() => actions.subtaskRemove(task, s.id)}>
-                <Icon of={X} size={16} />
-              </button>
-            )
-          )}
-        </div>
+        )}
       </div>
-    );
-  });
+    </div>
+  ));
   const adding = !viewing && (
     <div className="row subtask-row add-row" data-fixed>
       <div className="row-inner">
@@ -683,47 +620,11 @@ function Subtasks({ task, actions, viewing }: { task: Task; actions: ReturnType<
     <>
       <div className="d-sec">
         <div>
-          <h3>{choosing ? (chosen.size ? tr("已选 {{count}} 项", { count: chosen.size }) : tr("选择子任务")) : tr("子任务")}</h3>
+          <h3>{tr("子任务")}</h3>
           <p>{subs.length ? tr("已完成 {{done}}/{{count}}", { done, count: subs.length }) : tr("把事项拆成步骤，仅一层")}</p>
         </div>
-        {!viewing && subs.length > 0 && (
-          choosing ? (
-            <button type="button" className="text-btn" onClick={() => setChosen(null)}>
-              {tr("退出", { context: "batch" })}
-            </button>
-          ) : (
-            <Tip label={tr("批量操作")}>
-              <button
-                type="button"
-                className="icon-btn sm"
-                onClick={() => {
-                  anchor.current = null;
-                  setChosen(new Set());
-                }}
-              >
-                <Icon of={ListChecks} />
-              </button>
-            </Tip>
-          )
-        )}
       </div>
-      {choosing && (
-        <div className="subtask-tools">
-          <button className="text-btn" onClick={() => setChosen(new Set(all ? [] : subs.map((s) => s.id)))}>
-            {all ? tr("全不选") : tr("全选")}
-          </button>
-          <button className="tonal-btn" disabled={!chosen.size || subs.every((s) => !chosen.has(s.id) || s.done)} onClick={() => setDone(true)}>
-            {tr("完成")}
-          </button>
-          <button className="tonal-btn" disabled={!chosen.size || subs.every((s) => !chosen.has(s.id) || !s.done)} onClick={() => setDone(false)}>
-            {tr("取消完成")}
-          </button>
-          <button className="tonal-btn danger-text" disabled={!chosen.size} onClick={() => void remove()}>
-            {tr("删除")}
-          </button>
-        </div>
-      )}
-      <div className={`group${choosing ? " choosing" : ""} reorderable`} ref={list}>
+      <div className="group reorderable" ref={list}>
         {rows}
         {adding}
       </div>
