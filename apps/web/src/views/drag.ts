@@ -110,9 +110,9 @@ export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel()
   let touchPress: { id: number; x: number; y: number; row: HTMLElement; touched: EventTarget; timer: ReturnType<typeof setTimeout> } | null = null;
   /** The touch whose press lifted a row, and what it touched. */
   let touchLifted: { id: number; touched: EventTarget } | null = null;
-  // Once a row is up, the finger moves it instead of scrolling the page: heard on `el`, so that the
-  // browser waits for that from the touch's start, and on what it touched, which still has its touches
-  // should the row go meanwhile, as a calendar's page turns.
+  // Once a row is up, the finger moves it instead of scrolling the page. Heard in the capture phase on
+  // the window: hiding the lifted row can make Android WebView retarget later touchmove away from `el`,
+  // which would otherwise scroll the page while the copy stays put.
   const still = (e: Event) => e.preventDefault();
   const touchMove = (e: TouchEvent) => {
     if (touchPress) {
@@ -249,7 +249,7 @@ export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel()
   addEventListener("blur", blur);
   // Before what Esc closes otherwise, such as the details (views/Desktop.tsx), whenever that listens from.
   addEventListener("keydown", key, true);
-  el.addEventListener("touchmove", touchMove, { passive: false });
+  addEventListener("touchmove", touchMove, { passive: false, capture: true });
   el.addEventListener("contextmenu", menu);
   el.addEventListener("click", click, true);
   return {
@@ -265,7 +265,7 @@ export function hearDrags(el: HTMLElement, rows: string, g: Gesture): { cancel()
       removeEventListener("touchcancel", touchEnd, true);
       removeEventListener("blur", blur);
       removeEventListener("keydown", key, true);
-      el.removeEventListener("touchmove", touchMove);
+      removeEventListener("touchmove", touchMove, true);
       el.removeEventListener("contextmenu", menu);
       el.removeEventListener("click", click, true);
     },
