@@ -1,0 +1,101 @@
+{
+  "project": "GetDone",
+  "style": "Fluent 2 · Pure White Tile",
+  "color": {
+    "g-blue-light": "#23B2FF",
+    "g-blue-mid": "#0E86FE",
+    "g-blue-deep": "#0A60F4",
+    "g-blue-dark": "#0A4EE6",
+    "check-cyan": "#0BC9DA",
+    "check-mint": "#10D6CD",
+    "check-green": "#22E3B5",
+    "brand-blue": "#0E86FE",
+    "tile-white": "#FFFFFF",
+    "surface-tint": "#F4F8FF",
+    "ink": "#0B1220",
+    "text": "#0F172A",
+    "text-muted": "#5B708F",
+    "tile-ink": "#0B1220"
+  },
+  "gradient": {
+    "gFill": {
+      "x1": 790,
+      "y1": 380,
+      "x2": 330,
+      "y2": 800,
+      "stops": [
+        [
+          "0%",
+          "#23B2FF"
+        ],
+        [
+          "42%",
+          "#0E86FE"
+        ],
+        [
+          "78%",
+          "#0A60F4"
+        ],
+        [
+          "100%",
+          "#0A4EE6"
+        ]
+      ]
+    },
+    "checkFill": {
+      "x1": 430,
+      "y1": 560,
+      "x2": 640,
+      "y2": 470,
+      "stops": [
+        [
+          "0%",
+          "#0BC9DA"
+        ],
+        [
+          "50%",
+          "#10D6CD"
+        ],
+        [
+          "100%",
+          "#22E3B5"
+        ]
+      ]
+    }
+  },
+  "geometry": {
+    "canvas": 1024,
+    "tile": {
+      "x": 64,
+      "y": 64,
+      "size": 896,
+      "rx": 216
+    },
+    "g-arc-radius": 238,
+    "g-stroke": 104,
+    "g-bar-stroke": 90,
+    "check-stroke": 86,
+    "adaptive-foreground-scale": 0.761905,
+    "compact-scale": 1.116071,
+    "fullbleed-scale": 1.142857
+  },
+  "shadow": {
+    "tileShadow": {
+      "dy": 14,
+      "stdDeviation": 14,
+      "color": "#0B3E86",
+      "opacity": 0.3
+    },
+    "glyphShadow": {
+      "dy": 10,
+      "stdDeviation": 10,
+      "color": "#0A4FC4",
+      "opacity": 0.28
+    }
+  },
+  "system_surface": {
+    "light": "#FFFFFF",
+    "dark": "#0B1220",
+    "gradient_background_allowed": false
+  }
+}

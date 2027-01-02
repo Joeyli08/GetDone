@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="GetDone 反白字标">
+  <title>GetDone 单色标志 · 反白</title>
+  <desc>白色单色 G + 完成勾，用于深色背景。</desc>
+  <g id="gd-monogram-white" fill="none" stroke-linejoin="round">
+    <path d="M 631.00 305.89 A 238 238 0 1 0 746.38 553.33" stroke="#FFFFFF" stroke-width="104"/>
+    <path d="M 631.00 305.89 A 238 238 0 0 1 688.87 352.75" stroke="#FFFFFF" stroke-width="104" stroke-linecap="round"/>
+    <path d="M 640 558 L 752.64 558" stroke="#FFFFFF" stroke-width="90" stroke-linecap="round"/>
+    <path d="M 421 511 L 498 570 L 631 452" stroke="#FFFFFF" stroke-width="86" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+/* GetDone 品牌设计变量 · Fluent 2 纯白磁贴 */
+:root {
+  --gd-blue-1: #23B2FF;
+  --gd-blue-2: #0E86FE;
+  --gd-blue-3: #0A60F4;
+  --gd-blue-4: #0A4EE6;
+  --gd-check-1: #0BC9DA;
+  --gd-check-2: #10D6CD;
+  --gd-check-3: #22E3B5;
+  --gd-brand-blue: #0E86FE;
+  --gd-tile: #FFFFFF;
+  --gd-surface-tint: #F4F8FF;
+  --gd-ink: #0B1220;
+  --gd-tile-dark: #0B1220;
+  --gd-text: #0F172A;
+  --gd-text-muted: #5B708F;
+  --gd-g-gradient: linear-gradient(138deg, #23B2FF 0%, #0E86FE 42%, #0A60F4 78%, #0A4EE6 100%);
+  --gd-check-gradient: linear-gradient(-24deg, #0BC9DA 0%, #10D6CD 50%, #22E3B5 100%);
+  --gd-tile-radius: 216px;
+}

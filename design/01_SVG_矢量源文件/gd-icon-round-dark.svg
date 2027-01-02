@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="GetDone 圆形图标 · 深色系统版">
+  <title>GetDone 圆形图标 · 深色系统版</title>
+  <desc>深墨色圆形底 + 原蓝青渐变 G 与青绿完成勾。</desc>
+  <defs>
+    <linearGradient id="gFill" gradientUnits="userSpaceOnUse" x1="790" y1="380" x2="330" y2="800"><stop offset="0" stop-color="#23B2FF"/><stop offset="0.42" stop-color="#0E86FE"/><stop offset="0.78" stop-color="#0A60F4"/><stop offset="1" stop-color="#0A4EE6"/></linearGradient>
+    <linearGradient id="checkFill" gradientUnits="userSpaceOnUse" x1="430" y1="560" x2="640" y2="470"><stop offset="0" stop-color="#0BC9DA"/><stop offset="0.5" stop-color="#10D6CD"/><stop offset="1" stop-color="#22E3B5"/></linearGradient>
+    <filter id="glyphShadow" x="-45%" y="-45%" width="190%" height="210%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0A4FC4" flood-opacity="0.28"/></filter>
+  </defs>
+  <g id="gd-container-group">
+    <circle id="gd-container" cx="512" cy="512" r="512" fill="#0B1220"/>
+      <g id="gd-monogram" filter="url(#glyphShadow)" fill="none" stroke-linecap="butt" stroke-linejoin="round">
+    <path id="gd-letter-g-arc" d="M 631.00 305.89 A 238 238 0 1 0 746.38 553.33" stroke="url(#gFill)" stroke-width="104"/>
+    <path id="gd-letter-g-cap" d="M 631.00 305.89 A 238 238 0 0 1 688.87 352.75" stroke="url(#gFill)" stroke-width="104" stroke-linecap="round"/>
+    <path id="gd-letter-g-bar" d="M 640 558 L 752.64 558" stroke="url(#gFill)" stroke-width="90" stroke-linecap="round"/>
+    <path id="gd-check" d="M 421 511 L 498 570 L 631 452" stroke="url(#checkFill)" stroke-width="86" stroke-linecap="round"/>
+  </g>
+  </g>
+</svg>

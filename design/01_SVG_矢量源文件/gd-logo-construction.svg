@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+    <radialGradient id="glow" cx="0.16" cy="0.05" r="0.9"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="deep" cx="0.88" cy="1" r="0.75"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.2"/><stop offset="1" stop-color="#3E8BFF" stop-opacity="0.25"/></linearGradient>
+    <linearGradient id="gFill" gradientUnits="userSpaceOnUse" x1="790" y1="380" x2="330" y2="800"><stop offset="0" stop-color="#23B2FF"/><stop offset="0.42" stop-color="#0E86FE"/><stop offset="0.78" stop-color="#0A60F4"/><stop offset="1" stop-color="#0A4EE6"/></linearGradient>
+    <linearGradient id="checkFill" gradientUnits="userSpaceOnUse" x1="430" y1="560" x2="640" y2="470"><stop offset="0" stop-color="#0BC9DA"/><stop offset="0.5" stop-color="#10D6CD"/><stop offset="1" stop-color="#22E3B5"/></linearGradient>
+    <filter id="tileShadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0B3E86" flood-opacity="0.3"/>
+    </filter>
+    <filter id="glyphShadow" x="-45%" y="-45%" width="190%" height="210%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0A4FC4" flood-opacity="0.28"/>
+    </filter>
+    <clipPath id="tileClip"><rect x="64" y="64" width="896" height="896" rx="216"/></clipPath>
+  </defs>
+
+  <g transform="translate(512 512) scale(1.000000) translate(-512 -512)">
+  <g filter="url(#tileShadow)">
+      <rect x="64" y="64" width="896" height="896" rx="216" fill="url(#tile)"/>
+    </g>
+    <g clip-path="url(#tileClip)">
+      <rect x="64" y="64" width="896" height="896" fill="url(#glow)"/>
+      <rect x="64" y="64" width="896" height="896" fill="url(#deep)"/>
+      
+    </g>
+    <rect x="67" y="67" width="890" height="890" rx="213" fill="none" stroke="url(#rim)" stroke-width="5"/>
+    <g filter="url(#glyphShadow)" fill="none" stroke-linecap="butt" stroke-linejoin="round">
+      <path d="M 631.00 305.89 A 238 238 0 1 0 746.38 553.33" stroke="url(#gFill)" stroke-width="104"/>
+      <path d="M 631.00 305.89 A 238 238 0 0 1 688.87 352.75" stroke="url(#gFill)" stroke-width="104" stroke-linecap="round"/>
+      <path d="M 640 558 L 752.64 558" stroke="url(#gFill)" stroke-width="90" stroke-linecap="round"/>
+      <path d="M 421 511 L 498 570 L 631 452" stroke="url(#checkFill)" stroke-width="86" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <g id="gd-grid" pointer-events="none">
+    <line x1="0" y1="0" x2="0" y2="1024" stroke="#0E86FE" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="0" y1="0" x2="1024" y2="0" stroke="#0E86FE" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="64" y1="0" x2="64" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="64" x2="1024" y2="64" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="128" y1="0" x2="128" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="128" x2="1024" y2="128" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="192" y1="0" x2="192" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="192" x2="1024" y2="192" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="256" y1="0" x2="256" y2="1024" stroke="#0E86FE" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="0" y1="256" x2="1024" y2="256" stroke="#0E86FE" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="320" y1="0" x2="320" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="320" x2="1024" y2="320" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="384" y1="0" x2="384" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="384" x2="1024" y2="384" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="448" y1="0" x2="448" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="448" x2="1024" y2="448" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="512" y1="0" x2="512" y2="1024" stroke="#0E86FE" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="0" y1="512" x2="1024" y2="512" stroke="#0E86FE" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="576" y1="0" x2="576" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="576" x2="1024" y2="576" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="640" y1="0" x2="640" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="640" x2="1024" y2="640" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="704" y1="0" x2="704" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="704" x2="1024" y2="704" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="768" y1="0" x2="768" y2="1024" stroke="#0E86FE" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="0" y1="768" x2="1024" y2="768" stroke="#0E86FE" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="832" y1="0" x2="832" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="832" x2="1024" y2="832" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="896" y1="0" x2="896" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="896" x2="1024" y2="896" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="960" y1="0" x2="960" y2="1024" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="0" y1="960" x2="1024" y2="960" stroke="#0E86FE" stroke-opacity="0.16" stroke-width="1"/>
+<line x1="1024" y1="0" x2="1024" y2="1024" stroke="#0E86FE" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="0" y1="1024" x2="1024" y2="1024" stroke="#0E86FE" stroke-opacity="0.32" stroke-width="1"/>
+    <rect x="64" y="64" width="896" height="896" rx="216" fill="none" stroke="#22E3B5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="512" y1="0" x2="512" y2="1024" stroke="#22E3B5" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="8 8"/>
+    <line x1="0" y1="512" x2="1024" y2="512" stroke="#22E3B5" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="8 8"/>
+    <circle cx="512" cy="512" r="238" fill="none" stroke="#0E86FE" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="8 8"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="22" fill="#5B708F">
+    <text x="64" y="46">896 u · 纯白磁贴</text>
+    <text x="760" y="990">rx = 216 u</text>
+    <text x="64" y="990">G 圆弧 r = 238 u · 笔画 104 u</text>
+  </g>
+</svg>
